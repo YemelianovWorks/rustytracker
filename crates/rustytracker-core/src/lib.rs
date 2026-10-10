@@ -70,6 +70,9 @@ pub enum CoreError {
     InvalidOrderIndex { index: usize, len: usize },
     InvalidInstrumentIndex { index: usize, len: usize },
     InvalidSampleIndex { index: usize, len: usize },
+    InvalidSampleSlot { slot: usize, slots: usize },
+    InstrumentReferenceOverflow,
+    ChannelAllocationOccupied { channel: u16 },
     PatternNumberOverflow,
 }
 

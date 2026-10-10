@@ -793,47 +793,78 @@ impl ModuleEditor {
         }
 
         let old = self.module.clone();
-
-        for pattern in &mut self.module.patterns {
-            pattern.insert_channel(index)?;
+        let active = old.header.channel_count;
+        let mut updated = old.clone();
+        for pattern in &mut updated.patterns {
+            if pattern.channels() < active {
+                return Err(CoreError::InvalidChannel {
+                    channel: active - 1,
+                    capacity: pattern.channels(),
+                });
+            }
+            if pattern.channels() == active {
+                pattern.insert_channel(index)?;
+            } else {
+                // Avoid overwriting meaningful hidden editor cells as a track becomes active.
+                for row in 0..pattern.rows() {
+                    if pattern.cell(active, row)? != &rustytracker_core::PatternCell::default() {
+                        return Err(CoreError::ChannelAllocationOccupied { channel: active });
+                    }
+                    for channel in (index..active).rev() {
+                        let cell = pattern.cell(channel, row)?.clone();
+                        pattern.set_cell(channel + 1, row, cell)?;
+                    }
+                    pattern.set_cell(index, row, rustytracker_core::PatternCell::default())?;
+                }
+            }
         }
-
-        self.module.header.channel_count += 1;
-
+        updated.header.channel_count += 1;
+        self.module = updated;
         self.history.push_command(EditCommand::ReplaceModule {
             old_module: Box::new(old),
             new_module: Box::new(self.module.clone()),
         });
-
-        Ok((self.module.header.channel_count - 1) as usize)
+        Ok(usize::from(index))
     }
 
     pub fn delete_track(&mut self, index: u16) -> CoreResult<()> {
-        if self.module.header.channel_count <= MIN_CHANNEL_COUNT {
-            return Err(CoreError::InvalidChannelCount(
-                self.module.header.channel_count,
-            ));
+        let active = self.module.header.channel_count;
+        if active <= MIN_CHANNEL_COUNT {
+            return Err(CoreError::InvalidChannelCount(active));
         }
-        if index >= self.module.header.channel_count {
+        if index >= active {
             return Err(CoreError::InvalidChannel {
                 channel: index,
-                capacity: self.module.header.channel_count,
+                capacity: active,
             });
         }
-
         let old = self.module.clone();
-
-        for pattern in &mut self.module.patterns {
-            pattern.remove_channel(index)?;
+        let mut updated = old.clone();
+        for pattern in &mut updated.patterns {
+            if pattern.channels() < active {
+                return Err(CoreError::InvalidChannel {
+                    channel: active - 1,
+                    capacity: pattern.channels(),
+                });
+            }
+            if pattern.channels() == active {
+                pattern.remove_channel(index)?;
+            } else {
+                for row in 0..pattern.rows() {
+                    for channel in index..active - 1 {
+                        let cell = pattern.cell(channel + 1, row)?.clone();
+                        pattern.set_cell(channel, row, cell)?;
+                    }
+                    pattern.set_cell(active - 1, row, rustytracker_core::PatternCell::default())?;
+                }
+            }
         }
-
-        self.module.header.channel_count -= 1;
-
+        updated.header.channel_count -= 1;
+        self.module = updated;
         self.history.push_command(EditCommand::ReplaceModule {
             old_module: Box::new(old),
             new_module: Box::new(self.module.clone()),
         });
-
         Ok(())
     }
 
@@ -925,7 +956,7 @@ impl ModuleEditor {
             default_sample_index.or_else(|| (!self.module.samples.is_empty()).then_some(0));
 
         if let Some(sample_index) = default_sample_index {
-            instrument.sample_slots = vec![Some(sample_index); instrument.sample_slots.len()];
+            instrument.sample_slots[0] = Some(sample_index);
             instrument.note_sample_map = vec![Some(sample_index); instrument.note_sample_map.len()];
         }
 
@@ -934,7 +965,23 @@ impl ModuleEditor {
         }
 
         let old = self.module.clone();
-        self.module.instruments.insert(index, instrument);
+        let mut updated = old.clone();
+        for pattern in &mut updated.patterns {
+            for row in 0..pattern.rows() {
+                for channel in 0..pattern.channels() {
+                    let mut cell = pattern.cell(channel, row)?.clone();
+                    if cell.instrument != 0 && usize::from(cell.instrument) > index {
+                        cell.instrument = cell
+                            .instrument
+                            .checked_add(1)
+                            .ok_or(CoreError::InstrumentReferenceOverflow)?;
+                        pattern.set_cell(channel, row, cell)?;
+                    }
+                }
+            }
+        }
+        updated.instruments.insert(index, instrument);
+        self.module = updated;
 
         self.history.push_command(EditCommand::ReplaceModule {
             old_module: Box::new(old),
@@ -954,6 +1001,20 @@ impl ModuleEditor {
 
         let old = self.module.clone();
         self.module.instruments.remove(index);
+        for pattern in &mut self.module.patterns {
+            for row in 0..pattern.rows() {
+                for channel in 0..pattern.channels() {
+                    let mut cell = pattern.cell(channel, row)?.clone();
+                    let number = usize::from(cell.instrument);
+                    if number == index + 1 {
+                        cell.instrument = 0;
+                    } else if number > index + 1 {
+                        cell.instrument -= 1;
+                    }
+                    pattern.set_cell(channel, row, cell)?;
+                }
+            }
+        }
 
         self.history.push_command(EditCommand::ReplaceModule {
             old_module: Box::new(old),
@@ -979,6 +1040,50 @@ impl ModuleEditor {
             new_module: Box::new(self.module.clone()),
         });
 
+        Ok(())
+    }
+
+    /// Assigns a global sample to a local instrument slot. Notes using the
+    /// replaced sample follow the new sample; empty slot zero initializes notes.
+    pub fn attach_sample(
+        &mut self,
+        instrument: usize,
+        slot: usize,
+        sample: usize,
+    ) -> CoreResult<()> {
+        let owner =
+            self.module
+                .instruments
+                .get(instrument)
+                .ok_or(CoreError::InvalidInstrumentIndex {
+                    index: instrument,
+                    len: self.module.instruments.len(),
+                })?;
+        if slot >= owner.sample_slots.len() {
+            return Err(CoreError::InvalidSampleSlot {
+                slot,
+                slots: owner.sample_slots.len(),
+            });
+        }
+        if sample >= self.module.samples.len() {
+            return Err(CoreError::InvalidSampleIndex {
+                index: sample,
+                len: self.module.samples.len(),
+            });
+        }
+        let old = self.module.clone();
+        let owner = &mut self.module.instruments[instrument];
+        let previous = owner.sample_slots[slot];
+        owner.sample_slots[slot] = Some(sample);
+        for note in &mut owner.note_sample_map {
+            if previous.is_some() && *note == previous || slot == 0 && note.is_none() {
+                *note = Some(sample);
+            }
+        }
+        self.history.push_command(EditCommand::ReplaceModule {
+            old_module: Box::new(old),
+            new_module: Box::new(self.module.clone()),
+        });
         Ok(())
     }
 
