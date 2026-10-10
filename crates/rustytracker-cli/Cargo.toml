@@ -22,3 +22,4 @@ base64 = "0.22"
 
 [dev-dependencies]
 rustytracker-test-support = { path = "../rustytracker-test-support" }
+tempfile = "3"

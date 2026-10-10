@@ -18,7 +18,8 @@ pub use error::{ModParseError, ModWriteError};
 const MOD_MIN_15_INSTRUMENT_BYTES: usize = 600;
 const MOD_TITLE_LEN: usize = 20;
 const MOD_15_INSTRUMENT_COUNT: usize = 15;
-const MOD_31_INSTRUMENT_COUNT: usize = 31;
+/// Number of instrument/sample headers in the MOD writer format.
+pub const MOD_31_INSTRUMENT_COUNT: usize = 31;
 const MOD_INSTRUMENT_HEADER_LEN: usize = 30;
 const MOD_INSTRUMENT_NAME_LEN: usize = 22;
 const MOD_INSTRUMENT_FIELDS_AFTER_NAME_LEN: usize =
