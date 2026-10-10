@@ -4,6 +4,7 @@ mod input;
 mod io;
 mod panels;
 mod playback;
+mod reclaimer;
 mod tracker_ui;
 
 use app::RustyTrackerApp;
