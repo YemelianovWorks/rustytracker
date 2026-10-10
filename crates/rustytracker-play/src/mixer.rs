@@ -464,7 +464,7 @@ impl Mixer {
         let has_any_solo = Self::has_any_solo(track_controls);
 
         for voice in &mut self.voices {
-            if let Some((channel_mono_pcm, _pan)) =
+            if let Some((channel_mono_pcm, pan)) =
                 voice.render_sample(module, sample_rate, mixer_mode, channels)?
             {
                 if Self::channel_is_muted_by_controls(track_controls, has_any_solo, voice.channel) {
@@ -472,7 +472,10 @@ impl Mixer {
                 }
 
                 let control = Self::track_control_or_default(track_controls, voice.channel);
-                let right_gain = (control.pan as f64 / 255.0).clamp(0.0, 1.0);
+                let effective_pan = (i32::from(pan) + i32::from(control.pan)
+                    - i32::from(SAMPLE_DEFAULT_PANNING))
+                .clamp(0, i32::from(u8::MAX));
+                let right_gain = f64::from(effective_pan) / f64::from(u8::MAX);
                 let left_gain = 1.0 - right_gain;
                 let volume = Self::apply_sample_gain(control, channel_mono_pcm);
                 mixed_l += volume * left_gain;
