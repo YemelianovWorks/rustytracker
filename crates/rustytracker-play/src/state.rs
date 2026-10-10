@@ -174,71 +174,39 @@ impl PlaybackState {
     }
 
     pub fn render_to_wav(&mut self, module: &Module, sample_rate: u32) -> PlaybackResult<Vec<u8>> {
-        validate_sample_rate(sample_rate)?;
-        use std::io::{Cursor, Seek, SeekFrom, Write};
+        let frames = u64::from(sample_rate)
+            .checked_mul(crate::wav::WAV_MAX_RENDER_SECONDS)
+            .ok_or(crate::PlaybackError::WavSizeOverflow)?;
+        self.render_to_wav_bounded(module, sample_rate, frames)
+    }
 
-        let mut buffer = Cursor::new(Vec::new());
-
-        // Write a dummy header first
-        let header_bytes = [0u8; 44];
-        buffer
-            .write_all(&header_bytes)
-            .expect("writing to memory buffer should not fail");
-
-        let mut total_frames_written: u32 = 0;
-
-        while !self.song_ended() {
-            let (left_i32, right_i32) = self.render_raw_stereo_frame(module, sample_rate)?;
-            let left_i16 = left_i32.clamp(-32768, 32767) as i16;
-            let right_i16 = right_i32.clamp(-32768, 32767) as i16;
-
-            buffer
-                .write_all(&left_i16.to_le_bytes())
-                .expect("writing to memory buffer should not fail");
-            buffer
-                .write_all(&right_i16.to_le_bytes())
-                .expect("writing to memory buffer should not fail");
-            total_frames_written += 1;
-
-            // Safety limit (1 hour of audio max)
-            if total_frames_written > sample_rate * 3600 {
-                break;
-            }
-        }
-
-        buffer
-            .seek(SeekFrom::Start(0))
-            .expect("seeking in memory buffer should not fail");
-
-        let data_size = total_frames_written * 4;
-        let file_size = data_size + 36;
-        let byte_rate = sample_rate * 4;
-        let block_align: u16 = 4;
-        let bits_per_sample: u16 = 16;
-        let num_channels: u16 = 2;
-
-        let mut header = [0u8; 44];
-        header[0..4].copy_from_slice(b"RIFF");
-        header[4..8].copy_from_slice(&file_size.to_le_bytes());
-        header[8..12].copy_from_slice(b"WAVE");
-        header[12..16].copy_from_slice(b"fmt ");
-        let subchunk1_size: u32 = 16;
-        header[16..20].copy_from_slice(&subchunk1_size.to_le_bytes());
-        let audio_format: u16 = 1; // PCM
-        header[20..22].copy_from_slice(&audio_format.to_le_bytes());
-        header[22..24].copy_from_slice(&num_channels.to_le_bytes());
-        header[24..28].copy_from_slice(&sample_rate.to_le_bytes());
-        header[28..32].copy_from_slice(&byte_rate.to_le_bytes());
-        header[32..34].copy_from_slice(&block_align.to_le_bytes());
-        header[34..36].copy_from_slice(&bits_per_sample.to_le_bytes());
-        header[36..40].copy_from_slice(b"data");
-        header[40..44].copy_from_slice(&data_size.to_le_bytes());
-
-        buffer
-            .write_all(&header)
-            .expect("writing to memory buffer should not fail");
-
+    pub fn render_to_wav_bounded(
+        &mut self,
+        module: &Module,
+        sample_rate: u32,
+        max_frames: u64,
+    ) -> PlaybackResult<Vec<u8>> {
+        crate::wav::validate_wav_render(sample_rate, max_frames)?;
+        let mut buffer = std::io::Cursor::new(Vec::new());
+        crate::wav::render(
+            self,
+            module,
+            sample_rate,
+            max_frames,
+            &mut buffer,
+            Some(crate::wav::WAV_MEMORY_LIMIT),
+        )?;
         Ok(buffer.into_inner())
+    }
+
+    pub fn render_wav_to<W: std::io::Write + std::io::Seek>(
+        &mut self,
+        module: &Module,
+        sample_rate: u32,
+        max_frames: u64,
+        output: &mut W,
+    ) -> PlaybackResult<u64> {
+        crate::wav::render(self, module, sample_rate, max_frames, output, None)
     }
 
     pub fn render_raw_stereo_frame(
@@ -346,10 +314,11 @@ impl PlaybackState {
 fn render_tick_clock(sample_rate: u32, bpm: i64, table: FrequencyTable) -> (i64, i64) {
     match table {
         FrequencyTable::Linear => (5 * sample_rate as i64, 2 * bpm),
-        FrequencyTable::Amiga => {
+        FrequencyTable::Amiga if sample_rate >= MILKY_MIXER_TIMER_FREQUENCY as u32 => {
             let beat_packet_size =
                 (MILKY_MIXER_BEAT_LENGTH * sample_rate as i64) / MILKY_MIXER_BASE_FREQUENCY;
             (beat_packet_size * MILKY_BPM_TICK_BASE, bpm)
         }
+        FrequencyTable::Amiga => (5 * i64::from(sample_rate), 2 * bpm),
     }
 }

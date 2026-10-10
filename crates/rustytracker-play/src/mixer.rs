@@ -362,7 +362,6 @@ impl Mixer {
 
     pub fn handle_commands(&mut self, commands: &[SequencerCommand]) {
         for cmd in commands {
-            let has_any_solo = Self::has_any_solo(&self.track_controls);
             match *cmd {
                 SequencerCommand::Trigger {
                     channel,
@@ -375,11 +374,11 @@ impl Mixer {
                     period,
                     offset,
                 } => {
-                    if Self::channel_is_muted_by_controls(
-                        &self.track_controls,
-                        has_any_solo,
-                        channel,
-                    ) {
+                    let res = {
+                        let control = Self::track_control_or_default(&self.track_controls, channel);
+                        !control.armed || control.stopped
+                    };
+                    if res {
                         continue;
                     }
 
@@ -413,11 +412,11 @@ impl Mixer {
                     fadeout_volume,
                     keyon,
                 } => {
-                    if Self::channel_is_muted_by_controls(
-                        &self.track_controls,
-                        has_any_solo,
-                        channel,
-                    ) {
+                    let res = {
+                        let control = Self::track_control_or_default(&self.track_controls, channel);
+                        !control.armed || control.stopped
+                    };
+                    if res {
                         continue;
                     }
 
