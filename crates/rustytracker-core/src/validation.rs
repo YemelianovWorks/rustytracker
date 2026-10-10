@@ -52,8 +52,7 @@ pub fn validate_export_path(path: &Path, expected_format: &str) -> ExportValidat
     let expected_lower = expected_format.to_lowercase();
     if ext_lower != expected_lower {
         validation.errors.push(format!(
-            "Unsupported or mismatched extension: expected '.{}', got '.{}'",
-            expected_lower, ext_lower
+            "Unsupported or mismatched extension: expected '.{expected_lower}', got '.{ext_lower}'"
         ));
     }
 
@@ -113,14 +112,14 @@ pub fn validate_module_for_export(module: &Module, format: &str) -> ExportValida
         if active_instruments[i] && inst.name.as_str().trim().is_empty() {
             validation
                 .warnings
-                .push(format!("Active instrument {} has an empty name.", i));
+                .push(format!("Active instrument {i} has an empty name."));
         }
     }
     for (i, sample) in module.samples.iter().enumerate() {
         if active_samples[i] && sample.name.as_str().trim().is_empty() {
             validation
                 .warnings
-                .push(format!("Active sample {} has an empty name.", i));
+                .push(format!("Active sample {i} has an empty name."));
         }
     }
 
@@ -151,13 +150,7 @@ pub fn validate_module_for_export(module: &Module, format: &str) -> ExportValida
         }
 
         // 2. Instrument constraints (MOD only supports up to 31 instruments)
-        let mut too_many_instruments = false;
-        for i in 31..module.instruments.len() {
-            if active_instruments[i] {
-                too_many_instruments = true;
-                break;
-            }
-        }
+        let too_many_instruments = active_instruments.iter().skip(31).any(|active| *active);
         if too_many_instruments {
             validation.errors.push("MOD format only supports up to 31 instruments. Active instruments beyond index 31 are present.".to_string());
         }
@@ -167,14 +160,12 @@ pub fn validate_module_for_export(module: &Module, format: &str) -> ExportValida
             if active_instruments[i] {
                 if inst.volume_envelope.point_count > 0 || inst.volume_envelope.flags != 0 {
                     validation.warnings.push(format!(
-                        "Instrument {} has volume envelope configured, which MOD format does not support.",
-                        i
+                        "Instrument {i} has volume envelope configured, which MOD format does not support."
                     ));
                 }
                 if inst.panning_envelope.point_count > 0 || inst.panning_envelope.flags != 0 {
                     validation.warnings.push(format!(
-                        "Instrument {} has panning envelope configured, which MOD format does not support.",
-                        i
+                        "Instrument {i} has panning envelope configured, which MOD format does not support."
                     ));
                 }
             }
@@ -185,14 +176,12 @@ pub fn validate_module_for_export(module: &Module, format: &str) -> ExportValida
             if active_samples[i] {
                 if matches!(sample.data, SampleData::Pcm16(_)) {
                     validation.warnings.push(format!(
-                        "Sample {} is 16-bit. MOD format only supports 8-bit samples; it will be converted lossily.",
-                        i
+                        "Sample {i} is 16-bit. MOD format only supports 8-bit samples; it will be converted lossily."
                     ));
                 }
                 if sample.panning != SAMPLE_DEFAULT_PANNING {
                     validation.warnings.push(format!(
-                        "Sample {} has custom panning configuration, which MOD format does not support.",
-                        i
+                        "Sample {i} has custom panning configuration, which MOD format does not support."
                     ));
                 }
                 if sample.length > 131070 {

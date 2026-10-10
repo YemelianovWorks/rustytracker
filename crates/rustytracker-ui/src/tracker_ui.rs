@@ -1154,17 +1154,6 @@ fn waveform_loop_region(
     })
 }
 
-fn waveform_loop_rect(
-    rect: Rect,
-    sample_length: u32,
-    loop_kind: SampleLoopKind,
-    loop_start: u32,
-    loop_length: u32,
-) -> Option<Rect> {
-    waveform_loop_region(rect, sample_length, loop_kind, loop_start, loop_length)
-        .map(|region| region.rect)
-}
-
 fn waveform_sample_x(rect: Rect, sample_length: u32, sample_index: u32) -> f32 {
     if sample_length == 0 {
         return rect.min.x;
@@ -1172,12 +1161,6 @@ fn waveform_sample_x(rect: Rect, sample_length: u32, sample_index: u32) -> f32 {
 
     let ratio = sample_index.min(sample_length) as f32 / sample_length as f32;
     rect.min.x + ratio.clamp(0.0, 1.0) * rect.width()
-}
-
-fn waveform_sample_index(x: usize, pixel_width: usize, sample_len: usize) -> usize {
-    waveform_sample_range(x, pixel_width, sample_len)
-        .map(|range| range.start + (range.end - range.start) / 2)
-        .unwrap_or(0)
 }
 
 fn waveform_sample_range(x: usize, pixel_width: usize, sample_len: usize) -> Option<Range<usize>> {
@@ -1390,21 +1373,21 @@ mod tests {
     #[test]
     fn waveform_loop_rect_clamps_loop_end_to_sample_length() {
         let rect = Rect::from_min_size(Pos2::ZERO, egui::vec2(100.0, 20.0));
-        let loop_rect = waveform_loop_rect(rect, 100, SampleLoopKind::Forward, 80, 40).unwrap();
+        let loop_rect = waveform_loop_region(rect, 100, SampleLoopKind::Forward, 80, 40).unwrap();
 
-        assert_eq!(loop_rect.min.x, 80.0);
-        assert_eq!(loop_rect.max.x, 100.0);
+        assert_eq!(loop_rect.rect.min.x, 80.0);
+        assert_eq!(loop_rect.rect.max.x, 100.0);
     }
 
     #[test]
     fn waveform_loop_rect_ignores_disabled_or_empty_loops() {
         let rect = Rect::from_min_size(Pos2::ZERO, egui::vec2(100.0, 20.0));
 
-        assert!(waveform_loop_rect(rect, 100, SampleLoopKind::None, 10, 20).is_none());
-        assert!(waveform_loop_rect(rect, 100, SampleLoopKind::Forward, 10, 0).is_none());
-        assert!(waveform_loop_rect(rect, 0, SampleLoopKind::Forward, 10, 20).is_none());
-        assert!(waveform_loop_rect(rect, 100, SampleLoopKind::Forward, 100, 20).is_none());
-        assert!(waveform_loop_rect(rect, 100, SampleLoopKind::Forward, 120, 20).is_none());
+        assert!(waveform_loop_region(rect, 100, SampleLoopKind::None, 10, 20).is_none());
+        assert!(waveform_loop_region(rect, 100, SampleLoopKind::Forward, 10, 0).is_none());
+        assert!(waveform_loop_region(rect, 0, SampleLoopKind::Forward, 10, 20).is_none());
+        assert!(waveform_loop_region(rect, 100, SampleLoopKind::Forward, 100, 20).is_none());
+        assert!(waveform_loop_region(rect, 100, SampleLoopKind::Forward, 120, 20).is_none());
     }
 
     #[test]
@@ -1430,21 +1413,14 @@ mod tests {
     }
 
     #[test]
-    fn waveform_sample_index_spreads_pixels_across_sample_range() {
-        assert_eq!(waveform_sample_index(0, 5, 9), 0);
-        assert_eq!(waveform_sample_index(2, 5, 9), 4);
-        assert_eq!(waveform_sample_index(4, 5, 9), 8);
-    }
-
-    #[test]
     fn waveform_sample_mapping_handles_empty_and_short_samples() {
         assert_eq!(waveform_sample_range(0, 0, 8), None);
         assert_eq!(waveform_sample_range(0, 8, 0), None);
         assert_eq!(waveform_sample_range(8, 8, 8), None);
         assert_eq!(waveform_sample_range(0, 8, 1), Some(0..1));
         assert_eq!(waveform_sample_range(7, 8, 1), Some(0..1));
-        assert_eq!(waveform_sample_index(0, 1, 9), 4);
-        assert_eq!(waveform_sample_index(0, 1, 1), 0);
+        assert_eq!(waveform_sample_range(0, 1, 9), Some(0..9));
+        assert_eq!(waveform_sample_range(0, 1, 1), Some(0..1));
     }
 
     #[test]

@@ -107,7 +107,7 @@ mod tests {
         let weak = Arc::downgrade(&module);
         retired.push(module).unwrap();
         for _ in 0..1000 {
-            if weak.upgrade().is_none() {
+            if weak.upgrade().is_none() && pcm_weak.upgrade().is_none() {
                 break;
             }
             std::thread::sleep(std::time::Duration::from_millis(1));

@@ -304,7 +304,7 @@ where
         return Ok(api::api_request_to_json(&json));
     }
 
-    Ok(api::api_request_from_stdin().map_err(DumpError::from)?)
+    api::api_request_from_stdin().map_err(DumpError::from)
 }
 
 fn run_dump_command<I>(mut args: I) -> Result<String, DumpError>

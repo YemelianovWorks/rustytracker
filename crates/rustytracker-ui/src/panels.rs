@@ -456,7 +456,7 @@ impl RustyTrackerApp {
             let track_id = idx as u16;
             let is_active = playback_status
                 .active_track
-                .map_or(false, |active| u16::from(active) == track_id);
+                .is_some_and(|active| u16::from(active) == track_id);
             let label = format!("CH{:02}", idx + 1);
             let accent = if is_active {
                 theme.pattern_note

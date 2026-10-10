@@ -19,6 +19,13 @@ if ! command -v wasm-bindgen >/dev/null 2>&1; then
   exit 1
 fi
 
+BINDGEN_ACTUAL_VERSION="$(wasm-bindgen --version | awk '{print $2}')"
+if [ "$BINDGEN_ACTUAL_VERSION" != "$WASM_BINDGEN_VERSION" ]; then
+  echo "wasm-bindgen CLI $WASM_BINDGEN_VERSION is required; found $BINDGEN_ACTUAL_VERSION" >&2
+  echo "Use a matching CLI on PATH before building." >&2
+  exit 1
+fi
+
 cargo build -p rustytracker-wasm --release --target "$WASM_TARGET"
 
 rm -rf "$OUT_DIR"

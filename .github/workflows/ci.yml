@@ -1,0 +1,23 @@
+name: Rust checks and required compatibility
+on: [push, pull_request]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      MILKYTRACKER_ROOT: ${{ github.workspace }}/reference
+      MILKYTRACKER_REQUIRE_FIXTURES: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: milkytracker/MilkyTracker
+          ref: e3ceb05105e8c5bdc907d6451245bf5a1926b1f9
+          path: reference
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev libxkbcommon-dev
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace --no-fail-fast
+      - run: git diff --check
