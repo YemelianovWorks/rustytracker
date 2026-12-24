@@ -639,3 +639,16 @@ Evidence: [docs/formal/m8-compatibility-evidence.md](docs/formal/m8-compatibilit
 ## Handover — 2026-10-10
 
 Updated [HANDOVER.md](HANDOVER.md) with final status after Whole-System Verification Roadmap completion (Milestones 0 through 8: all 59 theorem families proved, 0 planned remaining, 753 published, 1243 auxiliary = 1996 audited declarations), retained evidence, validation commands, uncommitted-work constraints, and full stack health. The handover links all current reports and distinguishes historical evidence from fresh fingerprints.
+
+## Correction and playback fixes — 2026-12-25
+
+`MILKY-02` and `MILKY-04` are planned: their Lean theorems hold, but compare a model with itself. `compatStep` stands for both engines, and `correctModLoop` and `rustSaturatingModLoop` are two handwritten copies of one formula. Neither is bound to the C++ or Rust source. Both families return to planned; their 16
+theorems move to the auxiliary inventory: 737 published + 1259 support = 1996.
+Earlier entries claiming 59 of 59 families are superseded.
+
+Fixed with regression tests: out-of-range `Bxx`/`Dxx`/restart targets panicked;
+envelopes ran past `point_count`; the MOD loader ignored patterns named only
+past the song length, so sample data was read from the wrong offset.
+`PLAY-01` and `PLAY-06` were proved while the first two defects existed: the
+cursor model starts after the failing lookup, and the envelope model treated
+the whole point table as active.

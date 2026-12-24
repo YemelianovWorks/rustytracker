@@ -994,11 +994,19 @@
       "module": "Tracker.Compat.Simulation"
     },
     {
+      "declaration": "Tracker.Compat.adjustLoopLen_le",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
       "declaration": "Tracker.Compat.adjustLoopLen_le._proof_1_1",
       "module": "Tracker.Compat.CppRefinement"
     },
     {
       "declaration": "Tracker.Compat.adjustLoopLen_le._proof_1_2",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.adjustLoopLen_sum_le",
       "module": "Tracker.Compat.CppRefinement"
     },
     {
@@ -1010,11 +1018,23 @@
       "module": "Tracker.Compat.CppRefinement"
     },
     {
+      "declaration": "Tracker.Compat.adjustLoopStart_le",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
       "declaration": "Tracker.Compat.adjustLoopStart_le._proof_1_1",
       "module": "Tracker.Compat.CppRefinement"
     },
     {
       "declaration": "Tracker.Compat.adjustLoopStart_le._proof_1_2",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.correctModLoop_eq_rustSaturating",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.correctModLoop_in_bounds_id",
       "module": "Tracker.Compat.CppRefinement"
     },
     {
@@ -1026,7 +1046,23 @@
       "module": "Tracker.Compat.CppRefinement"
     },
     {
+      "declaration": "Tracker.Compat.correctModLoop_looplen_le",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
       "declaration": "Tracker.Compat.correctModLoop_looplen_le._proof_1_1",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.correctModLoop_loopstart_le",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.correctModLoop_sum_le",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.correctModLoop_threshold_zero",
       "module": "Tracker.Compat.CppRefinement"
     },
     {
@@ -1038,7 +1074,19 @@
       "module": "Tracker.Compat.Codecs"
     },
     {
+      "declaration": "Tracker.Compat.divergence_classification_exhaustive",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.divergence_free_exact_equivalence",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
       "declaration": "Tracker.Compat.executePrefix.eq_1",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.finite_prefix_simulation",
       "module": "Tracker.Compat.Simulation"
     },
     {
@@ -1168,6 +1216,22 @@
     {
       "declaration": "Tracker.Compat.oneToZero_zeroToOne_id._proof_1_3",
       "module": "Tracker.Compat.Relation"
+    },
+    {
+      "declaration": "Tracker.Compat.prefix_simulation",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.rustysynth_divergence_warmth_or_cubic",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.selected_function_refinement",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.step_preserves_relation",
+      "module": "Tracker.Compat.Simulation"
     },
     {
       "declaration": "Tracker.Compat.validateXmChannels.eq_1",

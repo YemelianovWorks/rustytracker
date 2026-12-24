@@ -1,20 +1,16 @@
 # Lean proof infrastructure
 
-M0–M2 and restricted M3 instrument/sample-pool/track/cell/range/order/pattern/row
-leaves are implemented. The dependency-free root publishes 220 audited
-`model_only` declarations: 54 bootstrap/core and 166 editor declarations,
-with 345 audited generated support theorems (565 total).
-[Current M3 evidence](../docs/formal/m3-rows-evidence.md) adds 24 row-shift,
-loss and saved-row undo proofs to the prior editor leaves. The finite comparison
-gate exercises 357 production scenarios / 2279 full observations, including row
-fixtures with 1/2/4 effect slots and independently checked storage shapes.
-Coverage marks 16 model families with declared proved leaves and 43 planned
-families; broader obligations within those families remain explicit.
+The dependency-free root publishes 737 audited `model_only` declarations and
+1259 audited support theorems (1996 total). Coverage marks 57 families with
+declared proved leaves and two planned: `MILKY-02` and `MILKY-04`. A proved
+family has a model leaf; it does not mean the production code is verified, and
+broader obligations within families remain explicit. The finite comparison gate
+exercises 375 editor scenarios / 2360 full observations.
 
 M2's separate [extraction package](extraction/README.md) adds two production WAV
 refinement theorems and 23 audited support declarations on the recorded native
 extraction profile. CODEC-11 has only its `wav_byte_len` leaf covered. Across both
-packages, 222 published and 368 support declarations are audited (590 total).
+packages, 739 published and 1282 support declarations are audited (2021 total).
 No C++ semantics binding is proved. The [M2 evidence](../docs/formal/m2-evidence.md)
 retains the Lean 4.34.1 backend port, kernel audit, real re-extraction mutations
 and iterator limitation. M2 uses a separate external-library policy.

@@ -1,7 +1,10 @@
 # M8 Composed Compatibility, Simulation, and MilkyTracker Equivalence Evidence — 2026-10-10
 
-This documents Milestone 8: Composed Compatibility & MilkyTracker Equivalence covering all 4 theorem families (`MILKY-01` through `MILKY-04`), completing the Whole-System Lean 4 Verification Roadmap for RustyTracker from [docs/formal/m7-integration-evidence.md](docs/formal/m7-integration-evidence.md).
+This documents Milestone 8: Composed Compatibility & MilkyTracker Equivalence covering `MILKY-01` through `MILKY-04`, for the Whole-System Lean 4 Verification Roadmap for RustyTracker from [docs/formal/m7-integration-evidence.md](docs/formal/m7-integration-evidence.md).
 The declarations in [formal/Tracker/Compat/Proofs.lean](formal/Tracker/Compat/Proofs.lean) remain `model_only`; production correspondence is verified against [crates/rustytracker-core/src/lib.rs](crates/rustytracker-core/src/lib.rs), [crates/rustytracker-play/src/state.rs](crates/rustytracker-play/src/state.rs), [crates/rustytracker-xm/src/parser.rs](crates/rustytracker-xm/src/parser.rs), and [crates/rustytracker-mod/src/lib.rs](crates/rustytracker-mod/src/lib.rs).
+
+> **Correction, 2026-12-25:** `MILKY-02` and `MILKY-04` are planned: their Lean theorems hold, but compare a model with itself. `compatStep` stands for both engines, and `correctModLoop` and `rustSaturatingModLoop` are two handwritten copies of one formula. Neither is bound to the C++ or Rust source. Their 16 theorems stay in the audited auxiliary inventory and the
+> claims of C++/Rust equivalence below are withdrawn. The retained JSON reports predate this change.
 
 ## Compatibility Foundations and Equivalence Theorems
 
@@ -71,16 +74,16 @@ Milestone 8 formalizes cross-implementation observation relations, discrete simu
 
 ## Whole-System Verification Summary
 
-- **Total Families Proved**: 59 families (59 of 59 families in the Theorem Catalog, 100% complete!).
+- **Total Families Proved**: 57 of the 59 families in the Theorem Catalog.
   - Core Stack: `CORE-01` through `CORE-06` (6 families)
   - Editor Stack: `EDIT-01` through `EDIT-10` (10 families)
   - Codec Stack: `CODEC-01` through `CODEC-11` (11 families)
   - Playback Stack: `PLAY-01` through `PLAY-09` (9 families)
   - DSP & Arithmetic: `DSP-01` through `DSP-07` (7 families)
   - Application & Runtime: `API-01` through `API-04` (4 families), `RT-01` through `RT-05` (5 families), `UI-01` through `UI-03` (3 families)
-  - Compatibility & Equivalence: `MILKY-01` through `MILKY-04` (4 families)
-- **Planned Families Remaining**: 0 planned families.
-- **Published Declarations**: 753 declarations in [formal/coverage.toml](formal/coverage.toml).
-- **Auxiliary Declarations**: 1243 declarations in [formal/auxiliary-theorems.json](formal/auxiliary-theorems.json).
+  - Compatibility & Equivalence: `MILKY-01`, `MILKY-03` (2 families)
+- **Planned Families Remaining**: `MILKY-02`, `MILKY-04`.
+- **Published Declarations**: 737 declarations in [formal/coverage.toml](formal/coverage.toml).
+- **Auxiliary Declarations**: 1259 declarations in [formal/auxiliary-theorems.json](formal/auxiliary-theorems.json).
 - **Total Audited Declarations**: 1996 declarations in proof root.
 - **Axioms**: Strictly standard Lean 4 kernel axioms (`propext`, `Quot.sound`, `Classical.choice`). Zero custom axioms, zero `sorry`, zero `native_decide`.

@@ -8,7 +8,7 @@ compiler_commit = "5045d0056413266e57c625dcd7c365b10e377c52"
 lake_manifest_sha256 = "3bbae7c5a836b54bf4f7a8e19dcbef86dc2d902648ace26fe5300ae719c9aa66"
 allowed_axioms = ["propext", "Quot.sound", "Classical.choice"]
 
-auxiliary_inventory = { path = "formal/auxiliary-theorems.json", sha256 = "0f9af69af2d47c10c1276422107c9c3880c2e45d0299210db7fa15319d604f75" }
+auxiliary_inventory = { path = "formal/auxiliary-theorems.json", sha256 = "69fef66505c4ae71046aedc9d8febf61d47ed0fda062f56b8c1151c65c291486" }
 
 [reference]
 revision = "e3ceb05105e8c5bdc907d6451245bf5a1926b1f9"
@@ -12343,108 +12343,6 @@ evidence = ["docs/formal/m8-compatibility-evidence.md"]
 sources = [{ origin = "repo", path = "formal/Tracker/Compat/Relation.lean", sha256 = "30ed1f8a555673a0e94e67f691339d6fc897c6e722eac62ffda4e34667a7e405" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "formal/Tracker/Compat/Observation.lean", sha256 = "7731457a60420731f7b4018aed53a408810494c51ca6ad94a826022532052964" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", sha256 = "46b3d03ee38173644fc2a125a7ebd90a7017f683219dac50645583d3e5875770" }]
 
 [[proofs]]
-id = "MILKY-02"
-declaration = "Tracker.Compat.divergence_free_exact_equivalence"
-module = "Tracker.Compat.Simulation"
-status = "proved"
-binding = "model_only"
-profile = "milky-finite-prefix-simulation"
-preconditions = ["Finite discrete engine state tuple and validated transport command prefix."]
-assumptions = ["Discrete state progression determinism and exhaustive divergence documentation."]
-dependencies = ["CORE-01", "PLAY-01", "MILKY-01"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/state.rs", symbol = "PlaybackState" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-play/src/state.rs", sha256 = "31cd81fe34e10b0b737f8a64b38515250022a4b78706f26da429f8a5243968af" }]
-
-[[proofs]]
-id = "MILKY-02"
-declaration = "Tracker.Compat.step_preserves_relation"
-module = "Tracker.Compat.Simulation"
-status = "proved"
-binding = "model_only"
-profile = "milky-finite-prefix-simulation"
-preconditions = ["Finite discrete engine state tuple and validated transport command prefix."]
-assumptions = ["Discrete state progression determinism and exhaustive divergence documentation."]
-dependencies = ["CORE-01", "PLAY-01", "MILKY-01"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/state.rs", symbol = "PlaybackState" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-play/src/state.rs", sha256 = "31cd81fe34e10b0b737f8a64b38515250022a4b78706f26da429f8a5243968af" }]
-
-[[proofs]]
-id = "MILKY-02"
-declaration = "Tracker.Compat.prefix_simulation"
-module = "Tracker.Compat.Simulation"
-status = "proved"
-binding = "model_only"
-profile = "milky-finite-prefix-simulation"
-preconditions = ["Finite discrete engine state tuple and validated transport command prefix."]
-assumptions = ["Discrete state progression determinism and exhaustive divergence documentation."]
-dependencies = ["CORE-01", "PLAY-01", "MILKY-01"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/state.rs", symbol = "PlaybackState" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-play/src/state.rs", sha256 = "31cd81fe34e10b0b737f8a64b38515250022a4b78706f26da429f8a5243968af" }]
-
-[[proofs]]
-id = "MILKY-02"
-declaration = "Tracker.Compat.divergence_classification_exhaustive"
-module = "Tracker.Compat.Simulation"
-status = "proved"
-binding = "model_only"
-profile = "milky-finite-prefix-simulation"
-preconditions = ["Finite discrete engine state tuple and validated transport command prefix."]
-assumptions = ["Discrete state progression determinism and exhaustive divergence documentation."]
-dependencies = ["CORE-01", "PLAY-01", "MILKY-01"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/state.rs", symbol = "PlaybackState" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-play/src/state.rs", sha256 = "31cd81fe34e10b0b737f8a64b38515250022a4b78706f26da429f8a5243968af" }]
-
-[[proofs]]
-id = "MILKY-02"
-declaration = "Tracker.Compat.rustysynth_divergence_warmth_or_cubic"
-module = "Tracker.Compat.Simulation"
-status = "proved"
-binding = "model_only"
-profile = "milky-finite-prefix-simulation"
-preconditions = ["Finite discrete engine state tuple and validated transport command prefix."]
-assumptions = ["Discrete state progression determinism and exhaustive divergence documentation."]
-dependencies = ["CORE-01", "PLAY-01", "MILKY-01"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/state.rs", symbol = "PlaybackState" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-play/src/state.rs", sha256 = "31cd81fe34e10b0b737f8a64b38515250022a4b78706f26da429f8a5243968af" }]
-
-[[proofs]]
-id = "MILKY-02"
-declaration = "Tracker.Compat.finite_prefix_simulation"
-module = "Tracker.Compat.Simulation"
-status = "proved"
-binding = "model_only"
-profile = "milky-finite-prefix-simulation"
-preconditions = ["Finite discrete engine state tuple and validated transport command prefix."]
-assumptions = ["Discrete state progression determinism and exhaustive divergence documentation."]
-dependencies = ["CORE-01", "PLAY-01", "MILKY-01"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/state.rs", symbol = "PlaybackState" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-play/src/state.rs", sha256 = "31cd81fe34e10b0b737f8a64b38515250022a4b78706f26da429f8a5243968af" }]
-
-[[proofs]]
 id = "MILKY-03"
 declaration = "Tracker.Compat.xm_channels_valid_bounds"
 module = "Tracker.Compat.Codecs"
@@ -12459,7 +12357,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
 
 [[proofs]]
 id = "MILKY-03"
@@ -12476,7 +12374,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
 
 [[proofs]]
 id = "MILKY-03"
@@ -12493,7 +12391,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
 
 [[proofs]]
 id = "MILKY-03"
@@ -12510,7 +12408,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
 
 [[proofs]]
 id = "MILKY-03"
@@ -12527,7 +12425,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
 
 [[proofs]]
 id = "MILKY-03"
@@ -12544,7 +12442,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
 
 [[proofs]]
 id = "MILKY-03"
@@ -12561,7 +12459,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
 
 [[proofs]]
 id = "MILKY-03"
@@ -12578,7 +12476,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
 
 [[proofs]]
 id = "MILKY-03"
@@ -12595,7 +12493,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
 
 [[proofs]]
 id = "MILKY-03"
@@ -12612,7 +12510,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
 
 [[proofs]]
 id = "MILKY-03"
@@ -12629,7 +12527,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
 
 [[proofs]]
 id = "MILKY-03"
@@ -12646,177 +12544,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
-
-[[proofs]]
-id = "MILKY-04"
-declaration = "Tracker.Compat.correctModLoop_eq_rustSaturating"
-module = "Tracker.Compat.CppRefinement"
-status = "proved"
-binding = "model_only"
-profile = "milky-selected-cpp-refinement"
-preconditions = ["Signed/saturating integer parameters for sample loop start, length, and total frames."]
-assumptions = ["MilkyTracker LoaderMOD loop correction integer semantics equivalence with Rust saturating arithmetic."]
-dependencies = ["CORE-01", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
-
-[[proofs]]
-id = "MILKY-04"
-declaration = "Tracker.Compat.adjustLoopStart_le"
-module = "Tracker.Compat.CppRefinement"
-status = "proved"
-binding = "model_only"
-profile = "milky-selected-cpp-refinement"
-preconditions = ["Signed/saturating integer parameters for sample loop start, length, and total frames."]
-assumptions = ["MilkyTracker LoaderMOD loop correction integer semantics equivalence with Rust saturating arithmetic."]
-dependencies = ["CORE-01", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
-
-[[proofs]]
-id = "MILKY-04"
-declaration = "Tracker.Compat.adjustLoopLen_le"
-module = "Tracker.Compat.CppRefinement"
-status = "proved"
-binding = "model_only"
-profile = "milky-selected-cpp-refinement"
-preconditions = ["Signed/saturating integer parameters for sample loop start, length, and total frames."]
-assumptions = ["MilkyTracker LoaderMOD loop correction integer semantics equivalence with Rust saturating arithmetic."]
-dependencies = ["CORE-01", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
-
-[[proofs]]
-id = "MILKY-04"
-declaration = "Tracker.Compat.adjustLoopLen_sum_le"
-module = "Tracker.Compat.CppRefinement"
-status = "proved"
-binding = "model_only"
-profile = "milky-selected-cpp-refinement"
-preconditions = ["Signed/saturating integer parameters for sample loop start, length, and total frames."]
-assumptions = ["MilkyTracker LoaderMOD loop correction integer semantics equivalence with Rust saturating arithmetic."]
-dependencies = ["CORE-01", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
-
-[[proofs]]
-id = "MILKY-04"
-declaration = "Tracker.Compat.correctModLoop_loopstart_le"
-module = "Tracker.Compat.CppRefinement"
-status = "proved"
-binding = "model_only"
-profile = "milky-selected-cpp-refinement"
-preconditions = ["Signed/saturating integer parameters for sample loop start, length, and total frames."]
-assumptions = ["MilkyTracker LoaderMOD loop correction integer semantics equivalence with Rust saturating arithmetic."]
-dependencies = ["CORE-01", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
-
-[[proofs]]
-id = "MILKY-04"
-declaration = "Tracker.Compat.correctModLoop_looplen_le"
-module = "Tracker.Compat.CppRefinement"
-status = "proved"
-binding = "model_only"
-profile = "milky-selected-cpp-refinement"
-preconditions = ["Signed/saturating integer parameters for sample loop start, length, and total frames."]
-assumptions = ["MilkyTracker LoaderMOD loop correction integer semantics equivalence with Rust saturating arithmetic."]
-dependencies = ["CORE-01", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
-
-[[proofs]]
-id = "MILKY-04"
-declaration = "Tracker.Compat.correctModLoop_sum_le"
-module = "Tracker.Compat.CppRefinement"
-status = "proved"
-binding = "model_only"
-profile = "milky-selected-cpp-refinement"
-preconditions = ["Signed/saturating integer parameters for sample loop start, length, and total frames."]
-assumptions = ["MilkyTracker LoaderMOD loop correction integer semantics equivalence with Rust saturating arithmetic."]
-dependencies = ["CORE-01", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
-
-[[proofs]]
-id = "MILKY-04"
-declaration = "Tracker.Compat.correctModLoop_threshold_zero"
-module = "Tracker.Compat.CppRefinement"
-status = "proved"
-binding = "model_only"
-profile = "milky-selected-cpp-refinement"
-preconditions = ["Signed/saturating integer parameters for sample loop start, length, and total frames."]
-assumptions = ["MilkyTracker LoaderMOD loop correction integer semantics equivalence with Rust saturating arithmetic."]
-dependencies = ["CORE-01", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
-
-[[proofs]]
-id = "MILKY-04"
-declaration = "Tracker.Compat.correctModLoop_in_bounds_id"
-module = "Tracker.Compat.CppRefinement"
-status = "proved"
-binding = "model_only"
-profile = "milky-selected-cpp-refinement"
-preconditions = ["Signed/saturating integer parameters for sample loop start, length, and total frames."]
-assumptions = ["MilkyTracker LoaderMOD loop correction integer semantics equivalence with Rust saturating arithmetic."]
-dependencies = ["CORE-01", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
-
-[[proofs]]
-id = "MILKY-04"
-declaration = "Tracker.Compat.selected_function_refinement"
-module = "Tracker.Compat.CppRefinement"
-status = "proved"
-binding = "model_only"
-profile = "milky-selected-cpp-refinement"
-preconditions = ["Signed/saturating integer parameters for sample loop start, length, and total frames."]
-assumptions = ["MilkyTracker LoaderMOD loop correction integer semantics equivalence with Rust saturating arithmetic."]
-dependencies = ["CORE-01", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "02cdf70d4bafaf297fde43e375013c77257e3ad042a4ecd8385798449fd21623" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "8e2a25fbc7bae6fe737258adce987f9d28bc6b8a133a649ad5950fb6276333c3" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
 
 [[families]]
 id = "CORE-01"
@@ -13044,7 +12772,7 @@ status = "proved"
 
 [[families]]
 id = "MILKY-02"
-status = "proved"
+status = "planned"
 
 [[families]]
 id = "MILKY-03"
@@ -13052,4 +12780,4 @@ status = "proved"
 
 [[families]]
 id = "MILKY-04"
-status = "proved"
+status = "planned"
