@@ -1,0 +1,52 @@
+{
+  "audit": {
+    "TrackerWav.agrees._sparseCasesOn_1.else_eq": "f145a43dd39878d658e12c0513868a7fa9841f466f67ce9c76312d118258c5fd",
+    "TrackerWav.agrees._sparseCasesOn_2.else_eq": "8657dd0a11b01ffe5e0a69830f62146d917460b32e8b355cad1a8017e638f3b4",
+    "TrackerWav.agrees._sparseCasesOn_3.else_eq": "633f3391d0045b23b733ee49e310cc7e8761b4b77de865da1f9ca6f3b2ae9a24",
+    "TrackerWav.agrees.eq_1": "6ee9c73b32e3c22805c1219cea5b90ed4575ce9fad12d5cdeaa2f7db95bfc9fb",
+    "TrackerWav.agrees.eq_2": "91898a55098844503ef9f550917422671b6ca2da26c413682b10f2fea81647fd",
+    "TrackerWav.agrees.eq_3": "d3666dca4adf21626192da955b385cec00cde12e380e99c9538604f112f72ea6",
+    "TrackerWav.frameBytes_val": "422002781ae9736b2eb6ecf18febdd6ea61f745f4e10753c4bc0cc13dfbdd78d",
+    "TrackerWav.headerSize_val": "671d7d58632b3a56a41411d055982a9959229a8a84afbc726a6fb63e27cc8dd4",
+    "TrackerWav.observe.eq_1": "e26715310196aacc67f6e86f71ae667c2748bf6352be1d6768a46da87e3c6838",
+    "TrackerWav.observe.eq_2": "ade7a5dbed8dc2c38d8afe3d9c03f7151594af072a74a7b66135e4561b7ab05e",
+    "TrackerWav.riffLimit_val": "53b5eef67e9a57c5e1935c45fbc78d481285674ff2ab9824b40ce0134d1ad3d1",
+    "TrackerWav.riffOverhead_val": "bf1199853f976f82661e48139f57bf5af95d5929a44361ae2257efe3377c3494",
+    "TrackerWav.u64Max_eq": "709ce5d301698d6001706aae83ae9d4195baaf4d1fd7bf057e6629f3eda26e69",
+    "TrackerWav.wavBytes.eq_1": "820368ce049a4f01f9035dc5d7246b7667c4b31179b783ac47f06f559654dce0",
+    "TrackerWav.wavBytes_accepts_zero": "68561fd2a9bbb574eb1eb8d1037006e02e8be89bc11397030825ebb69f374035",
+    "TrackerWav.wavBytes_first_rejected": "0eb34b1632bd03540b5e73df51a5613cd97f5ee32912da381bc8a3bf2f1653c3",
+    "TrackerWav.wavBytes_maximum": "d5522fd2f21924a4ad2c8d58e034944af404699cd13d8f79bc8719a9c391fce2",
+    "TrackerWav.wav_byte_len_observation": "63bece31eee85c1f3b4d185750fde116d140d27393c9f660c74fda86daf0537d",
+    "TrackerWav.wav_byte_len_refines": "06a565fe4e7f782a46f9cdce1225c39aab8009de92d1d119cf32e30ba24e3495",
+    "TrackerWav.wav_byte_len_refines._proof_1_11": "52b9675393377e0abacc1c373c4568a64c4a56077b3b8537055a3cc456ad4762",
+    "TrackerWav.wav_byte_len_refines._proof_1_12": "60ffe32cd2df68282e79117eb73cccb06e081e830fe4733fc9f058da1e4e87de",
+    "TrackerWav.wav_byte_len_refines._proof_1_13": "353da18555546427119c4b13073f37054bb40645871b8dcbc89e6b01ad8b25c1",
+    "TrackerWav.wav_byte_len_refines._proof_1_14": "704033dcbd1307dd10b12c3efd6e8d6489e79005767554f4f2e35b7567402b17",
+    "TrackerWav.wav_byte_len_refines._proof_1_15": "daf6670f62b6133ac6547454ed19b944679d6b8c5eb30253531fd6249a939e53",
+    "TrackerWav.wav_byte_len_refines._proof_1_5": "5fbe99fabac9bae7f8b787c96e38d1062f567383e5da95fbd859574553ed21b1"
+  },
+  "binding": "rust_extracted",
+  "family": "CODEC-11",
+  "inputs": {
+    "docs/formal/m2/lean434-final.patch": "c70ca2eb353766435c5c7f67f3c7eb18cc83c0032dc96855d25b7ad5e2511488",
+    "formal/extraction/RustytrackerPlay.lean": "01e4d5eecbbf3570a72023e70d9002846b512d3d73e0ebe4b1a9e6d17246f419",
+    "formal/extraction/RustytrackerPlay/Funs.lean": "9f92b1889b78113aaf73352f9a97d3da9c44c29b26d09e5fa0daf8c8fd1ed3b5",
+    "formal/extraction/RustytrackerPlay/Types.lean": "53c81a004c09d5381fb7632977b37132d8b6395eb72ef93c98f47a0319b8d3b0",
+    "formal/extraction/TrackerWav.lean": "f191e6fc86c677fe047a1074ef707854f355668218021e5abaf947a500ee6e3e",
+    "formal/extraction/TrackerWav/Audit.lean": "71bd7f7bbb90a7c852c01d2373cc77c101090a91a5f44d67431e29d34f408128",
+    "formal/extraction/TrackerWav/Proofs.lean": "0c70f452124279e769963378cca7d9db2ca5f3694777a824e09f8735253ebaac",
+    "formal/extraction/TrackerWav/Spec.lean": "4f84f2166f9f3c3d54d553d1c67a918aaba58b5fd3a5ec58490453d546695581",
+    "formal/extraction/lake-manifest.json": "c9a205784d4288c6e816a371c1fd4fbd853a53f3edeabaecc976b835048cb1d7",
+    "formal/extraction/lakefile.toml": "eb947138c6326ee277b78d562f29019ae3c7adac90b41c271199d0f1359890e1",
+    "formal/extraction/lean-toolchain": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+    "scripts/check_wav_proof.py": "4b91be8ceff7ad7889e965c8127f9950b1c928559ac699ea0d123b6f0c75a22a",
+    "scripts/prepare_wav_backend.py": "974c02b30095b74ac3f9ae164eb3664a16abd8da786cff332509427b1d9037f2"
+  },
+  "published": {
+    "TrackerWav.wav_byte_len_observation": "63bece31eee85c1f3b4d185750fde116d140d27393c9f660c74fda86daf0537d",
+    "TrackerWav.wav_byte_len_refines": "06a565fe4e7f782a46f9cdce1225c39aab8009de92d1d119cf32e30ba24e3495"
+  },
+  "schema_version": 1,
+  "scope": "wav_byte_len only"
+}

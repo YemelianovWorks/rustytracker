@@ -1,0 +1,14 @@
+name = "trackerExtraction"
+version = "0.1.0"
+defaultTargets = ["TrackerWav"]
+packagesDir = "../.lake/aeneas/backends/lean/.lake/packages"
+
+[[require]]
+name = "aeneas"
+path = "../.lake/aeneas/backends/lean"
+
+[[lean_lib]]
+name = "RustytrackerPlay"
+
+[[lean_lib]]
+name = "TrackerWav"

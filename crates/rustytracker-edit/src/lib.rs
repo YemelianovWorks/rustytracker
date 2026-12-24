@@ -7,7 +7,7 @@ use std::collections::VecDeque;
 
 use rustytracker_core::{
     CoreError, CoreResult, EffectCommand, Instrument, InstrumentName, Module, Note, Pattern,
-    PatternCell, Sample, SampleName, DEFAULT_EFFECT_SLOTS, DEFAULT_PATTERN_ROWS,
+    PatternCell, Sample, SampleLoopKind, SampleName, DEFAULT_EFFECT_SLOTS, DEFAULT_PATTERN_ROWS,
     EDITOR_PATTERN_CHANNELS, MAX_ACTIVE_ORDERS, MAX_INSTRUMENTS, MAX_PATTERNS, MAX_XM_NOTES,
     MIN_CHANNEL_COUNT,
 };
@@ -1191,6 +1191,136 @@ impl ModuleEditor {
 
         let old = self.module.clone();
         self.module.samples[index].name = SampleName::new(&name);
+
+        self.history.push_command(EditCommand::ReplaceModule {
+            old_module: Box::new(old),
+            new_module: Box::new(self.module.clone()),
+        });
+
+        Ok(())
+    }
+
+    pub fn set_sample_loop(
+        &mut self,
+        sample_index: usize,
+        loop_kind: SampleLoopKind,
+        loop_start: u32,
+        loop_length: u32,
+    ) -> CoreResult<()> {
+        let sample =
+            self.module
+                .samples
+                .get(sample_index)
+                .ok_or(CoreError::InvalidSampleIndex {
+                    index: sample_index,
+                    len: self.module.samples.len(),
+                })?;
+
+        let frame_count = sample.data.frame_count() as u32;
+
+        if loop_kind != SampleLoopKind::None {
+            if frame_count == 0 || loop_length == 0 {
+                return Err(CoreError::InvalidSampleLoop);
+            }
+            let loop_end = loop_start
+                .checked_add(loop_length)
+                .ok_or(CoreError::InvalidSampleLoop)?;
+            if loop_end > frame_count {
+                return Err(CoreError::InvalidSampleLoop);
+            }
+        }
+
+        let old = self.module.clone();
+        let sample = &mut self.module.samples[sample_index];
+        if loop_kind == SampleLoopKind::None {
+            sample.loop_kind = SampleLoopKind::None;
+            sample.loop_start = 0;
+            sample.loop_length = 0;
+        } else {
+            sample.loop_kind = loop_kind;
+            sample.loop_start = loop_start;
+            sample.loop_length = loop_length;
+        }
+
+        self.history.push_command(EditCommand::ReplaceModule {
+            old_module: Box::new(old),
+            new_module: Box::new(self.module.clone()),
+        });
+
+        Ok(())
+    }
+
+    pub fn crop_sample(&mut self, sample_index: usize, start: usize, end: usize) -> CoreResult<()> {
+        let sample =
+            self.module
+                .samples
+                .get(sample_index)
+                .ok_or(CoreError::InvalidSampleIndex {
+                    index: sample_index,
+                    len: self.module.samples.len(),
+                })?;
+
+        let frame_count = sample.data.frame_count();
+        if start > end || end > frame_count {
+            return Err(CoreError::InvalidSampleRange);
+        }
+
+        let old = self.module.clone();
+        let sample = &mut self.module.samples[sample_index];
+
+        sample.data = sample.data.crop(start, end);
+        let new_len = (end - start) as u32;
+        sample.length = new_len;
+
+        if sample.loop_kind != SampleLoopKind::None {
+            let loop_start = sample.loop_start as usize;
+            let loop_len = sample.loop_length as usize;
+            let loop_end = loop_start + loop_len;
+            if start <= loop_start && loop_end <= end && loop_len > 0 {
+                sample.loop_start = (loop_start - start) as u32;
+                sample.loop_length = loop_len as u32;
+            } else {
+                sample.loop_kind = SampleLoopKind::None;
+                sample.loop_start = 0;
+                sample.loop_length = 0;
+            }
+        } else {
+            sample.loop_start = 0;
+            sample.loop_length = 0;
+        }
+
+        self.history.push_command(EditCommand::ReplaceModule {
+            old_module: Box::new(old),
+            new_module: Box::new(self.module.clone()),
+        });
+
+        Ok(())
+    }
+
+    pub fn reverse_sample(&mut self, sample_index: usize) -> CoreResult<()> {
+        let sample =
+            self.module
+                .samples
+                .get(sample_index)
+                .ok_or(CoreError::InvalidSampleIndex {
+                    index: sample_index,
+                    len: self.module.samples.len(),
+                })?;
+
+        let frame_count = sample.data.frame_count();
+        let old = self.module.clone();
+        let sample = &mut self.module.samples[sample_index];
+
+        sample.data = sample.data.reverse();
+
+        if sample.loop_kind != SampleLoopKind::None && frame_count > 0 {
+            let loop_start = sample.loop_start as usize;
+            let loop_len = sample.loop_length as usize;
+            let loop_end = loop_start + loop_len;
+            if loop_end <= frame_count {
+                sample.loop_start = (frame_count - loop_end) as u32;
+            }
+        }
 
         self.history.push_command(EditCommand::ReplaceModule {
             old_module: Box::new(old),

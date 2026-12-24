@@ -1,0 +1,634 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "source_inputs": {
+    "Cargo.lock": "d152a4a5563108027aaba2f485efa535d6d4d34bcaabab6653aae59bf8e987d8",
+    "Cargo.toml": "e37888dc6526c62461f0396514a79eb19ca94a486c56471801fb996937b29e0d",
+    "crates/rustytracker-cli/Cargo.toml": "664b9ca00df63a58bd431b9dafe5fb53e4ab773c4af1c356d4df7263d92e580b",
+    "crates/rustytracker-cli/examples/formal_edit_observer.rs": "081bd9ed35713c2bac7d38ae394f897d6649892fb4af4fe2d9ca1db1a87384e4",
+    "crates/rustytracker-core/Cargo.toml": "65d1bb7899a6e3edf4a1a62e4b89dc4cb3d610f0d73495267cbc6c18b43ad352",
+    "crates/rustytracker-core/src/lib.rs": "46b3d03ee38173644fc2a125a7ebd90a7017f683219dac50645583d3e5875770",
+    "crates/rustytracker-core/src/validation.rs": "790a5344e323162e358876d04cd88acd173c61700ee61f23b8bf35d8b40267b1",
+    "crates/rustytracker-edit/Cargo.toml": "968664145b6893671e14017c6f870e8b0c398467da57efaa985659e97ee50cfd",
+    "crates/rustytracker-edit/src/lib.rs": "fbbff46a69ec46484a480bc9c3e4ac5e90fb90ae4a1038c56440da6218c28c36",
+    "formal/Tracker.lean": "b60f83552b4e3a8cf0ea846b86e41bb09c91794bd5b0c4343b8c1814fd7e1a99",
+    "formal/Tracker/Audit.lean": "8958c996a319c361c1a2d343b2849c9dcc339b15b35769f61a9c6dd415df449b",
+    "formal/Tracker/Compat/Observation.lean": "7731457a60420731f7b4018aed53a408810494c51ca6ad94a826022532052964",
+    "formal/Tracker/Edit/CellProofs.lean": "81e9bf4fab2cbf26dd8d105a9ffa2752bc496dee0adf6c16c8c544858fc2a8d0",
+    "formal/Tracker/Edit/Cells.lean": "708b40c298de863ce5cb30b7838c4d75dcf43c0421f8cfb1e8466ad18f83b5ac",
+    "formal/Tracker/Edit/CommandProofs.lean": "bf1cdca578ff14f8e19a0d2b6fdde559fd74b1e5d088a22321fb39952caf3af4",
+    "formal/Tracker/Edit/Commands.lean": "c744e3d1172be79050940fae4052024109f42ccb1ba7b1faff2a24cde1f66b4b",
+    "formal/Tracker/Edit/Model.lean": "b988e637dc21c975701e7d685fd1069ea9e4d0acffa0580713ee44c17b584f92",
+    "formal/Tracker/Edit/Pool.lean": "9c03c4f8e2f83ccb5da21de42d771bedd44bbf7a21ee92b4a9cf9dbef75a3ef7",
+    "formal/Tracker/Edit/PoolProofs.lean": "02a92d3f4ef71e1c80f37425c2461279e62add547828cc49aead6c9d878ea09a",
+    "formal/Tracker/Edit/Proofs.lean": "a93d49ccb8e3924512cbafc2195f50b56d1db6af25244bf2a2ee80e3850ff0c8",
+    "formal/Tracker/Edit/RowProofs.lean": "52eda45712f8b234f165c09ad25bb83e7fd9ddb35089cf89a9ba8f6ac04ed2db",
+    "formal/Tracker/Edit/Rows.lean": "78e6273275cb2234d41a322f6a8f6524e3fac681b1ef18e592085a012ed62454",
+    "formal/Tracker/Edit/SampleProofs.lean": "4e6b05df61a3ab4fab039d910689eab6ae3fa210b44bcfeefd5a50fbed2df65f",
+    "formal/Tracker/Edit/Samples.lean": "24c961477b04a8f23ae00fd81f3ae4b282fcd61ad4f8017ad7ef376f27376dcf",
+    "formal/Tracker/Edit/Structure.lean": "a877d60c54e57ad36ccd2b9525f4998131bec09a3235790b749d7b1ba2e95e15",
+    "formal/Tracker/Edit/StructureProofs.lean": "19cd14b42d5795de2423ff2ec8a5ca7099afcbb74ff0dae85b30b94c4c91c589",
+    "formal/Tracker/Edit/TrackProofs.lean": "899bd0d1f86b1a572032d152633323fdda2644bfa1b87aa625fa661875749a03",
+    "formal/Tracker/Edit/Tracks.lean": "73caafe1261d8ebd60e251ad83760454a31723ed19a8ccc70d167b6f581e680f",
+    "formal/Tracker/Model/Core.lean": "3edc7cffca454f9e44e532d82c8f2c06c4ab523b24f8610da35ec7d08c2f66a1",
+    "formal/Tracker/Proofs/Bootstrap.lean": "b9c8ad43df32691338b5518855dc6656bf3ffc08043dce98b56d42d411931c56",
+    "formal/Tracker/Proofs/Core.lean": "15a36676e08eb6871859275a5f960152bace833723db9274519e847c453daef0",
+    "formal/Tracker/Proofs/Profiles.lean": "1bc32b5aec76227310d3fbd08903d38ba33d1b0a769275d9c71fd63faa3e210b",
+    "formal/lake-manifest.json": "3bbae7c5a836b54bf4f7a8e19dcbef86dc2d902648ace26fe5300ae719c9aa66",
+    "formal/lean-toolchain": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+    "formal/tools/EditObserver.lean": "4bb135a5c56db5205eaf4166cf3488196f3eb54eaa431a8d40ebd5143552743a",
+    "scripts/check_edit_conformance.py": "98cbe97b4e450a383114354f26f416c2819f641e0571ee48e44cf396bb0f8a20",
+    "scripts/check_formal_bindings.py": "3e7a39f3c71088286d7ce2503a90b68d5e58458db541ddb395737730b3946451",
+    "scripts/check_formal_conformance.py": "72c8551e653246d2f8b8c469ca002df22a21c0dd47816cfa8909f198f9b638ff",
+    "scripts/tests/test_edit_conformance.py": "ad3d4438a6daddc4fad41424777a219ed12db4bd23abfb9a7f235df2db74b972",
+    "scripts/tests/test_edit_semantics.py": "acc3463a5b3f36f6bdcfb2647e3b0ac7212617e86e2519b095c011272e9aa9c2"
+  },
+  "cases": [
+    {
+      "mutation": "Rust insertion retains stale numbers",
+      "witness": "insert-3-0",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].module.patterns[0].cells[1][1]",
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "path": "$.trace[1].module.patterns[0].cells[2][1]",
+          "expected": 4,
+          "actual": 3
+        },
+        {
+          "path": "$.trace[1].module.patterns[1].cells[1][1]",
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "path": "$.trace[1].module.patterns[1].cells[2][1]",
+          "expected": 4,
+          "actual": 3
+        }
+      ]
+    },
+    {
+      "mutation": "Rust new instrument populates every default slot",
+      "witness": "default-2-None",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].module.instruments[3].slots[1]",
+          "expected": null,
+          "actual": 0
+        },
+        {
+          "path": "$.trace[1].module.instruments[3].slots[2]",
+          "expected": null,
+          "actual": 0
+        },
+        {
+          "path": "$.trace[1].module.instruments[3].slots[3]",
+          "expected": null,
+          "actual": 0
+        },
+        {
+          "path": "$.trace[1].module.instruments[3].slots[4]",
+          "expected": null,
+          "actual": 0
+        }
+      ]
+    },
+    {
+      "mutation": "Rust overflow partially commits remapped pattern cells",
+      "witness": "overflow-after-valid-remaps",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].module.patterns[0].cells[0][1]",
+          "expected": 2,
+          "actual": 3
+        },
+        {
+          "path": "$.trace[1].module.patterns[0].cells[1][1]",
+          "expected": 3,
+          "actual": 4
+        },
+        {
+          "path": "$.trace[2].module.patterns[0].cells[0][1]",
+          "expected": 2,
+          "actual": 3
+        },
+        {
+          "path": "$.trace[2].module.patterns[0].cells[1][1]",
+          "expected": 3,
+          "actual": 4
+        }
+      ]
+    },
+    {
+      "mutation": "Rust sample insertion leaves stale note-map positions",
+      "witness": "pool-insert-2-0-False",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].module.instruments[0].note_map[1]",
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "path": "$.trace[1].module.instruments[0].note_map[2]",
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "path": "$.trace[1].module.instruments[0].note_map[3]",
+          "expected": 3,
+          "actual": 2
+        },
+        {
+          "path": "$.trace[1].module.instruments[0].note_map[4]",
+          "expected": 65536,
+          "actual": 65535
+        }
+      ]
+    },
+    {
+      "mutation": "Rust sample deletion retains removed note-map positions",
+      "witness": "pool-delete-2-0",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].module.instruments[0].note_map[1]",
+          "expected": null,
+          "actual": 0
+        },
+        {
+          "path": "$.trace[1].module.instruments[0].note_map[6]",
+          "expected": null,
+          "actual": 0
+        },
+        {
+          "path": "$.trace[1].module.instruments[0].note_map[11]",
+          "expected": null,
+          "actual": 0
+        },
+        {
+          "path": "$.trace[1].module.instruments[0].note_map[16]",
+          "expected": null,
+          "actual": 0
+        }
+      ]
+    },
+    {
+      "mutation": "Rust track insertion returns last index",
+      "witness": "track-exact-2-0",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].result.ok",
+          "expected": 0,
+          "actual": 2
+        }
+      ]
+    },
+    {
+      "mutation": "Rust track insertion partially commits before later pattern failure",
+      "witness": "track-occupied-late-pattern",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].module.patterns[0].allocated",
+          "expected": 2,
+          "actual": 3
+        },
+        {
+          "path": "$.trace[1].module.patterns[0].cells.length",
+          "expected": 4,
+          "actual": 6
+        },
+        {
+          "path": "$.trace[2].module.patterns[0].allocated",
+          "expected": 2,
+          "actual": 3
+        },
+        {
+          "path": "$.trace[2].module.patterns[0].cells.length",
+          "expected": 4,
+          "actual": 6
+        }
+      ]
+    },
+    {
+      "mutation": "Rust transpose clips to 95",
+      "witness": "range-transpose-96-127",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[2].module.patterns[1].cells[0][0]",
+          "expected": 96,
+          "actual": 95
+        },
+        {
+          "path": "$.trace[2].module.patterns[1].cells[2][0]",
+          "expected": 96,
+          "actual": 95
+        },
+        {
+          "path": "$.trace[2].module.patterns[1].cells[4][0]",
+          "expected": 96,
+          "actual": 95
+        },
+        {
+          "path": "$.trace[2].module.patterns[1].cells[6][0]",
+          "expected": 96,
+          "actual": 95
+        }
+      ]
+    },
+    {
+      "mutation": "Rust transpose excludes inclusive final channel",
+      "witness": "range-transpose-49-1",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[2].module.patterns[1].cells[63][0]",
+          "expected": 50,
+          "actual": 49
+        }
+      ]
+    },
+    {
+      "mutation": "Rust effect clearing follows wrong flag",
+      "witness": "range-clear-flags-4",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].module.patterns[1].cells[0][3]",
+          "expected": 0,
+          "actual": 7
+        },
+        {
+          "path": "$.trace[1].module.patterns[1].cells[0][4]",
+          "expected": 0,
+          "actual": 8
+        },
+        {
+          "path": "$.trace[1].module.patterns[1].cells[0][5]",
+          "expected": 0,
+          "actual": 9
+        },
+        {
+          "path": "$.trace[1].module.patterns[1].cells[1][2]",
+          "expected": 0,
+          "actual": 1
+        }
+      ]
+    },
+    {
+      "mutation": "Rust singleton order retains nonzero target",
+      "witness": "order-singleton-delete",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].module.orders[0]",
+          "expected": 0,
+          "actual": 1
+        }
+      ]
+    },
+    {
+      "mutation": "Rust deleted pattern retargets to one",
+      "witness": "pattern-delete-3-1",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].module.orders[1]",
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "path": "$.trace[3].module.orders[1]",
+          "expected": 0,
+          "actual": 1
+        }
+      ]
+    },
+    {
+      "mutation": "Rust insertion shifts in corrupting ascending order",
+      "witness": "row-4-32-0",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].module.patterns[0].cells[64][2]",
+          "expected": 32,
+          "actual": 0
+        },
+        {
+          "path": "$.trace[1].module.patterns[0].cells[65][2]",
+          "expected": 33,
+          "actual": 1
+        },
+        {
+          "path": "$.trace[1].module.patterns[0].cells[66][2]",
+          "expected": 34,
+          "actual": 2
+        },
+        {
+          "path": "$.trace[1].module.patterns[0].cells[67][2]",
+          "expected": 35,
+          "actual": 3
+        }
+      ]
+    },
+    {
+      "mutation": "Rust deletion shifts in corrupting descending order",
+      "witness": "row-4-32-0",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[4].module.patterns[0].cells[0][2]",
+          "expected": 0,
+          "actual": 64
+        },
+        {
+          "path": "$.trace[4].module.patterns[0].cells[1][2]",
+          "expected": 1,
+          "actual": 65
+        },
+        {
+          "path": "$.trace[4].module.patterns[0].cells[2][2]",
+          "expected": 2,
+          "actual": 66
+        },
+        {
+          "path": "$.trace[4].module.patterns[0].cells[3][2]",
+          "expected": 3,
+          "actual": 67
+        }
+      ]
+    },
+    {
+      "mutation": "Rust insertion shift omits hidden allocated columns",
+      "witness": "row-4-32-0",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].module.patterns[0].cells[33][2]",
+          "expected": 1,
+          "actual": 33
+        },
+        {
+          "path": "$.trace[1].module.patterns[0].cells[34][2]",
+          "expected": 2,
+          "actual": 34
+        },
+        {
+          "path": "$.trace[1].module.patterns[0].cells[35][2]",
+          "expected": 3,
+          "actual": 35
+        },
+        {
+          "path": "$.trace[1].module.patterns[0].cells[36][2]",
+          "expected": 4,
+          "actual": 36
+        }
+      ]
+    },
+    {
+      "mutation": "Rust insertion hardcodes default effect-slot count",
+      "witness": "row-slots-1-0",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].module.patterns[0].cells[0][0]",
+          "expected": 0,
+          "actual": 49
+        },
+        {
+          "path": "$.trace[1].module.patterns[0].cells[0][3]",
+          "expected": 0,
+          "actual": 7
+        },
+        {
+          "path": "$.trace[1].module.patterns[0].cells[1][0]",
+          "expected": 0,
+          "actual": 121
+        },
+        {
+          "path": "$.trace[1].module.patterns[0].cells[1][1]",
+          "expected": 0,
+          "actual": 1
+        }
+      ]
+    },
+    {
+      "mutation": "Rust disabled loop retains nonzero points",
+      "witness": "sample-loop-disable",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].module.samples[1].loop_length",
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "path": "$.trace[1].module.samples[1].loop_start",
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "path": "$.trace[3].module.samples[1].loop_length",
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "path": "$.trace[3].module.samples[1].loop_start",
+          "expected": 0,
+          "actual": 1
+        }
+      ]
+    },
+    {
+      "mutation": "Rust crop fails to relocate loop start",
+      "witness": "sample-crop-exact",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].module.samples[1].loop_start",
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "path": "$.trace[3].module.samples[1].loop_start",
+          "expected": 0,
+          "actual": 1
+        }
+      ]
+    },
+    {
+      "mutation": "Rust reverse relocates without loop length",
+      "witness": "sample-reverse-involution",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].module.samples[1].loop_start",
+          "expected": 0,
+          "actual": 2
+        },
+        {
+          "path": "$.trace[2].module.samples[1].loop_start",
+          "expected": 1,
+          "actual": 2
+        },
+        {
+          "path": "$.trace[3].module.samples[1].loop_start",
+          "expected": 0,
+          "actual": 2
+        },
+        {
+          "path": "$.trace[5].module.samples[1].loop_start",
+          "expected": 0,
+          "actual": 2
+        }
+      ]
+    },
+    {
+      "mutation": "Rust insert undo aliases saved columns",
+      "witness": "row-4-32-0",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[2].module.patterns[0].cells[97][0]",
+          "expected": 121,
+          "actual": 49
+        },
+        {
+          "path": "$.trace[2].module.patterns[0].cells[97][1]",
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "path": "$.trace[2].module.patterns[0].cells[97][2]",
+          "expected": 97,
+          "actual": 96
+        },
+        {
+          "path": "$.trace[2].module.patterns[0].cells[98][1]",
+          "expected": 2,
+          "actual": 0
+        }
+      ]
+    },
+    {
+      "mutation": "Rust delete undo aliases saved columns",
+      "witness": "row-delete-payload-columns",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[2].module.patterns[0].cells[1][0]",
+          "expected": 121,
+          "actual": 49
+        },
+        {
+          "path": "$.trace[2].module.patterns[0].cells[1][1]",
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "path": "$.trace[2].module.patterns[0].cells[1][2]",
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "path": "$.trace[2].module.patterns[0].cells[2][1]",
+          "expected": 2,
+          "actual": 0
+        }
+      ]
+    },
+    {
+      "mutation": "Lean insertion retains stale numbers",
+      "result": "kernel proof compilation rejected",
+      "diagnostic": "command failed (1): lake build Tracker\n\u2714 [7/24] Built Tracker.Edit.Model (309ms)\n\u2714 [8/24] Built Tracker.Edit.Pool (408ms)\n\u2714 [9/24] Built Tracker.Edit.Tracks (409ms)\n\u2714 [10/24] Built Tracker.Edit.Structure (399ms)\n\u2716 [11/24] Building Tracker.Edit.Proofs (456ms)\ntrace: .> LEAN_PATH=/private$MUTATION/formal/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean /private$MUTATION/formal/Tracker/Edit/Proofs.lean -o /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/Proofs.olean -i /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/Proofs.ilean -c /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/Proofs.c --setup /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/Proofs.setup.json --json\nerror: Tracker/Edit/Proofs.lean:15:42: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  a \u2265 0\nwhere\n a := \u2191(number - 1)\nerror: Tracker/Edit/Proofs.lean:14:2: unsolved goals\ncase pos.e_a\npool : List Instrument\nfresh : Instrument\nindex number : Nat\nhn : 0 < number\nh : number > index\n\u22a2 number - 1 - 1 = number - 1\nwarning: Tracker/Edit/Proofs.lean:35:5: Variable name `h` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _h\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\n\u2714 [12/24] Built Tracker.Edit.Cells (470ms)\n\u2714 [13/24] Built Tracker.Edit.PoolProofs (542ms)\n\u2714 [14/24] Built Tracker.Edit.Rows (500ms)\n\u2714 [15/24] Built Tracker.Edit.Samples (503ms)\n\u2714 [16/24] Built Tracker.Edit.CellProofs (598ms)\n\u2714 [17/24] Built Tracker.Edit.StructureProofs (598ms)\n\u2714 [18/24] Built Tracker.Edit.TrackProofs (660ms)\n\u2714 [19/24] Built Tracker.Edit.SampleProofs (427ms)\n\u2714 [20/24] Built Tracker.Edit.RowProofs (358ms)\n\u2714 [21/24] Built Tracker.Edit.Commands (479ms)\n\u2714 [22/24] Built Tracker.Edit.CommandProofs (313ms)\nSome required targets logged failures:\n- Tracker.Edit.Proofs\n\nerror: build failed\n"
+    },
+    {
+      "mutation": "Lean new instrument populates every default slot",
+      "result": "kernel proof compilation rejected",
+      "diagnostic": "command failed (1): lake build Tracker\n\u2714 [7/24] Built Tracker.Edit.Model (308ms)\n\u2714 [8/24] Built Tracker.Edit.Pool (398ms)\n\u2716 [9/24] Building Tracker.Edit.Proofs (467ms)\ntrace: .> LEAN_PATH=/private$MUTATION/formal/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean /private$MUTATION/formal/Tracker/Edit/Proofs.lean -o /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/Proofs.olean -i /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/Proofs.ilean -c /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/Proofs.c --setup /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/Proofs.setup.json --json\nerror: Tracker/Edit/Proofs.lean:65:9: Application type mismatch: The argument\n  rfl\nhas type\n  ?m.19 = ?m.19\nbut is expected to have type\n  (defaultInstrument name (some sample)).slots = some sample :: List.replicate 15 none\nin the application\n  And.intro rfl\nerror: Tracker/Edit/Proofs.lean:73:76: unsolved goals\nname : List Char\nsample : Nat\n\u22a2 False\n\u2714 [10/24] Built Tracker.Edit.Tracks (450ms)\n\u2714 [11/24] Built Tracker.Edit.Cells (455ms)\n\u2714 [12/24] Built Tracker.Edit.Structure (450ms)\n\u2714 [13/24] Built Tracker.Edit.PoolProofs (487ms)\n\u2714 [14/24] Built Tracker.Edit.Rows (461ms)\n\u2714 [15/24] Built Tracker.Edit.Samples (465ms)\n\u2714 [16/24] Built Tracker.Edit.StructureProofs (572ms)\n\u2714 [17/24] Built Tracker.Edit.TrackProofs (641ms)\n\u2714 [18/24] Built Tracker.Edit.CellProofs (613ms)\n\u2714 [19/24] Built Tracker.Edit.SampleProofs (423ms)\n\u2714 [20/24] Built Tracker.Edit.Commands (456ms)\n\u2714 [21/24] Built Tracker.Edit.RowProofs (348ms)\n\u2714 [22/24] Built Tracker.Edit.CommandProofs (313ms)\nSome required targets logged failures:\n- Tracker.Edit.Proofs\n\nerror: build failed\n"
+    },
+    {
+      "mutation": "Lean sample remapping leaves stale note maps",
+      "result": "kernel proof compilation rejected",
+      "diagnostic": "command failed (1): lake build Tracker\n\u2714 [7/24] Built Tracker.Edit.Model (288ms)\n\u2714 [8/24] Built Tracker.Edit.Pool (392ms)\n\u2714 [9/24] Built Tracker.Edit.Tracks (418ms)\n\u2714 [10/24] Built Tracker.Edit.Structure (404ms)\n\u2714 [11/24] Built Tracker.Edit.Proofs (483ms)\n\u2714 [12/24] Built Tracker.Edit.Cells (457ms)\n\u2714 [13/24] Built Tracker.Edit.Samples (479ms)\n\u2716 [14/24] Building Tracker.Edit.PoolProofs (527ms)\ntrace: .> LEAN_PATH=/private$MUTATION/formal/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean /private$MUTATION/formal/Tracker/Edit/PoolProofs.lean -o /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/PoolProofs.olean -i /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/PoolProofs.ilean -c /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/PoolProofs.c --setup /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/PoolProofs.setup.json --json\nerror: Tracker/Edit/PoolProofs.lean:44:73: unsolved goals\nf : Option Nat \u2192 Option Nat\ni : Instrument\nnote : Nat\n\u22a2 i.noteMap[note]? = Option.map f i.noteMap[note]?\nwarning: Tracker/Edit/PoolProofs.lean:45:29: This simp argument is unused:\n  List.getElem?_map\n\nHint: Omit it from the simp argument list.\n  [apply] simp [mapSampleReferences]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n\u2714 [15/24] Built Tracker.Edit.Rows (485ms)\n\u2714 [16/24] Built Tracker.Edit.CellProofs (626ms)\n\u2714 [17/24] Built Tracker.Edit.StructureProofs (622ms)\n\u2714 [18/24] Built Tracker.Edit.TrackProofs (685ms)\n\u2714 [19/24] Built Tracker.Edit.SampleProofs (425ms)\n\u2714 [20/24] Built Tracker.Edit.Commands (462ms)\n\u2714 [21/24] Built Tracker.Edit.RowProofs (348ms)\n\u2714 [22/24] Built Tracker.Edit.CommandProofs (314ms)\nSome required targets logged failures:\n- Tracker.Edit.PoolProofs\n\nerror: build failed\n"
+    },
+    {
+      "mutation": "Lean track insertion returns last index",
+      "result": "kernel proof compilation rejected",
+      "diagnostic": "command failed (1): lake build Tracker\n\u2714 [17/24] Built Tracker.Edit.Tracks (266ms)\n\u2714 [18/24] Built Tracker.Edit.Rows (291ms)\n\u2716 [19/24] Building Tracker.Edit.TrackProofs (402ms)\ntrace: .> LEAN_PATH=/private$MUTATION/formal/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean /private$MUTATION/formal/Tracker/Edit/TrackProofs.lean -o /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/TrackProofs.olean -i /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/TrackProofs.ilean -c /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/TrackProofs.c --setup /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/TrackProofs.setup.json --json\nerror: Tracker/Edit/TrackProofs.lean:180:8: 'change' tactic failed, pattern\n  Except.ok\n      ({ title := m.title, active := m.active + 1, linear := m.linear, bpm := m.bpm, speed := m.speed,\n          mainVolume := m.mainVolume, restart := m.restart, isMod := m.isMod, orders := m.orders, patterns := patterns,\n          instruments := m.instruments, samples := m.samples },\n        index) =\n    Except.ok (updated, returned)\nis not definitionally equal to target\n  (fun a =>\n        ({ title := m.title, active := m.active + 1, linear := m.linear, bpm := m.bpm, speed := m.speed,\n            mainVolume := m.mainVolume, restart := m.restart, isMod := m.isMod, orders := m.orders, patterns := a,\n            instruments := m.instruments, samples := m.samples },\n          m.active)) <$>\n      Except.ok patterns =\n    Except.ok (updated, returned)\n\u2714 [21/24] Built Tracker.Edit.Commands (371ms)\n\u2714 [22/24] Built Tracker.Edit.CommandProofs (312ms)\nSome required targets logged failures:\n- Tracker.Edit.TrackProofs\n\nerror: build failed\n"
+    },
+    {
+      "mutation": "Lean track insertion shifts later hidden data",
+      "result": "kernel proof compilation rejected",
+      "diagnostic": "command failed (1): lake build Tracker\n\u26a0 [17/24] Built Tracker.Edit.Tracks (255ms)\nwarning: Tracker/Edit/Tracks.lean:16:35: Variable name `active` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _active\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\n\u2714 [18/24] Built Tracker.Edit.Rows (296ms)\n\u2716 [19/24] Building Tracker.Edit.TrackProofs (405ms)\ntrace: .> LEAN_PATH=/private$MUTATION/formal/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean /private$MUTATION/formal/Tracker/Edit/TrackProofs.lean -o /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/TrackProofs.olean -i /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/TrackProofs.ilean -c /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/TrackProofs.c --setup /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/TrackProofs.setup.json --json\nwarning: Tracker/Edit/TrackProofs.lean:57:28: Variable name `hc` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hc\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nwarning: Tracker/Edit/TrackProofs.lean:63:6: This simp argument is unused:\n  show column + 1 \u2264 active by omega\n\nHint: Omit it from the simp argument list.\n  [apply] simp [insertTrackCell, h, show column + 1 \u2260 index by omega, show index < column + 1 by omega]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nerror: Tracker/Edit/TrackProofs.lean:70:96: unsolved goals\np : Pattern\nactive index row column : Nat\nhi : index \u2264 active\nhc : active < column\n\u22a2 p.cells[row * p.allocated + if index < column then column - 1 else column]?.getD { } =\n    p.cells[row * p.allocated + column]?.getD { }\nwarning: Tracker/Edit/TrackProofs.lean:71:55: This simp argument is unused:\n  show \u00accolumn \u2264 active by omega\n\nHint: Omit it from the simp argument list.\n  [apply] simp [insertTrackCell, show column \u2260 index by omega]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n\u2714 [21/24] Built Tracker.Edit.Commands (370ms)\n\u2714 [22/24] Built Tracker.Edit.CommandProofs (319ms)\nSome required targets logged failures:\n- Tracker.Edit.TrackProofs\n\nerror: build failed\n"
+    },
+    {
+      "mutation": "Lean transpose clips to 95",
+      "result": "kernel proof compilation rejected",
+      "diagnostic": "command failed (1): lake build Tracker\n\u2714 [19/24] Built Tracker.Edit.Cells (278ms)\n\u2716 [20/24] Building Tracker.Edit.CellProofs (340ms)\ntrace: .> LEAN_PATH=/private$MUTATION/formal/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean /private$MUTATION/formal/Tracker/Edit/CellProofs.lean -o /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/CellProofs.olean -i /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/CellProofs.ilean -c /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/CellProofs.c --setup /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/CellProofs.setup.json --json\nerror: Tracker/Edit/CellProofs.lean:16:2: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  a \u2264 96\nwhere\n a := semitones\nerror: Tracker/Edit/CellProofs.lean:22:64: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  b \u2265 96\n  a - b \u2264 0\nwhere\n a := semitones\n b := if 1 \u2264 \u2191note + semitones then \u2191note + semitones else 1\nerror: Tracker/Edit/CellProofs.lean:25:58: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\nerror: Tracker/Edit/CellProofs.lean:34:2: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  95 \u2264 a \u2264 96\nwhere\n a := if 1 \u2264 \u2191note + semitones then \u2191note + semitones else 1\n\u2714 [21/24] Built Tracker.Edit.Commands (423ms)\n\u2714 [22/24] Built Tracker.Edit.CommandProofs (312ms)\nSome required targets logged failures:\n- Tracker.Edit.CellProofs\n\nerror: build failed\n"
+    },
+    {
+      "mutation": "Lean selection excludes inclusive end",
+      "result": "kernel proof compilation rejected",
+      "diagnostic": "command failed (1): lake build Tracker\n\u2714 [19/24] Built Tracker.Edit.Cells (277ms)\n\u2716 [20/24] Building Tracker.Edit.CellProofs (376ms)\ntrace: .> LEAN_PATH=/private$MUTATION/formal/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean /private$MUTATION/formal/Tracker/Edit/CellProofs.lean -o /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/CellProofs.olean -i /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/CellProofs.ilean -c /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/CellProofs.c --setup /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/CellProofs.setup.json --json\nerror: Tracker/Edit/CellProofs.lean:97:70: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  d \u2265 0\n  c \u2265 0\n  c - d \u2265 0\n  b \u2265 0\n  a \u2265 0\n  a - b \u2265 0\nwhere\n a := \u2191s.endChannel\n b := \u2191s.startChannel\n c := \u2191s.endRow\n d := \u2191s.startRow\n\u2714 [21/24] Built Tracker.Edit.Commands (428ms)\n\u2714 [22/24] Built Tracker.Edit.CommandProofs (315ms)\nSome required targets logged failures:\n- Tracker.Edit.CellProofs\n\nerror: build failed\n"
+    },
+    {
+      "mutation": "Lean deleted pattern retargets to one",
+      "result": "kernel proof compilation rejected",
+      "diagnostic": "command failed (1): lake build Tracker\n\u2714 [19/24] Built Tracker.Edit.Structure (254ms)\n\u2716 [20/24] Building Tracker.Edit.StructureProofs (341ms)\ntrace: .> LEAN_PATH=/private$MUTATION/formal/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean /private$MUTATION/formal/Tracker/Edit/StructureProofs.lean -o /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/StructureProofs.olean -i /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/StructureProofs.ilean -c /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/StructureProofs.c --setup /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/StructureProofs.setup.json --json\nerror: Tracker/Edit/StructureProofs.lean:70:93: unsolved goals\nindex : Nat\n\u22a2 False\nerror: Tracker/Edit/StructureProofs.lean:83:56: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  a \u2265 0\n  a \u2264 1\nwhere\n a := \u2191target\n\u2714 [21/24] Built Tracker.Edit.Commands (423ms)\n\u2714 [22/24] Built Tracker.Edit.CommandProofs (312ms)\nSome required targets logged failures:\n- Tracker.Edit.StructureProofs\n\nerror: build failed\n"
+    },
+    {
+      "mutation": "Lean singleton order keeps nonzero target",
+      "result": "kernel proof compilation rejected",
+      "diagnostic": "command failed (1): lake build Tracker\n\u2714 [19/24] Built Tracker.Edit.Structure (249ms)\n\u2716 [20/24] Building Tracker.Edit.StructureProofs (347ms)\ntrace: .> LEAN_PATH=/private$MUTATION/formal/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean /private$MUTATION/formal/Tracker/Edit/StructureProofs.lean -o /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/StructureProofs.olean -i /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/StructureProofs.ilean -c /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/StructureProofs.c --setup /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/StructureProofs.setup.json --json\nerror: Tracker/Edit/StructureProofs.lean:22:85: Tactic `rfl` failed: The left-hand side\n  pure\n    ({ title := m.title, active := m.active, linear := m.linear, bpm := m.bpm, speed := m.speed,\n        mainVolume := m.mainVolume, restart := m.restart, isMod := m.isMod, orders := [1], patterns := m.patterns,\n        instruments := m.instruments, samples := m.samples },\n      0)\nis not definitionally equal to the right-hand side\n  Except.ok\n    ({ title := m.title, active := m.active, linear := m.linear, bpm := m.bpm, speed := m.speed,\n        mainVolume := m.mainVolume, restart := m.restart, isMod := m.isMod, patterns := m.patterns,\n        instruments := m.instruments, samples := m.samples },\n      0)\n\nm : Module\nh : m.orders.length = 1\n\u22a2 pure\n      ({ title := m.title, active := m.active, linear := m.linear, bpm := m.bpm, speed := m.speed,\n          mainVolume := m.mainVolume, restart := m.restart, isMod := m.isMod, orders := [1], patterns := m.patterns,\n          instruments := m.instruments, samples := m.samples },\n        0) =\n    Except.ok\n      ({ title := m.title, active := m.active, linear := m.linear, bpm := m.bpm, speed := m.speed,\n          mainVolume := m.mainVolume, restart := m.restart, isMod := m.isMod, patterns := m.patterns,\n          instruments := m.instruments, samples := m.samples },\n        0)\n\u2714 [21/24] Built Tracker.Edit.Commands (424ms)\n\u2714 [22/24] Built Tracker.Edit.CommandProofs (312ms)\nSome required targets logged failures:\n- Tracker.Edit.StructureProofs\n\nerror: build failed\n"
+    },
+    {
+      "mutation": "Lean row blank hardcodes two slots",
+      "result": "kernel proof compilation rejected",
+      "diagnostic": "command failed (1): lake build Tracker\n\u26a0 [19/24] Built Tracker.Edit.Rows (247ms)\nwarning: Tracker/Edit/Rows.lean:7:14: Variable name `p` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _p\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\n\u2716 [20/24] Building Tracker.Edit.RowProofs (376ms)\ntrace: .> LEAN_PATH=/private$MUTATION/formal/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean /private$MUTATION/formal/Tracker/Edit/RowProofs.lean -o /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/RowProofs.olean -i /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/RowProofs.ilean -c /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/RowProofs.c --setup /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/RowProofs.setup.json --json\nerror: Tracker/Edit/RowProofs.lean:9:51: unsolved goals\np : Pattern\n\u22a2 2 = p.effectSlots\n\u2714 [21/24] Built Tracker.Edit.Commands (436ms)\n\u2714 [22/24] Built Tracker.Edit.CommandProofs (329ms)\nSome required targets logged failures:\n- Tracker.Edit.RowProofs\n\nerror: build failed\n"
+    },
+    {
+      "mutation": "Lean insertion leaves surviving rows unshifted",
+      "result": "kernel proof compilation rejected",
+      "diagnostic": "command failed (1): lake build Tracker\n\u2714 [19/24] Built Tracker.Edit.Rows (246ms)\n\u2716 [20/24] Building Tracker.Edit.RowProofs (362ms)\ntrace: .> LEAN_PATH=/private$MUTATION/formal/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean /private$MUTATION/formal/Tracker/Edit/RowProofs.lean -o /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/RowProofs.olean -i /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/RowProofs.ilean -c /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/RowProofs.c --setup /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/RowProofs.setup.json --json\nerror: Tracker/Edit/RowProofs.lean:39:69: unsolved goals\np : Pattern\nindex row column : Nat\nh : index \u2264 row\n\u22a2 rowRead p (row + 1) column = rowRead p row column\n\u2714 [21/24] Built Tracker.Edit.Commands (433ms)\n\u2714 [22/24] Built Tracker.Edit.CommandProofs (312ms)\nSome required targets logged failures:\n- Tracker.Edit.RowProofs\n\nerror: build failed\n"
+    },
+    {
+      "mutation": "Lean deletion leaves surviving rows unshifted",
+      "result": "kernel proof compilation rejected",
+      "diagnostic": "command failed (1): lake build Tracker\n\u2714 [19/24] Built Tracker.Edit.Rows (246ms)\n\u2716 [20/24] Building Tracker.Edit.RowProofs (363ms)\ntrace: .> LEAN_PATH=/private$MUTATION/formal/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean /private$MUTATION/formal/Tracker/Edit/RowProofs.lean -o /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/RowProofs.olean -i /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/RowProofs.ilean -c /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/RowProofs.c --setup /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/RowProofs.setup.json --json\nerror: Tracker/Edit/RowProofs.lean:51:69: unsolved goals\np : Pattern\nindex row column : Nat\nhi : index \u2264 row\nhr : row + 1 < p.rows\n\u22a2 rowRead p row column = rowRead p (row + 1) column\n\u2714 [21/24] Built Tracker.Edit.Commands (427ms)\n\u2714 [22/24] Built Tracker.Edit.CommandProofs (330ms)\nSome required targets logged failures:\n- Tracker.Edit.RowProofs\n\nerror: build failed\n"
+    },
+    {
+      "mutation": "Lean capture retains the wrong row",
+      "result": "kernel proof compilation rejected",
+      "diagnostic": "command failed (1): lake build Tracker\n\u26a0 [19/24] Built Tracker.Edit.Rows (246ms)\nwarning: Tracker/Edit/Rows.lean:27:30: Variable name `row` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _row\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\n\u2716 [20/24] Building Tracker.Edit.RowProofs (360ms)\ntrace: .> LEAN_PATH=/private$MUTATION/formal/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean /private$MUTATION/formal/Tracker/Edit/RowProofs.lean -o /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/RowProofs.olean -i /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/RowProofs.ilean -c /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/RowProofs.c --setup /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/RowProofs.setup.json --json\nerror: Tracker/Edit/RowProofs.lean:58:65: unsolved goals\np : Pattern\nrow column : Nat\nhc : column < p.allocated\n\u22a2 rowRead p 0 column = rowRead p row column\n\u2714 [21/24] Built Tracker.Edit.Commands (424ms)\n\u2714 [22/24] Built Tracker.Edit.CommandProofs (313ms)\nSome required targets logged failures:\n- Tracker.Edit.RowProofs\n\nerror: build failed\n"
+    },
+    {
+      "mutation": "Lean cropLoop does not shift loop start",
+      "result": "kernel proof compilation rejected",
+      "diagnostic": "command failed (1): lake build Tracker\n\u2714 [19/24] Built Tracker.Edit.Samples (269ms)\n\u2716 [20/24] Building Tracker.Edit.SampleProofs (355ms)\ntrace: .> LEAN_PATH=/private$MUTATION/formal/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean /private$MUTATION/formal/Tracker/Edit/SampleProofs.lean -o /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/SampleProofs.olean -i /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/SampleProofs.ilean -c /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/SampleProofs.c --setup /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/SampleProofs.setup.json --json\nerror: Tracker/Edit/SampleProofs.lean:57:95: unsolved goals\nkind : LoopKind\nstart finish loopStart loopLength : Nat\nhk : kind \u2260 LoopKind.none\nhl : 0 < loopLength\nhs : start \u2264 loopStart\nhe : loopStart + loopLength \u2264 finish\n\u22a2 loopStart = loopStart - start\nerror: Tracker/Edit/SampleProofs.lean:70:6: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  d \u2265 0\n  c \u2265 1\n  b \u2265 0\n  b - d \u2265 0\n  a \u2265 0\n  a - b + d \u2265 0\n  a - b + c \u2264 0\n  a + c - d \u2265 1\nwhere\n a := \u2191loopStart\n b := \u2191finish\n c := \u2191loopLength\n d := \u2191(finish - start)\n\u2714 [21/24] Built Tracker.Edit.Commands (427ms)\nSome required targets logged failures:\n- Tracker.Edit.SampleProofs\n\nerror: build failed\n"
+    },
+    {
+      "mutation": "Lean reverseLoop ignores loop length",
+      "result": "kernel proof compilation rejected",
+      "diagnostic": "command failed (1): lake build Tracker\n\u2714 [19/24] Built Tracker.Edit.Samples (275ms)\n\u2716 [20/24] Building Tracker.Edit.SampleProofs (383ms)\ntrace: .> LEAN_PATH=/private$MUTATION/formal/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean /private$MUTATION/formal/Tracker/Edit/SampleProofs.lean -o /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/SampleProofs.olean -i /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/SampleProofs.ilean -c /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/SampleProofs.c --setup /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/SampleProofs.setup.json --json\nerror: Tracker/Edit/SampleProofs.lean:195:27: Application type mismatch: The argument\n  hcond\nhas type\n  kind \u2260 LoopKind.none \u2227 frameCount - (loopStart + loopLength) + loopLength \u2264 frameCount\nbut is expected to have type\n  kind \u2260 LoopKind.none \u2227 frameCount - loopStart + loopLength \u2264 frameCount\nin the application\n  h2 hcond\n\u2714 [21/24] Built Tracker.Edit.Commands (454ms)\nSome required targets logged failures:\n- Tracker.Edit.SampleProofs\n\nerror: build failed\n"
+    },
+    {
+      "mutation": "Lean setSampleLoop retains loop points when disabled",
+      "result": "kernel proof compilation rejected",
+      "diagnostic": "command failed (1): lake build Tracker\n\u2714 [19/24] Built Tracker.Edit.Samples (247ms)\n\u2716 [20/24] Building Tracker.Edit.SampleProofs (358ms)\ntrace: .> LEAN_PATH=/private$MUTATION/formal/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean /private$MUTATION/formal/Tracker/Edit/SampleProofs.lean -o /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/SampleProofs.olean -i /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/SampleProofs.ilean -c /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/SampleProofs.c --setup /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/SampleProofs.setup.json --json\nerror: Tracker/Edit/SampleProofs.lean:9:118: unsolved goals\ns : Sample\nloopStart loopLength : Nat\n\u22a2 loopStart = 0 \u2227 loopLength = 0\n\u2714 [21/24] Built Tracker.Edit.Commands (424ms)\nSome required targets logged failures:\n- Tracker.Edit.SampleProofs\n\nerror: build failed\n"
+    }
+  ],
+  "original_sources_unchanged": true,
+  "pending": [
+    "Broader variable-slot editor operations and production command representation proofs remain pending."
+  ]
+}

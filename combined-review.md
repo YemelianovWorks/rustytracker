@@ -315,3 +315,10 @@ each finding to tests or measurements and records all acceptance evidence:
 PCM goldens unchanged, physical stereo and browser playback smoke passed.
 Mono/surround hardware and exhaustive C++ runtime comparisons were not available;
 those coverage limits are explicit in the evidence.
+
+The [remediation specification](docs/specs/014-review-remediation.md) records
+the implemented contracts and maps every finding to its acceptance coverage.
+The remaining [ordered follow-ups](docs/superpowers/plans/2026-10-10-review-follow-ups.md)
+cover broader callback allocation measurements, undo profiling, interactive and
+device validation, and browser audio transport maintenance. These pending tasks
+extend the completed remediation's measurement and coverage.

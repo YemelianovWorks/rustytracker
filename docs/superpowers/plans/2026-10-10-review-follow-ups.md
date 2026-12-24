@@ -1,0 +1,206 @@
+# Review Follow-Up Implementation Plan
+
+Date: 2026-10-10
+
+Status: Planned; the checkboxes below have not been executed.
+
+Baseline: `b220eb0`, after completion of F01–F14.
+
+Specification: [review remediation contracts](../../specs/014-review-remediation.md).
+Evidence: [completed six-phase plan](2026-10-10-review-remediation.md).
+Findings: [combined AGY/CDX/CLD review](../../../combined-review.md).
+
+## Scope and order
+
+The original correctness fixes are complete. Execute these remaining follow-ups
+in order, recording measurements before choosing performance changes. Each
+phase ends with a reviewable result and its acceptance evidence.
+
+| Order | Work | Dependency | Deliverable |
+| --- | --- | --- | --- |
+| 1 | H01: callback allocation/lifetime audit | Completed F12–F13 | Attributed measurements, fixes for measured hot paths, regression coverage |
+| 2 | H02: structural undo profiling | H01 report | Reproducible memory/latency report; optimization only when justified |
+| 3 | H03: broader desktop/device validation | Any H01/H02 code changes | Interactive and device coverage matrix with explicit limitations |
+| 4 | H04: browser audio transport maintenance | H03 baseline browser smoke | Transport design, implementation, browser behavior and PCM checks |
+
+For reference, the completed fix order was F01 → F02–F05 → F06–F08 →
+F09–F11/F14 → F12–F13 → required fixtures/tooling/documentation. Do not repeat
+those changes or mark this follow-up work complete using their earlier results.
+
+## Phase 1 — Audit all callback-owned allocations (H01)
+
+**Files:** `crates/rustytracker-ui/src/playback.rs`,
+`crates/rustytracker-ui/src/reclaimer.rs`, and callback-reachable code in
+`crates/rustytracker-play/src/`. Discover those paths with the knowledge graph
+before changing them.
+
+**Current evidence:** F13 protects module/PCM reclamation. The callback still
+replaces `PlaybackState` and control vectors, and initializes preview state.
+The previous timing sample covered module replacements only; it did not count
+allocations or exercise every command/effect path.
+
+- [ ] Add an opt-in release measurement harness that counts allocations and
+  deallocations on the callback thread, excluding setup, registration, and
+  instrumentation storage. Record sample rate, device stride, buffer size,
+  workload, build, and measurement method.
+- [ ] Measure steady playback, tick/row transitions, note/effect-heavy patterns,
+  preview on/off, play/pause/stop, playback replacement, control replacement,
+  module replacement, queue pressure, and shutdown. Include small and large
+  modules and report p50/p99/max durations and allocation counts per operation.
+- [ ] Trace measured callback allocations/final drops to their owners. Prioritize
+  repeated rendering/tick costs, then command setup and large final drops.
+  Extend reusable scratch storage or worker retirement only where the evidence
+  identifies a cost; document lifetime and full-queue behavior first.
+- [ ] Check command-submission saturation as well as retirement saturation.
+  Reproduce any discarded important command before defining a retry/coalescing
+  policy; preserve command order and bound callback work.
+- [ ] For each production change, add a failing regression before the fix.
+  Verify state/PCM equality, retirement on the intended thread, queue pressure,
+  and stream-before-worker shutdown. Keep the existing F13 ownership tests.
+- [ ] Re-run the harness and save before/after results beside the completion
+  evidence in this plan. Record any remaining callback allocations by operation
+  and explain their disposition; do not claim allocation-free playback or a
+  deadline guarantee without evidence.
+
+**Acceptance:** Allocation/drop sites are attributed rather than inferred from
+timing. Measured hot paths selected for remediation have regression coverage
+and verified improvement. Tempo, transport, preview, panning, and all existing
+PCM goldens are preserved. Record the callback deadline as
+`physical_frames / sample_rate`, and distinguish local duration samples from
+device/scheduler behavior.
+
+**Focused checks:** `cargo test -p rustytracker-ui -p rustytracker-play` and
+`cargo test -p rustytracker-cli --test regression`. Run the release measurement
+explicitly; it remains opt-in rather than a flaky timing gate.
+
+## Phase 2 — Measure structural undo costs (H02)
+
+**Files:** `crates/rustytracker-edit/src/lib.rs`, editor asset/track tests,
+`crates/rustytracker-cli/src/api.rs`, API persistence tests.
+
+- [ ] Profile instrument insertion/deletion, sample attachment, and track
+  insertion/deletion on small and large synthetic modules. Cover 1, 16, and
+  64 retained structural commands plus eviction at command 65. Measure edit
+  latency, peak/retained allocations, pattern metadata, and shared PCM owners.
+- [ ] Measure the same workload through one API patch batch, including the
+  serialization/reload stage separately, so file conversion costs are not
+  attributed to undo. Record module dimensions and actual command counts.
+- [ ] Write a decision from those measurements: retain the current approach,
+  reduce redundant structural copies, or provide an internal undo-free API
+  batch path. Do not add a protocol option merely because the API does not
+  expose undo.
+- [ ] If optimizing, preserve one-command structural undo/redo for desktop
+  callers, the 64-command limit, shared PCM, edit atomicity, instrument/sample
+  identity, and byte-based API response contracts. Ensure failed batches return
+  no successful module result. Add meaningful regressions for any changed path.
+- [ ] Re-run the profile and record the measured improvement or the evidence
+  supporting retention of the existing implementation.
+
+**Acceptance:** The decision is reproducible and backed by workload dimensions,
+latency, and allocation data. Any implemented optimization preserves focused
+editor and API roundtrip results and does not deep-copy PCM snapshots.
+
+**Focused checks:** `cargo test -p rustytracker-edit` and
+`cargo test -p rustytracker-cli --test persistence --test api_limits`.
+
+## Phase 3 — Expand interactive and physical validation (H03)
+
+**Files/artifacts:** Existing opt-in tests in
+`crates/rustytracker-ui/src/playback.rs`, desktop application, browser harness,
+and this plan's completion evidence. Add synthetic regressions only when a new
+behavior defect is found.
+
+- [ ] Run an interactive desktop flow: load XM, edit a note and sample/instrument
+  assignment, insert/delete a track, undo/redo, save, reload, and play. Check
+  that saved bytes retain the intended cells and asset identity. Include a MOD
+  save/reload with expected conversion details checked through the CLI.
+- [ ] Exercise mute/solo across a note/instrument change while playing; restore
+  audibility and check current voices. Exercise preview while the song plays,
+  transport stop/restart, module replacement, and clean application shutdown.
+- [ ] Run `physical_output_device_smoke` on available configurations and record
+  device/backend, channel count, sample rate, sample format, observed progress,
+  sounding meters, and errors. Cover mono/surround only when real hardware is
+  available; label synthetic layout coverage explicitly.
+- [ ] Rebuild the browser package with the dependency-matching `wasm-bindgen`
+  CLI, then load/play/stop/reload both XM and MOD. Record browser version, sample
+  rate, cursor progression, console errors/warnings, and generated-artifact
+  cleanup. Keep this baseline for Phase 4.
+- [ ] Record every result as passed, failed, or unavailable, with a reason.
+  Fix any reproducible correctness defect with a focused test before continuing.
+
+**Commands for existing opt-in checks:**
+
+```sh
+cargo test -p rustytracker-ui physical_output_device_smoke -- --ignored --nocapture
+cargo test --release -p rustytracker-ui callback_latency_with_large_module_updates -- --ignored --nocapture
+./scripts/build_wasm_web.sh
+```
+
+**Acceptance:** Interactive save/reload and playback results are documented.
+All available hardware/browser checks pass; unavailable physical configurations
+remain explicit coverage gaps with the existing deterministic 1/2/6-channel
+tests retained. Hardware absence must not be recorded as a successful test.
+
+## Phase 4 — Replace the browser's legacy audio transport (H04)
+
+**Files:** `web/app.js`, browser harness assets, build script, and
+`crates/rustytracker-wasm/src/` only if the chosen transport needs a binding
+change.
+
+**Current evidence:** Browser playback passed its smoke check, but
+`ensureAudioContext` uses `createScriptProcessor` and the browser emitted the
+existing deprecation warning. This is a maintenance follow-up, not a failed
+F01–F14 acceptance check.
+
+- [ ] Write a separate transport design against current official browser
+  documentation. Choose the processing context and WASM ownership, message
+  protocol, readiness/error states, sample-rate handling, buffering, and
+  load/stop/reload/shutdown behavior before implementation. Reuse the shared
+  Rust mixer; define the supported browser matrix and deployment requirements.
+- [ ] Implement that design in a separate change. Bound queues and buffers;
+  prevent an old engine from continuing to render after stop/reload. Keep
+  actionable loading/playback failures visible in the existing UI.
+- [ ] Verify transport output against shared-engine stereo frames for a
+  synthetic panned module, and compare load/play/stop/reload, song end, and
+  repeated module changes with the Phase 3 baseline.
+- [ ] Run the supported-browser smoke matrix and record console output.
+  Confirm the legacy transport warning is removed and avoid introducing
+  unrelated API or desktop changes.
+
+**Acceptance:** The new transport preserves sample rate, stereo placement,
+cursor progression, and stop/reload semantics. Supported browsers pass the
+documented smoke checks without the legacy warning or console errors.
+
+## Final gates and evidence
+
+After behavior changes, run focused checks followed by:
+
+```sh
+cargo fmt --check
+cargo clippy --locked --workspace --all-targets -- -D warnings
+MILKYTRACKER_ROOT=/path/to/pinned/MilkyTracker MILKYTRACKER_REQUIRE_FIXTURES=1 \
+  cargo test --locked --workspace --no-fail-fast
+git diff --check
+```
+
+Use reference revision `e3ceb05105e8c5bdc907d6451245bf5a1926b1f9`. Record
+executed test bodies, fixture skips, unchanged PCM results, release measurements,
+interactive/device/browser coverage, and commit IDs. Each checked task must
+point to evidence. The old 301-test result is a baseline, not a fresh result for
+follow-up changes.
+
+For an eventual behavior-changing PR, apply the repository's
+[AI review policy](../../specs/013-ai-review-policy.md). Remote CI, PR review,
+push, and merge are not completed by preparing these local specifications.
+
+## Deferred scope
+
+A restricted remote embedding needs a defined caller and filesystem/executable
+policy before implementation. Exhaustive comparison to a running C++ mixer
+needs a separate reference-render methodology. Neither is a confirmed unresolved
+P0 issue in these reviews or a prerequisite for the trusted local API.
+
+## Completion evidence
+
+Pending. Append measurements and outcomes as the phases are executed; retain
+unchecked tasks until their acceptance conditions are met.

@@ -1,0 +1,578 @@
+⚠ [29/592] Replayed AeneasMeta.Async.Test
+warning: AeneasMeta/Async/Test.lean:15:0: Definition `test1` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: AeneasMeta/Async/Test.lean:32:0: Definition `test2` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+⚠ [59/592] Replayed Aeneas.Data.Coinductive.ITree
+warning: Aeneas/Data/Coinductive/ITree.lean:268:52: this parameter is redundant, environment already contains `Lean.Order.PartialOrder.rel_refl` annotated with `@[grind .]`
+warning: Aeneas/Data/Coinductive/ITree.lean:268:52: this parameter is redundant, environment already contains `Lean.Order.PartialOrder.rel_refl` annotated with `@[grind .]`
+warning: Aeneas/Data/Coinductive/ITree.lean:268:52: this parameter is redundant, environment already contains `Lean.Order.PartialOrder.rel_refl` annotated with `@[grind .]`
+warning: Aeneas/Data/Coinductive/ITree.lean:273:23: this parameter is redundant, environment already contains `Lean.Order.PartialOrder.rel_refl` annotated with `@[grind .]`
+warning: Aeneas/Data/Coinductive/ITree.lean:274:23: this parameter is redundant, environment already contains `Lean.Order.PartialOrder.rel_refl` annotated with `@[grind .]`
+⚠ [63/592] Replayed Aeneas.Tactic.Solver.Grind.Init
+warning: Aeneas/Tactic/Solver/Grind/Init.lean:19:5: Ambiguous namespace `Lean`: it is interpreted as `_root_.Aeneas.Grind.Lean` because this `open` occurs inside `namespace Aeneas.Grind`, while `_root_.Lean` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Grind.Lean`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+⚠ [711/1082] Replayed Aeneas.Std.WP
+warning: Aeneas/Std/WP.lean:17:5: Ambiguous namespace `Std`: it is interpreted as `_root_.Aeneas.Std` because this `open` occurs inside `namespace Aeneas.Std.WP`, while `_root_.Std` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Std`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+warning: Aeneas/Std/WP.lean:183:5: Ambiguous namespace `Std`: it is interpreted as `_root_.Aeneas.Std` because this `open` occurs inside `namespace Aeneas`, while `_root_.Std` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Std`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+warning: Aeneas/Std/WP.lean:679:5: Ambiguous namespace `Std`: it is interpreted as `_root_.Aeneas.Std` because this `open` occurs inside `namespace Aeneas.Std.WP`, while `_root_.Std` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Std`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+⚠ [712/1082] Replayed Aeneas.Command.Decompose
+warning: Aeneas/Command/Decompose.lean:187:21: The namespaces `Aeneas` and `Decompose` are duplicated in the declaration `Aeneas.Command.Decompose.Aeneas.Decompose.checkDuplicate`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Command/Decompose.lean:195:21: The namespaces `Aeneas` and `Decompose` are duplicated in the declaration `Aeneas.Command.Decompose.Aeneas.Decompose.useExisting`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1303/1575] Replayed Aeneas.Tactic.Step.Init
+warning: Aeneas/Tactic/Step/Init.lean:384:7: Ambiguous namespace `Std`: this `open` refers to all of `_root_.Aeneas.Std`, `_root_.Lean.Std`, while `_root_.Std` is silently not opened because the `open` occurs inside `namespace Aeneas.Step.Test`. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Std`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+warning: Aeneas/Tactic/Step/Init.lean:658:2: Definition `pos_triple_is_pos'` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+⚠ [1305/1575] Replayed Aeneas.Std.Core.Core
+warning: Aeneas/Std/Core/Core.lean:29:2: The namespace `clone` is duplicated in the declaration `Aeneas.Std.core.clone.Clone.clone`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Core/Core.lean:44:4: The namespace `clone` is duplicated in the declaration `Aeneas.Std.core.clone.impls.CloneBool.clone`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Core/Core.lean:110:0: Definition `core.option.Option.unwrap_or_some` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Std/Core/Core.lean:113:0: Definition `core.option.Option.unwrap_or_none` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Std/Core/Core.lean:137:4: The namespace `clone` is duplicated in the declaration `Aeneas.Std.core.clone.impls.CloneShared.clone`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1310/1575] Replayed Aeneas.Std.Scalar.Core
+warning: Aeneas/Std/Scalar/Core.lean:392:0: Definition `UScalar.hSize` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Std/Scalar/Core.lean:396:0: Definition `UScalar.rMax_eq_pow_numBits` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Std/Scalar/Core.lean:399:0: Definition `UScalar.cMax_eq_pow_cNumBits` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Std/Scalar/Core.lean:402:0: Definition `UScalar.cMax_le_rMax` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Std/Scalar/Core.lean:409:0: Definition `UScalar.hrBounds` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Std/Scalar/Core.lean:414:0: Definition `UScalar.hmax` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Std/Scalar/Core.lean:428:0: Definition `IScalar.rMin_eq_pow_numBits` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Std/Scalar/Core.lean:431:0: Definition `IScalar.rMax_eq_pow_numBits` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Std/Scalar/Core.lean:434:0: Definition `IScalar.cMin_eq_pow_cNumBits` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Std/Scalar/Core.lean:437:0: Definition `IScalar.cMax_eq_pow_cNumBits` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Std/Scalar/Core.lean:440:0: Definition `IScalar.rMin_le_cMin` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Std/Scalar/Core.lean:449:0: Definition `IScalar.cMax_le_rMax` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Std/Scalar/Core.lean:465:0: Definition `IScalar.hmin` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Std/Scalar/Core.lean:466:0: Definition `IScalar.hmax` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+⚠ [1317/1575] Replayed Aeneas.Tactic.Solver.ScalarTac.Lemmas
+warning: Aeneas/Tactic/Solver/ScalarTac/Lemmas.lean:241:5: Ambiguous namespace `Std`: it is interpreted as `_root_.Aeneas.Std` because this `open` occurs inside `namespace Aeneas.ScalarTac`, while `_root_.Std` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Std`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+⚠ [1563/1768] Replayed Aeneas.Data.List.List
+warning: Aeneas/Data/List/List.lean:752:0: Definition `Inhabited_getElem_eq_getElem!` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+⚠ [1566/1768] Replayed Aeneas.Std.Array.Array
+warning: Aeneas/Std/Array/Array.lean:452:4: The namespace `default` is duplicated in the declaration `Aeneas.Std.core.default.DefaultArray.default`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Array/Array.lean:468:4: The namespace `default` is duplicated in the declaration `Aeneas.Std.core.default.DefaultArrayEmpty.default`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1568/1768] Replayed Aeneas.Std.Core.Fmt
+warning: Aeneas/Std/Core/Fmt.lean:19:2: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.Debug.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Core/Fmt.lean:72:2: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.Display.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Core/Fmt.lean:76:2: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.LowerHex.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Core/Fmt.lean:99:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.DebugShared.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Core/Fmt.lean:105:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.DebugBool.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Core/Fmt.lean:111:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.DebugUnit.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1572/1768] Replayed Aeneas.Std.Slice
+warning: Aeneas/Std/Slice.lean:344:2: The namespace `index` is duplicated in the declaration `Aeneas.Std.core.slice.index.SliceIndex.index`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Slice.lean:348:4: The namespace `index` is duplicated in the declaration `Aeneas.Std.core.slice.index.Slice.index`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Slice.lean:406:4: The namespace `index` is duplicated in the declaration `Aeneas.Std.core.slice.index.SliceIndexRangeUsizeSlice.index`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Slice.lean:477:4: The namespace `index` is duplicated in the declaration `Aeneas.Std.core.slice.index.SliceIndexRangeToUsizeSlice.index`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Slice.lean:536:4: The namespace `index` is duplicated in the declaration `Aeneas.Std.core.slice.index.SliceIndexRangeFullSlice.index`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Slice.lean:595:7: The namespace `index` is duplicated in the declaration `Aeneas.Std.core.slice.index.Usize.index`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Slice.lean:660:4: The namespace `index` is duplicated in the declaration `Aeneas.Std.core.slice.index.SliceIndexRangeFromUsizeSlice.index`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Slice.lean:921:2: The namespace `index` is duplicated in the declaration `Aeneas.Std.core.slice.index.SliceIndexRangeUsizeSlice.index.step_spec.mvcgen_spec`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Slice.lean:922:8: The namespace `index` is duplicated in the declaration `Aeneas.Std.core.slice.index.SliceIndexRangeUsizeSlice.index.step_spec`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Slice.lean:960:2: The namespace `index` is duplicated in the declaration `Aeneas.Std.core.slice.index.SliceIndexRangeToUsizeSlice.index.step_spec.mvcgen_spec`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Slice.lean:961:8: The namespace `index` is duplicated in the declaration `Aeneas.Std.core.slice.index.SliceIndexRangeToUsizeSlice.index.step_spec`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Slice.lean:999:8: The namespace `index` is duplicated in the declaration `Aeneas.Std.core.slice.index.SliceIndexRangeFromUsizeSlice.index.step_spec`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Slice.lean:998:2: The namespace `index` is duplicated in the declaration `Aeneas.Std.core.slice.index.SliceIndexRangeFromUsizeSlice.index.step_spec.mvcgen_spec`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1574/1768] Replayed Aeneas.Std.Core.Cmp
+warning: Aeneas/Std/Core/Cmp.lean:168:2: The namespace `cmp` is duplicated in the declaration `Aeneas.Std.core.cmp.Ord.cmp`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Core/Cmp.lean:233:4: The namespace `cmp` is duplicated in the declaration `Aeneas.Std.core.cmp.impls.OrdUnit.cmp`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1583/1768] Replayed Aeneas.Std.Scalar.Casts
+warning: Aeneas/Std/Scalar/Casts.lean:118:0: Definition `UScalar.hcast_inBounds_spec` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Std/Scalar/Casts.lean:132:0: Definition `IScalar.cast_inBounds_spec` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Std/Scalar/Casts.lean:145:0: Definition `IScalar.hcast_inBounds_spec` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+⚠ [1596/1768] Replayed Aeneas.Std.Scalar.CloneCopy
+warning: Aeneas/Std/Scalar/CloneCopy.lean:15:39: The namespace `clone` is duplicated in the declaration `Aeneas.Std.core.clone.impls.CloneU8.clone`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/CloneCopy.lean:15:39: The namespace `clone` is duplicated in the declaration `Aeneas.Std.core.clone.impls.CloneU16.clone`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/CloneCopy.lean:15:39: The namespace `clone` is duplicated in the declaration `Aeneas.Std.core.clone.impls.CloneU64.clone`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/CloneCopy.lean:15:39: The namespace `clone` is duplicated in the declaration `Aeneas.Std.core.clone.impls.CloneU128.clone`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/CloneCopy.lean:15:39: The namespace `clone` is duplicated in the declaration `Aeneas.Std.core.clone.impls.CloneU32.clone`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/CloneCopy.lean:15:39: The namespace `clone` is duplicated in the declaration `Aeneas.Std.core.clone.impls.CloneUsize.clone`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/CloneCopy.lean:17:39: The namespace `clone` is duplicated in the declaration `Aeneas.Std.core.clone.impls.CloneI8.clone`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/CloneCopy.lean:17:39: The namespace `clone` is duplicated in the declaration `Aeneas.Std.core.clone.impls.CloneI64.clone`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/CloneCopy.lean:17:39: The namespace `clone` is duplicated in the declaration `Aeneas.Std.core.clone.impls.CloneI32.clone`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/CloneCopy.lean:17:39: The namespace `clone` is duplicated in the declaration `Aeneas.Std.core.clone.impls.CloneIsize.clone`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/CloneCopy.lean:17:39: The namespace `clone` is duplicated in the declaration `Aeneas.Std.core.clone.impls.CloneI16.clone`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/CloneCopy.lean:17:39: The namespace `clone` is duplicated in the declaration `Aeneas.Std.core.clone.impls.CloneI128.clone`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1604/1768] Replayed Aeneas.Tactic.Conv.Natify.Natify
+warning: Aeneas/Tactic/Conv/Natify/Natify.lean:26:11: Ambiguous namespace `Std`: this `open` refers to all of `_root_.Aeneas.Std`, `_root_.Lean.Std`, while `_root_.Std` is silently not opened because the `open` occurs inside `namespace Aeneas.Natify`. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Std`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+⚠ [1606/1768] Replayed Aeneas.Tactic.Conv.ZModify.ZModify
+warning: Aeneas/Tactic/Conv/ZModify/ZModify.lean:26:11: Ambiguous namespace `Std`: this `open` refers to all of `_root_.Aeneas.Std`, `_root_.Lean.Std`, while `_root_.Std` is silently not opened because the `open` occurs inside `namespace Aeneas.ZModify`. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Std`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+⚠ [1613/1768] Replayed Aeneas.Std.Scalar.Default
+warning: Aeneas/Std/Scalar/Default.lean:15:46: The namespace `default` is duplicated in the declaration `Aeneas.Std.core.default.DefaultU64.default`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Default.lean:15:46: The namespace `default` is duplicated in the declaration `Aeneas.Std.core.default.DefaultU16.default`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Default.lean:15:46: The namespace `default` is duplicated in the declaration `Aeneas.Std.core.default.DefaultU128.default`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Default.lean:15:46: The namespace `default` is duplicated in the declaration `Aeneas.Std.core.default.DefaultU32.default`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Default.lean:15:46: The namespace `default` is duplicated in the declaration `Aeneas.Std.core.default.DefaultU8.default`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Default.lean:15:46: The namespace `default` is duplicated in the declaration `Aeneas.Std.core.default.DefaultUsize.default`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Default.lean:16:46: The namespace `default` is duplicated in the declaration `Aeneas.Std.core.default.DefaultIsize.default`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Default.lean:16:46: The namespace `default` is duplicated in the declaration `Aeneas.Std.core.default.DefaultI16.default`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Default.lean:16:46: The namespace `default` is duplicated in the declaration `Aeneas.Std.core.default.DefaultI64.default`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Default.lean:16:46: The namespace `default` is duplicated in the declaration `Aeneas.Std.core.default.DefaultI8.default`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Default.lean:16:46: The namespace `default` is duplicated in the declaration `Aeneas.Std.core.default.DefaultI32.default`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Default.lean:16:46: The namespace `default` is duplicated in the declaration `Aeneas.Std.core.default.DefaultI128.default`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1614/1768] Replayed Aeneas.Std.Scalar.Display
+warning: Aeneas/Std/Scalar/Display.lean:9:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.imp.DisplayU8.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Display.lean:14:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.imp.DisplayU16.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Display.lean:19:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.imp.DisplayU32.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Display.lean:24:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.imp.DisplayU64.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Display.lean:29:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.imp.DisplayU128.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Display.lean:34:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.imp.DisplayUsize.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Display.lean:39:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.imp.DisplayI8.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Display.lean:44:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.imp.DisplayI16.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Display.lean:49:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.imp.DisplayI32.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Display.lean:54:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.imp.DisplayI64.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Display.lean:59:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.imp.DisplayI128.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Display.lean:64:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.imp.DisplayIsize.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1615/1768] Replayed Aeneas.Std.Scalar.EqOrd
+warning: Aeneas/Std/Scalar/EqOrd.lean:38:22: The namespace `cmp` is duplicated in the declaration `Aeneas.Std.core.cmp.impls.OrdI32.cmp`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/EqOrd.lean:38:22: The namespace `cmp` is duplicated in the declaration `Aeneas.Std.core.cmp.impls.OrdU16.cmp`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/EqOrd.lean:38:22: The namespace `cmp` is duplicated in the declaration `Aeneas.Std.core.cmp.impls.OrdI64.cmp`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/EqOrd.lean:38:22: The namespace `cmp` is duplicated in the declaration `Aeneas.Std.core.cmp.impls.OrdU128.cmp`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/EqOrd.lean:38:22: The namespace `cmp` is duplicated in the declaration `Aeneas.Std.core.cmp.impls.OrdU8.cmp`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/EqOrd.lean:38:22: The namespace `cmp` is duplicated in the declaration `Aeneas.Std.core.cmp.impls.OrdI8.cmp`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/EqOrd.lean:38:22: The namespace `cmp` is duplicated in the declaration `Aeneas.Std.core.cmp.impls.OrdU64.cmp`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/EqOrd.lean:38:22: The namespace `cmp` is duplicated in the declaration `Aeneas.Std.core.cmp.impls.OrdUsize.cmp`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/EqOrd.lean:38:22: The namespace `cmp` is duplicated in the declaration `Aeneas.Std.core.cmp.impls.OrdU32.cmp`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/EqOrd.lean:38:22: The namespace `cmp` is duplicated in the declaration `Aeneas.Std.core.cmp.impls.OrdI16.cmp`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/EqOrd.lean:38:22: The namespace `cmp` is duplicated in the declaration `Aeneas.Std.core.cmp.impls.OrdIsize.cmp`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/EqOrd.lean:38:22: The namespace `cmp` is duplicated in the declaration `Aeneas.Std.core.cmp.impls.OrdI128.cmp`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1616/1768] Replayed Aeneas.Std.Scalar.Fmt
+warning: Aeneas/Std/Scalar/Fmt.lean:9:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.LowerHexU16.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Fmt.lean:15:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.DebugU8.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Fmt.lean:21:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.DebugU16.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Fmt.lean:27:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.DebugU32.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Fmt.lean:33:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.DebugU64.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Fmt.lean:39:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.DebugU128.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Fmt.lean:45:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.DebugUsize.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Fmt.lean:81:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.DebugI8.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Fmt.lean:87:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.DebugI16.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Fmt.lean:93:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.DebugI32.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Fmt.lean:99:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.DebugI64.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Fmt.lean:105:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.DebugI128.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Scalar/Fmt.lean:111:4: The namespace `fmt` is duplicated in the declaration `Aeneas.Std.core.fmt.num.DebugIsize.fmt`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1638/1768] Replayed Aeneas.Std.Core.Hash
+warning: Aeneas/Std/Core/Hash.lean:15:2: The namespace `hash` is duplicated in the declaration `Aeneas.Std.core.hash.Hash.hash`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1642/1768] Replayed Aeneas.Std.Core.Iter
+warning: Aeneas/Std/Core/Iter.lean:38:2: The namespace `step_by` is duplicated in the declaration `Aeneas.Std.core.iter.adapters.step_by.StepBy.step_by`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Core/Iter.lean:36:2: The namespace `iter` is duplicated in the declaration `Aeneas.Std.core.iter.adapters.step_by.StepBy.iter`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Core/Iter.lean:42:2: The namespace `iter` is duplicated in the declaration `Aeneas.Std.core.iter.adapters.enumerate.Enumerate.iter`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Core/Iter.lean:47:2: The namespace `iter` is duplicated in the declaration `Aeneas.Std.core.iter.adapters.take.Take.iter`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Core/Iter.lean:52:2: The namespace `iter` is duplicated in the declaration `Aeneas.Std.core.iter.adapters.rev.Rev.iter`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/Core/Iter.lean:891:2: The namespace `iter` is duplicated in the declaration `Aeneas.Std.core.iter.adapters.map.Map.iter`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1646/1768] Replayed Aeneas.Std.Core.Ptr
+warning: Aeneas/Std/Core/Ptr.lean:87:2: The namespace `alloc` is duplicated in the declaration `Aeneas.Std.core.alloc.global.GlobalAlloc.alloc`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1649/1768] Replayed Aeneas.Std.SliceIter
+warning: Aeneas/Std/SliceIter.lean:24:2: The namespace `slice` is duplicated in the declaration `Aeneas.Std.core.slice.iter.Iter.slice`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Std/SliceIter.lean:31:2: The namespace `slice` is duplicated in the declaration `Aeneas.Std.core.slice.iter.IterMut.slice`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1652/1768] Replayed Aeneas.Std.StringIter
+warning: Aeneas/Std/StringIter.lean:11:2: The namespace `iter` is duplicated in the declaration `Aeneas.Std.core.str.iter.Chars.iter`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1662/1768] Replayed Aeneas.Do.Elab
+warning: Aeneas/Do/Elab.lean:544:21: The namespace `Aeneas` is duplicated in the declaration `Aeneas.Do.Aeneas.customDoElab`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1671/1768] Replayed Aeneas.Data.Array
+warning: Aeneas/Data/Array.lean:86:0: Definition `Inhabited_getElem_eq_getElem!` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+info: Aeneas/Data/Array.lean:173:2: Try this:
+  [apply] rwa [List.set_comm']
+⚠ [1672/1768] Replayed Aeneas.Data.Discriminant
+warning: Aeneas/Data/Discriminant.lean:191:7: Ambiguous namespace `Std`: this `open` refers to all of `_root_.Aeneas.Std`, `_root_.Lean.Std`, while `_root_.Std` is silently not opened because the `open` occurs inside `namespace Aeneas.Discriminant.Test`. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Std`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+warning: Aeneas/Data/Discriminant.lean:212:2: The namespaces `Aeneas`, `Discriminant`, and `Test` are duplicated in the declaration `Aeneas.Discriminant.Test.Aeneas.Discriminant.Test.Foo.read_discriminant`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Data/Discriminant.lean:213:2: The namespaces `Aeneas`, `Discriminant`, and `Test` are duplicated in the declaration `Aeneas.Discriminant.Test.Aeneas.Discriminant.Test.Foo1.read_discriminant`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Data/Discriminant.lean:214:2: The namespaces `Aeneas`, `Discriminant`, and `Test` are duplicated in the declaration `Aeneas.Discriminant.Test.Aeneas.Discriminant.Test.Foo2.read_discriminant`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+warning: Aeneas/Data/Discriminant.lean:215:2: The namespaces `Aeneas`, `Discriminant`, and `Test` are duplicated in the declaration `Aeneas.Discriminant.Test.Aeneas.Discriminant.Test.Foo3.read_discriminant`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1675/1768] Replayed Aeneas.Data.Range.DivRange.Lemmas
+warning: Aeneas/Data/Range/DivRange/Lemmas.lean:158:0: Definition `foldWhile'_step` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Data/Range/DivRange/Lemmas.lean:174:0: Definition `foldWhile'_id` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Data/Range/DivRange/Lemmas.lean:183:0: Definition `foldWhile_step` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Data/Range/DivRange/Lemmas.lean:190:0: Definition `foldWhile_id` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+⚠ [1681/1768] Replayed Aeneas.Data.Range.MulRange.Lemmas
+warning: Aeneas/Data/Range/MulRange/Lemmas.lean:172:0: Definition `foldWhile'_step` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Data/Range/MulRange/Lemmas.lean:184:0: Definition `foldWhile'_id` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Data/Range/MulRange/Lemmas.lean:192:0: Definition `foldWhile_step` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Data/Range/MulRange/Lemmas.lean:202:0: Definition `foldWhile_id` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+⚠ [1685/1768] Replayed Aeneas.Data.Range.SRRange.Lemmas
+warning: Aeneas/Data/Range/SRRange/Lemmas.lean:99:0: Definition `foldWhile'_step` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Data/Range/SRRange/Lemmas.lean:114:0: Definition `foldWhile'_id` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Data/Range/SRRange/Lemmas.lean:123:0: Definition `foldWhile_step` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Data/Range/SRRange/Lemmas.lean:128:0: Definition `foldWhile_id` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+⚠ [1689/1768] Replayed Aeneas.Data.Vector
+warning: Aeneas/Data/Vector.lean:25:21: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Aeneas/Data/Vector.lean:99:0: Definition `Inhabited_getElem_eq_getElem!` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+info: Aeneas/Data/Vector.lean:215:2: Try this:
+  [apply] rwa [List.set_comm']
+⚠ [1693/1768] Replayed Aeneas.Tactic.Conv.Bvify.Bvify
+warning: Aeneas/Tactic/Conv/Bvify/Bvify.lean:22:11: Ambiguous namespace `Std`: this `open` refers to all of `_root_.Aeneas.Std`, `_root_.Lean.Std`, while `_root_.Std` is silently not opened because the `open` occurs inside `namespace Aeneas.Bvify`. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Std`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+⚠ [1729/1768] Replayed Aeneas.Tactic.Step.Step
+warning: Aeneas/Tactic/Step/Step.lean:1397:7: Ambiguous namespace `Std`: this `open` refers to all of `_root_.Aeneas.Std`, `_root_.Lean.Std`, while `_root_.Std` is silently not opened because the `open` occurs inside `namespace Aeneas.Step.Test`. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Std`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+warning: Aeneas/Tactic/Step/Step.lean:1748:7: Ambiguous namespace `Std`: this `open` refers to all of `_root_.Aeneas.Std`, `_root_.Lean.Std`, while `_root_.Std` is silently not opened because the `open` occurs inside `namespace Aeneas.Step.Test`. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Std`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+warning: Aeneas/Tactic/Step/Step.lean:1767:7: Ambiguous namespace `Std`: this `open` refers to all of `_root_.Aeneas.Std`, `_root_.Lean.Std`, while `_root_.Std` is silently not opened because the `open` occurs inside `namespace Aeneas.Step.Test`. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Std`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+⚠ [1730/1768] Replayed Aeneas.Tactic.Step.StepArraySpec
+warning: Aeneas/Tactic/Step/StepArraySpec.lean:140:5: Ambiguous namespace `Std`: it is interpreted as `_root_.Aeneas.Std` because this `open` occurs inside `namespace Aeneas.StepArraySpec.Tests`, while `_root_.Std` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Std`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+⚠ [1732/1768] Replayed Aeneas.Tactic.Step.StepStar
+warning: Aeneas/Tactic/Step/StepStar.lean:912:5: Ambiguous namespace `Std`: this `open` refers to all of `_root_.Aeneas.Std`, `_root_.Lean.Std`, while `_root_.Std` is silently not opened because the `open` occurs inside `namespace Aeneas`. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Std`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+⚠ [1733/1768] Replayed Aeneas.Tactic.Step.Deprecated
+warning: Aeneas/Tactic/Step/Deprecated.lean:27:21: The namespaces `Aeneas` and `Deprecated` are duplicated in the declaration `Aeneas.Deprecated.Aeneas.Deprecated.progressWarning`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+⚠ [1736/1768] Replayed Aeneas.Tactic.Solver.Grind.Tests
+warning: Aeneas/Tactic/Solver/Grind/Tests.lean:10:12: Ambiguous namespace `Std`: it is interpreted as `_root_.Aeneas.Std` because this `open` occurs inside `namespace Aeneas.Grind.Tests`, while `_root_.Std` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Std`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+⚠ [1739/1768] Replayed Aeneas.Tactic.Step.Tests.Coin
+warning: Aeneas/Tactic/Step/Tests/Coin.lean:105:0: Definition `qimp_coinSpec_iff` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+⚠ [1748/1768] Replayed Aeneas.Tactic.Step.Tests.TupleDestruct
+warning: Aeneas/Tactic/Step/Tests/TupleDestruct.lean:19:0: Definition `threeNats_spec` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+⚠ [1750/1768] Replayed Aeneas.Tactic.Step.Tests.DspecInduction
+warning: Aeneas/Tactic/Step/Tests/DspecInduction.lean:16:5: Ambiguous namespace `Std`: it is interpreted as `_root_.Aeneas.Std` because this `open` occurs inside `namespace Aeneas.DspecInduction.Test`, while `_root_.Std` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Std`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+⚠ [1754/1768] Built Aeneas.Tactic.Solver.BvTac.BvTac (3.8s)
+warning: Aeneas/Tactic/Solver/BvTac/BvTac.lean:163:5: Ambiguous namespace `Std`: this `open` refers to all of `_root_.Aeneas.Std`, `_root_.Lean.Std`, while `_root_.Std` is silently not opened because the `open` occurs inside `namespace Aeneas.BvTac`. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Std`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+✔ [1755/1768] Built Aeneas.Tactic.Simproc.BvSimprocs (1.6s)
+✔ [1756/1768] Built Aeneas.Tactic.Solver.BvTac.Lemmas (1.8s)
+✔ [1757/1768] Built Aeneas.Tactic.Solver.BvTac.Tests (2.3s)
+✔ [1759/1768] Built Aeneas.Tactic.Simproc (1.2s)
+✔ [1760/1768] Built Aeneas.Tactic.Solver.BvTac (1.2s)
+✔ [1761/1768] Built Aeneas.Tactic.Solver (1.1s)
+✔ [1762/1768] Built Aeneas.Tactic (1.1s)
+✔ [1763/1768] Built Aeneas (1.1s)
+✔ [1764/1768] Built RustytrackerPlay.Types (2.9s)
+✔ [1765/1768] Built RustytrackerPlay.Funs (1.4s)
+⚠ [1766/1768] Built TrackerWav.Proofs (1.6s)
+warning: TrackerWav/Proofs.lean:54:35: `if_neg` has been deprecated: Use `ite_eq_right` instead
+warning: TrackerWav/Proofs.lean:66:37: `if_neg` has been deprecated: Use `ite_eq_right` instead
+warning: TrackerWav/Proofs.lean:75:39: `if_neg` has been deprecated: Use `ite_eq_right` instead
+warning: TrackerWav/Proofs.lean:88:41: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: TrackerWav/Proofs.lean:52:8: This simp argument is unused:
+  core.convert.FromSame
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [wav.wav_byte_len, hm, lift, core.result.Result.Insts.CoreOpsTry.branch,
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: TrackerWav/Proofs.lean:64:10: This simp argument is unused:
+  core.convert.FromSame
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [wav.wav_byte_len, hm, ha, lift, core.result.Result.Insts.CoreOpsTry.branch,
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [1767/1768] Built TrackerWav (1.4s)
+Build completed successfully (1768 jobs).

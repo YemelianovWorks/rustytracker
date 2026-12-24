@@ -38,6 +38,16 @@ Each empty instrument has:
 - 16 sample slots mapped to its contiguous sample pool region
 - a 96-entry note-to-sample map initialized to sample slot 0
 
+These defaults describe the preallocated `Module::empty()` pool. Instruments
+created through the editor populate only slot zero and map notes to that
+sample; other slots remain empty. Omitting the default sample index selects
+global sample zero when the pool is nonempty. Structural instrument edits
+remap one-based pattern references, including hidden channels; deletion clears
+references to the removed instrument to zero while preserving the note.
+
+Sample attachment and persisted-byte API behavior are specified in
+[Review Remediation Contracts](014-review-remediation.md).
+
 ## Samples
 
 Each empty sample has:
@@ -50,7 +60,9 @@ Each empty sample has:
 - flags `3`
 - volume fadeout `65535`
 
-Raw sample bytes are intentionally not in `rustytracker-core` yet. They will be
-introduced with explicit 8-bit/16-bit signed sample buffer types and loop
-post-processing tests.
+`SampleData` holds empty data or signed 8-bit/16-bit PCM buffers shared through
+`Arc<Vec<_>>`. Structural undo shares PCM rather than copying each buffer.
+Global pool indexes identify samples in memory; instrument slots determine
+which samples are written to XM/MOD. Parsing a written file may normalize pool
+indexes, so callers should resolve persisted samples through returned slots.
 

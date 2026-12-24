@@ -1,0 +1,7239 @@
+[
+  {
+    "id": "insert-0-0",
+    "active": 2,
+    "instruments": 0,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      0
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 0,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "insert-0-1",
+    "active": 2,
+    "instruments": 0,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      0
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 1,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "insert-1-0",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      1
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 0,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "insert-1-1",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      1
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 1,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "insert-1-2",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      1
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 2,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "insert-3-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 0,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "insert-3-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 1,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "insert-3-3",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 3,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "insert-3-4",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 4,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "insert-254-0",
+    "active": 2,
+    "instruments": 254,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      254
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 0,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "insert-254-127",
+    "active": 2,
+    "instruments": 254,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      254
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 127,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "insert-254-254",
+    "active": 2,
+    "instruments": 254,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      254
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 254,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "insert-254-255",
+    "active": 2,
+    "instruments": 254,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      254
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 255,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "insert-255-0",
+    "active": 2,
+    "instruments": 255,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      254
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 0,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "insert-255-127",
+    "active": 2,
+    "instruments": 255,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      254
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 127,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "insert-255-255",
+    "active": 2,
+    "instruments": 255,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      254
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 255,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "insert-255-256",
+    "active": 2,
+    "instruments": 255,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      254
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 256,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "delete-0-0",
+    "active": 2,
+    "instruments": 0,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "delete-1-0",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "delete-1-1",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "delete",
+        "index": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "delete-3-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "delete-3-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "delete",
+        "index": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "delete-3-2",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "delete",
+        "index": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "delete-3-3",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "delete",
+        "index": 3
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "default-0-None",
+    "active": 2,
+    "instruments": 3,
+    "samples": 0,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": null,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "default-0-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 0,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": null,
+        "sample": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "default-0-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 0,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": null,
+        "sample": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "default-0-2",
+    "active": 2,
+    "instruments": 3,
+    "samples": 0,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": null,
+        "sample": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "default-2-None",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": null,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "default-2-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": null,
+        "sample": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "default-2-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": null,
+        "sample": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "default-2-2",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": null,
+        "sample": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "overflow-hidden",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      255
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 0,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "overflow-after-valid-remaps",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      2,
+      3,
+      1,
+      255
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 1,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "invalid-sample-before-overflow",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      255
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 0,
+        "sample": 2
+      },
+      {
+        "op": "undo"
+      }
+    ]
+  },
+  {
+    "id": "attach-0-0-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-0-0-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-0-0-2",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-0-1-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 1,
+        "sample": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-0-1-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 1,
+        "sample": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-0-1-2",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 1,
+        "sample": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-0-15-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 15,
+        "sample": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-0-15-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 15,
+        "sample": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-0-15-2",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 15,
+        "sample": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-0-16-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 16,
+        "sample": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-0-16-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 16,
+        "sample": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-0-16-2",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 16,
+        "sample": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-1-0-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-1-0-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-1-0-2",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 0,
+        "sample": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-1-1-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 1,
+        "sample": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-1-1-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 1,
+        "sample": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-1-1-2",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 1,
+        "sample": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-1-15-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 15,
+        "sample": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-1-15-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 15,
+        "sample": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-1-15-2",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 15,
+        "sample": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-1-16-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 16,
+        "sample": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-1-16-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 16,
+        "sample": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-1-16-2",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 16,
+        "sample": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-3-0-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-3-0-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-3-0-2",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 0,
+        "sample": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-3-1-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 1,
+        "sample": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-3-1-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 1,
+        "sample": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-3-1-2",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 1,
+        "sample": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-3-15-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 15,
+        "sample": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-3-15-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 15,
+        "sample": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-3-15-2",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 15,
+        "sample": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-3-16-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 16,
+        "sample": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-3-16-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 16,
+        "sample": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "attach-3-16-2",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 16,
+        "sample": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "empty-pool-attachment",
+    "active": 2,
+    "instruments": 3,
+    "samples": 0,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      }
+    ]
+  },
+  {
+    "id": "rejected-preserves-redo",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 1,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "create",
+        "index": 999,
+        "sample": null
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "success-truncates-redo",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 1,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "create",
+        "index": 0,
+        "sample": 1
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "insert-delete-roundtrip",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "create",
+        "index": 1,
+        "sample": null
+      },
+      {
+        "op": "delete",
+        "index": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "history-eviction-64",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "sequence-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "undo"
+      },
+      {
+        "op": "delete",
+        "index": 5
+      },
+      {
+        "op": "delete",
+        "index": 5
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 15,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 2,
+        "slot": 1,
+        "sample": 0
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "delete",
+        "index": 3
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 1,
+        "sample": 1
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 16,
+        "sample": 2
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "sequence-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "delete",
+        "index": 4
+      },
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 15,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 4,
+        "slot": 1,
+        "sample": 2
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "delete",
+        "index": 1
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "create",
+        "index": 2,
+        "sample": 0
+      },
+      {
+        "op": "create",
+        "index": 0,
+        "sample": 1
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 15,
+        "sample": 1
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "sequence-2",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "create",
+        "index": 4,
+        "sample": 1
+      },
+      {
+        "op": "delete",
+        "index": 3
+      },
+      {
+        "op": "create",
+        "index": 3,
+        "sample": 2
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      }
+    ]
+  },
+  {
+    "id": "sequence-3",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 15,
+        "sample": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "create",
+        "index": 4,
+        "sample": 2
+      },
+      {
+        "op": "delete",
+        "index": 2
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 15,
+        "sample": 2
+      },
+      {
+        "op": "attach",
+        "owner": 4,
+        "slot": 0,
+        "sample": 2
+      },
+      {
+        "op": "create",
+        "index": 3,
+        "sample": 1
+      },
+      {
+        "op": "delete",
+        "index": 0
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "delete",
+        "index": 5
+      },
+      {
+        "op": "undo"
+      }
+    ]
+  },
+  {
+    "id": "sequence-4",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "redo"
+      },
+      {
+        "op": "delete",
+        "index": 1
+      },
+      {
+        "op": "create",
+        "index": 1,
+        "sample": null
+      },
+      {
+        "op": "delete",
+        "index": 0
+      },
+      {
+        "op": "delete",
+        "index": 0
+      },
+      {
+        "op": "create",
+        "index": 5,
+        "sample": 1
+      },
+      {
+        "op": "create",
+        "index": 4,
+        "sample": 0
+      },
+      {
+        "op": "delete",
+        "index": 1
+      },
+      {
+        "op": "create",
+        "index": 3,
+        "sample": null
+      },
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 0,
+        "sample": 2
+      },
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 16,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 1,
+        "sample": 1
+      }
+    ]
+  },
+  {
+    "id": "sequence-5",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "redo"
+      },
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 16,
+        "sample": 0
+      },
+      {
+        "op": "delete",
+        "index": 2
+      },
+      {
+        "op": "delete",
+        "index": 0
+      },
+      {
+        "op": "delete",
+        "index": 2
+      },
+      {
+        "op": "create",
+        "index": 1,
+        "sample": 0
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "create",
+        "index": 3,
+        "sample": null
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "create",
+        "index": 5,
+        "sample": null
+      },
+      {
+        "op": "delete",
+        "index": 4
+      },
+      {
+        "op": "undo"
+      }
+    ]
+  },
+  {
+    "id": "sequence-6",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "delete",
+        "index": 3
+      },
+      {
+        "op": "create",
+        "index": 4,
+        "sample": 1
+      },
+      {
+        "op": "delete",
+        "index": 0
+      },
+      {
+        "op": "delete",
+        "index": 2
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 15,
+        "sample": 1
+      },
+      {
+        "op": "delete",
+        "index": 1
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "undo"
+      }
+    ]
+  },
+  {
+    "id": "sequence-7",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "redo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 16,
+        "sample": 2
+      },
+      {
+        "op": "create",
+        "index": 4,
+        "sample": null
+      },
+      {
+        "op": "delete",
+        "index": 1
+      },
+      {
+        "op": "create",
+        "index": 2,
+        "sample": 0
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "delete",
+        "index": 1
+      },
+      {
+        "op": "create",
+        "index": 4,
+        "sample": 2
+      },
+      {
+        "op": "undo"
+      }
+    ]
+  },
+  {
+    "id": "sequence-8",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "attach",
+        "owner": 4,
+        "slot": 0,
+        "sample": 2
+      },
+      {
+        "op": "create",
+        "index": 5,
+        "sample": 0
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "attach",
+        "owner": 4,
+        "slot": 15,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "create",
+        "index": 0,
+        "sample": null
+      },
+      {
+        "op": "attach",
+        "owner": 2,
+        "slot": 1,
+        "sample": 1
+      },
+      {
+        "op": "create",
+        "index": 3,
+        "sample": 1
+      },
+      {
+        "op": "delete",
+        "index": 2
+      },
+      {
+        "op": "delete",
+        "index": 2
+      },
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 16,
+        "sample": 0
+      }
+    ]
+  },
+  {
+    "id": "sequence-9",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "delete",
+        "index": 0
+      },
+      {
+        "op": "delete",
+        "index": 3
+      },
+      {
+        "op": "delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "delete",
+        "index": 2
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "create",
+        "index": 0,
+        "sample": null
+      },
+      {
+        "op": "delete",
+        "index": 1
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 1,
+        "sample": 1
+      },
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 16,
+        "sample": 2
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "undo"
+      }
+    ]
+  },
+  {
+    "id": "sequence-10",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "redo"
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 1,
+        "sample": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 0,
+        "sample": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "create",
+        "index": 2,
+        "sample": null
+      },
+      {
+        "op": "attach",
+        "owner": 1,
+        "slot": 15,
+        "sample": 0
+      },
+      {
+        "op": "delete",
+        "index": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "sequence-11",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "redo"
+      },
+      {
+        "op": "attach",
+        "owner": 4,
+        "slot": 16,
+        "sample": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "attach",
+        "owner": 0,
+        "slot": 0,
+        "sample": 2
+      },
+      {
+        "op": "create",
+        "index": 2,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 3,
+        "slot": 0,
+        "sample": 1
+      },
+      {
+        "op": "create",
+        "index": 2,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 2,
+        "slot": 1,
+        "sample": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "create",
+        "index": 5,
+        "sample": 0
+      },
+      {
+        "op": "attach",
+        "owner": 2,
+        "slot": 1,
+        "sample": 2
+      }
+    ]
+  },
+  {
+    "id": "pool-insert-0-None-False",
+    "active": 2,
+    "instruments": 3,
+    "samples": 0,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": null,
+        "empty": false,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-0-None-True",
+    "active": 2,
+    "instruments": 3,
+    "samples": 0,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": null,
+        "empty": true,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-0-0-False",
+    "active": 2,
+    "instruments": 3,
+    "samples": 0,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 0,
+        "empty": false,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-0-0-True",
+    "active": 2,
+    "instruments": 3,
+    "samples": 0,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 0,
+        "empty": true,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-0-1-False",
+    "active": 2,
+    "instruments": 3,
+    "samples": 0,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 1,
+        "empty": false,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-0-1-True",
+    "active": 2,
+    "instruments": 3,
+    "samples": 0,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 1,
+        "empty": true,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-0-2-False",
+    "active": 2,
+    "instruments": 3,
+    "samples": 0,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 2,
+        "empty": false,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-0-2-True",
+    "active": 2,
+    "instruments": 3,
+    "samples": 0,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 2,
+        "empty": true,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-0-3-False",
+    "active": 2,
+    "instruments": 3,
+    "samples": 0,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 3,
+        "empty": false,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-0-3-True",
+    "active": 2,
+    "instruments": 3,
+    "samples": 0,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 3,
+        "empty": true,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-delete-0-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 0,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-delete-0-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 0,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_delete",
+        "index": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-delete-0-2",
+    "active": 2,
+    "instruments": 3,
+    "samples": 0,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_delete",
+        "index": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-2-None-False",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": null,
+        "empty": false,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-2-None-True",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": null,
+        "empty": true,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-2-0-False",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 0,
+        "empty": false,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-2-0-True",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 0,
+        "empty": true,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-2-1-False",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 1,
+        "empty": false,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-2-1-True",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 1,
+        "empty": true,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-2-2-False",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 2,
+        "empty": false,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-2-2-True",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 2,
+        "empty": true,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-2-3-False",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 3,
+        "empty": false,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-insert-2-3-True",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 3,
+        "empty": true,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-delete-2-0",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-delete-2-1",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_delete",
+        "index": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-delete-2-2",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_delete",
+        "index": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      2,
+      65535
+    ]
+  },
+  {
+    "id": "pool-explicit-length",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 1,
+        "empty": false,
+        "length": 5
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1
+    ]
+  },
+  {
+    "id": "pool-roundtrip",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 0,
+        "empty": true,
+        "length": 0
+      },
+      {
+        "op": "sample_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1,
+      65535
+    ]
+  },
+  {
+    "id": "pool-failure-preserves-redo",
+    "active": 2,
+    "instruments": 3,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "sample_create",
+        "index": 0,
+        "empty": false,
+        "length": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "sample_delete",
+        "index": 999
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "asset_refs": [
+      null,
+      0,
+      1
+    ]
+  },
+  {
+    "id": "track-exact-1-0",
+    "active": 1,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      1
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-exact-1-1",
+    "active": 1,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      1
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-exact-1-2",
+    "active": 1,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      1
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-1-0",
+    "active": 1,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-1-1",
+    "active": 1,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-1-2",
+    "active": 1,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-1-0",
+    "active": 1,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      1,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-1-1",
+    "active": 1,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      1,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-1-2",
+    "active": 1,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      1,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-exact-2-0",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-exact-2-1",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-exact-2-2",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-exact-2-3",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 3
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 3
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-2-0",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-2-1",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-2-2",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-2-3",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 3
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 3
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-2-0",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-2-1",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 1
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-2-2",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 2
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-2-3",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 3
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 3
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-exact-8-0",
+    "active": 8,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      8
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-exact-8-4",
+    "active": 8,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      8
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 4
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 4
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-exact-8-8",
+    "active": 8,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      8
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 8
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 8
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-exact-8-9",
+    "active": 8,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      8
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 9
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 9
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-8-0",
+    "active": 8,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-8-4",
+    "active": 8,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 4
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 4
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-8-8",
+    "active": 8,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 8
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 8
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-8-9",
+    "active": 8,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 9
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 9
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-8-0",
+    "active": 8,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      8,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-8-4",
+    "active": 8,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      8,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 4
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 4
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-8-8",
+    "active": 8,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      8,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 8
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 8
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-8-9",
+    "active": 8,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      8,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 9
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 9
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-exact-31-0",
+    "active": 31,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      31
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-exact-31-15",
+    "active": 31,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      31
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 15
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 15
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-exact-31-31",
+    "active": 31,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      31
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 31
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 31
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-exact-31-32",
+    "active": 31,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      31
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 32
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 32
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-31-0",
+    "active": 31,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-31-15",
+    "active": 31,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 15
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 15
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-31-31",
+    "active": 31,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 31
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 31
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-31-32",
+    "active": 31,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 32
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 32
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-31-0",
+    "active": 31,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      31,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-31-15",
+    "active": 31,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      31,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 15
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 15
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-31-31",
+    "active": 31,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      31,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 31
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 31
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-31-32",
+    "active": 31,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      31,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 32
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 32
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-exact-32-0",
+    "active": 32,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-exact-32-16",
+    "active": 32,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 16
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 16
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-exact-32-32",
+    "active": 32,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 32
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 32
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-exact-32-33",
+    "active": 32,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 33
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 33
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-32-0",
+    "active": 32,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-32-16",
+    "active": 32,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 16
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 16
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-32-32",
+    "active": 32,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 32
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 32
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-spare-32-33",
+    "active": 32,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 33
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 33
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-32-0",
+    "active": 32,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-32-16",
+    "active": 32,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 16
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 16
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-32-32",
+    "active": 32,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 32
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 32
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-mixed-32-33",
+    "active": 32,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      32,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 33
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      },
+      {
+        "op": "track_delete",
+        "index": 33
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true
+  },
+  {
+    "id": "track-occupied-late-pattern",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "track-occupied-late-row",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ],
+    "blank_spare": true,
+    "occupied_row": 1
+  },
+  {
+    "id": "track-underallocated-late-pattern",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      1
+    ],
+    "operations": [
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "track_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  },
+  {
+    "id": "track-failure-preserves-redo",
+    "active": 2,
+    "instruments": 1,
+    "samples": 2,
+    "refs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allocated": [
+      2,
+      32
+    ],
+    "operations": [
+      {
+        "op": "track_delete",
+        "index": 0
+      },
+      {
+        "op": "undo"
+      },
+      {
+        "op": "track_insert",
+        "index": 0
+      },
+      {
+        "op": "redo"
+      }
+    ]
+  }
+]

@@ -2,9 +2,15 @@
 
 **Date:** 2026-10-10
 
+**Status:** Complete through `b220eb0`; all F01–F14 acceptance checks are
+recorded below. Remaining work is in the
+[follow-up plan](2026-10-10-review-follow-ups.md).
+
 **Baseline:** `c33a0dcdeceb5b87e47839fc2a99de1a246ab1db`
 
 **Findings:** [Consolidated review](../../../combined-review.md)
+
+**Specification:** [Review remediation contracts](../../specs/014-review-remediation.md)
 
 **Goal:** Resolve the fourteen prioritized findings in the agreed order, with
 behavioral evidence for each fix and a complete compatibility run at the end.
@@ -91,7 +97,7 @@ existing `747d6598ae73e1b4` golden remains unchanged.
   the returned bytes. Verify edits to existing instrument slots as well as new
   instruments, and catch the current unreferenced `Sine` test case.
 
-**Recommended contract:** Sample ownership is explicit; the API does not guess
+**Implemented contract:** Sample ownership is explicit; the API does not guess
 an instrument from a global pool index. Keep the protocol-v1 behavior of omitted
 `default_sample_index` documented and tested while fixing the duplicate-slot
 bug. A change to that default should be an explicit, separately documented
@@ -150,7 +156,7 @@ WAV-render tests, API documentation/discovery.
 - [x] Use checked arithmetic for byte rate, frame counts, duration conversions,
   RIFF sizes, and allocation limits. Reject invalid requests before rendering.
 - [x] Add a documented maximum WAV sample rate while retaining the existing
-  supported minimum of 1. Proposed upper bound: 192,000 Hz.
+  supported minimum of 1. Implemented upper bound: 192,000 Hz.
 - [x] Share WAV-writing logic between bounded API rendering and library
   rendering. Support streaming file output to avoid holding long renders and
   base64 copies in memory; retain compatible wrappers for existing callers.
@@ -164,8 +170,9 @@ WAV-render tests, API documentation/discovery.
 - [x] Reject unknown request/parameter fields with structured errors so a
   misspelled bound cannot silently select an unbounded render.
 - [x] Introduce named limits for default duration and inline payload size.
-  Recommended defaults: 5 seconds and at most 8 MiB of raw inline WAV data.
-  Longer renders require explicit bounds and a file destination.
+  Implemented defaults: 5 seconds and at most 8 MiB of inline WAV bytes.
+  Renders exceeding that inline limit require explicit bounds and a file
+  destination.
 - [x] Reject `include_wav:false` without an output path before starting work.
   Test destination selection, looping songs, and limits without allocating
   hour-long buffers.
@@ -221,6 +228,11 @@ affected specs; warning-producing code after functional fixes are stable.
   undo snapshots if needed; retain shared PCM buffers and the documented
   64-command limit. Consider an undo-free API batch mode only if measurements
   justify it.
+
+  Lint cleanup and preservation of shared PCM/history limits are complete.
+  Structural undo profiling was not required for F01–F14 correctness; the
+  remaining measurement work is explicitly unchecked as H02 in the
+  [follow-up plan](2026-10-10-review-follow-ups.md).
 - [x] Update implemented-crate lists, XM writer descriptions, sample ownership,
   request-ID types, render bounds, and capability semantics in documentation.
 - [x] Run final acceptance checks:

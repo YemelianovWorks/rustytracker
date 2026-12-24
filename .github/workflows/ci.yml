@@ -21,3 +21,70 @@ jobs:
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace --no-fail-fast
       - run: git diff --check
+  formal-proofs:
+    name: Lean proofs and negative audit gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RUSTUP_TOOLCHAIN: 1.88.0
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-formal
+      - run: rustup toolchain install 1.88.0 --profile minimal
+      - run: ./scripts/check_formal.sh
+  formal-wav-kernel:
+    name: Extracted WAV kernel proof (M2; regeneration checked natively)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      RUSTUP_TOOLCHAIN: 1.88.0
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-formal
+      - run: rustup toolchain install 1.88.0 --profile minimal
+      - run: python3 scripts/prepare_wav_backend.py --cache
+      - run: python3 scripts/check_wav_proof.py --kernel-only
+      - run: python3 scripts/tests/test_wav_proof.py
+  formal-editor-conformance:
+    name: Structural editor model and Rust comparisons (M3 leaf)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RUSTUP_TOOLCHAIN: 1.88.0
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-formal
+      - run: rustup toolchain install 1.88.0 --profile minimal
+      - run: python3 scripts/check_formal_bindings.py
+      - run: python3 scripts/check_edit_conformance.py
+      - run: python3 scripts/tests/test_edit_conformance.py
+      - run: python3 scripts/tests/test_edit_semantics.py
+      - run: cargo test --locked -p rustytracker-edit
+  formal-conformance:
+    name: Lean, Rust and MilkyTracker conformance (M1)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MILKYTRACKER_ROOT: ${{ github.workspace }}/reference
+      RUSTUP_TOOLCHAIN: 1.88.0
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: milkytracker/MilkyTracker
+          ref: e3ceb05105e8c5bdc907d6451245bf5a1926b1f9
+          path: reference
+          submodules: recursive
+          persist-credentials: false
+      - uses: ./.github/actions/setup-formal
+      - run: rustup toolchain install 1.88.0 --profile minimal
+      - run: python3 scripts/check_formal_bindings.py --require-reference
+      - run: python3 scripts/check_formal_conformance.py --require-reference

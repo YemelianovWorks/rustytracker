@@ -1,4 +1,6 @@
-use rustytracker_core::{CoreError, EffectCommand, Module, Note, NoteName};
+use rustytracker_core::{
+    CoreError, EffectCommand, Module, Note, NoteName, Sample, SampleData, SampleLoopKind,
+};
 use rustytracker_edit::{ModuleEditor, Selection};
 
 #[test]
@@ -805,4 +807,132 @@ fn test_undo_redo_order_operations() {
 
     assert!(editor.redo());
     assert_eq!(editor.module().orders, vec![0]);
+}
+
+#[test]
+fn test_set_sample_loop_and_undo() {
+    let mut module = Module::empty();
+    module.samples = vec![Sample {
+        data: SampleData::pcm8(vec![10, 20, 30, 40, 50]),
+        length: 5,
+        ..Default::default()
+    }];
+    let mut editor = ModuleEditor::new(module);
+
+    // Valid loop
+    editor
+        .set_sample_loop(0, SampleLoopKind::Forward, 1, 3)
+        .unwrap();
+    assert_eq!(
+        editor.module().samples[0].loop_kind,
+        SampleLoopKind::Forward
+    );
+    assert_eq!(editor.module().samples[0].loop_start, 1);
+    assert_eq!(editor.module().samples[0].loop_length, 3);
+    assert!(editor.can_undo());
+
+    // Undo restores None
+    assert!(editor.undo());
+    assert_eq!(editor.module().samples[0].loop_kind, SampleLoopKind::None);
+    assert_eq!(editor.module().samples[0].loop_start, 0);
+    assert_eq!(editor.module().samples[0].loop_length, 0);
+
+    // Redo restores Forward
+    assert!(editor.redo());
+    assert_eq!(
+        editor.module().samples[0].loop_kind,
+        SampleLoopKind::Forward
+    );
+    assert_eq!(editor.module().samples[0].loop_start, 1);
+    assert_eq!(editor.module().samples[0].loop_length, 3);
+
+    // Invalid loop bounds rejected
+    assert_eq!(
+        editor.set_sample_loop(0, SampleLoopKind::Forward, 2, 4),
+        Err(CoreError::InvalidSampleLoop)
+    );
+    assert_eq!(
+        editor.set_sample_loop(0, SampleLoopKind::Forward, 0, 0),
+        Err(CoreError::InvalidSampleLoop)
+    );
+    assert_eq!(
+        editor.set_sample_loop(99, SampleLoopKind::Forward, 0, 1),
+        Err(CoreError::InvalidSampleIndex { index: 99, len: 1 })
+    );
+}
+
+#[test]
+fn test_crop_sample_relocates_loop_and_is_undoable() {
+    let mut module = Module::empty();
+    module.samples = vec![Sample {
+        data: SampleData::pcm8(vec![10, 20, 30, 40, 50, 60]),
+        length: 6,
+        loop_kind: SampleLoopKind::Forward,
+        loop_start: 2,
+        loop_length: 3,
+        ..Default::default()
+    }];
+    let mut editor = ModuleEditor::new(module);
+
+    // Crop containing the entire loop (1..6 contains 2..5)
+    editor.crop_sample(0, 1, 5).unwrap();
+    assert_eq!(editor.module().samples[0].data.frame_count(), 4);
+    assert_eq!(editor.module().samples[0].length, 4);
+    assert_eq!(
+        editor.module().samples[0].loop_kind,
+        SampleLoopKind::Forward
+    );
+    assert_eq!(editor.module().samples[0].loop_start, 1); // 2 - 1 = 1
+    assert_eq!(editor.module().samples[0].loop_length, 3);
+
+    // Undo restores original length and loop
+    assert!(editor.undo());
+    assert_eq!(editor.module().samples[0].data.frame_count(), 6);
+    assert_eq!(editor.module().samples[0].length, 6);
+    assert_eq!(editor.module().samples[0].loop_start, 2);
+    assert_eq!(editor.module().samples[0].loop_length, 3);
+
+    // Crop that cuts through loop resets loop to None
+    editor.crop_sample(0, 3, 6).unwrap();
+    assert_eq!(editor.module().samples[0].data.frame_count(), 3);
+    assert_eq!(editor.module().samples[0].loop_kind, SampleLoopKind::None);
+    assert_eq!(editor.module().samples[0].loop_start, 0);
+    assert_eq!(editor.module().samples[0].loop_length, 0);
+
+    // Invalid range rejected
+    assert_eq!(
+        editor.crop_sample(0, 5, 2),
+        Err(CoreError::InvalidSampleRange)
+    );
+    assert_eq!(
+        editor.crop_sample(0, 0, 10),
+        Err(CoreError::InvalidSampleRange)
+    );
+}
+
+#[test]
+fn test_reverse_sample_is_involution() {
+    let mut module = Module::empty();
+    module.samples = vec![Sample {
+        data: SampleData::pcm8(vec![1, 2, 3, 4, 5, 6]),
+        length: 6,
+        loop_kind: SampleLoopKind::Forward,
+        loop_start: 1,
+        loop_length: 3,
+        ..Default::default()
+    }];
+    let mut editor = ModuleEditor::new(module.clone());
+
+    editor.reverse_sample(0).unwrap();
+    assert_eq!(
+        editor.module().samples[0].data,
+        SampleData::pcm8(vec![6, 5, 4, 3, 2, 1])
+    );
+    // Relocated loop: 6 - (1 + 3) = 2
+    assert_eq!(editor.module().samples[0].loop_start, 2);
+    assert_eq!(editor.module().samples[0].loop_length, 3);
+
+    // Reversing again restores original exactly
+    editor.reverse_sample(0).unwrap();
+    assert_eq!(editor.module().samples[0], module.samples[0]);
 }

@@ -1,0 +1,83 @@
+{
+  "artifacts": {
+    "RustytrackerPlay/Funs.lean": "9f92b1889b78113aaf73352f9a97d3da9c44c29b26d09e5fa0daf8c8fd1ed3b5",
+    "RustytrackerPlay/Types.lean": "53c81a004c09d5381fb7632977b37132d8b6395eb72ef93c98f47a0319b8d3b0"
+  },
+  "inputs": {
+    "Cargo.lock": "d152a4a5563108027aaba2f485efa535d6d4d34bcaabab6653aae59bf8e987d8",
+    "Cargo.toml": "e37888dc6526c62461f0396514a79eb19ca94a486c56471801fb996937b29e0d",
+    "crates/rustytracker-core/Cargo.toml": "65d1bb7899a6e3edf4a1a62e4b89dc4cb3d610f0d73495267cbc6c18b43ad352",
+    "crates/rustytracker-core/src/lib.rs": "46b3d03ee38173644fc2a125a7ebd90a7017f683219dac50645583d3e5875770",
+    "crates/rustytracker-core/src/validation.rs": "790a5344e323162e358876d04cd88acd173c61700ee61f23b8bf35d8b40267b1",
+    "crates/rustytracker-core/tests/core_contracts.rs": "a6abfc80123a1da9b1411be26fed9094aff2b7c3dae12e1837386d4b47123555",
+    "crates/rustytracker-play/Cargo.toml": "23b4f22e9c4248c1091b77cb1d6227a44d932c96b06c4d77b94d0b81ea365881",
+    "crates/rustytracker-play/src/channel.rs": "54b4234c4998a8c0050770fbcc3f8f727dfca199c973a398a489fe59ec6807ce",
+    "crates/rustytracker-play/src/cursor.rs": "cdd6f25d0198a0ed3708284024f7db16ff8f72c8435aee97a3547b74c8652594",
+    "crates/rustytracker-play/src/effects.rs": "03697e869b3bcd21caff78313cfb9f09439934326e92f90a6226579021eef59d",
+    "crates/rustytracker-play/src/envelope.rs": "b9f8fe7b40baa7f46942185d69fbd5022dc8d90d89a4665080d932c9255f104a",
+    "crates/rustytracker-play/src/error.rs": "299a4d07041d44ea4554aa5ef35a9b59a2209672158d6a3838953e3d92ac2772",
+    "crates/rustytracker-play/src/flow.rs": "48a9f8a57b0c6320b594548bf1fc4a7d2b39a79cc961316fcd258287d696a739",
+    "crates/rustytracker-play/src/lib.rs": "3e9887f50acca674d01e9ba6dfe21812ea22c8a7c3a98f2daa100754c0abdccf",
+    "crates/rustytracker-play/src/mixer.rs": "dc26cab7cbd093fb6b9c7f639e0429cf7c3989a9468f21b22714d1ac0245cb33",
+    "crates/rustytracker-play/src/mode.rs": "a2e0d1025251ed58f67a4b314b16f06dd7c0a7c31bce43ce99c421b286b4c768",
+    "crates/rustytracker-play/src/preview.rs": "a9e5b251bfa3eaa2b4d0a2c80696007219379e17a78d11c3e6bbf24a05e868ba",
+    "crates/rustytracker-play/src/sample.rs": "fd385ce597e6de31b3972f35cd9ca06d12c16f89cac6e4d206a56603de44e30d",
+    "crates/rustytracker-play/src/sequencer.rs": "2f1350b4be89c0bd0e620069e5d59d0347e8b0bf26ca55d22751a726b39c9063",
+    "crates/rustytracker-play/src/state.rs": "31cd81fe34e10b0b737f8a64b38515250022a4b78706f26da429f8a5243968af",
+    "crates/rustytracker-play/src/timing.rs": "2223a28b63c57e03f68a37caef5dfb675e179aa7cf0a0189b97bb237e88b0255",
+    "crates/rustytracker-play/src/warmth.rs": "bf76d53de648426a1fde040d1a3b241851aef9ed7360e7d2e366017a7262961e",
+    "crates/rustytracker-play/src/wav.rs": "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af",
+    "crates/rustytracker-play/tests/cursor.rs": "ae9c8c0361790c64a3879ab5dfc11ba8af0c11aa1ddc1194185105841bd2136b",
+    "crates/rustytracker-play/tests/cursor/basic.rs": "94f414fb0acce20cc5c538c9ff1793b359f2fecfd931530722daac9161446df7",
+    "crates/rustytracker-play/tests/cursor/effects.rs": "7e1820d2136ecdac520d02667d1ae0316468b985d139d4d2ff4a3e42b116bee5",
+    "crates/rustytracker-play/tests/cursor/playback.rs": "dfc3b59fac89a43a965a0821740c5cd03f27a409ecbe3dc6a2554d0370cb25d1",
+    "crates/rustytracker-play/tests/cursor/render.rs": "f64a6ad1575046f1b51d296e547c3cf295d100b8d7aea36d055c7b1084257d29",
+    "crates/rustytracker-play/tests/cursor/timing.rs": "a8c98b453cda8e7aa586e22720c61a48095f78b9d42fbc21473b056ab10ca20c",
+    "crates/rustytracker-play/tests/cursor/traverse.rs": "f5852ff5ca1e713b4ff171d963d127ce9edd4a70efc4981b27de02fd684880aa",
+    "crates/rustytracker-play/tests/mixer_mode.rs": "5dadc1e6b8dfa71ceea21938b7ffef99b24be977cde688609f48dd3216f2bfac",
+    "crates/rustytracker-play/tests/panning.rs": "fc18ed4d9c99bf32f0ac6d763f4bd53888188073b479eece69f1d2199e67d2a0",
+    "crates/rustytracker-play/tests/preview.rs": "c7ea9114e7fc232f223a65e209d1e49ee02fa59a1782e0bbecef05de5cf358d8",
+    "crates/rustytracker-play/tests/sample_swap.rs": "6801b8c2359bbac5f64c519914f2711e57e9df1c89eada30aaa9b7241aa0a000",
+    "crates/rustytracker-play/tests/track_state.rs": "cf0fb8b755854e29fadaca3cd65a63a8bc2bf3ce3bc4391fb9d3c0fd60d6943b",
+    "crates/rustytracker-play/tests/wav.rs": "73f55c9f09bc8acf295b46fdb29eda26e311c563479f46496735052e8d3b0c57",
+    "formal/lean-toolchain": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+    "scripts/check_rust_extraction.py": "4db35f64bac168eaa36dad56755f5759fb6240cbe33e3ff44b5a48dbb40120dc"
+  },
+  "limitations": [
+    "This inventory gate alone certifies no refinement; use check_wav_proof.py for audited production binding.",
+    "Source translation uses nightly, not the application MSRV compiler.",
+    "Only aarch64-apple-darwin/default features/default sysroot were exercised.",
+    "The separate proof package uses the reviewed Lean/Mathlib 4.34.1 backend port.",
+    "Extractor binaries and shipped Rust standard-library models remain trusted inputs."
+  ],
+  "proofs": [],
+  "schema_version": 1,
+  "settings": {
+    "aeneas_options": [
+      "-backend",
+      "lean",
+      "-split-files",
+      "-subdir",
+      "RustytrackerPlay",
+      "-use-lean-modules",
+      "false",
+      "-abort-on-error",
+      "-warnings-as-errors",
+      "-no-progress-bar"
+    ],
+    "features": "default",
+    "package": "rustytracker-play",
+    "preset": "aeneas",
+    "rust_toolchain": "nightly-2026-09-17",
+    "start_from": "crate::wav::wav_byte_len",
+    "sysroot": "default",
+    "target": "aarch64-apple-darwin"
+  },
+  "status": "generated_unverified",
+  "tools": {
+    "aeneas": "d119a474f852781f8ae88a85424f2f8ba8407b82",
+    "aeneas_lean_toolchain": "leanprover/lean4:v4.31.0",
+    "charon": "798016509139eb51f0d764645f76d068d34ba5f6",
+    "rust_commit": "923c95cdf5ba65cea505aa2ea829f578e1506ed8"
+  }
+}

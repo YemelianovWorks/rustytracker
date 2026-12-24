@@ -1,3 +1,6 @@
 /target/
 web/pkg/
 **/*.rs.bk
+formal/.lake/
+formal/extraction/.lake/
+__pycache__/

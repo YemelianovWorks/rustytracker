@@ -1,0 +1,116 @@
+diff --git a/backends/lean/Aeneas/Data/Coinductive/CoInd.lean b/backends/lean/Aeneas/Data/Coinductive/CoInd.lean
+index 73d8af2..a19d568 100644
+--- a/backends/lean/Aeneas/Data/Coinductive/CoInd.lean
++++ b/backends/lean/Aeneas/Data/Coinductive/CoInd.lean
+@@ -147,7 +147,7 @@ def CoInd.fold (x : F (CoInd F)) : CoInd F where
+ 
+ theorem CoInd.fold_approx (x : F (CoInd F)) n :
+     (CoInd.fold F x).approx (n + 1) = PF.map F (λ c => c.approx n) x :=
+-  by simp [fold]
++  by simp [fold] <;> rfl
+ 
+ theorem coherent_eq_i (x : CoInd F) n m {i1 k1 i2 k2} :
+     PF.unpack (x.approx (n + 1)) = .obj i1 k1 →
+@@ -209,7 +209,7 @@ theorem unfold_fold x :
+   simp
+   rename_i h
+   rw [<-h]
+-  simp
++  exact PF.unpack_pack (x.approx (n + 1))
+ 
+ /-- `fold` is a left inverse of `unfold`. Together with `unfold_fold`, this shows
+ `fold` and `unfold` are inverse isomorphisms, i.e. `CoInd F ≅ F (CoInd F)`. -/
+@@ -276,7 +276,7 @@ theorem cofix_eq {α} (f : α → F α) a :
+   ext n
+   cases n
+   · rfl
+-  simp [cofix, CoInd.fold, cofix_approx]
++  simp [cofix, CoInd.fold, cofix_approx] <;> rfl
+ 
+ section partial_order
+ open Lean.Order
+@@ -435,7 +435,7 @@ theorem CoInd.csup_eq_bot {c} [Inhabited (F PUnit)] :
+   induction n; rfl
+   next n ih =>
+   rw [CoInd.bot_eq, CoInd.csup_eq]
+-  simp [*, fold_approx]
++  simp [*, fold_approx] <;> rfl
+ 
+ theorem CoInd.le_unfold [Inhabited (F PUnit)] c1 c2 :
+     (c1 ⊑ c2) = (c1 = bot F ∨ coherent1 (PartialOrder.rel) (PF.unpack c1.unfold) (PF.unpack c2.unfold)) := by
+@@ -614,7 +614,7 @@ theorem CoIndN.bot.eq_plus_1 [Inhabited (F PUnit)] n :
+     CoIndN.bot F (n + 1) = PF.map F (λ _ : PUnit => CoIndN.bot F n) default := by
+   unfold CoIndN.bot
+   rw (occs:=[1]) [CoInd.bot_eq]
+-  simp [CoInd.fold]
++  simp [CoInd.fold] <;> rfl
+ 
+ /-- The pointwise partial order on `CoIndN F n`: `c1 ≤ c2` at depth 0 is always true;
+ at depth `n+1`, either `c1` is bot or both have the same shape
+diff --git a/backends/lean/AeneasMeta/BvEnumToBitVec.lean b/backends/lean/AeneasMeta/BvEnumToBitVec.lean
+index c900236..45289f1 100644
+--- a/backends/lean/AeneasMeta/BvEnumToBitVec.lean
++++ b/backends/lean/AeneasMeta/BvEnumToBitVec.lean
+@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ -/
+ module
+ public meta import Lean.Elab.Deriving.Basic
+-public meta import Lean.Elab.Tactic.BVDecide.Frontend.Normalize.Enums
++public meta import Lean.Meta.Tactic.BVDecide.Normalize.Enums
++meta import all Lean.Meta.Tactic.BVDecide.Normalize.Enums
+ public section
+ 
+ /-!
+@@ -46,7 +47,7 @@ module, turning the lazy per-use realisation into a single deterministic one.
+ namespace Aeneas
+ 
+ open Lean Meta Elab
+-open Lean.Elab.Tactic.BVDecide.Frontend.Normalize
++open Lean.Meta.Tactic.BVDecide.Normalize
+ 
+ /-- Marker class enabling `deriving BvEnumToBitVec` on an enum inductive.
+ 
+diff --git a/backends/lean/AeneasMeta/Simp/Simp.lean b/backends/lean/AeneasMeta/Simp/Simp.lean
+index 493fa59..b88311d 100644
+--- a/backends/lean/AeneasMeta/Simp/Simp.lean
++++ b/backends/lean/AeneasMeta/Simp/Simp.lean
+@@ -118,7 +118,7 @@ where
+     let freshFVarIds ←
+       match result? with
+       | none => replaceMainGoal []; pure none
+-      | some (fvars, mvarId) => replaceMainGoal [mvarId]; pure fvars
++      | some (fvars, mvarId) => replaceMainGoal [mvarId]; pure (some fvars)
+     /- We need to filter the `fvarIdsToSimp` to remove those which have been replaced with fresh fvars -/
+     let fvars ← do
+       match freshFVarIds with
+@@ -126,8 +126,8 @@ where
+       | some freshFVarIds =>
+         withMainContext do
+         let ctx ← getLCtx
+-        let ldecls := ctx.foldl (fun set decl => set.insert decl.fvarId) Std.HashSet.emptyWithCapacity
+-        pure (fvarIdsToSimp.filter ldecls.contains ++ freshFVarIds)
++        let ldecls := ctx.foldl (fun set decl => set.insert decl.fvarId) (Std.HashSet.emptyWithCapacity : Std.HashSet FVarId)
++        pure (some (fvarIdsToSimp.filter ldecls.contains ++ freshFVarIds))
+     return (fvars, stats)
+ 
+ /- Call the simp tactic. -/
+diff --git a/backends/lean/lakefile.lean b/backends/lean/lakefile.lean
+index a5fe60e..121fef5 100644
+--- a/backends/lean/lakefile.lean
++++ b/backends/lean/lakefile.lean
+@@ -3,7 +3,7 @@ open Lake DSL
+ 
+ -- Important: mathlib imports std4 and quote4: we mustn't add a `require std4` line
+ require mathlib from git
+-  "https://github.com/leanprover-community/mathlib4.git" @ "v4.31.0"
++  "https://github.com/leanprover-community/mathlib4.git" @ "v4.34.1"
+ 
+ package «aeneas» where
+   preferReleaseBuild := true
+diff --git a/backends/lean/lean-toolchain b/backends/lean/lean-toolchain
+index 18640c8..ba8ebf2 100644
+--- a/backends/lean/lean-toolchain
++++ b/backends/lean/lean-toolchain
+@@ -1 +1 @@
+-leanprover/lean4:v4.31.0
++leanprover/lean4:v4.34.1

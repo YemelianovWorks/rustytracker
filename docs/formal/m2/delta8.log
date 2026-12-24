@@ -1,0 +1,20 @@
+[[92mInfo[39m ] Imported: formal/.lake/m2-trial/rustytracker_xm.llbc
+[[91mError[39m] When retrieving the builtin information for trait decl 'core::iter::traits::iterator::Iterator', could not find the information for item 'map'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 42:0-42:24
+Compiler source: extract/Extract.ml, line 2866
+
+Uncaught exception:
+  
+  (Failure
+    "When retrieving the builtin information for trait decl 'core::iter::traits::iterator::Iterator', could not find the information for item 'map'. The model defined in the Lean library seems to be missing the corresponding field.\
+   \nSource: '/rustc/library/core/src/iter/traits/iterator.rs', lines 42:0-42:24\
+   \nCompiler source: extract/Extract.ml, line 2866")
+
+Raised at Aeneas__Errors.craise_opt_span in file "Errors.ml", line 120, characters 4-23
+Called from Aeneas__Extract.extract_trait_decl_method_names.(fun) in file "extract/Extract.ml", lines 2866-2872, characters 16-75
+Called from Stdlib__List.map in file "list.ml", line 87, characters 15-19
+Called from Aeneas__Extract.extract_trait_decl_method_names in file "extract/Extract.ml", lines 2862-2884, characters 8-17
+Called from Aeneas__Translate.extract_translated_crate.(fun) in file "Translate.ml", line 1662, characters 12-61
+Called from Stdlib__List.fold_left in file "list.ml", line 123, characters 24-34
+Called from Aeneas__Translate.extract_translated_crate in file "Translate.ml", lines 1660-1681, characters 4-27
+Called from Dune__exe__Main in file "Main.ml", lines 765-766, characters 8-37

@@ -1,0 +1,929 @@
+diff --git a/backends/lean/Aeneas/Data/Array.lean b/backends/lean/Aeneas/Data/Array.lean
+index 63938a0..747765e 100644
+--- a/backends/lean/Aeneas/Data/Array.lean
++++ b/backends/lean/Aeneas/Data/Array.lean
+@@ -111,7 +111,7 @@ theorem getElem_set! {α : Type u}
+   simp_lists
+ 
+ @[simp, simp_lists_safe]
+-theorem getElem!_set!_ne {α : Type u}
++theorem getElem!_set!_ne_aeneas {α : Type u}
+   [Inhabited α] {i j : ℕ} {x : α} {xs : Array α}
+   (h : i ≠ j) :
+   (xs.set! i x)[j]! = xs[j]! := by
+diff --git a/backends/lean/Aeneas/Data/Coinductive/CoInd.lean b/backends/lean/Aeneas/Data/Coinductive/CoInd.lean
+index 73d8af2..a81015d 100644
+--- a/backends/lean/Aeneas/Data/Coinductive/CoInd.lean
++++ b/backends/lean/Aeneas/Data/Coinductive/CoInd.lean
+@@ -83,6 +83,7 @@ We define `CoIndN F n`, the type of depth-`n` approximations of the coinductive
+ -/
+ 
+ /-- The `n`-step approximation of the coinductive fixpoint of `F`. -/
++@[implicit_reducible]
+ def CoIndN : Nat → Type u
+   | 0 => PUnit
+   | n + 1 => F (CoIndN n)
+@@ -147,7 +148,7 @@ def CoInd.fold (x : F (CoInd F)) : CoInd F where
+ 
+ theorem CoInd.fold_approx (x : F (CoInd F)) n :
+     (CoInd.fold F x).approx (n + 1) = PF.map F (λ c => c.approx n) x :=
+-  by simp [fold]
++  by simp [fold] <;> rfl
+ 
+ theorem coherent_eq_i (x : CoInd F) n m {i1 k1 i2 k2} :
+     PF.unpack (x.approx (n + 1)) = .obj i1 k1 →
+@@ -209,7 +210,7 @@ theorem unfold_fold x :
+   simp
+   rename_i h
+   rw [<-h]
+-  simp
++  exact PF.unpack_pack (x.approx (n + 1))
+ 
+ /-- `fold` is a left inverse of `unfold`. Together with `unfold_fold`, this shows
+ `fold` and `unfold` are inverse isomorphisms, i.e. `CoInd F ≅ F (CoInd F)`. -/
+@@ -276,7 +277,7 @@ theorem cofix_eq {α} (f : α → F α) a :
+   ext n
+   cases n
+   · rfl
+-  simp [cofix, CoInd.fold, cofix_approx]
++  simp [cofix, CoInd.fold, cofix_approx] <;> rfl
+ 
+ section partial_order
+ open Lean.Order
+@@ -435,7 +436,7 @@ theorem CoInd.csup_eq_bot {c} [Inhabited (F PUnit)] :
+   induction n; rfl
+   next n ih =>
+   rw [CoInd.bot_eq, CoInd.csup_eq]
+-  simp [*, fold_approx]
++  simp [*, fold_approx] <;> rfl
+ 
+ theorem CoInd.le_unfold [Inhabited (F PUnit)] c1 c2 :
+     (c1 ⊑ c2) = (c1 = bot F ∨ coherent1 (PartialOrder.rel) (PF.unpack c1.unfold) (PF.unpack c2.unfold)) := by
+@@ -614,7 +615,7 @@ theorem CoIndN.bot.eq_plus_1 [Inhabited (F PUnit)] n :
+     CoIndN.bot F (n + 1) = PF.map F (λ _ : PUnit => CoIndN.bot F n) default := by
+   unfold CoIndN.bot
+   rw (occs:=[1]) [CoInd.bot_eq]
+-  simp [CoInd.fold]
++  simp [CoInd.fold] <;> rfl
+ 
+ /-- The pointwise partial order on `CoIndN F n`: `c1 ≤ c2` at depth 0 is always true;
+ at depth `n+1`, either `c1` is bot or both have the same shape
+diff --git a/backends/lean/Aeneas/Data/Coinductive/ITree.lean b/backends/lean/Aeneas/Data/Coinductive/ITree.lean
+index 9ee4e5e..0084bb7 100644
+--- a/backends/lean/Aeneas/Data/Coinductive/ITree.lean
++++ b/backends/lean/Aeneas/Data/Coinductive/ITree.lean
+@@ -62,7 +62,7 @@ theorem ITree.unfold_fold (t : ITree E R) :
+ @[simp]
+ theorem ret_approx_1 (r : R) n :
+   (ITree.ret (E:=E) r).approx (n + 1) = ITreeF.ret r := by
+-    simp [ITree.ret, ITree.fold, CoInd.fold, PF.map, PF.pack, PF.unpack]
++    simp [ITree.ret, ITree.fold, CoInd.fold, PF.map, PF.pack, PF.unpack] <;> rfl
+     --
+ 
+ @[simp]
+@@ -73,7 +73,7 @@ theorem fold_ret_approx_1 (r : R) n :
+ @[simp]
+ theorem div_approx_1 n :
+   (ITree.div (E:=E) (R:=R)).approx  (n + 1) = ITreeF.div := by
+-    simp [ITree.div, ITree.fold, CoInd.fold, PF.map, PF.pack, PF.unpack]
++    simp [ITree.div, ITree.fold, CoInd.fold, PF.map, PF.pack, PF.unpack] <;> rfl
+ 
+ @[simp]
+ theorem fold_div_approx_1 n :
+@@ -110,7 +110,7 @@ theorem vis_monoN i (t1 t2 : E.O i → ITree E R) n :
+   CoIndN.le _ ((ITree.vis i t1).approx (n + 1)) ((ITree.vis i t2).approx (n + 1))
+  := by
+     intro hs
+-    simp [CoIndN.le, PF.unpack]
++    with_unfolding_all rw [vis_approx_1, vis_approx_1, CoIndN.le.eq_def]
+     right
+     constructor <;> try rfl
+     grind [coherent1]
+@@ -133,7 +133,7 @@ theorem ITree.bot_eq :
+     ext n
+     induction n; congr 0
+     rw [CoInd.bot_eq, div]
+-    simp [PF.map, PF.pack, CoInd.fold, *, PF.unpack, default]
++    simp [PF.map, PF.pack, CoInd.fold, *, PF.unpack, default] <;> rfl
+ 
+ 
+ theorem ITree.le_unfold (t1 t2 : ITree E R) :
+@@ -201,7 +201,9 @@ theorem bind_mono {α} {S} [PartialOrder α]
+     unfold ITree.bind
+     rw [ITree.le_unfold] at hlef
+     rcases hlef with (rfl|⟨_, rfl, rfl⟩|⟨_, _, _, rfl, rfl, _⟩)
+-    · simp [CoIndN.le, CoIndN.bot]
++    · rw [CoIndN.le]
++      left
++      rfl
+     · rename_i x
+       simp
+       have := hg t1 t2 hle x
+@@ -234,12 +236,12 @@ def ITree.cases {E : Effect.{u}} {R}
+ @[simp]
+ theorem unfold_pure (r : R) :
+   ITree.unfold (pure r) = ITreeF.ret (E:=E) r := by
+-    simp [pure]
++    simp [pure] <;> rfl
+ 
+ @[simp]
+ theorem pure_approx_1 (r : R) n :
+   (pure r : ITree _ _).approx (n + 1) = ITreeF.ret (E:=E) r := by
+-    simp [pure]
++    simp [pure] <;> rfl
+ 
+ instance : LawfulMonad (ITree E) := LawfulMonad.mk' (ITree E)
+   (id_map := by
+@@ -248,7 +250,7 @@ instance : LawfulMonad (ITree E) := LawfulMonad.mk' (ITree E)
+     ext n
+     induction n generalizing t; congr 0
+     unfold ITree.bind
+-    cases t <;> simp [*])
++    cases t <;> simp [*] <;> rfl)
+   (pure_bind := by simp [pure, Bind.bind])
+   (bind_assoc := by
+     simp [Bind.bind]
+@@ -257,7 +259,7 @@ instance : LawfulMonad (ITree E) := LawfulMonad.mk' (ITree E)
+     induction n generalizing t1; congr 0
+     rw [ITree.bind.eq_def t1]
+     rw [ITree.bind.eq_def t1]
+-    split <;> simp [*])
++    split <;> simp [*] <;> rfl)
+ 
+ instance : MonoBind (ITree E) where
+   bind_mono_left := by
+diff --git a/backends/lean/Aeneas/Data/Coinductive/ITreeWP/DWLP.lean b/backends/lean/Aeneas/Data/Coinductive/ITreeWP/DWLP.lean
+index 5f79903..13c43ef 100644
+--- a/backends/lean/Aeneas/Data/Coinductive/ITreeWP/DWLP.lean
++++ b/backends/lean/Aeneas/Data/Coinductive/ITreeWP/DWLP.lean
+@@ -2,6 +2,9 @@ module
+ public import Aeneas.Data.Coinductive.ITreeWP.FunctionalWP
+ import all Aeneas.Data.Coinductive.ITreeWP.FunctionalWP
+ import all Init.Internal.Order.Basic
++import all Mathlib.Order.Hom.Basic
++import all Mathlib.Order.CompleteLattice.Basic
++import all Mathlib.Data.FunLike.Basic
+ 
+ /-!
+ # Demonic Weakest Liberal Precondition
+@@ -20,6 +23,7 @@ diverges.
+ -/
+ 
+ public section
++set_option backward.isDefEq.respectTransparency false
+ 
+ namespace Aeneas.Data.Coinductive
+ 
+@@ -38,7 +42,8 @@ def DWLP (θ : EffectWP E) [θ.Monotonic] (m : ITree E α) (Q : θ.Post α) : θ
+ /-- Unfolding of `DWLP` into its impredicative definition. -/
+ theorem DWLP.def :
+     DWLP θ m Q s ↔ ∃ X : ITreePred θ α, X ≤ FunctionalWP True θ Q X ∧ X m s := by
+-  simp [DWLP, OrderHom.gfp, FunctionalWP.hom, entails_iff_le]
++  with_unfolding_all
++    simp [DWLP, OrderHom.gfp, OrderHom.coe_mk, FunctionalWP.hom, entails_iff_le]
+ 
+ /-- DWLP is the greatest fixpoint -/
+ theorem DWLP.greatest : X ≤ FunctionalWP True θ Q X -> X ≤ (fun m => DWLP θ m Q) :=
+diff --git a/backends/lean/Aeneas/Data/Coinductive/ITreeWP/DWP.lean b/backends/lean/Aeneas/Data/Coinductive/ITreeWP/DWP.lean
+index 822ecee..1842408 100644
+--- a/backends/lean/Aeneas/Data/Coinductive/ITreeWP/DWP.lean
++++ b/backends/lean/Aeneas/Data/Coinductive/ITreeWP/DWP.lean
+@@ -2,6 +2,9 @@ module
+ public import Aeneas.Data.Coinductive.ITreeWP.FunctionalWP
+ import all Aeneas.Data.Coinductive.ITreeWP.FunctionalWP
+ import all Init.Internal.Order.Basic
++import all Mathlib.Order.Hom.Basic
++import all Mathlib.Order.CompleteLattice.Basic
++import all Mathlib.Data.FunLike.Basic
+ 
+ /-!
+ # Demonic Weakest Precondition
+@@ -18,6 +21,7 @@ guaranteeing that `Q` is satisfied for all final results of `m`.
+ -/
+ 
+ public section
++set_option backward.isDefEq.respectTransparency false
+ 
+ namespace Aeneas.Data.Coinductive
+ 
+@@ -36,7 +40,8 @@ def DWP (θ : EffectWP E) [θ.Monotonic] (m : ITree E α) (Q : θ.Post α) : θ.
+ /-- Unfolding of `DWP` into its impredicative definition. -/
+ theorem DWP.def :
+     DWP θ m Q s ↔ ∀ X : ITreePred θ α, FunctionalWP False θ Q X ≤ X → X m s := by
+-  simp [DWP, OrderHom.lfp, FunctionalWP.hom, entails_iff_le]
++  with_unfolding_all
++    simp [DWP, OrderHom.lfp, OrderHom.coe_mk, FunctionalWP.hom, entails_iff_le]
+ 
+ /-- DWP is the least fixpoint -/
+ theorem DWP.least : FunctionalWP False θ Q X ≤ X -> (fun m => DWP θ m Q) ≤ X :=
+diff --git a/backends/lean/Aeneas/Data/Vector.lean b/backends/lean/Aeneas/Data/Vector.lean
+index bf260fb..5de178e 100644
+--- a/backends/lean/Aeneas/Data/Vector.lean
++++ b/backends/lean/Aeneas/Data/Vector.lean
+@@ -21,8 +21,8 @@ theorem getElem!_eq_toArray_getElem! {α} {n} [Inhabited α] (s : Vector α n) (
+   simp only [getElem_mk, ← Array.getElem_toList]
+   by_cases h : i < n <;> try grind
+   simp_ifs
+-  simp_lists
+-  rfl
++  simp only [outOfBounds_eq_default, Array.getElem!_eq_getD, Array.getD]
++  split <;> simp_all <;> omega
+ 
+ @[simp, simp_lists_safe]
+ theorem getElem!_default [Inhabited α] (ls : Vector α n) (i : ℕ)
+@@ -44,20 +44,23 @@ theorem getElem!_setSlice!_prefix {α} {n} [Inhabited α]
+   (s : Vector α n) (s' : List α) (i j : ℕ) (h : j < i) :
+   (s.setSlice! i s')[j]! = s[j]! := by
+   simp only [getElem!_eq_toArray_getElem!, setSlice!]
+-  simp_lists
++  apply Array.getElem!_setSlice!_prefix
++  simpa only [size_toArray, Vector.size] using h
+ 
+ @[simp_lists_safe]
+ theorem getElem!_setSlice!_middle {α} {n} [Inhabited α]
+   (s : Vector α n) (s' : List α) (i j : ℕ) (h : i ≤ j ∧ j - i < s'.length ∧ j < s.size) :
+   (s.setSlice! i s')[j]! = s'[j - i]! := by
+   simp only [setSlice!, getElem!_eq_toArray_getElem!]
+-  simp_lists
++  apply Array.getElem!_setSlice!_middle
++  simpa only [size_toArray, Vector.size] using h
+ 
+ theorem getElem!_setSlice!_suffix {α} {n} [Inhabited α]
+   (s : Vector α n) (s' : List α) (i j : ℕ) (h : i + s'.length ≤ j) :
+   (s.setSlice! i s')[j]! = s[j]! := by
+   simp only [setSlice!, getElem!_eq_toArray_getElem!]
+-  simp_lists
++  apply Array.getElem!_setSlice!_suffix
++  simpa only [size_toArray, Vector.size] using h
+ 
+ @[simp_lists_safe]
+ theorem getElem!_setSlice!_same {α} {n} [Inhabited α] (s : Vector α n) (s' : List α) (i j : ℕ)
+@@ -69,20 +72,23 @@ theorem getElem_setSlice!_prefix {α} {n} [Inhabited α]
+   (s : Vector α n) (s' : List α) (i j : ℕ) (h : j < i ∧ j < s.size) :
+   (s.setSlice! i s')[j] = s[j] := by
+   simp only [setSlice!, getElem_eq_toArray_getElem]
+-  simp_lists
++  apply Array.getElem_setSlice!_prefix
++  simpa only [size_toArray, Vector.size] using h
+ 
+ @[simp_lists_safe]
+ theorem getElem_setSlice!_middle {α} {n} [Inhabited α]
+   (s : Vector α n) (s' : List α) (i j : ℕ) (h : i ≤ j ∧ j - i < s'.length ∧ j < n) :
+   (s.setSlice! i s')[j] = s'[j - i] := by
+   simp only [setSlice!, getElem_eq_toArray_getElem]
+-  simp_lists
++  apply Array.getElem_setSlice!_middle
++  simpa only [size_toArray, Vector.size] using h
+ 
+ theorem getElem_setSlice!_suffix {α} {n} [Inhabited α]
+   (s : Vector α n) (s' : List α) (i j : ℕ) (h : i + s'.length ≤ j ∧ j < n) :
+   (s.setSlice! i s')[j] = s[j] := by
+   simp only [setSlice!, getElem_eq_toArray_getElem]
+-  simp_lists
++  apply Array.getElem_setSlice!_suffix
++  simpa only [size_toArray, Vector.size] using h
+ 
+ @[simp_lists_safe]
+ theorem getElem_setSlice!_same {α} {n} [Inhabited α] (s : Vector α n) (s' : List α) (i j : ℕ)
+@@ -111,7 +117,7 @@ theorem getElem!_set! {α : Type u}
+   simp_lists
+ 
+ @[simp, simp_lists_safe]
+-theorem getElem_set! {α : Type u}
++theorem getElem_set!_aeneas {α : Type u}
+   [Inhabited α] {n i j : ℕ} {x : α} {xs : Vector α n}
+   (hi : i < n ∧ j = i) :
+   (xs.set! i x)[j] = x := by
+@@ -127,15 +133,16 @@ theorem getElem!_set!_ne {α : Type u}
+   (h : i ≠ j) :
+   (xs.set! i x)[j]! = xs[j]! := by
+   simp only [getElem!_eq_toArray_getElem!, toArray_set!]
+-  simp_lists
++  exact Array.getElem!_set!_ne_aeneas h
+ 
+ @[simp, simp_lists_safe]
+-theorem getElem_set!_ne {α : Type u}
++theorem getElem_set!_ne_aeneas {α : Type u}
+   [Inhabited α] {n i j : ℕ} {x : α} {xs : Vector α n}
+   (h : i ≠ j ∧ j < n) :
+   (xs.set! i x)[j] = xs[j] := by
+   simp only [getElem_eq_toArray_getElem, toArray_set!]
+-  simp_lists
++  apply Array.getElem_set!_ne
++  simpa only [size_toArray] using h
+ 
+ @[simp, simp_lists_safe]
+ theorem getElem!_replicate {α : Type u} [Inhabited α] {i n : ℕ} {a : α} (h : i < n) :
+diff --git a/backends/lean/Aeneas/Do/Tests.lean b/backends/lean/Aeneas/Do/Tests.lean
+index f862de0..953c570 100644
+--- a/backends/lean/Aeneas/Do/Tests.lean
++++ b/backends/lean/Aeneas/Do/Tests.lean
+@@ -626,13 +626,15 @@ def do_match_cross_arm_used (t : Two) : Result Nat := do
+ 
+ /-- warning: Variable name `n` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _n
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ ---
+ warning: Variable name `n` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _n
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false` -/
+ #guard_msgs in
+@@ -648,7 +650,8 @@ def do_let_arrow_id_used : Result Nat := do
+ 
+ /-- warning: Variable name `x` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _x
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false` -/
+ #guard_msgs in
+@@ -669,25 +672,29 @@ def do_let_arrow_pat_used : Result Nat := do
+ /--
+ warning: Variable name `a` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _a
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ ---
+ warning: Variable name `b` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _b
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ ---
+ warning: Variable name `c` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _c
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ ---
+ warning: Variable name `d` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _d
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ -/
+@@ -700,25 +707,29 @@ def do_let_arrow_pat_unused : Result Nat := do
+ /--
+ warning: Variable name `a` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _a
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ ---
+ warning: Variable name `b` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _b
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ ---
+ warning: Variable name `c` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _c
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ ---
+ warning: Variable name `d` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _d
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ -/
+diff --git a/backends/lean/Aeneas/Std/Core/Ptr.lean b/backends/lean/Aeneas/Std/Core/Ptr.lean
+index 7e824e1..0774cbe 100644
+--- a/backends/lean/Aeneas/Std/Core/Ptr.lean
++++ b/backends/lean/Aeneas/Std/Core/Ptr.lean
+@@ -73,7 +73,7 @@ inductive core.ptr.alignment.AlignmentEnum where
+ | _Align1Shl62 : core.ptr.alignment.AlignmentEnum
+ | _Align1Shl63 : core.ptr.alignment.AlignmentEnum
+ 
+-@[reducible, rust_type "core::ptr::alignment::Alignment"]
++@[expose, reducible, rust_type "core::ptr::alignment::Alignment"]
+ def core.ptr.alignment.Alignment :=
+ core.ptr.alignment.AlignmentEnum
+ 
+diff --git a/backends/lean/Aeneas/Std/Primitives.lean b/backends/lean/Aeneas/Std/Primitives.lean
+index 926d732..3fc49e1 100644
+--- a/backends/lean/Aeneas/Std/Primitives.lean
++++ b/backends/lean/Aeneas/Std/Primitives.lean
+@@ -6,6 +6,7 @@ public import AeneasMeta.BvEnumToBitVec
+ public import Aeneas.Data.Coinductive.ITree
+ public import Aeneas.Data.Coinductive.Effect
+ public section
++set_option backward.isDefEq.respectTransparency false
+ 
+ namespace Aeneas
+ 
+@@ -51,11 +52,11 @@ open Error
+ inductive RustEffect.Input : Type where
+ | fail : Error → RustEffect.Input
+ 
+-def RustEffect.Output (i : RustEffect.Input) : Type :=
++@[implicit_reducible] def RustEffect.Output (i : RustEffect.Input) : Type :=
+   match i with
+   | .fail _ => PEmpty
+ 
+-def RustEffect : Effect := {
++@[implicit_reducible] def RustEffect : Effect := {
+   I := RustEffect.Input
+   O := RustEffect.Output
+ }
+@@ -65,6 +66,7 @@ def RustEffect : Effect := {
+ @[irreducible]
+ def Result (α : Type u) : Type u := ITree RustEffect α
+ unseal Result
++attribute [local implicit_reducible] Result
+ 
+ def Result.ok {α} (a : α) : Result α := .ret a
+ 
+@@ -148,7 +150,11 @@ theorem Result.ok_injective {α} : Function.Injective (@Result.ok α) := by
+ /-- `Result.fail` is opaque, so its injectivity has to be stated separately. -/
+ @[grind inj]
+ theorem Result.fail_injective {α} : Function.Injective (@Result.fail α) := by
+-  intro a b h; simpa using congrArg Result.match h
++  intro a b h
++  have he := congrArg Result.match h
++  simp only [Result.match.fail] at he
++  cases he
++  rfl
+ 
+ /-! The disequality lemmas for the constructors of `Result`. They all follow from the fact that
+ `Result.match` maps the constructors to *distinct* constructors of the inductive `MatchResult`. -/
+@@ -250,10 +256,9 @@ def Result.ofOption {a : Type u} (x : Option a) (e : Error) : Result a :=
+ @[simp] theorem bind_ok (x : α) (f : α → Result β) : bind (.ok x) f = f x :=
+   by simp [bind, ok]
+ @[simp] theorem bind_vis (e k) (f : α → Result β) : bind (.vis e k) f = .vis e (fun x => bind (k x) f) :=
+-  by simp [bind, vis]
+-     rfl
++  by with_unfolding_all exact itree_vis_bind e k f
+ @[simp] theorem bind_fail (e : Error) (f : α → Result β) : bind (.fail e) f = .fail e := by
+-  simp only [Result.fail_eq_vis, bind_vis]
++  with_unfolding_all rw [Result.fail_eq_vis, bind_vis, Result.fail_eq_vis]
+   apply congrArg
+   funext x
+   exact x.elim
+@@ -302,8 +307,7 @@ theorem pure_tc_eq {α : Type u} (x : α) : (pure x : Result α) = .ok x := rfl
+ 
+ @[simp] theorem bind_tc_vis (e k) (f : α → Result β) :
+   (do let y ← Result.vis e k; f y) = .vis e (fun x => do let y ← k x; f y) := by
+-  simp [bind, Bind.bind, vis]
+-  rfl
++  exact bind_vis e k f
+ 
+ @[simp] theorem bind_tc_fail (e : Error) (f : α → Result β) :
+   (do let y ← Result.fail e; f y) = .fail e := by
+diff --git a/backends/lean/Aeneas/Tactic/Conv/Bvify/Bvify.lean b/backends/lean/Aeneas/Tactic/Conv/Bvify/Bvify.lean
+index ecb6e7a..2305063 100644
+--- a/backends/lean/Aeneas/Tactic/Conv/Bvify/Bvify.lean
++++ b/backends/lean/Aeneas/Tactic/Conv/Bvify/Bvify.lean
+@@ -453,7 +453,7 @@ example
+   (c.val : ZMod 32) = (a.val : ZMod 32) + (b.val : ZMod 32) := by
+   bvify 32 at *
+   extract_goal1
+-  bv_decide
++  simp [hc]
+ 
+ example
+   (a : U32)
+@@ -476,6 +476,13 @@ example
+   := by
+   bvify 32 at *
+   simp_all only
++  generalize a.bv = aBits at *
++  generalize b.bv = bBits at *
++  generalize c1.bv = c1Bits at *
++  generalize c2.bv = c2Bits at *
++  generalize c3.bv = c3Bits at *
++  generalize c4.bv = c4Bits at *
++  generalize c5.bv = c5Bits at *
+   bv_decide
+ 
+ example
+@@ -497,6 +504,12 @@ example
+   := by
+   bvify 32 at *
+   simp_all only
++  generalize a.bv = aBits at *
++  generalize b.bv = bBits at *
++  generalize c1.bv = c1Bits at *
++  generalize c2.bv = c2Bits at *
++  generalize c3.bv = c3Bits at *
++  generalize c4.bv = c4Bits at *
+   bv_decide
+ 
+ example
+@@ -536,6 +549,8 @@ example (x a b : U32) (h : x.val = a.val + b.val) : (x.val : ZMod 3329) = (a.val
+   simp [h]
+ 
+ example (byte : U8) : 8 ∣ (byte &&& 16#u8).val := by
+-  bvify 8; bv_decide
++  bvify 8
++  generalize byte.bv = bits at *
++  bv_decide
+ 
+ end Aeneas.Bvify
+diff --git a/backends/lean/Aeneas/Tactic/Simproc/ReduceZMod/ReduceZMod.lean b/backends/lean/Aeneas/Tactic/Simproc/ReduceZMod/ReduceZMod.lean
+index c8ec82c..01172f6 100644
+--- a/backends/lean/Aeneas/Tactic/Simproc/ReduceZMod/ReduceZMod.lean
++++ b/backends/lean/Aeneas/Tactic/Simproc/ReduceZMod/ReduceZMod.lean
+@@ -80,14 +80,7 @@ simproc reduceZModInv (@Inv.inv _ (ZMod.instInv _) _) := fun e => do
+   | _ => return .continue
+ 
+ /-- A simproc to reduce powers in ZMod. -/
+-simproc reduceZModPow
+-  (@HPow.hPow _ Nat _
+-      (@instHPow _ Nat
+-        (@Monoid.toPow _
+-          (@MonoidWithZero.toMonoid _
+-            (@Semiring.toMonoidWithZero _
+-              (@CommSemiring.toSemiring _ (@CommRing.toCommSemiring _ (ZMod.commRing _)))))))
+-      _ _) := fun e => do
++simproc reduceZModPow (@HPow.hPow _ Nat _ _ _ _) := fun e => do
+   trace[ReduceZMod] "Visiting: {e}"
+   match e.consumeMData.getAppFnArgs with
+   | (``HPow.hPow, #[fieldTy, _, _, inst, value, pow]) =>
+diff --git a/backends/lean/Aeneas/Tactic/Solver/Arith/Lemmas.lean b/backends/lean/Aeneas/Tactic/Solver/Arith/Lemmas.lean
+index b918c1c..c543101 100644
+--- a/backends/lean/Aeneas/Tactic/Solver/Arith/Lemmas.lean
++++ b/backends/lean/Aeneas/Tactic/Solver/Arith/Lemmas.lean
+@@ -284,9 +284,7 @@ theorem ZMod.mul_inv_eq_int_gcd {n : ℕ} (a : ℤ) :
+     simp only [Nat.cast_inj]
+     rfl
+   else
+-    have hn : 0 < n := by cases n <;> simp_all only [AddLeftCancelMonoid.add_eq_zero, one_ne_zero,
+-      and_false, not_false_eq_true, lt_add_iff_pos_left, add_pos_iff,
+-      zero_lt_one, or_true, not_true_eq_false]
++    have hn : 0 < n := Nat.pos_of_ne_zero hn
+     rw [ZMod.mul_inv_eq_gcd]
+     rw [← Int.gcd_natCast_natCast]
+     have hnz : NeZero n := by simp [neZero_iff, *]
+diff --git a/backends/lean/Aeneas/Tactic/Solver/BvTac/BvTac.lean b/backends/lean/Aeneas/Tactic/Solver/BvTac/BvTac.lean
+index 4f24de4..5236bea 100644
+--- a/backends/lean/Aeneas/Tactic/Solver/BvTac/BvTac.lean
++++ b/backends/lean/Aeneas/Tactic/Solver/BvTac/BvTac.lean
+@@ -10,7 +10,7 @@ namespace Aeneas.BvTac
+ open Lean Lean.Meta Lean.Parser.Tactic Lean.Elab.Tactic
+ open Bvify Utils
+ 
+-structure Config extends Lean.Elab.Tactic.BVDecide.Frontend.BVDecideConfig, Bvify.Config where
++structure Config extends Lean.Elab.Tactic.BVDecide.BVDecideConfig, Bvify.Config where
+ 
+ meta section
+ declare_config_elab elabConfig Config
+@@ -84,7 +84,35 @@ meta partial def bvTacPreprocess (config : Config) (n : Option Expr): TacticM Un
+ elab "bv_tac_preprocess" config:Parser.Tactic.optConfig n:(colGt term)? : tactic => do
+   bvTacPreprocess (← elabConfig config) (← optElabTerm n)
+ 
+-open Lean.Elab.Tactic.BVDecide.Frontend Lean.Elab in
++/-- Lean 4.34's symbolic reifier requires literal widths on scalar projections. -/
++meta def generalizeScalarBits : TacticM Unit := do
++  let locals ← (← getLCtx).getFVarIds.filterM fun id => do
++    let type ← whnf (← id.getType)
++    pure (type.isAppOf ``Aeneas.Std.UScalar || type.isAppOf ``Aeneas.Std.IScalar)
++  for scalar in locals do
++    withMainContext do
++      let type ← whnf (← scalar.getType)
++      let projection? ← match_expr type with
++        | Aeneas.Std.UScalar ty =>
++          pure (if ty.isConst then some (Name.str (Name.str `Aeneas.Std ty.constName!.getString!) "bv") else none)
++        | Aeneas.Std.IScalar ty =>
++          pure (if ty.isConst then some (Name.str (Name.str `Aeneas.Std ty.constName!.getString!) "bv") else none)
++        | _ => pure none
++      if let some projection := projection? then
++        let expr ← mkAppM projection #[mkFVar scalar]
++        let exprType ← inferType expr
++        let_expr BitVec widthExpr := exprType | pure ()
++        let widthExpr ← withTransparency .all <| whnf widthExpr
++        if let .lit (.natVal width) := widthExpr then
++          let goal ← getMainGoal
++          let hyps := (← getLCtx).getFVarIds
++          let (_, vars, goal) ← goal.generalizeHyp #[{expr, xName? := some `scalarBits}] hyps
++            (transparency := .all)
++          let goal ← goal.withContext <|
++            goal.replaceLocalDeclDefEq vars[0]! (mkApp (mkConst ``BitVec) (mkNatLit width))
++          replaceMainGoal [goal]
++
++open Lean.Meta.Tactic.BVDecide Lean.Elab in
+ /-- `bv_tac n` solves goals about bit-vectors.
+ 
+ **Usage**: `bv_tac n` where `n` is the bitwidth to use for the bit-vectors.
+@@ -113,19 +141,21 @@ want to simplify to `BitVec.ofNat n a + BitVec.ofNat n b`).
+ -/
+ elab "bv_tac" config:Parser.Tactic.optConfig n:(colGt term)? : tactic =>
+   withMainContext do
+-  Tactic.focus do
++  Elab.Tactic.focus do
+   -- Preprocess
+   let config ← elabConfig config
+   trace[BvTac] "Input bitwidth: {n}"
+   bvTacPreprocess config (← optElabTerm n)
+   -- The preprocessing step may have proven the goal
+   Utils.allGoals do
++  generalizeScalarBits
+   -- Call bv_decide
+   IO.FS.withTempFile fun _ lratFile => do
+     let config := config.toBVDecideConfig
+-    let cfg ← BVDecide.Frontend.TacticContext.new lratFile config
++    let cfg ← Lean.Meta.Tactic.BVDecide.TacticContext.new lratFile config
+     liftMetaFinishingTactic fun g => do
+-      discard <| bvDecide g cfg
++      let params ← Lean.Meta.Grind.mkDefaultParams {}
++      discard <| Lean.Meta.Grind.GrindM.run (params := params) <| bvDecide (.mvarIdTarget g) cfg
+ 
+ /-!
+ # Tests
+diff --git a/backends/lean/Aeneas/Tactic/Step/Step.lean b/backends/lean/Aeneas/Tactic/Step/Step.lean
+index 577576e..eef3b04 100644
+--- a/backends/lean/Aeneas/Tactic/Step/Step.lean
++++ b/backends/lean/Aeneas/Tactic/Step/Step.lean
+@@ -854,6 +854,7 @@ meta def tryApply (info : SpecInfo) (lifting : Option LiftingInfo) (args : Args)
+           let res ← stepWith info lifting args isLet fExpr th
+           pure (some res)
+         catch _ => pure none
++      pure res
+   match res with
+   | some res => pure (some res)
+   | none => pure none
+diff --git a/backends/lean/Aeneas/Tactic/Step/StepArraySpec.lean b/backends/lean/Aeneas/Tactic/Step/StepArraySpec.lean
+index 0b1e0b6..fcc96dd 100644
+--- a/backends/lean/Aeneas/Tactic/Step/StepArraySpec.lean
++++ b/backends/lean/Aeneas/Tactic/Step/StepArraySpec.lean
+@@ -110,7 +110,7 @@ meta def parseStepArraySpec
+   match stx with
+   | `($[$vis]? step_array_spec (name := $thm_name:ident) $array:ident [ $i:ident ]! { $x:ident => $pred:term } by $tac:tacticSeq) => do
+     -- Compute the visibility of the `step` theorem
+-    let vis : TSyntax `declModifiers ← do
++    let vis : TSyntax ``Lean.Parser.Command.declModifiers ← do
+       match vis with
+       | none => `(declModifiers|@[step])
+       | some vis =>
+diff --git a/backends/lean/Aeneas/Tactic/Step/StepStar.lean b/backends/lean/Aeneas/Tactic/Step/StepStar.lean
+index 162f16e..d7e3e83 100644
+--- a/backends/lean/Aeneas/Tactic/Step/StepStar.lean
++++ b/backends/lean/Aeneas/Tactic/Step/StepStar.lean
+@@ -461,7 +461,7 @@ where
+       {simpThms := #[← Step.stepSimpExt.getTheorems]}
+       (.targets #[] true)
+     /- We may have proven the goal already -/
+-    let tac : Array Syntax.Tactic ← do
++    let tac : Array (TaskOrDone (Option Syntax.Tactic)) ← do
+       let genSimp : Bool ← do
+         if r.isNone then pure true
+         else do
+diff --git a/backends/lean/Aeneas/Tactic/Step/Tests/TupleDestruct.lean b/backends/lean/Aeneas/Tactic/Step/Tests/TupleDestruct.lean
+index 5536f66..9d4ee31 100644
+--- a/backends/lean/Aeneas/Tactic/Step/Tests/TupleDestruct.lean
++++ b/backends/lean/Aeneas/Tactic/Step/Tests/TupleDestruct.lean
+@@ -36,49 +36,57 @@ private theorem sixNats_spec : sixNats ⦃ ((a, b), c) ((d, e), f) => a = 3 ∧
+ /--
+ warning: Variable name `a` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _a
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ ---
+ warning: Variable name `b` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _b
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ ---
+ warning: Variable name `c` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _c
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ ---
+ warning: Variable name `d` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _d
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ ---
+ warning: Variable name `b` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _b
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ ---
+ warning: Variable name `c` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _c
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ ---
+ warning: Variable name `e` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _e
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ ---
+ warning: Variable name `h` is not explicitly referenced.
+ 
+-The binding can be removed (if unused) or named `_` (if used implicitly).
++Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
++  [apply] _h
+ 
+ Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ -/
+diff --git a/backends/lean/AeneasMeta/BvEnumToBitVec.lean b/backends/lean/AeneasMeta/BvEnumToBitVec.lean
+index c900236..45289f1 100644
+--- a/backends/lean/AeneasMeta/BvEnumToBitVec.lean
++++ b/backends/lean/AeneasMeta/BvEnumToBitVec.lean
+@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ -/
+ module
+ public meta import Lean.Elab.Deriving.Basic
+-public meta import Lean.Elab.Tactic.BVDecide.Frontend.Normalize.Enums
++public meta import Lean.Meta.Tactic.BVDecide.Normalize.Enums
++meta import all Lean.Meta.Tactic.BVDecide.Normalize.Enums
+ public section
+ 
+ /-!
+@@ -46,7 +47,7 @@ module, turning the lazy per-use realisation into a single deterministic one.
+ namespace Aeneas
+ 
+ open Lean Meta Elab
+-open Lean.Elab.Tactic.BVDecide.Frontend.Normalize
++open Lean.Meta.Tactic.BVDecide.Normalize
+ 
+ /-- Marker class enabling `deriving BvEnumToBitVec` on an enum inductive.
+ 
+diff --git a/backends/lean/AeneasMeta/Simp/Simp.lean b/backends/lean/AeneasMeta/Simp/Simp.lean
+index 493fa59..b88311d 100644
+--- a/backends/lean/AeneasMeta/Simp/Simp.lean
++++ b/backends/lean/AeneasMeta/Simp/Simp.lean
+@@ -118,7 +118,7 @@ where
+     let freshFVarIds ←
+       match result? with
+       | none => replaceMainGoal []; pure none
+-      | some (fvars, mvarId) => replaceMainGoal [mvarId]; pure fvars
++      | some (fvars, mvarId) => replaceMainGoal [mvarId]; pure (some fvars)
+     /- We need to filter the `fvarIdsToSimp` to remove those which have been replaced with fresh fvars -/
+     let fvars ← do
+       match freshFVarIds with
+@@ -126,8 +126,8 @@ where
+       | some freshFVarIds =>
+         withMainContext do
+         let ctx ← getLCtx
+-        let ldecls := ctx.foldl (fun set decl => set.insert decl.fvarId) Std.HashSet.emptyWithCapacity
+-        pure (fvarIdsToSimp.filter ldecls.contains ++ freshFVarIds)
++        let ldecls := ctx.foldl (fun set decl => set.insert decl.fvarId) (Std.HashSet.emptyWithCapacity : Std.HashSet FVarId)
++        pure (some (fvarIdsToSimp.filter ldecls.contains ++ freshFVarIds))
+     return (fvars, stats)
+ 
+ /- Call the simp tactic. -/
+diff --git a/backends/lean/lake-manifest.json b/backends/lean/lake-manifest.json
+index 276c521..f1efe0b 100644
+--- a/backends/lean/lake-manifest.json
++++ b/backends/lean/lake-manifest.json
+@@ -5,17 +5,17 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "",
+-   "rev": "fabf563a7c95a166b8d7b6efca11c8b4dc9d911f",
++   "rev": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+    "name": "mathlib",
+    "manifestFile": "lake-manifest.json",
+-   "inputRev": "v4.31.0",
++   "inputRev": "v4.34.1",
+    "inherited": false,
+    "configFile": "lakefile.lean"},
+   {"url": "https://github.com/leanprover-community/plausible",
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "63045536fe95024e6c18fc7b48e03f506701c5bc",
++   "rev": "118aa17ee84656b8bd727fef7c458ee8c833385c",
+    "name": "plausible",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+@@ -25,7 +25,7 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
++   "rev": "ddf04cf3949fa556442341e87d47f9f6e6074707",
+    "name": "LeanSearchClient",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+@@ -35,7 +35,7 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "5c7542ed018c78194f1e2b903eaf6a792b74c03d",
++   "rev": "e928b72544873815af278d38681b31c0293588e3",
+    "name": "importGraph",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+@@ -45,7 +45,7 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "24b0d9dc081c5423f8eec7e866c441e5184f29d9",
++   "rev": "106ff4fafc74ef4ac99d81dbf3ab399118f497a5",
+    "name": "proofwidgets",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+@@ -55,7 +55,7 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "e3cb2f741431ce31bf73549fb52316a57368b06f",
++   "rev": "355695d523e41d0554926416cba2a2b3544fbbc9",
+    "name": "aesop",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "master",
+@@ -65,7 +65,7 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "f46324995fca5f0483b742e4eb4daec7f4ee50d2",
++   "rev": "6a489d9af5d0c47e5b259e2e8bcdfc1811b5a259",
+    "name": "Qq",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "master",
+@@ -75,7 +75,7 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "fa08db58b30eb033edcdab331bba000827f9f785",
++   "rev": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
+    "name": "batteries",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+@@ -85,10 +85,10 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover",
+-   "rev": "92564e5770e4d09f2d86dfbf8ada1e9c715b384c",
++   "rev": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204",
+    "name": "Cli",
+    "manifestFile": "lake-manifest.json",
+-   "inputRev": "v4.31.0",
++   "inputRev": "v4.34.0",
+    "inherited": true,
+    "configFile": "lakefile.toml"}],
+  "name": "aeneas",
+diff --git a/backends/lean/lakefile.lean b/backends/lean/lakefile.lean
+index a5fe60e..05a30e7 100644
+--- a/backends/lean/lakefile.lean
++++ b/backends/lean/lakefile.lean
+@@ -3,9 +3,10 @@ open Lake DSL
+ 
+ -- Important: mathlib imports std4 and quote4: we mustn't add a `require std4` line
+ require mathlib from git
+-  "https://github.com/leanprover-community/mathlib4.git" @ "v4.31.0"
++  "https://github.com/leanprover-community/mathlib4.git" @ "v4.34.1"
+ 
+ package «aeneas» where
++  leanOptions := #[⟨`backward.isDefEq.respectTransparency, false⟩]
+   preferReleaseBuild := true
+   buildArchive := s!"lean-build-aeneas-{System.Platform.target}.tar.gz"
+ 
+diff --git a/backends/lean/lean-toolchain b/backends/lean/lean-toolchain
+index 18640c8..ba8ebf2 100644
+--- a/backends/lean/lean-toolchain
++++ b/backends/lean/lean-toolchain
+@@ -1 +1 @@
+-leanprover/lean4:v4.31.0
++leanprover/lean4:v4.34.1

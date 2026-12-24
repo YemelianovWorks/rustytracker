@@ -71,6 +71,8 @@ pub enum CoreError {
     InvalidInstrumentIndex { index: usize, len: usize },
     InvalidSampleIndex { index: usize, len: usize },
     InvalidSampleSlot { slot: usize, slots: usize },
+    InvalidSampleLoop,
+    InvalidSampleRange,
     InstrumentReferenceOverflow,
     ChannelAllocationOccupied { channel: u16 },
     PatternNumberOverflow,
@@ -560,6 +562,30 @@ impl SampleData {
             Self::Empty => 0,
             Self::Pcm8(values) => values.len(),
             Self::Pcm16(values) => values.len(),
+        }
+    }
+
+    pub fn crop(&self, start: usize, end: usize) -> Self {
+        match self {
+            Self::Empty => Self::Empty,
+            Self::Pcm8(values) => Self::pcm8(values[start..end].to_vec()),
+            Self::Pcm16(values) => Self::pcm16(values[start..end].to_vec()),
+        }
+    }
+
+    pub fn reverse(&self) -> Self {
+        match self {
+            Self::Empty => Self::Empty,
+            Self::Pcm8(values) => {
+                let mut v = (**values).clone();
+                v.reverse();
+                Self::pcm8(v)
+            }
+            Self::Pcm16(values) => {
+                let mut v = (**values).clone();
+                v.reverse();
+                Self::pcm16(v)
+            }
         }
     }
 }
