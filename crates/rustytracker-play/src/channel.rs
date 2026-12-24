@@ -4,8 +4,8 @@ use crate::effects::{
     EFFECT_VIBRATO_CONTROL, PLAYBACK_EMPTY_PERIOD,
 };
 use crate::envelope::{
-    PlaybackEnvelopeState, PLAYBACK_DEFAULT_FADEOUT_VOLUME, PLAYBACK_ENVELOPE_DEFAULT_PANNING,
-    PLAYBACK_ENVELOPE_DEFAULT_VOLUME, XM_ENVELOPE_ENABLED_FLAG,
+    envelope_is_active, PlaybackEnvelopeState, PLAYBACK_DEFAULT_FADEOUT_VOLUME,
+    PLAYBACK_ENVELOPE_DEFAULT_PANNING, PLAYBACK_ENVELOPE_DEFAULT_VOLUME,
 };
 use crate::error::{PlaybackError, PlaybackResult};
 use crate::RawMonoPcmFrame;
@@ -343,9 +343,7 @@ impl PlaybackChannelState {
                 if !tone_porta {
                     let volume_envelope_enabled = if let Some(ins_idx) = self.instrument_index {
                         if ins_idx < module.instruments.len() {
-                            let ins = &module.instruments[ins_idx];
-                            (ins.volume_envelope.flags & XM_ENVELOPE_ENABLED_FLAG) != 0
-                                && !ins.volume_envelope.points.is_empty()
+                            envelope_is_active(&module.instruments[ins_idx].volume_envelope)
                         } else {
                             false
                         }

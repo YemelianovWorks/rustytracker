@@ -1,6 +1,7 @@
 use rustytracker_core::{Module, Note};
 
 use crate::channel::PlaybackChannelState;
+use crate::cursor::PLAYBACK_FIRST_ORDER_INDEX;
 use crate::effects::{
     EFFECT_GLOBAL_VOLUME, EFFECT_GLOBAL_VOLUME_SLIDE, EFFECT_MEMORY_REUSE_OPERAND,
 };
@@ -39,6 +40,22 @@ pub enum SequencerCommand {
     Stop {
         channel: u16,
     },
+}
+
+/// Order targets past the end of the song go to the restart position. Files can
+/// store an invalid restart position, in which case the song restarts at order 0.
+fn order_or_restart(module: &Module, order_index: usize) -> usize {
+    let order_count = module.orders.len();
+    if order_index < order_count {
+        return order_index;
+    }
+
+    let restart = usize::from(module.header.restart_position);
+    if restart < order_count {
+        restart
+    } else {
+        PLAYBACK_FIRST_ORDER_INDEX
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -205,15 +222,9 @@ impl Sequencer {
             let current_pos = self.clock.position(module)?;
             let target_order = match requested_order {
                 Some(order) => order,
-                None => {
-                    let next_order = current_pos.order_index + 1;
-                    if next_order >= module.orders.len() {
-                        usize::from(module.header.restart_position)
-                    } else {
-                        next_order
-                    }
-                }
+                None => current_pos.order_index + 1,
             };
+            let target_order = order_or_restart(module, target_order);
             let target_row = requested_row.unwrap_or_default();
             self.clock.set_jump_target(PlaybackPosition {
                 order_index: target_order,

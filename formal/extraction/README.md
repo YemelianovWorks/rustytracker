@@ -61,7 +61,7 @@ redirected dependencies, changed ports/auditors/pins, forged scopes, omitted or
 changed compiled declarations, forbidden axioms and stale-report removal.
 
 `manifest.json` and `check_rust_extraction.py` remain a separate freshness-only
-inventory (38 inputs, 15 tests); that schema deliberately cannot certify a
+inventory (39 inputs, 15 tests); that schema deliberately cannot certify a
 proof. `binding.json` inventories the audited package, fixed scope and types.
 Regenerating inventory hashes with `--write` never promotes either proof status.
 

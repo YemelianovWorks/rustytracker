@@ -187,17 +187,20 @@ pub fn parse_mod_module(bytes: &[u8]) -> Result<Module, ModParseError> {
         cursor += MOD_SIGNATURE_LEN;
     }
 
-    // Determine number of patterns
-    let mut max_pattern = 0u8;
-    for &pat in &orders {
-        if pat > max_pattern {
-            max_pattern = pat;
-        }
-    }
-    let num_patterns = max_pattern as usize + 1;
+    // Files store every pattern named anywhere in the order table, including
+    // entries past the song length, and sample data follows them. Stale entries
+    // can also name patterns the file does not hold; then only played ones count.
+    let pattern_size = channel_count as usize * MOD_PATTERN_ROWS as usize * MOD_CELL_BYTES;
+    let sample_bytes_len: usize = samples.iter().map(|sample| sample.length as usize).sum();
+    let stored_patterns = pattern_count_for_orders(order_list_bytes);
+    let num_patterns = if cursor + stored_patterns * pattern_size + sample_bytes_len <= bytes.len()
+    {
+        stored_patterns
+    } else {
+        pattern_count_for_orders(&orders)
+    };
 
     // 4. Read Patterns
-    let pattern_size = channel_count as usize * MOD_PATTERN_ROWS as usize * MOD_CELL_BYTES;
     let total_patterns_len = num_patterns * pattern_size;
     if bytes.len() < cursor + total_patterns_len {
         return Err(ModParseError::Truncated {
@@ -310,6 +313,10 @@ pub fn parse_mod_module(bytes: &[u8]) -> Result<Module, ModParseError> {
         instruments,
         samples,
     })
+}
+
+fn pattern_count_for_orders(orders: &[u8]) -> usize {
+    orders.iter().copied().max().map_or(0, usize::from) + 1
 }
 
 fn get_pt_num_channels(sig: &[u8; MOD_SIGNATURE_LEN]) -> Option<u16> {
