@@ -173,7 +173,8 @@ theorem deleted_instrument_orphans_sample (m : Module) (sIdx : Nat)
     have h_pos : 0 < idx := Nat.pos_of_ne_zero h_zero
     exact h_no_other idx h_pos h_lt inst h_inst
 
-/-- Headline theorem for API-01: response matches parsed bytes, and interim deletion removes orphan obligation. -/
+/-- `serializeAndReload` uses the original module as the reloaded one and never
+    reads `bytes`, so the first conjunct holds by definition; API-01 stays planned. -/
 theorem response_matches_bytes (m : Module) (format : OutputFormat) (bytes : List UInt8) (h : !bytes.isEmpty)
     (idx : Nat) :
     let resp := serializeAndReload m format bytes h

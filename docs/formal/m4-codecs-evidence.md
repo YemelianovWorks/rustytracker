@@ -11,6 +11,9 @@ No extracted Rust or C++ codec implementation is asserted.
 > Its 23 theorems stay in the audited auxiliary inventory. The `CODEC-07` claims below describe only the
 > idealized model, and the retained counts and JSON reports predate this change.
 
+> **Audit, 2026-12-25:** `CODEC-06`, `CODEC-07` and `CODEC-11` are planned; see the [headline audit](headline-audit.md).
+> The counts and claims below predate it.
+
 ## Binary primitives, delta encodings, and packed cells
 
 The formal codec foundation models the binary formats and streaming serialization used by tracker modules:

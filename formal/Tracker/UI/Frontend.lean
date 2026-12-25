@@ -50,7 +50,8 @@ theorem wasm_output_relation (s : EngineState) :
     (wasmRender s).1 = (normalizeI16 (offlineRender s).1.1,
                         normalizeI16 (offlineRender s).1.2) := rfl
 
-/-- Headline theorem for UI-03: offline, native, and WASM adapters have identical discrete progression and follow the DSP-02 / DSP-05 normalization relation. -/
+/-- The three adapters are defined as one placeholder engine function, so this
+    does not compare the production frontends; UI-03 stays planned. -/
 theorem shared_engine_observations (s : EngineState) :
     (offlineRender s).2 = (nativeAudioRender s).2 ∧
     (nativeAudioRender s).2 = (wasmRender s).2 ∧

@@ -79,7 +79,9 @@ theorem available_capacity_retires (state : AudioCallbackState) (oldId newId : N
   dsimp
   simp [h_avail]
 
-/-- Headline theorem for RT-02: the audio callback thread never drops a module, retaining non-callback final ownership. -/
+/-- Headline theorem for RT-02: the old module stays owned by the retired queue or
+    the callback. The zero-drop conjunct is true by construction, because no
+    transition of this model increases the counter. -/
 theorem callback_has_no_final_module_drop (state : AudioCallbackState) (newId : Nat)
     (h_drops : state.callbackFinalDrops = 0) :
     (processUpdateModule state newId).callbackFinalDrops = 0 ∧

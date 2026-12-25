@@ -8,7 +8,7 @@ compiler_commit = "5045d0056413266e57c625dcd7c365b10e377c52"
 lake_manifest_sha256 = "3bbae7c5a836b54bf4f7a8e19dcbef86dc2d902648ace26fe5300ae719c9aa66"
 allowed_axioms = ["propext", "Quot.sound", "Classical.choice"]
 
-auxiliary_inventory = { path = "formal/auxiliary-theorems.json", sha256 = "117aec04abacc7ee6ae377a952656051e7a1d31593377bf3cc42b083c7dd0bc6" }
+auxiliary_inventory = { path = "formal/auxiliary-theorems.json", sha256 = "7a6d2d761fdb47b7a34f70f6e69bac69479c369f841939c3a744cec042bdb63a" }
 
 [reference]
 revision = "e3ceb05105e8c5bdc907d6451245bf5a1926b1f9"
@@ -404,7 +404,8 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int and typed model words", proof_reduction = "Lean kernel; no native_decide", target = "platform-independent model" }
 extraction = { tool = "none" }
 evidence = ["formal/README.md", "docs/formal/m1-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Model/Core.lean", sha256 = "3edc7cffca454f9e44e532d82c8f2c06c4ab523b24f8610da35ec7d08c2f66a1" }, { origin = "repo", path = "formal/Tracker/Proofs/Core.lean", sha256 = "15a36676e08eb6871859275a5f960152bace833723db9274519e847c453daef0" }]
+# Also fingerprints modules of planned families whose theorems are all auxiliary.
+sources = [{ origin = "repo", path = "formal/Tracker/Model/Core.lean", sha256 = "3edc7cffca454f9e44e532d82c8f2c06c4ab523b24f8610da35ec7d08c2f66a1" }, { origin = "repo", path = "formal/Tracker/Proofs/Core.lean", sha256 = "15a36676e08eb6871859275a5f960152bace833723db9274519e847c453daef0" }, { origin = "repo", path = "formal/Tracker/Compat/Relation.lean", sha256 = "29de8edbb61849207b662aa50136f7f6eced73a752719a222b0ba7d9cb6a8caa" }, { origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "2eb6460cc9ab396c26dca265087358a064af351da28c01acf6e1e336336e613d" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }]
 
 [[proofs]]
 id = "CORE-05"
@@ -6121,278 +6122,6 @@ evidence = ["docs/formal/m4-codecs-evidence.md"]
 sources = [{ origin = "repo", path = "formal/Tracker/Codec/Effects.lean", sha256 = "7bd8d9d0b816a100c87cd76bd3dea70af5f3ad80290ded0f37a4d714840cd53b" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", sha256 = "c5a2cbdbd215573d2ff1375f7a4909586a9d3b78cd3f92892448353d9841b533" }]
 
 [[proofs]]
-id = "CODEC-06"
-declaration = "Tracker.Codec.normalize_cell_preserves_note_instrument"
-module = "Tracker.Codec.XM"
-status = "proved"
-binding = "model_only"
-profile = "codec-xm-module-roundtrip-normalized"
-preconditions = ["Explicit mathematical premises in the audited type; bounded buffer sizes and exact integer widths.", "Native codec profile: FastTracker II XM format module serialization and normalization."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", symbol = "write_xm_module" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/XM.lean", sha256 = "0e867efb8569db3b163d201c4bf9c1df5592cd9854d573d8638370d93a55ffff" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", sha256 = "c5a2cbdbd215573d2ff1375f7a4909586a9d3b78cd3f92892448353d9841b533" }, { origin = "repo", path = "formal/Tracker/Codec/MOD.lean", sha256 = "4ce4e03de03d746fd6db2a93f5e2acff579aad092bd7a21630c245517ffe6520" }]
-
-[[proofs]]
-id = "CODEC-06"
-declaration = "Tracker.Codec.normalize_cell_preserves_effect_length"
-module = "Tracker.Codec.XM"
-status = "proved"
-binding = "model_only"
-profile = "codec-xm-module-roundtrip-normalized"
-preconditions = ["Explicit mathematical premises in the audited type; bounded buffer sizes and exact integer widths.", "Native codec profile: FastTracker II XM format module serialization and normalization."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", symbol = "write_xm_module" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/XM.lean", sha256 = "0e867efb8569db3b163d201c4bf9c1df5592cd9854d573d8638370d93a55ffff" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", sha256 = "c5a2cbdbd215573d2ff1375f7a4909586a9d3b78cd3f92892448353d9841b533" }, { origin = "repo", path = "formal/Tracker/Codec/MOD.lean", sha256 = "4ce4e03de03d746fd6db2a93f5e2acff579aad092bd7a21630c245517ffe6520" }]
-
-[[proofs]]
-id = "CODEC-06"
-declaration = "Tracker.Codec.normalize_pattern_preserves_dimensions"
-module = "Tracker.Codec.XM"
-status = "proved"
-binding = "model_only"
-profile = "codec-xm-module-roundtrip-normalized"
-preconditions = ["Explicit mathematical premises in the audited type; bounded buffer sizes and exact integer widths.", "Native codec profile: FastTracker II XM format module serialization and normalization."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", symbol = "write_xm_module" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/XM.lean", sha256 = "0e867efb8569db3b163d201c4bf9c1df5592cd9854d573d8638370d93a55ffff" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", sha256 = "c5a2cbdbd215573d2ff1375f7a4909586a9d3b78cd3f92892448353d9841b533" }, { origin = "repo", path = "formal/Tracker/Codec/MOD.lean", sha256 = "4ce4e03de03d746fd6db2a93f5e2acff579aad092bd7a21630c245517ffe6520" }]
-
-[[proofs]]
-id = "CODEC-06"
-declaration = "Tracker.Codec.normalize_pattern_preserves_cell_count"
-module = "Tracker.Codec.XM"
-status = "proved"
-binding = "model_only"
-profile = "codec-xm-module-roundtrip-normalized"
-preconditions = ["Explicit mathematical premises in the audited type; bounded buffer sizes and exact integer widths.", "Native codec profile: FastTracker II XM format module serialization and normalization."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", symbol = "write_xm_module" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/XM.lean", sha256 = "0e867efb8569db3b163d201c4bf9c1df5592cd9854d573d8638370d93a55ffff" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", sha256 = "c5a2cbdbd215573d2ff1375f7a4909586a9d3b78cd3f92892448353d9841b533" }, { origin = "repo", path = "formal/Tracker/Codec/MOD.lean", sha256 = "4ce4e03de03d746fd6db2a93f5e2acff579aad092bd7a21630c245517ffe6520" }]
-
-[[proofs]]
-id = "CODEC-06"
-declaration = "Tracker.Codec.normalize_xm_preserves_active"
-module = "Tracker.Codec.XM"
-status = "proved"
-binding = "model_only"
-profile = "codec-xm-module-roundtrip-normalized"
-preconditions = ["Explicit mathematical premises in the audited type; bounded buffer sizes and exact integer widths.", "Native codec profile: FastTracker II XM format module serialization and normalization."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", symbol = "write_xm_module" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/XM.lean", sha256 = "0e867efb8569db3b163d201c4bf9c1df5592cd9854d573d8638370d93a55ffff" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", sha256 = "c5a2cbdbd215573d2ff1375f7a4909586a9d3b78cd3f92892448353d9841b533" }, { origin = "repo", path = "formal/Tracker/Codec/MOD.lean", sha256 = "4ce4e03de03d746fd6db2a93f5e2acff579aad092bd7a21630c245517ffe6520" }]
-
-[[proofs]]
-id = "CODEC-06"
-declaration = "Tracker.Codec.normalize_xm_preserves_title"
-module = "Tracker.Codec.XM"
-status = "proved"
-binding = "model_only"
-profile = "codec-xm-module-roundtrip-normalized"
-preconditions = ["Explicit mathematical premises in the audited type; bounded buffer sizes and exact integer widths.", "Native codec profile: FastTracker II XM format module serialization and normalization."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", symbol = "write_xm_module" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/XM.lean", sha256 = "0e867efb8569db3b163d201c4bf9c1df5592cd9854d573d8638370d93a55ffff" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", sha256 = "c5a2cbdbd215573d2ff1375f7a4909586a9d3b78cd3f92892448353d9841b533" }, { origin = "repo", path = "formal/Tracker/Codec/MOD.lean", sha256 = "4ce4e03de03d746fd6db2a93f5e2acff579aad092bd7a21630c245517ffe6520" }]
-
-[[proofs]]
-id = "CODEC-06"
-declaration = "Tracker.Codec.normalize_xm_preserves_timing"
-module = "Tracker.Codec.XM"
-status = "proved"
-binding = "model_only"
-profile = "codec-xm-module-roundtrip-normalized"
-preconditions = ["Explicit mathematical premises in the audited type; bounded buffer sizes and exact integer widths.", "Native codec profile: FastTracker II XM format module serialization and normalization."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", symbol = "write_xm_module" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/XM.lean", sha256 = "0e867efb8569db3b163d201c4bf9c1df5592cd9854d573d8638370d93a55ffff" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", sha256 = "c5a2cbdbd215573d2ff1375f7a4909586a9d3b78cd3f92892448353d9841b533" }, { origin = "repo", path = "formal/Tracker/Codec/MOD.lean", sha256 = "4ce4e03de03d746fd6db2a93f5e2acff579aad092bd7a21630c245517ffe6520" }]
-
-[[proofs]]
-id = "CODEC-06"
-declaration = "Tracker.Codec.normalize_xm_preserves_orders"
-module = "Tracker.Codec.XM"
-status = "proved"
-binding = "model_only"
-profile = "codec-xm-module-roundtrip-normalized"
-preconditions = ["Explicit mathematical premises in the audited type; bounded buffer sizes and exact integer widths.", "Native codec profile: FastTracker II XM format module serialization and normalization."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", symbol = "write_xm_module" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/XM.lean", sha256 = "0e867efb8569db3b163d201c4bf9c1df5592cd9854d573d8638370d93a55ffff" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", sha256 = "c5a2cbdbd215573d2ff1375f7a4909586a9d3b78cd3f92892448353d9841b533" }, { origin = "repo", path = "formal/Tracker/Codec/MOD.lean", sha256 = "4ce4e03de03d746fd6db2a93f5e2acff579aad092bd7a21630c245517ffe6520" }]
-
-[[proofs]]
-id = "CODEC-06"
-declaration = "Tracker.Codec.normalize_xm_preserves_pcm"
-module = "Tracker.Codec.XM"
-status = "proved"
-binding = "model_only"
-profile = "codec-xm-module-roundtrip-normalized"
-preconditions = ["Explicit mathematical premises in the audited type; bounded buffer sizes and exact integer widths.", "Native codec profile: FastTracker II XM format module serialization and normalization."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", symbol = "write_xm_module" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/XM.lean", sha256 = "0e867efb8569db3b163d201c4bf9c1df5592cd9854d573d8638370d93a55ffff" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", sha256 = "c5a2cbdbd215573d2ff1375f7a4909586a9d3b78cd3f92892448353d9841b533" }, { origin = "repo", path = "formal/Tracker/Codec/MOD.lean", sha256 = "4ce4e03de03d746fd6db2a93f5e2acff579aad092bd7a21630c245517ffe6520" }]
-
-[[proofs]]
-id = "CODEC-06"
-declaration = "Tracker.Codec.normalize_xm_preserves_sample_lengths"
-module = "Tracker.Codec.XM"
-status = "proved"
-binding = "model_only"
-profile = "codec-xm-module-roundtrip-normalized"
-preconditions = ["Explicit mathematical premises in the audited type; bounded buffer sizes and exact integer widths.", "Native codec profile: FastTracker II XM format module serialization and normalization."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", symbol = "write_xm_module" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/XM.lean", sha256 = "0e867efb8569db3b163d201c4bf9c1df5592cd9854d573d8638370d93a55ffff" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", sha256 = "c5a2cbdbd215573d2ff1375f7a4909586a9d3b78cd3f92892448353d9841b533" }, { origin = "repo", path = "formal/Tracker/Codec/MOD.lean", sha256 = "4ce4e03de03d746fd6db2a93f5e2acff579aad092bd7a21630c245517ffe6520" }]
-
-[[proofs]]
-id = "CODEC-06"
-declaration = "Tracker.Codec.normalize_xm_preserves_pattern_count"
-module = "Tracker.Codec.XM"
-status = "proved"
-binding = "model_only"
-profile = "codec-xm-module-roundtrip-normalized"
-preconditions = ["Explicit mathematical premises in the audited type; bounded buffer sizes and exact integer widths.", "Native codec profile: FastTracker II XM format module serialization and normalization."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", symbol = "write_xm_module" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/XM.lean", sha256 = "0e867efb8569db3b163d201c4bf9c1df5592cd9854d573d8638370d93a55ffff" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", sha256 = "c5a2cbdbd215573d2ff1375f7a4909586a9d3b78cd3f92892448353d9841b533" }, { origin = "repo", path = "formal/Tracker/Codec/MOD.lean", sha256 = "4ce4e03de03d746fd6db2a93f5e2acff579aad092bd7a21630c245517ffe6520" }]
-
-[[proofs]]
-id = "CODEC-06"
-declaration = "Tracker.Codec.normalize_xm_preserves_instrument_count"
-module = "Tracker.Codec.XM"
-status = "proved"
-binding = "model_only"
-profile = "codec-xm-module-roundtrip-normalized"
-preconditions = ["Explicit mathematical premises in the audited type; bounded buffer sizes and exact integer widths.", "Native codec profile: FastTracker II XM format module serialization and normalization."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", symbol = "write_xm_module" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/XM.lean", sha256 = "0e867efb8569db3b163d201c4bf9c1df5592cd9854d573d8638370d93a55ffff" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", sha256 = "c5a2cbdbd215573d2ff1375f7a4909586a9d3b78cd3f92892448353d9841b533" }, { origin = "repo", path = "formal/Tracker/Codec/MOD.lean", sha256 = "4ce4e03de03d746fd6db2a93f5e2acff579aad092bd7a21630c245517ffe6520" }]
-
-[[proofs]]
-id = "CODEC-06"
-declaration = "Tracker.Codec.fadeout_idempotent"
-module = "Tracker.Codec.XM"
-status = "proved"
-binding = "model_only"
-profile = "codec-xm-module-roundtrip-normalized"
-preconditions = ["Explicit mathematical premises in the audited type; bounded buffer sizes and exact integer widths.", "Native codec profile: FastTracker II XM format module serialization and normalization."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", symbol = "write_xm_module" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/XM.lean", sha256 = "0e867efb8569db3b163d201c4bf9c1df5592cd9854d573d8638370d93a55ffff" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", sha256 = "c5a2cbdbd215573d2ff1375f7a4909586a9d3b78cd3f92892448353d9841b533" }, { origin = "repo", path = "formal/Tracker/Codec/MOD.lean", sha256 = "4ce4e03de03d746fd6db2a93f5e2acff579aad092bd7a21630c245517ffe6520" }]
-
-[[proofs]]
-id = "CODEC-06"
-declaration = "Tracker.Codec.normalize_instrument_idempotent"
-module = "Tracker.Codec.XM"
-status = "proved"
-binding = "model_only"
-profile = "codec-xm-module-roundtrip-normalized"
-preconditions = ["Explicit mathematical premises in the audited type; bounded buffer sizes and exact integer widths.", "Native codec profile: FastTracker II XM format module serialization and normalization."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", symbol = "write_xm_module" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/XM.lean", sha256 = "0e867efb8569db3b163d201c4bf9c1df5592cd9854d573d8638370d93a55ffff" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", sha256 = "c5a2cbdbd215573d2ff1375f7a4909586a9d3b78cd3f92892448353d9841b533" }, { origin = "repo", path = "formal/Tracker/Codec/MOD.lean", sha256 = "4ce4e03de03d746fd6db2a93f5e2acff579aad092bd7a21630c245517ffe6520" }]
-
-[[proofs]]
-id = "CODEC-06"
-declaration = "Tracker.Codec.normalize_sample_idempotent"
-module = "Tracker.Codec.XM"
-status = "proved"
-binding = "model_only"
-profile = "codec-xm-module-roundtrip-normalized"
-preconditions = ["Explicit mathematical premises in the audited type; bounded buffer sizes and exact integer widths.", "Native codec profile: FastTracker II XM format module serialization and normalization."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", symbol = "write_xm_module" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/XM.lean", sha256 = "0e867efb8569db3b163d201c4bf9c1df5592cd9854d573d8638370d93a55ffff" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", sha256 = "c5a2cbdbd215573d2ff1375f7a4909586a9d3b78cd3f92892448353d9841b533" }, { origin = "repo", path = "formal/Tracker/Codec/MOD.lean", sha256 = "4ce4e03de03d746fd6db2a93f5e2acff579aad092bd7a21630c245517ffe6520" }]
-
-[[proofs]]
-id = "CODEC-06"
-declaration = "Tracker.Codec.module_roundtrip_normalized"
-module = "Tracker.Codec.XM"
-status = "proved"
-binding = "model_only"
-profile = "codec-xm-module-roundtrip-normalized"
-preconditions = ["Explicit mathematical premises in the audited type; bounded buffer sizes and exact integer widths.", "Native codec profile: FastTracker II XM format module serialization and normalization."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", symbol = "write_xm_module" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/XM.lean", sha256 = "0e867efb8569db3b163d201c4bf9c1df5592cd9854d573d8638370d93a55ffff" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-xm/src/writer.rs", sha256 = "c5a2cbdbd215573d2ff1375f7a4909586a9d3b78cd3f92892448353d9841b533" }, { origin = "repo", path = "formal/Tracker/Codec/MOD.lean", sha256 = "4ce4e03de03d746fd6db2a93f5e2acff579aad092bd7a21630c245517ffe6520" }]
-
-[[proofs]]
 id = "CODEC-08"
 declaration = "Tracker.Codec.parse_terminates"
 module = "Tracker.Codec.Parser"
@@ -6407,7 +6136,8 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/Parser.lean", sha256 = "d3492c7a2fdd365163667ad1d177d3c5c1c2dd8607a16e0ee90fa6208481da44" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }]
+# Also fingerprints modules of planned families whose theorems are all auxiliary.
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/Parser.lean", sha256 = "d3492c7a2fdd365163667ad1d177d3c5c1c2dd8607a16e0ee90fa6208481da44" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "formal/Tracker/Codec/XM.lean", sha256 = "96576629ac39e4c7da4082e7b05c0478cc5316e89cb34546d21e702b735d39a3" }, { origin = "repo", path = "formal/Tracker/Codec/MOD.lean", sha256 = "4ce4e03de03d746fd6db2a93f5e2acff579aad092bd7a21630c245517ffe6520" }]
 
 [[proofs]]
 id = "CODEC-08"
@@ -7121,7 +6851,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "528be68de18370badcc0430dcd0d829cc091d73c4e23220ab71b3e70b65175f5" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "f44d0d702d9f973deb71a1bcd79e89f11ce13352e86cc40fc54f9f6c7549b5d0" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
 
 [[proofs]]
 id = "CODEC-10"
@@ -7138,7 +6868,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "528be68de18370badcc0430dcd0d829cc091d73c4e23220ab71b3e70b65175f5" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "f44d0d702d9f973deb71a1bcd79e89f11ce13352e86cc40fc54f9f6c7549b5d0" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
 
 [[proofs]]
 id = "CODEC-10"
@@ -7155,7 +6885,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "528be68de18370badcc0430dcd0d829cc091d73c4e23220ab71b3e70b65175f5" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "f44d0d702d9f973deb71a1bcd79e89f11ce13352e86cc40fc54f9f6c7549b5d0" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
 
 [[proofs]]
 id = "CODEC-10"
@@ -7172,7 +6902,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "528be68de18370badcc0430dcd0d829cc091d73c4e23220ab71b3e70b65175f5" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "f44d0d702d9f973deb71a1bcd79e89f11ce13352e86cc40fc54f9f6c7549b5d0" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
 
 [[proofs]]
 id = "CODEC-10"
@@ -7189,7 +6919,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "528be68de18370badcc0430dcd0d829cc091d73c4e23220ab71b3e70b65175f5" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "f44d0d702d9f973deb71a1bcd79e89f11ce13352e86cc40fc54f9f6c7549b5d0" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
 
 [[proofs]]
 id = "CODEC-10"
@@ -7206,7 +6936,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "528be68de18370badcc0430dcd0d829cc091d73c4e23220ab71b3e70b65175f5" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "f44d0d702d9f973deb71a1bcd79e89f11ce13352e86cc40fc54f9f6c7549b5d0" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
 
 [[proofs]]
 id = "CODEC-10"
@@ -7223,7 +6953,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "528be68de18370badcc0430dcd0d829cc091d73c4e23220ab71b3e70b65175f5" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "f44d0d702d9f973deb71a1bcd79e89f11ce13352e86cc40fc54f9f6c7549b5d0" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
 
 [[proofs]]
 id = "CODEC-10"
@@ -7240,7 +6970,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "528be68de18370badcc0430dcd0d829cc091d73c4e23220ab71b3e70b65175f5" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "f44d0d702d9f973deb71a1bcd79e89f11ce13352e86cc40fc54f9f6c7549b5d0" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
 
 [[proofs]]
 id = "CODEC-10"
@@ -7257,143 +6987,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "528be68de18370badcc0430dcd0d829cc091d73c4e23220ab71b3e70b65175f5" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
-
-[[proofs]]
-id = "CODEC-11"
-declaration = "Tracker.Codec.wav_header_length"
-module = "Tracker.Codec.WAV"
-status = "proved"
-binding = "model_only"
-profile = "codec-wav-stream-memory-equivalent"
-preconditions = ["Explicit mathematical premises in the audited type; equivalent header and frame emission.", "Native WAV profile: stream and memory buffered render byte equivalence."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-11"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/wav.rs", symbol = "render" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "528be68de18370badcc0430dcd0d829cc091d73c4e23220ab71b3e70b65175f5" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
-
-[[proofs]]
-id = "CODEC-11"
-declaration = "Tracker.Codec.encode_frame_length"
-module = "Tracker.Codec.WAV"
-status = "proved"
-binding = "model_only"
-profile = "codec-wav-stream-memory-equivalent"
-preconditions = ["Explicit mathematical premises in the audited type; equivalent header and frame emission.", "Native WAV profile: stream and memory buffered render byte equivalence."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-11"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/wav.rs", symbol = "render" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "528be68de18370badcc0430dcd0d829cc091d73c4e23220ab71b3e70b65175f5" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
-
-[[proofs]]
-id = "CODEC-11"
-declaration = "Tracker.Codec.encode_frames_length"
-module = "Tracker.Codec.WAV"
-status = "proved"
-binding = "model_only"
-profile = "codec-wav-stream-memory-equivalent"
-preconditions = ["Explicit mathematical premises in the audited type; equivalent header and frame emission.", "Native WAV profile: stream and memory buffered render byte equivalence."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-11"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/wav.rs", symbol = "render" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "528be68de18370badcc0430dcd0d829cc091d73c4e23220ab71b3e70b65175f5" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
-
-[[proofs]]
-id = "CODEC-11"
-declaration = "Tracker.Codec.wav_total_render_length"
-module = "Tracker.Codec.WAV"
-status = "proved"
-binding = "model_only"
-profile = "codec-wav-stream-memory-equivalent"
-preconditions = ["Explicit mathematical premises in the audited type; equivalent header and frame emission.", "Native WAV profile: stream and memory buffered render byte equivalence."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-11"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/wav.rs", symbol = "render" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "528be68de18370badcc0430dcd0d829cc091d73c4e23220ab71b3e70b65175f5" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
-
-[[proofs]]
-id = "CODEC-11"
-declaration = "Tracker.Codec.stream_memory_equivalent"
-module = "Tracker.Codec.WAV"
-status = "proved"
-binding = "model_only"
-profile = "codec-wav-stream-memory-equivalent"
-preconditions = ["Explicit mathematical premises in the audited type; equivalent header and frame emission.", "Native WAV profile: stream and memory buffered render byte equivalence."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-11"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/wav.rs", symbol = "render" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "528be68de18370badcc0430dcd0d829cc091d73c4e23220ab71b3e70b65175f5" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
-
-[[proofs]]
-id = "CODEC-11"
-declaration = "Tracker.Codec.memory_limit_exceeded_rejected"
-module = "Tracker.Codec.WAV"
-status = "proved"
-binding = "model_only"
-profile = "codec-wav-stream-memory-equivalent"
-preconditions = ["Explicit mathematical premises in the audited type; equivalent header and frame emission.", "Native WAV profile: stream and memory buffered render byte equivalence."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-11"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/wav.rs", symbol = "render" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "528be68de18370badcc0430dcd0d829cc091d73c4e23220ab71b3e70b65175f5" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
-
-[[proofs]]
-id = "CODEC-11"
-declaration = "Tracker.Codec.memory_render_success_payload_exact"
-module = "Tracker.Codec.WAV"
-status = "proved"
-binding = "model_only"
-profile = "codec-wav-stream-memory-equivalent"
-preconditions = ["Explicit mathematical premises in the audited type; equivalent header and frame emission.", "Native WAV profile: stream and memory buffered render byte equivalence."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-11"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/wav.rs", symbol = "render" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "528be68de18370badcc0430dcd0d829cc091d73c4e23220ab71b3e70b65175f5" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
-
-[[proofs]]
-id = "CODEC-11"
-declaration = "Tracker.Codec.stream_render_success_payload_exact"
-module = "Tracker.Codec.WAV"
-status = "proved"
-binding = "model_only"
-profile = "codec-wav-stream-memory-equivalent"
-preconditions = ["Explicit mathematical premises in the audited type; equivalent header and frame emission.", "Native WAV profile: stream and memory buffered render byte equivalence."]
-assumptions = ["Codec operations are an algebraic mathematical model with finite production conformance."]
-dependencies = ["CORE-01", "CODEC-11"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/wav.rs", symbol = "render" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "528be68de18370badcc0430dcd0d829cc091d73c4e23220ab71b3e70b65175f5" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/WAV.lean", sha256 = "f44d0d702d9f973deb71a1bcd79e89f11ce13352e86cc40fc54f9f6c7549b5d0" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
 
 [[proofs]]
 id = "PLAY-01"
@@ -9195,7 +8789,8 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/PCM.lean", sha256 = "02c3e6385b7d601d8d4ae98ff743bc5f1acd8240a13fb94749623b3f2071c0d7" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/state.rs", sha256 = "31cd81fe34e10b0b737f8a64b38515250022a4b78706f26da429f8a5243968af" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }]
+# Also fingerprints modules of planned families whose theorems are all auxiliary.
+sources = [{ origin = "repo", path = "formal/Tracker/DSP/PCM.lean", sha256 = "02c3e6385b7d601d8d4ae98ff743bc5f1acd8240a13fb94749623b3f2071c0d7" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/state.rs", sha256 = "31cd81fe34e10b0b737f8a64b38515250022a4b78706f26da429f8a5243968af" }, { origin = "repo", path = "crates/rustytracker-play/src/wav.rs", sha256 = "4d0f064526418e1195a9b05f32b209cf4e6ce037bf916c3101a6842f3f58b4af" }, { origin = "repo", path = "formal/Tracker/DSP/Numeric.lean", sha256 = "026fc81afe4cbb8d8dc5dd655b672c53564a3ce78b74cf76bbdafa7c7954b87c" }]
 
 [[proofs]]
 id = "DSP-02"
@@ -9810,142 +9405,6 @@ evidence = ["docs/formal/m6-dsp-evidence.md"]
 sources = [{ origin = "repo", path = "formal/Tracker/DSP/Warmth.lean", sha256 = "050d393d0cc4187a3f840785ef90507436bfb1649867464956efacc2a1948712" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/warmth.rs", sha256 = "bf76d53de648426a1fde040d1a3b241851aef9ed7360e7d2e366017a7262961e" }]
 
 [[proofs]]
-id = "DSP-05"
-declaration = "Tracker.DSP.period_zero_freq"
-module = "Tracker.DSP.Numeric"
-status = "proved"
-binding = "model_only"
-profile = "numeric-implementation-refinement"
-preconditions = ["32-bit fractional phase stepping, Amiga color clocks, and integer PCM shifts."]
-assumptions = ["Discrete DSP numeric model with finite production conformance; visible libm contracts."]
-dependencies = ["CORE-01", "PLAY-02"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/sample.rs", symbol = "period_to_frequency" }, { origin = "repo", path = "crates/rustytracker-play/src/mixer.rs", symbol = "advance_sample_position" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Numeric.lean", sha256 = "d95bcfb710638440a20bc7ed4f4427eb9dd4fc15a8382854f34b3230ad09a70d" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/sample.rs", sha256 = "fd385ce597e6de31b3972f35cd9ca06d12c16f89cac6e4d206a56603de44e30d" }, { origin = "repo", path = "crates/rustytracker-play/src/mixer.rs", sha256 = "dc26cab7cbd093fb6b9c7f639e0429cf7c3989a9468f21b22714d1ac0245cb33" }]
-
-[[proofs]]
-id = "DSP-05"
-declaration = "Tracker.DSP.period_to_freq_mono"
-module = "Tracker.DSP.Numeric"
-status = "proved"
-binding = "model_only"
-profile = "numeric-implementation-refinement"
-preconditions = ["32-bit fractional phase stepping, Amiga color clocks, and integer PCM shifts."]
-assumptions = ["Discrete DSP numeric model with finite production conformance; visible libm contracts."]
-dependencies = ["CORE-01", "PLAY-02"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/sample.rs", symbol = "period_to_frequency" }, { origin = "repo", path = "crates/rustytracker-play/src/mixer.rs", symbol = "advance_sample_position" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Numeric.lean", sha256 = "d95bcfb710638440a20bc7ed4f4427eb9dd4fc15a8382854f34b3230ad09a70d" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/sample.rs", sha256 = "fd385ce597e6de31b3972f35cd9ca06d12c16f89cac6e4d206a56603de44e30d" }, { origin = "repo", path = "crates/rustytracker-play/src/mixer.rs", sha256 = "dc26cab7cbd093fb6b9c7f639e0429cf7c3989a9468f21b22714d1ac0245cb33" }]
-
-[[proofs]]
-id = "DSP-05"
-declaration = "Tracker.DSP.fraction_decomposition"
-module = "Tracker.DSP.Numeric"
-status = "proved"
-binding = "model_only"
-profile = "numeric-implementation-refinement"
-preconditions = ["32-bit fractional phase stepping, Amiga color clocks, and integer PCM shifts."]
-assumptions = ["Discrete DSP numeric model with finite production conformance; visible libm contracts."]
-dependencies = ["CORE-01", "PLAY-02"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/sample.rs", symbol = "period_to_frequency" }, { origin = "repo", path = "crates/rustytracker-play/src/mixer.rs", symbol = "advance_sample_position" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Numeric.lean", sha256 = "d95bcfb710638440a20bc7ed4f4427eb9dd4fc15a8382854f34b3230ad09a70d" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/sample.rs", sha256 = "fd385ce597e6de31b3972f35cd9ca06d12c16f89cac6e4d206a56603de44e30d" }, { origin = "repo", path = "crates/rustytracker-play/src/mixer.rs", sha256 = "dc26cab7cbd093fb6b9c7f639e0429cf7c3989a9468f21b22714d1ac0245cb33" }]
-
-[[proofs]]
-id = "DSP-05"
-declaration = "Tracker.DSP.fraction_remainder_bound"
-module = "Tracker.DSP.Numeric"
-status = "proved"
-binding = "model_only"
-profile = "numeric-implementation-refinement"
-preconditions = ["32-bit fractional phase stepping, Amiga color clocks, and integer PCM shifts."]
-assumptions = ["Discrete DSP numeric model with finite production conformance; visible libm contracts."]
-dependencies = ["CORE-01", "PLAY-02"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/sample.rs", symbol = "period_to_frequency" }, { origin = "repo", path = "crates/rustytracker-play/src/mixer.rs", symbol = "advance_sample_position" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Numeric.lean", sha256 = "d95bcfb710638440a20bc7ed4f4427eb9dd4fc15a8382854f34b3230ad09a70d" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/sample.rs", sha256 = "fd385ce597e6de31b3972f35cd9ca06d12c16f89cac6e4d206a56603de44e30d" }, { origin = "repo", path = "crates/rustytracker-play/src/mixer.rs", sha256 = "dc26cab7cbd093fb6b9c7f639e0429cf7c3989a9468f21b22714d1ac0245cb33" }]
-
-[[proofs]]
-id = "DSP-05"
-declaration = "Tracker.DSP.fraction_carry_bound"
-module = "Tracker.DSP.Numeric"
-status = "proved"
-binding = "model_only"
-profile = "numeric-implementation-refinement"
-preconditions = ["32-bit fractional phase stepping, Amiga color clocks, and integer PCM shifts."]
-assumptions = ["Discrete DSP numeric model with finite production conformance; visible libm contracts."]
-dependencies = ["CORE-01", "PLAY-02"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/sample.rs", symbol = "period_to_frequency" }, { origin = "repo", path = "crates/rustytracker-play/src/mixer.rs", symbol = "advance_sample_position" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Numeric.lean", sha256 = "d95bcfb710638440a20bc7ed4f4427eb9dd4fc15a8382854f34b3230ad09a70d" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/sample.rs", sha256 = "fd385ce597e6de31b3972f35cd9ca06d12c16f89cac6e4d206a56603de44e30d" }, { origin = "repo", path = "crates/rustytracker-play/src/mixer.rs", sha256 = "dc26cab7cbd093fb6b9c7f639e0429cf7c3989a9468f21b22714d1ac0245cb33" }]
-
-[[proofs]]
-id = "DSP-05"
-declaration = "Tracker.DSP.pcm8_scale_bounds"
-module = "Tracker.DSP.Numeric"
-status = "proved"
-binding = "model_only"
-profile = "numeric-implementation-refinement"
-preconditions = ["32-bit fractional phase stepping, Amiga color clocks, and integer PCM shifts."]
-assumptions = ["Discrete DSP numeric model with finite production conformance; visible libm contracts."]
-dependencies = ["CORE-01", "PLAY-02"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/sample.rs", symbol = "period_to_frequency" }, { origin = "repo", path = "crates/rustytracker-play/src/mixer.rs", symbol = "advance_sample_position" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Numeric.lean", sha256 = "d95bcfb710638440a20bc7ed4f4427eb9dd4fc15a8382854f34b3230ad09a70d" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/sample.rs", sha256 = "fd385ce597e6de31b3972f35cd9ca06d12c16f89cac6e4d206a56603de44e30d" }, { origin = "repo", path = "crates/rustytracker-play/src/mixer.rs", sha256 = "dc26cab7cbd093fb6b9c7f639e0429cf7c3989a9468f21b22714d1ac0245cb33" }]
-
-[[proofs]]
-id = "DSP-05"
-declaration = "Tracker.DSP.pcm8_scale_zero"
-module = "Tracker.DSP.Numeric"
-status = "proved"
-binding = "model_only"
-profile = "numeric-implementation-refinement"
-preconditions = ["32-bit fractional phase stepping, Amiga color clocks, and integer PCM shifts."]
-assumptions = ["Discrete DSP numeric model with finite production conformance; visible libm contracts."]
-dependencies = ["CORE-01", "PLAY-02"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/sample.rs", symbol = "period_to_frequency" }, { origin = "repo", path = "crates/rustytracker-play/src/mixer.rs", symbol = "advance_sample_position" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Numeric.lean", sha256 = "d95bcfb710638440a20bc7ed4f4427eb9dd4fc15a8382854f34b3230ad09a70d" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/sample.rs", sha256 = "fd385ce597e6de31b3972f35cd9ca06d12c16f89cac6e4d206a56603de44e30d" }, { origin = "repo", path = "crates/rustytracker-play/src/mixer.rs", sha256 = "dc26cab7cbd093fb6b9c7f639e0429cf7c3989a9468f21b22714d1ac0245cb33" }]
-
-[[proofs]]
-id = "DSP-05"
-declaration = "Tracker.DSP.implementation_refinement"
-module = "Tracker.DSP.Numeric"
-status = "proved"
-binding = "model_only"
-profile = "numeric-implementation-refinement"
-preconditions = ["32-bit fractional phase stepping, Amiga color clocks, and integer PCM shifts."]
-assumptions = ["Discrete DSP numeric model with finite production conformance; visible libm contracts."]
-dependencies = ["CORE-01", "PLAY-02"]
-targets = [{ origin = "repo", path = "crates/rustytracker-play/src/sample.rs", symbol = "period_to_frequency" }, { origin = "repo", path = "crates/rustytracker-play/src/mixer.rs", symbol = "advance_sample_position" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Numeric.lean", sha256 = "d95bcfb710638440a20bc7ed4f4427eb9dd4fc15a8382854f34b3230ad09a70d" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/sample.rs", sha256 = "fd385ce597e6de31b3972f35cd9ca06d12c16f89cac6e4d206a56603de44e30d" }, { origin = "repo", path = "crates/rustytracker-play/src/mixer.rs", sha256 = "dc26cab7cbd093fb6b9c7f639e0429cf7c3989a9468f21b22714d1ac0245cb33" }]
-
-[[proofs]]
 id = "DSP-06"
 declaration = "Tracker.DSP.preview_inactive_silence"
 module = "Tracker.DSP.Preview"
@@ -9960,7 +9419,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "40037f688c387b916bc76ffb80f821637f67d1246dd0f8a25755ce53fdd21c98" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "966c4823d5e6325d21598ebb4dff0382ba20036475e11b60f4086da1b2083f9e" }]
+sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "6334ccfb26575318b2c8839ef97560a72b8b2c0b44b272ef1519597f0f2669f2" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "966c4823d5e6325d21598ebb4dff0382ba20036475e11b60f4086da1b2083f9e" }]
 
 [[proofs]]
 id = "DSP-06"
@@ -9977,7 +9436,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "40037f688c387b916bc76ffb80f821637f67d1246dd0f8a25755ce53fdd21c98" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "966c4823d5e6325d21598ebb4dff0382ba20036475e11b60f4086da1b2083f9e" }]
+sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "6334ccfb26575318b2c8839ef97560a72b8b2c0b44b272ef1519597f0f2669f2" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "966c4823d5e6325d21598ebb4dff0382ba20036475e11b60f4086da1b2083f9e" }]
 
 [[proofs]]
 id = "DSP-06"
@@ -9994,7 +9453,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "40037f688c387b916bc76ffb80f821637f67d1246dd0f8a25755ce53fdd21c98" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "966c4823d5e6325d21598ebb4dff0382ba20036475e11b60f4086da1b2083f9e" }]
+sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "6334ccfb26575318b2c8839ef97560a72b8b2c0b44b272ef1519597f0f2669f2" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "966c4823d5e6325d21598ebb4dff0382ba20036475e11b60f4086da1b2083f9e" }]
 
 [[proofs]]
 id = "DSP-06"
@@ -10011,7 +9470,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "40037f688c387b916bc76ffb80f821637f67d1246dd0f8a25755ce53fdd21c98" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "966c4823d5e6325d21598ebb4dff0382ba20036475e11b60f4086da1b2083f9e" }]
+sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "6334ccfb26575318b2c8839ef97560a72b8b2c0b44b272ef1519597f0f2669f2" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "966c4823d5e6325d21598ebb4dff0382ba20036475e11b60f4086da1b2083f9e" }]
 
 [[proofs]]
 id = "DSP-06"
@@ -10028,7 +9487,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "40037f688c387b916bc76ffb80f821637f67d1246dd0f8a25755ce53fdd21c98" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "966c4823d5e6325d21598ebb4dff0382ba20036475e11b60f4086da1b2083f9e" }]
+sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "6334ccfb26575318b2c8839ef97560a72b8b2c0b44b272ef1519597f0f2669f2" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "966c4823d5e6325d21598ebb4dff0382ba20036475e11b60f4086da1b2083f9e" }]
 
 [[proofs]]
 id = "DSP-06"
@@ -10045,7 +9504,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "40037f688c387b916bc76ffb80f821637f67d1246dd0f8a25755ce53fdd21c98" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "966c4823d5e6325d21598ebb4dff0382ba20036475e11b60f4086da1b2083f9e" }]
+sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "6334ccfb26575318b2c8839ef97560a72b8b2c0b44b272ef1519597f0f2669f2" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "966c4823d5e6325d21598ebb4dff0382ba20036475e11b60f4086da1b2083f9e" }]
 
 [[proofs]]
 id = "DSP-07"
@@ -10218,159 +9677,6 @@ evidence = ["docs/formal/m6-dsp-evidence.md"]
 sources = [{ origin = "repo", path = "formal/Tracker/DSP/Modes.lean", sha256 = "b9dff52f90a335da15c21eb25d5d2eb46d04defb1f470bcec5e7c8a9fba6e0cf" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/mode.rs", sha256 = "a2e0d1025251ed58f67a4b314b16f06dd7c0a7c31bce43ce99c421b286b4c768" }]
 
 [[proofs]]
-id = "API-01"
-declaration = "Tracker.API.Persistence.response_matches_parsed_dump"
-module = "Tracker.API.Persistence"
-status = "proved"
-binding = "model_only"
-profile = "persistence-dump-roundtrip"
-preconditions = ["Finite JSON dump representations and typed module persistence models."]
-assumptions = ["Faithful JSON serialization and lossless PCM sample data mapping under format constraints."]
-dependencies = ["CORE-01", "CORE-02", "CODEC-09", "EDIT-03", "EDIT-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "parse_module_dump" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "semantic_dump" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "load_module_from_params" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "parse_sample_patch" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Persistence.lean", sha256 = "a0a05fc7728706a233fff88bc1f7b2dfbf369490fe07c6b59824c1990f8871c2" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "d1e69de60e1f9557bd2e31ef566359111871bb0f9572baf970f796e976d39237" }]
-
-[[proofs]]
-id = "API-01"
-declaration = "Tracker.API.Persistence.unattached_meaningful_sample_fails"
-module = "Tracker.API.Persistence"
-status = "proved"
-binding = "model_only"
-profile = "persistence-dump-roundtrip"
-preconditions = ["Finite JSON dump representations and typed module persistence models."]
-assumptions = ["Faithful JSON serialization and lossless PCM sample data mapping under format constraints."]
-dependencies = ["CORE-01", "CORE-02", "CODEC-09", "EDIT-03", "EDIT-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "parse_module_dump" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "semantic_dump" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "load_module_from_params" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "parse_sample_patch" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Persistence.lean", sha256 = "a0a05fc7728706a233fff88bc1f7b2dfbf369490fe07c6b59824c1990f8871c2" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "d1e69de60e1f9557bd2e31ef566359111871bb0f9572baf970f796e976d39237" }]
-
-[[proofs]]
-id = "API-01"
-declaration = "Tracker.API.Persistence.attached_meaningful_sample_satisfies"
-module = "Tracker.API.Persistence"
-status = "proved"
-binding = "model_only"
-profile = "persistence-dump-roundtrip"
-preconditions = ["Finite JSON dump representations and typed module persistence models."]
-assumptions = ["Faithful JSON serialization and lossless PCM sample data mapping under format constraints."]
-dependencies = ["CORE-01", "CORE-02", "CODEC-09", "EDIT-03", "EDIT-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "parse_module_dump" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "semantic_dump" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "load_module_from_params" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "parse_sample_patch" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Persistence.lean", sha256 = "a0a05fc7728706a233fff88bc1f7b2dfbf369490fe07c6b59824c1990f8871c2" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "d1e69de60e1f9557bd2e31ef566359111871bb0f9572baf970f796e976d39237" }]
-
-[[proofs]]
-id = "API-01"
-declaration = "Tracker.API.Persistence.interim_filter_removes_created"
-module = "Tracker.API.Persistence"
-status = "proved"
-binding = "model_only"
-profile = "persistence-dump-roundtrip"
-preconditions = ["Finite JSON dump representations and typed module persistence models."]
-assumptions = ["Faithful JSON serialization and lossless PCM sample data mapping under format constraints."]
-dependencies = ["CORE-01", "CORE-02", "CODEC-09", "EDIT-03", "EDIT-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "parse_module_dump" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "semantic_dump" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "load_module_from_params" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "parse_sample_patch" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Persistence.lean", sha256 = "a0a05fc7728706a233fff88bc1f7b2dfbf369490fe07c6b59824c1990f8871c2" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "d1e69de60e1f9557bd2e31ef566359111871bb0f9572baf970f796e976d39237" }]
-
-[[proofs]]
-id = "API-01"
-declaration = "Tracker.API.Persistence.interim_deleted_sample_empty"
-module = "Tracker.API.Persistence"
-status = "proved"
-binding = "model_only"
-profile = "persistence-dump-roundtrip"
-preconditions = ["Finite JSON dump representations and typed module persistence models."]
-assumptions = ["Faithful JSON serialization and lossless PCM sample data mapping under format constraints."]
-dependencies = ["CORE-01", "CORE-02", "CODEC-09", "EDIT-03", "EDIT-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "parse_module_dump" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "semantic_dump" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "load_module_from_params" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "parse_sample_patch" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Persistence.lean", sha256 = "a0a05fc7728706a233fff88bc1f7b2dfbf369490fe07c6b59824c1990f8871c2" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "d1e69de60e1f9557bd2e31ef566359111871bb0f9572baf970f796e976d39237" }]
-
-[[proofs]]
-id = "API-01"
-declaration = "Tracker.API.Persistence.mod_attachment_slot_zero_only"
-module = "Tracker.API.Persistence"
-status = "proved"
-binding = "model_only"
-profile = "persistence-dump-roundtrip"
-preconditions = ["Finite JSON dump representations and typed module persistence models."]
-assumptions = ["Faithful JSON serialization and lossless PCM sample data mapping under format constraints."]
-dependencies = ["CORE-01", "CORE-02", "CODEC-09", "EDIT-03", "EDIT-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "parse_module_dump" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "semantic_dump" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "load_module_from_params" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "parse_sample_patch" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Persistence.lean", sha256 = "a0a05fc7728706a233fff88bc1f7b2dfbf369490fe07c6b59824c1990f8871c2" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "d1e69de60e1f9557bd2e31ef566359111871bb0f9572baf970f796e976d39237" }]
-
-[[proofs]]
-id = "API-01"
-declaration = "Tracker.API.Persistence.mod_attachment_inst_bound"
-module = "Tracker.API.Persistence"
-status = "proved"
-binding = "model_only"
-profile = "persistence-dump-roundtrip"
-preconditions = ["Finite JSON dump representations and typed module persistence models."]
-assumptions = ["Faithful JSON serialization and lossless PCM sample data mapping under format constraints."]
-dependencies = ["CORE-01", "CORE-02", "CODEC-09", "EDIT-03", "EDIT-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "parse_module_dump" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "semantic_dump" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "load_module_from_params" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "parse_sample_patch" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Persistence.lean", sha256 = "a0a05fc7728706a233fff88bc1f7b2dfbf369490fe07c6b59824c1990f8871c2" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "d1e69de60e1f9557bd2e31ef566359111871bb0f9572baf970f796e976d39237" }]
-
-[[proofs]]
-id = "API-01"
-declaration = "Tracker.API.Persistence.deleted_instrument_orphans_sample"
-module = "Tracker.API.Persistence"
-status = "proved"
-binding = "model_only"
-profile = "persistence-dump-roundtrip"
-preconditions = ["Finite JSON dump representations and typed module persistence models."]
-assumptions = ["Faithful JSON serialization and lossless PCM sample data mapping under format constraints."]
-dependencies = ["CORE-01", "CORE-02", "CODEC-09", "EDIT-03", "EDIT-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "parse_module_dump" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "semantic_dump" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "load_module_from_params" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "parse_sample_patch" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Persistence.lean", sha256 = "a0a05fc7728706a233fff88bc1f7b2dfbf369490fe07c6b59824c1990f8871c2" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "d1e69de60e1f9557bd2e31ef566359111871bb0f9572baf970f796e976d39237" }]
-
-[[proofs]]
-id = "API-01"
-declaration = "Tracker.API.Persistence.response_matches_bytes"
-module = "Tracker.API.Persistence"
-status = "proved"
-binding = "model_only"
-profile = "persistence-dump-roundtrip"
-preconditions = ["Finite JSON dump representations and typed module persistence models."]
-assumptions = ["Faithful JSON serialization and lossless PCM sample data mapping under format constraints."]
-dependencies = ["CORE-01", "CORE-02", "CODEC-09", "EDIT-03", "EDIT-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "parse_module_dump" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "semantic_dump" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "load_module_from_params" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", symbol = "parse_sample_patch" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Persistence.lean", sha256 = "a0a05fc7728706a233fff88bc1f7b2dfbf369490fe07c6b59824c1990f8871c2" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "d1e69de60e1f9557bd2e31ef566359111871bb0f9572baf970f796e976d39237" }]
-
-[[proofs]]
 id = "API-02"
 declaration = "Tracker.API.Protocol.canonical_none_eq"
 module = "Tracker.API.Protocol"
@@ -10385,7 +9691,8 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "d1e69de60e1f9557bd2e31ef566359111871bb0f9572baf970f796e976d39237" }]
+# Also fingerprints modules of planned families whose theorems are all auxiliary.
+sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "d1e69de60e1f9557bd2e31ef566359111871bb0f9572baf970f796e976d39237" }, { origin = "repo", path = "formal/Tracker/API/Persistence.lean", sha256 = "ecfb21ecd908fd59b6b6bfeac9628ee78513f9021940a62a3ba2bf950748b541" }]
 
 [[proofs]]
 id = "API-02"
@@ -11116,7 +10423,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Owners.lean", sha256 = "604420a281e6eda9ed513ca37291b18e89de51413bbdc3ddfa598be441d7135a" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Owners.lean", sha256 = "e3cc385771fcd94058563a6928b9f3bab2748ce5d285b7f695994c36f4d36869" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }]
 
 [[proofs]]
 id = "RT-02"
@@ -11133,7 +10440,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Owners.lean", sha256 = "604420a281e6eda9ed513ca37291b18e89de51413bbdc3ddfa598be441d7135a" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Owners.lean", sha256 = "e3cc385771fcd94058563a6928b9f3bab2748ce5d285b7f695994c36f4d36869" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }]
 
 [[proofs]]
 id = "RT-02"
@@ -11150,7 +10457,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Owners.lean", sha256 = "604420a281e6eda9ed513ca37291b18e89de51413bbdc3ddfa598be441d7135a" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Owners.lean", sha256 = "e3cc385771fcd94058563a6928b9f3bab2748ce5d285b7f695994c36f4d36869" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }]
 
 [[proofs]]
 id = "RT-02"
@@ -11167,7 +10474,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Owners.lean", sha256 = "604420a281e6eda9ed513ca37291b18e89de51413bbdc3ddfa598be441d7135a" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Owners.lean", sha256 = "e3cc385771fcd94058563a6928b9f3bab2748ce5d285b7f695994c36f4d36869" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }]
 
 [[proofs]]
 id = "RT-02"
@@ -11184,7 +10491,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Owners.lean", sha256 = "604420a281e6eda9ed513ca37291b18e89de51413bbdc3ddfa598be441d7135a" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Owners.lean", sha256 = "e3cc385771fcd94058563a6928b9f3bab2748ce5d285b7f695994c36f4d36869" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }]
 
 [[proofs]]
 id = "RT-02"
@@ -11201,7 +10508,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Owners.lean", sha256 = "604420a281e6eda9ed513ca37291b18e89de51413bbdc3ddfa598be441d7135a" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Owners.lean", sha256 = "e3cc385771fcd94058563a6928b9f3bab2748ce5d285b7f695994c36f4d36869" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }]
 
 [[proofs]]
 id = "RT-03"
@@ -11303,7 +10610,8 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Reclaimer.lean", sha256 = "f71160f44c7a43c8c19e7600c9576c6d0882f393e60346bc347ad238db2191d3" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/reclaimer.rs", sha256 = "8370ed54654e8def503cad1fe29d167daa586dbb64382cf9241706a8ed9dc05e" }]
+# Also fingerprints modules of planned families whose theorems are all auxiliary.
+sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Reclaimer.lean", sha256 = "30ba49d2819ee8aa5983edc18f15829795d6110b977f61effdfbaf9f4f1ffcf4" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/reclaimer.rs", sha256 = "8370ed54654e8def503cad1fe29d167daa586dbb64382cf9241706a8ed9dc05e" }, { origin = "repo", path = "formal/Tracker/Runtime/Shutdown.lean", sha256 = "cbdba7984e958b9df7a71910eeec0ff900164425e98a836b6f210c0040824bae" }]
 
 [[proofs]]
 id = "RT-04"
@@ -11320,7 +10628,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Reclaimer.lean", sha256 = "f71160f44c7a43c8c19e7600c9576c6d0882f393e60346bc347ad238db2191d3" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/reclaimer.rs", sha256 = "8370ed54654e8def503cad1fe29d167daa586dbb64382cf9241706a8ed9dc05e" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Reclaimer.lean", sha256 = "30ba49d2819ee8aa5983edc18f15829795d6110b977f61effdfbaf9f4f1ffcf4" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/reclaimer.rs", sha256 = "8370ed54654e8def503cad1fe29d167daa586dbb64382cf9241706a8ed9dc05e" }]
 
 [[proofs]]
 id = "RT-04"
@@ -11337,7 +10645,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Reclaimer.lean", sha256 = "f71160f44c7a43c8c19e7600c9576c6d0882f393e60346bc347ad238db2191d3" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/reclaimer.rs", sha256 = "8370ed54654e8def503cad1fe29d167daa586dbb64382cf9241706a8ed9dc05e" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Reclaimer.lean", sha256 = "30ba49d2819ee8aa5983edc18f15829795d6110b977f61effdfbaf9f4f1ffcf4" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/reclaimer.rs", sha256 = "8370ed54654e8def503cad1fe29d167daa586dbb64382cf9241706a8ed9dc05e" }]
 
 [[proofs]]
 id = "RT-04"
@@ -11354,75 +10662,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Reclaimer.lean", sha256 = "f71160f44c7a43c8c19e7600c9576c6d0882f393e60346bc347ad238db2191d3" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/reclaimer.rs", sha256 = "8370ed54654e8def503cad1fe29d167daa586dbb64382cf9241706a8ed9dc05e" }]
-
-[[proofs]]
-id = "RT-05"
-declaration = "Tracker.Runtime.Shutdown.stream_drop_halts_callback"
-module = "Tracker.Runtime.Shutdown"
-status = "proved"
-binding = "model_only"
-profile = "runtime-controlled-teardown"
-preconditions = ["Ordered shutdown transition sequence of audio stream and background worker."]
-assumptions = ["Stream stop barrier halts callback execution prior to worker thread drain and asset release."]
-dependencies = ["CORE-01", "RT-02", "RT-04"]
-targets = [{ origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", symbol = "drop" }, { origin = "repo", path = "crates/rustytracker-ui/src/reclaimer.rs", symbol = "drop" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Shutdown.lean", sha256 = "27f2d835a2425ffdce0b0a94f0e75fa537728d0849f67d1e4f3a1e8298537ca7" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }, { origin = "repo", path = "crates/rustytracker-ui/src/reclaimer.rs", sha256 = "8370ed54654e8def503cad1fe29d167daa586dbb64382cf9241706a8ed9dc05e" }]
-
-[[proofs]]
-id = "RT-05"
-declaration = "Tracker.Runtime.Shutdown.worker_drain_callback_inactive"
-module = "Tracker.Runtime.Shutdown"
-status = "proved"
-binding = "model_only"
-profile = "runtime-controlled-teardown"
-preconditions = ["Ordered shutdown transition sequence of audio stream and background worker."]
-assumptions = ["Stream stop barrier halts callback execution prior to worker thread drain and asset release."]
-dependencies = ["CORE-01", "RT-02", "RT-04"]
-targets = [{ origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", symbol = "drop" }, { origin = "repo", path = "crates/rustytracker-ui/src/reclaimer.rs", symbol = "drop" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Shutdown.lean", sha256 = "27f2d835a2425ffdce0b0a94f0e75fa537728d0849f67d1e4f3a1e8298537ca7" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }, { origin = "repo", path = "crates/rustytracker-ui/src/reclaimer.rs", sha256 = "8370ed54654e8def503cad1fe29d167daa586dbb64382cf9241706a8ed9dc05e" }]
-
-[[proofs]]
-id = "RT-05"
-declaration = "Tracker.Runtime.Shutdown.teardown_sequence_callback_inactive"
-module = "Tracker.Runtime.Shutdown"
-status = "proved"
-binding = "model_only"
-profile = "runtime-controlled-teardown"
-preconditions = ["Ordered shutdown transition sequence of audio stream and background worker."]
-assumptions = ["Stream stop barrier halts callback execution prior to worker thread drain and asset release."]
-dependencies = ["CORE-01", "RT-02", "RT-04"]
-targets = [{ origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", symbol = "drop" }, { origin = "repo", path = "crates/rustytracker-ui/src/reclaimer.rs", symbol = "drop" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Shutdown.lean", sha256 = "27f2d835a2425ffdce0b0a94f0e75fa537728d0849f67d1e4f3a1e8298537ca7" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }, { origin = "repo", path = "crates/rustytracker-ui/src/reclaimer.rs", sha256 = "8370ed54654e8def503cad1fe29d167daa586dbb64382cf9241706a8ed9dc05e" }]
-
-[[proofs]]
-id = "RT-05"
-declaration = "Tracker.Runtime.Shutdown.no_callback_after_worker_release"
-module = "Tracker.Runtime.Shutdown"
-status = "proved"
-binding = "model_only"
-profile = "runtime-controlled-teardown"
-preconditions = ["Ordered shutdown transition sequence of audio stream and background worker."]
-assumptions = ["Stream stop barrier halts callback execution prior to worker thread drain and asset release."]
-dependencies = ["CORE-01", "RT-02", "RT-04"]
-targets = [{ origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", symbol = "drop" }, { origin = "repo", path = "crates/rustytracker-ui/src/reclaimer.rs", symbol = "drop" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Shutdown.lean", sha256 = "27f2d835a2425ffdce0b0a94f0e75fa537728d0849f67d1e4f3a1e8298537ca7" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }, { origin = "repo", path = "crates/rustytracker-ui/src/reclaimer.rs", sha256 = "8370ed54654e8def503cad1fe29d167daa586dbb64382cf9241706a8ed9dc05e" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Runtime/Reclaimer.lean", sha256 = "30ba49d2819ee8aa5983edc18f15829795d6110b977f61effdfbaf9f4f1ffcf4" }, { origin = "repo", path = "formal/Tracker/Runtime/Proofs.lean", sha256 = "84e7c26d8ed9d2ba9b1d962e4dd8f0f692ccbb6444a325d508a6c158b5fba896" }, { origin = "repo", path = "crates/rustytracker-ui/src/reclaimer.rs", sha256 = "8370ed54654e8def503cad1fe29d167daa586dbb64382cf9241706a8ed9dc05e" }]
 
 [[proofs]]
 id = "UI-01"
@@ -11541,7 +10781,8 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/UI/Transport.lean", sha256 = "8f014ebc89a37016edb36d00489d18436172ec6372a3d4066fbc161c99b3d5a5" }, { origin = "repo", path = "formal/Tracker/UI/Proofs.lean", sha256 = "67602d36eded86322b07138b3c8a7fc08d43948913778592b380c4b0465dc618" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }]
+# Also fingerprints modules of planned families whose theorems are all auxiliary.
+sources = [{ origin = "repo", path = "formal/Tracker/UI/Transport.lean", sha256 = "8f014ebc89a37016edb36d00489d18436172ec6372a3d4066fbc161c99b3d5a5" }, { origin = "repo", path = "formal/Tracker/UI/Proofs.lean", sha256 = "67602d36eded86322b07138b3c8a7fc08d43948913778592b380c4b0465dc618" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }, { origin = "repo", path = "formal/Tracker/UI/Frontend.lean", sha256 = "ef55892f4e2a3b4b42027de3eed5d38b24612096bec2053908b86691aab67262" }]
 
 [[proofs]]
 id = "UI-02"
@@ -11645,516 +10886,6 @@ extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
 sources = [{ origin = "repo", path = "formal/Tracker/UI/Transport.lean", sha256 = "8f014ebc89a37016edb36d00489d18436172ec6372a3d4066fbc161c99b3d5a5" }, { origin = "repo", path = "formal/Tracker/UI/Proofs.lean", sha256 = "67602d36eded86322b07138b3c8a7fc08d43948913778592b380c4b0465dc618" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }]
 
-[[proofs]]
-id = "UI-03"
-declaration = "Tracker.UI.Frontend.offline_native_progression_identical"
-module = "Tracker.UI.Frontend"
-status = "proved"
-binding = "model_only"
-profile = "frontend-shared-observations"
-preconditions = ["Shared tracker engine configurations across offline, native, and WebAssembly targets."]
-assumptions = ["Deterministic tick progression across targets and exact rational scaling relation between integer and normalized float samples."]
-dependencies = ["CORE-01", "PLAY-01", "DSP-02", "DSP-05"]
-targets = [{ origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", symbol = "write_audio" }, { origin = "repo", path = "crates/rustytracker-wasm/src/lib.rs", symbol = "render_stereo" }, { origin = "repo", path = "crates/rustytracker-wasm/src/lib.rs", symbol = "normalize_pcm16_sample" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/UI/Frontend.lean", sha256 = "390b64c41778371a371223965fa6a0220edf3ecc00480158f5b04d6f096dddc0" }, { origin = "repo", path = "formal/Tracker/UI/Proofs.lean", sha256 = "67602d36eded86322b07138b3c8a7fc08d43948913778592b380c4b0465dc618" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }, { origin = "repo", path = "crates/rustytracker-wasm/src/lib.rs", sha256 = "e0f43c67b566dd7ccea3d246b92bb293bae72852e2f4b4b75d1cede56def93ca" }]
-
-[[proofs]]
-id = "UI-03"
-declaration = "Tracker.UI.Frontend.native_wasm_progression_identical"
-module = "Tracker.UI.Frontend"
-status = "proved"
-binding = "model_only"
-profile = "frontend-shared-observations"
-preconditions = ["Shared tracker engine configurations across offline, native, and WebAssembly targets."]
-assumptions = ["Deterministic tick progression across targets and exact rational scaling relation between integer and normalized float samples."]
-dependencies = ["CORE-01", "PLAY-01", "DSP-02", "DSP-05"]
-targets = [{ origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", symbol = "write_audio" }, { origin = "repo", path = "crates/rustytracker-wasm/src/lib.rs", symbol = "render_stereo" }, { origin = "repo", path = "crates/rustytracker-wasm/src/lib.rs", symbol = "normalize_pcm16_sample" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/UI/Frontend.lean", sha256 = "390b64c41778371a371223965fa6a0220edf3ecc00480158f5b04d6f096dddc0" }, { origin = "repo", path = "formal/Tracker/UI/Proofs.lean", sha256 = "67602d36eded86322b07138b3c8a7fc08d43948913778592b380c4b0465dc618" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }, { origin = "repo", path = "crates/rustytracker-wasm/src/lib.rs", sha256 = "e0f43c67b566dd7ccea3d246b92bb293bae72852e2f4b4b75d1cede56def93ca" }]
-
-[[proofs]]
-id = "UI-03"
-declaration = "Tracker.UI.Frontend.offline_native_raw_output_identical"
-module = "Tracker.UI.Frontend"
-status = "proved"
-binding = "model_only"
-profile = "frontend-shared-observations"
-preconditions = ["Shared tracker engine configurations across offline, native, and WebAssembly targets."]
-assumptions = ["Deterministic tick progression across targets and exact rational scaling relation between integer and normalized float samples."]
-dependencies = ["CORE-01", "PLAY-01", "DSP-02", "DSP-05"]
-targets = [{ origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", symbol = "write_audio" }, { origin = "repo", path = "crates/rustytracker-wasm/src/lib.rs", symbol = "render_stereo" }, { origin = "repo", path = "crates/rustytracker-wasm/src/lib.rs", symbol = "normalize_pcm16_sample" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/UI/Frontend.lean", sha256 = "390b64c41778371a371223965fa6a0220edf3ecc00480158f5b04d6f096dddc0" }, { origin = "repo", path = "formal/Tracker/UI/Proofs.lean", sha256 = "67602d36eded86322b07138b3c8a7fc08d43948913778592b380c4b0465dc618" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }, { origin = "repo", path = "crates/rustytracker-wasm/src/lib.rs", sha256 = "e0f43c67b566dd7ccea3d246b92bb293bae72852e2f4b4b75d1cede56def93ca" }]
-
-[[proofs]]
-id = "UI-03"
-declaration = "Tracker.UI.Frontend.wasm_output_relation"
-module = "Tracker.UI.Frontend"
-status = "proved"
-binding = "model_only"
-profile = "frontend-shared-observations"
-preconditions = ["Shared tracker engine configurations across offline, native, and WebAssembly targets."]
-assumptions = ["Deterministic tick progression across targets and exact rational scaling relation between integer and normalized float samples."]
-dependencies = ["CORE-01", "PLAY-01", "DSP-02", "DSP-05"]
-targets = [{ origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", symbol = "write_audio" }, { origin = "repo", path = "crates/rustytracker-wasm/src/lib.rs", symbol = "render_stereo" }, { origin = "repo", path = "crates/rustytracker-wasm/src/lib.rs", symbol = "normalize_pcm16_sample" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/UI/Frontend.lean", sha256 = "390b64c41778371a371223965fa6a0220edf3ecc00480158f5b04d6f096dddc0" }, { origin = "repo", path = "formal/Tracker/UI/Proofs.lean", sha256 = "67602d36eded86322b07138b3c8a7fc08d43948913778592b380c4b0465dc618" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }, { origin = "repo", path = "crates/rustytracker-wasm/src/lib.rs", sha256 = "e0f43c67b566dd7ccea3d246b92bb293bae72852e2f4b4b75d1cede56def93ca" }]
-
-[[proofs]]
-id = "UI-03"
-declaration = "Tracker.UI.Frontend.shared_engine_observations"
-module = "Tracker.UI.Frontend"
-status = "proved"
-binding = "model_only"
-profile = "frontend-shared-observations"
-preconditions = ["Shared tracker engine configurations across offline, native, and WebAssembly targets."]
-assumptions = ["Deterministic tick progression across targets and exact rational scaling relation between integer and normalized float samples."]
-dependencies = ["CORE-01", "PLAY-01", "DSP-02", "DSP-05"]
-targets = [{ origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", symbol = "write_audio" }, { origin = "repo", path = "crates/rustytracker-wasm/src/lib.rs", symbol = "render_stereo" }, { origin = "repo", path = "crates/rustytracker-wasm/src/lib.rs", symbol = "normalize_pcm16_sample" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/UI/Frontend.lean", sha256 = "390b64c41778371a371223965fa6a0220edf3ecc00480158f5b04d6f096dddc0" }, { origin = "repo", path = "formal/Tracker/UI/Proofs.lean", sha256 = "67602d36eded86322b07138b3c8a7fc08d43948913778592b380c4b0465dc618" }, { origin = "repo", path = "crates/rustytracker-ui/src/playback.rs", sha256 = "9c39bbb2918593de0b842a6c57725196d9c4760b747d7ae0cceea910eb43a57b" }, { origin = "repo", path = "crates/rustytracker-wasm/src/lib.rs", sha256 = "e0f43c67b566dd7ccea3d246b92bb293bae72852e2f4b4b75d1cede56def93ca" }]
-
-[[proofs]]
-id = "MILKY-01"
-declaration = "Tracker.Compat.zeroToOne_oneToZero_id"
-module = "Tracker.Compat.Relation"
-status = "proved"
-binding = "model_only"
-profile = "milky-observation-relation"
-preconditions = ["Finite module structural representation with discrete string/coordinate domain."]
-assumptions = ["Agreed character encoding subset in [32, 126] and discrete module observation projection."]
-dependencies = ["CORE-01", "CORE-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "FixedText" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "PatternCell" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Relation.lean", sha256 = "30ed1f8a555673a0e94e67f691339d6fc897c6e722eac62ffda4e34667a7e405" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "formal/Tracker/Compat/Observation.lean", sha256 = "7731457a60420731f7b4018aed53a408810494c51ca6ad94a826022532052964" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", sha256 = "46b3d03ee38173644fc2a125a7ebd90a7017f683219dac50645583d3e5875770" }]
-
-[[proofs]]
-id = "MILKY-01"
-declaration = "Tracker.Compat.oneToZero_zeroToOne_id"
-module = "Tracker.Compat.Relation"
-status = "proved"
-binding = "model_only"
-profile = "milky-observation-relation"
-preconditions = ["Finite module structural representation with discrete string/coordinate domain."]
-assumptions = ["Agreed character encoding subset in [32, 126] and discrete module observation projection."]
-dependencies = ["CORE-01", "CORE-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "FixedText" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "PatternCell" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Relation.lean", sha256 = "30ed1f8a555673a0e94e67f691339d6fc897c6e722eac62ffda4e34667a7e405" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "formal/Tracker/Compat/Observation.lean", sha256 = "7731457a60420731f7b4018aed53a408810494c51ca6ad94a826022532052964" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", sha256 = "46b3d03ee38173644fc2a125a7ebd90a7017f683219dac50645583d3e5875770" }]
-
-[[proofs]]
-id = "MILKY-01"
-declaration = "Tracker.Compat.normalizeText_sharedText"
-module = "Tracker.Compat.Relation"
-status = "proved"
-binding = "model_only"
-profile = "milky-observation-relation"
-preconditions = ["Finite module structural representation with discrete string/coordinate domain."]
-assumptions = ["Agreed character encoding subset in [32, 126] and discrete module observation projection."]
-dependencies = ["CORE-01", "CORE-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "FixedText" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "PatternCell" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Relation.lean", sha256 = "30ed1f8a555673a0e94e67f691339d6fc897c6e722eac62ffda4e34667a7e405" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "formal/Tracker/Compat/Observation.lean", sha256 = "7731457a60420731f7b4018aed53a408810494c51ca6ad94a826022532052964" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", sha256 = "46b3d03ee38173644fc2a125a7ebd90a7017f683219dac50645583d3e5875770" }]
-
-[[proofs]]
-id = "MILKY-01"
-declaration = "Tracker.Compat.normalizeText_idempotent"
-module = "Tracker.Compat.Relation"
-status = "proved"
-binding = "model_only"
-profile = "milky-observation-relation"
-preconditions = ["Finite module structural representation with discrete string/coordinate domain."]
-assumptions = ["Agreed character encoding subset in [32, 126] and discrete module observation projection."]
-dependencies = ["CORE-01", "CORE-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "FixedText" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "PatternCell" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Relation.lean", sha256 = "30ed1f8a555673a0e94e67f691339d6fc897c6e722eac62ffda4e34667a7e405" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "formal/Tracker/Compat/Observation.lean", sha256 = "7731457a60420731f7b4018aed53a408810494c51ca6ad94a826022532052964" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", sha256 = "46b3d03ee38173644fc2a125a7ebd90a7017f683219dac50645583d3e5875770" }]
-
-[[proofs]]
-id = "MILKY-01"
-declaration = "Tracker.Compat.observeModule_title"
-module = "Tracker.Compat.Relation"
-status = "proved"
-binding = "model_only"
-profile = "milky-observation-relation"
-preconditions = ["Finite module structural representation with discrete string/coordinate domain."]
-assumptions = ["Agreed character encoding subset in [32, 126] and discrete module observation projection."]
-dependencies = ["CORE-01", "CORE-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "FixedText" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "PatternCell" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Relation.lean", sha256 = "30ed1f8a555673a0e94e67f691339d6fc897c6e722eac62ffda4e34667a7e405" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "formal/Tracker/Compat/Observation.lean", sha256 = "7731457a60420731f7b4018aed53a408810494c51ca6ad94a826022532052964" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", sha256 = "46b3d03ee38173644fc2a125a7ebd90a7017f683219dac50645583d3e5875770" }]
-
-[[proofs]]
-id = "MILKY-01"
-declaration = "Tracker.Compat.observeModule_active"
-module = "Tracker.Compat.Relation"
-status = "proved"
-binding = "model_only"
-profile = "milky-observation-relation"
-preconditions = ["Finite module structural representation with discrete string/coordinate domain."]
-assumptions = ["Agreed character encoding subset in [32, 126] and discrete module observation projection."]
-dependencies = ["CORE-01", "CORE-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "FixedText" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "PatternCell" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Relation.lean", sha256 = "30ed1f8a555673a0e94e67f691339d6fc897c6e722eac62ffda4e34667a7e405" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "formal/Tracker/Compat/Observation.lean", sha256 = "7731457a60420731f7b4018aed53a408810494c51ca6ad94a826022532052964" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", sha256 = "46b3d03ee38173644fc2a125a7ebd90a7017f683219dac50645583d3e5875770" }]
-
-[[proofs]]
-id = "MILKY-01"
-declaration = "Tracker.Compat.observeModule_bpm"
-module = "Tracker.Compat.Relation"
-status = "proved"
-binding = "model_only"
-profile = "milky-observation-relation"
-preconditions = ["Finite module structural representation with discrete string/coordinate domain."]
-assumptions = ["Agreed character encoding subset in [32, 126] and discrete module observation projection."]
-dependencies = ["CORE-01", "CORE-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "FixedText" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "PatternCell" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Relation.lean", sha256 = "30ed1f8a555673a0e94e67f691339d6fc897c6e722eac62ffda4e34667a7e405" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "formal/Tracker/Compat/Observation.lean", sha256 = "7731457a60420731f7b4018aed53a408810494c51ca6ad94a826022532052964" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", sha256 = "46b3d03ee38173644fc2a125a7ebd90a7017f683219dac50645583d3e5875770" }]
-
-[[proofs]]
-id = "MILKY-01"
-declaration = "Tracker.Compat.observeModule_speed"
-module = "Tracker.Compat.Relation"
-status = "proved"
-binding = "model_only"
-profile = "milky-observation-relation"
-preconditions = ["Finite module structural representation with discrete string/coordinate domain."]
-assumptions = ["Agreed character encoding subset in [32, 126] and discrete module observation projection."]
-dependencies = ["CORE-01", "CORE-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "FixedText" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "PatternCell" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Relation.lean", sha256 = "30ed1f8a555673a0e94e67f691339d6fc897c6e722eac62ffda4e34667a7e405" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "formal/Tracker/Compat/Observation.lean", sha256 = "7731457a60420731f7b4018aed53a408810494c51ca6ad94a826022532052964" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", sha256 = "46b3d03ee38173644fc2a125a7ebd90a7017f683219dac50645583d3e5875770" }]
-
-[[proofs]]
-id = "MILKY-01"
-declaration = "Tracker.Compat.observeModule_orders"
-module = "Tracker.Compat.Relation"
-status = "proved"
-binding = "model_only"
-profile = "milky-observation-relation"
-preconditions = ["Finite module structural representation with discrete string/coordinate domain."]
-assumptions = ["Agreed character encoding subset in [32, 126] and discrete module observation projection."]
-dependencies = ["CORE-01", "CORE-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "FixedText" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "PatternCell" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Relation.lean", sha256 = "30ed1f8a555673a0e94e67f691339d6fc897c6e722eac62ffda4e34667a7e405" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "formal/Tracker/Compat/Observation.lean", sha256 = "7731457a60420731f7b4018aed53a408810494c51ca6ad94a826022532052964" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", sha256 = "46b3d03ee38173644fc2a125a7ebd90a7017f683219dac50645583d3e5875770" }]
-
-[[proofs]]
-id = "MILKY-01"
-declaration = "Tracker.Compat.observeModule_patterns"
-module = "Tracker.Compat.Relation"
-status = "proved"
-binding = "model_only"
-profile = "milky-observation-relation"
-preconditions = ["Finite module structural representation with discrete string/coordinate domain."]
-assumptions = ["Agreed character encoding subset in [32, 126] and discrete module observation projection."]
-dependencies = ["CORE-01", "CORE-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "FixedText" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "PatternCell" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Relation.lean", sha256 = "30ed1f8a555673a0e94e67f691339d6fc897c6e722eac62ffda4e34667a7e405" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "formal/Tracker/Compat/Observation.lean", sha256 = "7731457a60420731f7b4018aed53a408810494c51ca6ad94a826022532052964" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", sha256 = "46b3d03ee38173644fc2a125a7ebd90a7017f683219dac50645583d3e5875770" }]
-
-[[proofs]]
-id = "MILKY-01"
-declaration = "Tracker.Compat.observeModule_instruments_len"
-module = "Tracker.Compat.Relation"
-status = "proved"
-binding = "model_only"
-profile = "milky-observation-relation"
-preconditions = ["Finite module structural representation with discrete string/coordinate domain."]
-assumptions = ["Agreed character encoding subset in [32, 126] and discrete module observation projection."]
-dependencies = ["CORE-01", "CORE-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "FixedText" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "PatternCell" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Relation.lean", sha256 = "30ed1f8a555673a0e94e67f691339d6fc897c6e722eac62ffda4e34667a7e405" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "formal/Tracker/Compat/Observation.lean", sha256 = "7731457a60420731f7b4018aed53a408810494c51ca6ad94a826022532052964" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", sha256 = "46b3d03ee38173644fc2a125a7ebd90a7017f683219dac50645583d3e5875770" }]
-
-[[proofs]]
-id = "MILKY-01"
-declaration = "Tracker.Compat.observeModule_pool"
-module = "Tracker.Compat.Relation"
-status = "proved"
-binding = "model_only"
-profile = "milky-observation-relation"
-preconditions = ["Finite module structural representation with discrete string/coordinate domain."]
-assumptions = ["Agreed character encoding subset in [32, 126] and discrete module observation projection."]
-dependencies = ["CORE-01", "CORE-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "FixedText" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "PatternCell" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Relation.lean", sha256 = "30ed1f8a555673a0e94e67f691339d6fc897c6e722eac62ffda4e34667a7e405" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "formal/Tracker/Compat/Observation.lean", sha256 = "7731457a60420731f7b4018aed53a408810494c51ca6ad94a826022532052964" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", sha256 = "46b3d03ee38173644fc2a125a7ebd90a7017f683219dac50645583d3e5875770" }]
-
-[[proofs]]
-id = "MILKY-01"
-declaration = "Tracker.Compat.observation_relation"
-module = "Tracker.Compat.Relation"
-status = "proved"
-binding = "model_only"
-profile = "milky-observation-relation"
-preconditions = ["Finite module structural representation with discrete string/coordinate domain."]
-assumptions = ["Agreed character encoding subset in [32, 126] and discrete module observation projection."]
-dependencies = ["CORE-01", "CORE-06"]
-targets = [{ origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "FixedText" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", symbol = "PatternCell" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Relation.lean", sha256 = "30ed1f8a555673a0e94e67f691339d6fc897c6e722eac62ffda4e34667a7e405" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "formal/Tracker/Compat/Observation.lean", sha256 = "7731457a60420731f7b4018aed53a408810494c51ca6ad94a826022532052964" }, { origin = "repo", path = "crates/rustytracker-core/src/lib.rs", sha256 = "46b3d03ee38173644fc2a125a7ebd90a7017f683219dac50645583d3e5875770" }]
-
-[[proofs]]
-id = "MILKY-03"
-declaration = "Tracker.Compat.xm_channels_valid_bounds"
-module = "Tracker.Compat.Codecs"
-status = "proved"
-binding = "model_only"
-profile = "milky-codec-projection-agreement"
-preconditions = ["Raw byte slices and parsed module header/pattern/sample descriptors."]
-assumptions = ["FastTracker II XM and ProTracker MOD specification bounds with lossless delta reconstruction."]
-dependencies = ["CORE-01", "CODEC-01", "CODEC-06", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_header" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "e87da7a9f9d3d818ec251b30dd459302ae3eeda8716f320fe04949f4be149eba" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
-
-[[proofs]]
-id = "MILKY-03"
-declaration = "Tracker.Compat.xm_orders_valid_bounds"
-module = "Tracker.Compat.Codecs"
-status = "proved"
-binding = "model_only"
-profile = "milky-codec-projection-agreement"
-preconditions = ["Raw byte slices and parsed module header/pattern/sample descriptors."]
-assumptions = ["FastTracker II XM and ProTracker MOD specification bounds with lossless delta reconstruction."]
-dependencies = ["CORE-01", "CODEC-01", "CODEC-06", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_header" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "e87da7a9f9d3d818ec251b30dd459302ae3eeda8716f320fe04949f4be149eba" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
-
-[[proofs]]
-id = "MILKY-03"
-declaration = "Tracker.Compat.xm_zero_channels_rejected"
-module = "Tracker.Compat.Codecs"
-status = "proved"
-binding = "model_only"
-profile = "milky-codec-projection-agreement"
-preconditions = ["Raw byte slices and parsed module header/pattern/sample descriptors."]
-assumptions = ["FastTracker II XM and ProTracker MOD specification bounds with lossless delta reconstruction."]
-dependencies = ["CORE-01", "CODEC-01", "CODEC-06", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_header" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "e87da7a9f9d3d818ec251b30dd459302ae3eeda8716f320fe04949f4be149eba" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
-
-[[proofs]]
-id = "MILKY-03"
-declaration = "Tracker.Compat.xm_excess_channels_rejected"
-module = "Tracker.Compat.Codecs"
-status = "proved"
-binding = "model_only"
-profile = "milky-codec-projection-agreement"
-preconditions = ["Raw byte slices and parsed module header/pattern/sample descriptors."]
-assumptions = ["FastTracker II XM and ProTracker MOD specification bounds with lossless delta reconstruction."]
-dependencies = ["CORE-01", "CODEC-01", "CODEC-06", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_header" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "e87da7a9f9d3d818ec251b30dd459302ae3eeda8716f320fe04949f4be149eba" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
-
-[[proofs]]
-id = "MILKY-03"
-declaration = "Tracker.Compat.mod_channel_count_four"
-module = "Tracker.Compat.Codecs"
-status = "proved"
-binding = "model_only"
-profile = "milky-codec-projection-agreement"
-preconditions = ["Raw byte slices and parsed module header/pattern/sample descriptors."]
-assumptions = ["FastTracker II XM and ProTracker MOD specification bounds with lossless delta reconstruction."]
-dependencies = ["CORE-01", "CODEC-01", "CODEC-06", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_header" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "e87da7a9f9d3d818ec251b30dd459302ae3eeda8716f320fe04949f4be149eba" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
-
-[[proofs]]
-id = "MILKY-03"
-declaration = "Tracker.Compat.mod_samples_count_thirty_one"
-module = "Tracker.Compat.Codecs"
-status = "proved"
-binding = "model_only"
-profile = "milky-codec-projection-agreement"
-preconditions = ["Raw byte slices and parsed module header/pattern/sample descriptors."]
-assumptions = ["FastTracker II XM and ProTracker MOD specification bounds with lossless delta reconstruction."]
-dependencies = ["CORE-01", "CODEC-01", "CODEC-06", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_header" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "e87da7a9f9d3d818ec251b30dd459302ae3eeda8716f320fe04949f4be149eba" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
-
-[[proofs]]
-id = "MILKY-03"
-declaration = "Tracker.Compat.mod_period_zero_valid"
-module = "Tracker.Compat.Codecs"
-status = "proved"
-binding = "model_only"
-profile = "milky-codec-projection-agreement"
-preconditions = ["Raw byte slices and parsed module header/pattern/sample descriptors."]
-assumptions = ["FastTracker II XM and ProTracker MOD specification bounds with lossless delta reconstruction."]
-dependencies = ["CORE-01", "CODEC-01", "CODEC-06", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_header" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "e87da7a9f9d3d818ec251b30dd459302ae3eeda8716f320fe04949f4be149eba" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
-
-[[proofs]]
-id = "MILKY-03"
-declaration = "Tracker.Compat.mod_period_middle_valid"
-module = "Tracker.Compat.Codecs"
-status = "proved"
-binding = "model_only"
-profile = "milky-codec-projection-agreement"
-preconditions = ["Raw byte slices and parsed module header/pattern/sample descriptors."]
-assumptions = ["FastTracker II XM and ProTracker MOD specification bounds with lossless delta reconstruction."]
-dependencies = ["CORE-01", "CODEC-01", "CODEC-06", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_header" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "e87da7a9f9d3d818ec251b30dd459302ae3eeda8716f320fe04949f4be149eba" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
-
-[[proofs]]
-id = "MILKY-03"
-declaration = "Tracker.Compat.mod_period_excess_rejected"
-module = "Tracker.Compat.Codecs"
-status = "proved"
-binding = "model_only"
-profile = "milky-codec-projection-agreement"
-preconditions = ["Raw byte slices and parsed module header/pattern/sample descriptors."]
-assumptions = ["FastTracker II XM and ProTracker MOD specification bounds with lossless delta reconstruction."]
-dependencies = ["CORE-01", "CODEC-01", "CODEC-06", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_header" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "e87da7a9f9d3d818ec251b30dd459302ae3eeda8716f320fe04949f4be149eba" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
-
-[[proofs]]
-id = "MILKY-03"
-declaration = "Tracker.Compat.delta8_step_inverse"
-module = "Tracker.Compat.Codecs"
-status = "proved"
-binding = "model_only"
-profile = "milky-codec-projection-agreement"
-preconditions = ["Raw byte slices and parsed module header/pattern/sample descriptors."]
-assumptions = ["FastTracker II XM and ProTracker MOD specification bounds with lossless delta reconstruction."]
-dependencies = ["CORE-01", "CODEC-01", "CODEC-06", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_header" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "e87da7a9f9d3d818ec251b30dd459302ae3eeda8716f320fe04949f4be149eba" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
-
-[[proofs]]
-id = "MILKY-03"
-declaration = "Tracker.Compat.malformed_classification_exhaustive"
-module = "Tracker.Compat.Codecs"
-status = "proved"
-binding = "model_only"
-profile = "milky-codec-projection-agreement"
-preconditions = ["Raw byte slices and parsed module header/pattern/sample descriptors."]
-assumptions = ["FastTracker II XM and ProTracker MOD specification bounds with lossless delta reconstruction."]
-dependencies = ["CORE-01", "CODEC-01", "CODEC-06", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_header" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "e87da7a9f9d3d818ec251b30dd459302ae3eeda8716f320fe04949f4be149eba" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
-
-[[proofs]]
-id = "MILKY-03"
-declaration = "Tracker.Compat.codec_projection_agreement"
-module = "Tracker.Compat.Codecs"
-status = "proved"
-binding = "model_only"
-profile = "milky-codec-projection-agreement"
-preconditions = ["Raw byte slices and parsed module header/pattern/sample descriptors."]
-assumptions = ["FastTracker II XM and ProTracker MOD specification bounds with lossless delta reconstruction."]
-dependencies = ["CORE-01", "CODEC-01", "CODEC-06", "CODEC-09"]
-targets = [{ origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", symbol = "parse_xm_header" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", symbol = "parse_mod_module" }]
-toolchain = "leanprover/lean4:v4.34.1"
-build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent compatibility and reference model" }
-extraction = { tool = "none" }
-evidence = ["docs/formal/m8-compatibility-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Compat/Codecs.lean", sha256 = "b5313c6e3aaba43d136984f70c367d285c8b75cb6067cd6b0a265d36ff46d95a" }, { origin = "repo", path = "formal/Tracker/Compat/Proofs.lean", sha256 = "9c261b6c0af2e18715e57e61dff3ecfabf8ee39c81b03a8b106da94617ff42b9" }, { origin = "repo", path = "crates/rustytracker-xm/src/parser.rs", sha256 = "33adb2289e5e6e0d012045dd33b9503c374d6ea0e736841e595d6f91a0c5732c" }, { origin = "repo", path = "crates/rustytracker-mod/src/lib.rs", sha256 = "e87da7a9f9d3d818ec251b30dd459302ae3eeda8716f320fe04949f4be149eba" }, { origin = "repo", path = "formal/Tracker/Compat/Simulation.lean", sha256 = "7ae4ef51ea91291a085c0d11e81c5f0ad155f9e694649e8b61e70bc1f9bb2470" }, { origin = "repo", path = "formal/Tracker/Compat/CppRefinement.lean", sha256 = "5f406f6c42c862845e7b6806ca8fe1e6b9f39af5c7d4828d540826f5f07b3951" }]
-
 [[families]]
 id = "CORE-01"
 status = "proved"
@@ -12241,7 +10972,7 @@ status = "proved"
 
 [[families]]
 id = "CODEC-06"
-status = "proved"
+status = "planned"
 
 [[families]]
 id = "CODEC-07"
@@ -12261,7 +10992,7 @@ status = "proved"
 
 [[families]]
 id = "CODEC-11"
-status = "proved"
+status = "planned"
 
 [[families]]
 id = "PLAY-01"
@@ -12317,7 +11048,7 @@ status = "proved"
 
 [[families]]
 id = "DSP-05"
-status = "proved"
+status = "planned"
 
 [[families]]
 id = "DSP-06"
@@ -12329,7 +11060,7 @@ status = "proved"
 
 [[families]]
 id = "API-01"
-status = "proved"
+status = "planned"
 
 [[families]]
 id = "API-02"
@@ -12361,7 +11092,7 @@ status = "proved"
 
 [[families]]
 id = "RT-05"
-status = "proved"
+status = "planned"
 
 [[families]]
 id = "UI-01"
@@ -12373,11 +11104,11 @@ status = "proved"
 
 [[families]]
 id = "UI-03"
-status = "proved"
+status = "planned"
 
 [[families]]
 id = "MILKY-01"
-status = "proved"
+status = "planned"
 
 [[families]]
 id = "MILKY-02"
@@ -12385,7 +11116,7 @@ status = "planned"
 
 [[families]]
 id = "MILKY-03"
-status = "proved"
+status = "planned"
 
 [[families]]
 id = "MILKY-04"

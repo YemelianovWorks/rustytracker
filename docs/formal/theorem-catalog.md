@@ -2,6 +2,9 @@
 
 Date: 2026-10-10
 
+Current status: 48 families have proved model leaves and 11 are planned; see the
+[headline audit](headline-audit.md). The status paragraphs below are historical.
+
 Status: CORE-01–06 are proved for declared Lean model domains. M0/M1 publish
 54 `model_only` declarations; M3 adds 166 editor declarations across
 EDIT-01–10. The inventory therefore has 16 families with proved model leaves

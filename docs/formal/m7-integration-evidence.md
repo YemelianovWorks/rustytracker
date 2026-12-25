@@ -3,6 +3,9 @@
 This documents Milestone 7: Application, Runtime, and UI Integration covering all 12 theorem families (`API-01` through `API-04`, `RT-01` through `RT-05`, and `UI-01` through `UI-03`), extending the verified tracker stack from [docs/formal/m6-dsp-evidence.md](docs/formal/m6-dsp-evidence.md).
 The declarations in [formal/Tracker/API/Proofs.lean](formal/Tracker/API/Proofs.lean), [formal/Tracker/Runtime/Proofs.lean](formal/Tracker/Runtime/Proofs.lean), and [formal/Tracker/UI/Proofs.lean](formal/Tracker/UI/Proofs.lean) remain `model_only`; production correspondence is verified against [crates/rustytracker-cli/src/api.rs](crates/rustytracker-cli/src/api.rs), [crates/rustytracker-cli/src/main.rs](crates/rustytracker-cli/src/main.rs), [crates/rustytracker-ui/src/playback.rs](crates/rustytracker-ui/src/playback.rs), [crates/rustytracker-ui/src/reclaimer.rs](crates/rustytracker-ui/src/reclaimer.rs), [crates/rustytracker-ui/src/input.rs](crates/rustytracker-ui/src/input.rs), [crates/rustytracker-ui/src/tracker_ui.rs](crates/rustytracker-ui/src/tracker_ui.rs), and [crates/rustytracker-wasm/src/lib.rs](crates/rustytracker-wasm/src/lib.rs).
 
+> **Audit, 2026-12-25:** `API-01`, `RT-05` and `UI-03` are planned; see the [headline audit](headline-audit.md).
+> The counts and claims below predate it.
+
 ## Architecture and Integration Invariants
 
 Milestone 7 formally models the outer application layers, concurrency and ownership protocols, IPC schema parsing, offline render limits, and user interface state machines:

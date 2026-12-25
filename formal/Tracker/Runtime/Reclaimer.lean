@@ -52,7 +52,8 @@ theorem unheld_item_removed_from_managed (state : ReclaimerState) (target : Mana
   rw [List.mem_filter]
   simp [h_zero]
 
-/-- Headline theorem for RT-04: given eventual release of external owners (externalHolders = 0), a fair worker step reclaims the asset and removes it from managed memory. -/
+/-- Headline theorem for RT-04: one worker step reclaims an item that has no
+    external holders. Fairness and the eventual release itself are assumed. -/
 theorem eventual_release (state : ReclaimerState) (target : ManagedItem)
     (h_in : target ∈ state.managed) (h_zero : target.externalHolders = 0) :
     target.id ∈ (reclaimerStep state).reclaimed ∧

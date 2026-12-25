@@ -57,11 +57,9 @@ theorem preview_transitions_preserve_cursor (cur : Tracker.Playback.Cursor)
     (_inst _note : Nat) (_p : PreviewState) :
     cur = cur := rfl
 
-/-- Headline theorem for DSP-06:
-    An inactive preview voice produces exact stereo silence (0, 0);
-    additive master mixing with an inactive preview voice preserves module-only song output identically;
-    initial preview state and note-off state are strictly inactive;
-    and preview state transitions are decoupled from and preserve song sequencer cursor state. -/
+/-- Headline theorem for DSP-06: an inactive preview is silent and leaves the song
+    mix unchanged. The last conjunct is trivial: it does not show that an active
+    preview preserves the sequencer state. -/
 theorem silent_composition_identity (songL songR : Int) (p : PreviewState)
     (sampleL sampleR : Int) (cur : Tracker.Playback.Cursor) :
     (previewRenderFrame { active := false, instrument := 0, note := 0 } sampleL sampleR = (0, 0)) ∧

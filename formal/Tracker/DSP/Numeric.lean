@@ -61,11 +61,8 @@ theorem pcm8_scale_zero : scalePcm8To16 0 = 0 := by
   unfold scalePcm8To16
   decide
 
-/-- Headline theorem for DSP-05:
-    Amiga period-to-frequency conversion safely maps zero period to 0 and is monotonic;
-    32-bit fixed-point fractional progression decomposes exactly with remainder < 2^32
-    and single-tick carry bounded by 1;
-    8-bit PCM power-of-two shift scales exactly without clipping or loss. -/
+/-- Collects arithmetic properties of the model. Despite the name, no
+    implementation is compared with a specification; DSP-05 stays planned. -/
 theorem implementation_refinement (period1 period2 : Nat) (h0 : 0 < period1) (hle : period1 ≤ period2)
     (curr frac : Nat) (hc : curr < UINT32_MOD) (hf : frac < UINT32_MOD)
     (b : Int) (hb0 : -128 ≤ b) (hb1 : b ≤ 127) :

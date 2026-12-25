@@ -53,7 +53,8 @@ theorem teardown_sequence_callback_inactive (s : EngineTeardownState) :
     s3.callbackActive = false := by
   refine ⟨rfl, rfl, rfl⟩
 
-/-- Headline theorem for RT-05: stream stop barrier guarantees no callback executes after worker release and teardown. -/
+/-- `dropStream` clears the callback flag by definition and no later step can set
+    it, so the stop barrier is assumed rather than proved; RT-05 stays planned. -/
 theorem no_callback_after_worker_release (s : EngineTeardownState) :
     let s1 := dropStream s
     let s2 := drainAndStopWorker s1 rfl
