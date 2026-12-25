@@ -426,20 +426,32 @@ mod tests {
         app.save_module_file(&path);
         std::fs::remove_file(&path).unwrap();
         let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1100.0, 750.0));
-        let mut width = 0.0;
-        for _ in 0..2 {
-            let input = egui::RawInput {
-                screen_rect: Some(screen),
-                ..Default::default()
-            };
-            let _ = ctx.run(input, |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
-                    app.render_controls_bar(ui);
-                    width = ui.min_rect().right();
-                });
-            });
+        for transport in [
+            PlaybackTransportState::Stopped,
+            PlaybackTransportState::Playing,
+            PlaybackTransportState::Paused,
+        ] {
+            for device_error in [false, true] {
+                let mut width = 0.0;
+                for _ in 0..2 {
+                    let input = egui::RawInput {
+                        screen_rect: Some(screen),
+                        ..Default::default()
+                    };
+                    let _ = ctx.run(input, |ctx| {
+                        egui::CentralPanel::default().show(ctx, |ui| {
+                            app.audio_engine.publish_for_test(transport, device_error);
+                            app.render_controls_bar(ui);
+                            width = ui.min_rect().right();
+                        });
+                    });
+                }
+                assert!(
+                    width <= screen.right(),
+                    "{transport:?}, error {device_error}: controls end at {width}"
+                );
+            }
         }
-        assert!(width <= screen.right(), "controls end at {width}");
     }
 
     #[test]

@@ -394,6 +394,14 @@ impl AudioPlaybackEngine {
         self.playback_status().device_error
     }
 
+    #[cfg(test)]
+    pub(crate) fn publish_for_test(&self, transport: PlaybackTransportState, device_error: bool) {
+        self.status.publish_transport(transport);
+        self.status
+            .device_error
+            .store(device_error, Ordering::Relaxed);
+    }
+
     pub(crate) fn playback_status(&self) -> PlaybackStatusSnapshot {
         self.status.snapshot()
     }

@@ -157,15 +157,6 @@ impl RustyTrackerApp {
                 self.active_order_index = 0;
             }
 
-            if self.audio_engine.device_error() {
-                tracker_ui::show_status_label(
-                    ui,
-                    &self.tracker_resources,
-                    "AUDIO ERROR",
-                    theme.pattern_effect,
-                );
-            }
-
             tracker_ui::show_toolbar_separator(ui, &self.tracker_resources);
             tracker_ui::show_status_label(
                 ui,
@@ -181,18 +172,6 @@ impl RustyTrackerApp {
                     playback_status.order_index, playback_status.row
                 ),
                 theme.foreground,
-            );
-            tracker_ui::show_status_label(
-                ui,
-                &self.tracker_resources,
-                &format!(
-                    "TRK {}",
-                    playback_status
-                        .active_track
-                        .map(|track| format!("{:02}", track + 1))
-                        .unwrap_or_else(|| "--".to_string())
-                ),
-                theme.pattern_instrument,
             );
             tracker_ui::show_status_label(
                 ui,
@@ -315,8 +294,29 @@ impl RustyTrackerApp {
             }
         });
 
-        // A second row: next to the buttons these ran off a window of default width.
-        ui.horizontal(|ui| {
+        // Next to the buttons these ran off a window of default width. File names can be
+        // long, so they wrap.
+        ui.horizontal_wrapped(|ui| {
+            if self.audio_engine.device_error() {
+                tracker_ui::show_status_label(
+                    ui,
+                    &self.tracker_resources,
+                    "AUDIO ERROR",
+                    theme.pattern_effect,
+                );
+            }
+            tracker_ui::show_status_label(
+                ui,
+                &self.tracker_resources,
+                &format!(
+                    "TRK {}",
+                    playback_status
+                        .active_track
+                        .map(|track| format!("{:02}", track + 1))
+                        .unwrap_or_else(|| "--".to_string())
+                ),
+                theme.pattern_instrument,
+            );
             let module = self.editor.module();
             let song_title = if module.header.title.as_str().is_empty() {
                 "UNTITLED"
