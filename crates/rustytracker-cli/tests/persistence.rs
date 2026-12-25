@@ -170,3 +170,44 @@ fn mod_assets_and_omitted_orphans_have_persisted_evidence() {
                 .unwrap()
                 .starts_with("unattached_samples")));
 }
+
+#[test]
+fn write_methods_report_what_the_target_format_loses() {
+    // XM keeps this panning slide (0x19) in its volume column, core slot zero.
+    let source = request(json!({"method":"module.new","params":{"patch":[
+        {"op":"set_note","pattern":0,"channel":0,"row":0,"note":1},
+        {"op":"set_note","pattern":0,"channel":1,"row":2,"note":1},
+        {"op":"set_effect","pattern":0,"channel":0,"row":1,"slot":0,"effect":25,"operand":4}
+    ]}}));
+    assert_eq!(source["ok"], true, "{source}");
+    let bytes = &source["result"]["module_bytes_b64"];
+    let decoded = STANDARD.decode(bytes.as_str().unwrap()).unwrap();
+    let stored = parse_xm_module(&decoded).unwrap().patterns[0]
+        .cell(0, 1)
+        .unwrap()
+        .effects[0];
+    assert_eq!(stored.effect, 25);
+    for (method, params) in [
+        (
+            "module.write",
+            json!({"module_bytes_b64":bytes,"output_format":"mod"}),
+        ),
+        ("module.write_mod", json!({"module_bytes_b64":bytes})),
+    ] {
+        let result = request(json!({"method":method,"params":params}));
+        assert_eq!(result["ok"], true, "{result}");
+        let changes = result["result"]["conversion"].as_array().unwrap();
+        for expected in [
+            json!({"kind":"omission","field":"cells.note","before":1,"after":0,"count":2,
+                "first":{"pattern":0,"row":0,"channel":0}}),
+            json!({"kind":"omission","field":"cells.effect",
+                "before":{"slot":0,"effect":25,"operand":stored.operand},
+                "after":{"slot":0,"effect":0,"operand":0},"count":1,
+                "first":{"pattern":0,"row":1,"channel":0}}),
+        ] {
+            assert!(changes.contains(&expected), "{method}: {changes:?}");
+        }
+    }
+    let same = request(json!({"method":"module.write_xm","params":{"module_bytes_b64":bytes}}));
+    assert_eq!(same["result"]["conversion"], json!([]));
+}

@@ -42,6 +42,8 @@ const MOD_RESTART_POSITION_MASK: u16 = 0x7f;
 const MOD_EMPTY_LOOP_START_WORDS: u16 = 0;
 const MOD_EMPTY_LOOP_LENGTH_WORDS: u16 = 1;
 const MOD_SAMPLE_8_BIT_FLAGS: u8 = 1;
+const MOD_MAX_PERIOD: u16 = 0x0fff;
+const MOD_MAX_EFFECT: u8 = 0x0f;
 
 /// Parses a MOD file byte buffer into a core `Module`.
 pub fn parse_mod_module(bytes: &[u8]) -> Result<Module, ModParseError> {
@@ -656,8 +658,13 @@ fn note_to_amiga_period(note_num: u8) -> u16 {
         1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016, 960, 907,
     ];
     let y = (note_num - 1) as usize;
-    let per = ((periods[y % 12] * 16) >> (y / 12)) >> 2;
-    per as u16
+    let per = (((periods[y % 12] * 16) >> (y / 12)) >> 2) as u16;
+    // The lowest notes need more than the 12 bits a cell has for its period.
+    if per > MOD_MAX_PERIOD {
+        0
+    } else {
+        per
+    }
 }
 
 fn effect_to_mod(effect: u8, operand: u8) -> (u8, u8) {
@@ -668,9 +675,34 @@ fn effect_to_mod(effect: u8, operand: u8) -> (u8, u8) {
         (0x00, operand)
     } else if effect == 0x0c {
         (0x0c, vol255_to_64(operand))
-    } else {
+    } else if effect <= MOD_MAX_EFFECT {
         (effect, operand)
+    } else {
+        (0, 0)
     }
+}
+
+/// Number of cells whose note or primary effect `write_mod_module` leaves empty
+/// because MOD cannot store it.
+pub fn count_unsupported_mod_cells(module: &Module) -> usize {
+    let pattern_count = pattern_count_for_orders(&module.orders);
+    let mut count = 0;
+    for pattern in module.patterns.iter().take(pattern_count) {
+        for row in 0..pattern.rows() {
+            for channel in 0..module.header.channel_count.min(pattern.channels()) {
+                let Ok(cell) = pattern.cell(channel, row) else {
+                    continue;
+                };
+                let effect = cell.effects.first().copied().unwrap_or_default();
+                let note_lost =
+                    cell.note != Note::Empty && note_to_amiga_period(cell.note.raw()) == 0;
+                let effect_lost = effect != EffectCommand::default()
+                    && effect_to_mod(effect.effect, effect.operand) == (0, 0);
+                count += usize::from(note_lost || effect_lost);
+            }
+        }
+    }
+    count
 }
 
 fn get_mod_signature(channel_count: u16) -> [u8; 4] {
