@@ -1,9 +1,10 @@
-use rustytracker_core::{Module, Note};
+use rustytracker_core::{Module, Note, PatternCell};
 
-use crate::channel::PlaybackChannelState;
+use crate::channel::{note_delay_ticks, PlaybackChannelState};
 use crate::cursor::{row_cells, PLAYBACK_FIRST_ORDER_INDEX};
 use crate::effects::{
-    EFFECT_GLOBAL_VOLUME, EFFECT_GLOBAL_VOLUME_SLIDE, EFFECT_MEMORY_REUSE_OPERAND,
+    RowTick, EFFECT_GLOBAL_VOLUME, EFFECT_GLOBAL_VOLUME_SLIDE, EFFECT_MEMORY_REUSE_OPERAND,
+    EFFECT_PATTERN_DELAY, EFFECT_PATTERN_LOOP,
 };
 use crate::error::PlaybackResult;
 use crate::{PlaybackClock, PlaybackPosition, TickAdvance};
@@ -65,6 +66,12 @@ pub struct Sequencer {
     pub song_ended: bool,
     pub global_volume: u8,
     pub global_volume_slide_memory: u8,
+    /// Ticks the current row still lasts after its normal end (`EEx`).
+    pub pattern_delay_ticks: u16,
+    /// Ticks since the current row began, counting on during a pattern delay.
+    pub row_tick: u16,
+    /// Row on which FT2 starts the next pattern after a finished pattern loop.
+    pub next_pattern_row: Option<u16>,
 }
 
 impl Sequencer {
@@ -79,6 +86,9 @@ impl Sequencer {
             song_ended: false,
             global_volume: module.header.main_volume.min(u16::from(u8::MAX)) as u8,
             global_volume_slide_memory: EFFECT_MEMORY_REUSE_OPERAND,
+            pattern_delay_ticks: 0,
+            row_tick: 0,
+            next_pattern_row: None,
         };
         seq.trigger_current_row(module)?;
         Ok(seq)
@@ -93,18 +103,28 @@ impl Sequencer {
         // Reset transient flags
         for ch in &mut self.channels {
             ch.triggered = None;
+            ch.retriggered = false;
             ch.stopped = false;
         }
 
-        let advance = self.clock.advance_tick(module)?;
+        let advance = if self.row_is_held() {
+            self.pattern_delay_ticks -= 1;
+            TickAdvance::SameRow
+        } else {
+            self.clock.advance_tick(module)?
+        };
         match advance {
-            TickAdvance::NextRow | TickAdvance::NextOrder => self.trigger_current_row(module)?,
-            TickAdvance::SameRow => {
-                let current_tick = self.clock.tick();
+            TickAdvance::NextRow => self.trigger_current_row(module)?,
+            TickAdvance::NextOrder => {
                 for channel in &mut self.channels {
-                    channel.process_tick_effects(module, current_tick);
+                    channel.pattern_loop_start = 0;
+                    channel.pattern_loop_count = 0;
                 }
-                self.process_global_effects(current_tick);
+                self.trigger_current_row(module)?;
+            }
+            TickAdvance::SameRow => {
+                self.row_tick = self.row_tick.saturating_add(1);
+                self.process_tick(module)?;
             }
             TickAdvance::SongEnd => {
                 self.song_ended = true;
@@ -119,7 +139,33 @@ impl Sequencer {
     pub fn commands(&self) -> impl Iterator<Item = SequencerCommand> + '_ {
         self.channels
             .iter()
-            .filter_map(|channel| self.channel_command(channel))
+            .flat_map(|channel| {
+                [
+                    self.channel_command(channel),
+                    self.retrigger_update(channel),
+                ]
+            })
+            .flatten()
+    }
+
+    /// A trigger starts the voice with fresh envelopes. After a retrigger they
+    /// may already be fading, so the voice gets their real values right away.
+    fn retrigger_update(&self, channel: &PlaybackChannelState) -> Option<SequencerCommand> {
+        (channel.retriggered && channel.active).then(|| self.update_command(channel))
+    }
+
+    fn update_command(&self, channel: &PlaybackChannelState) -> SequencerCommand {
+        SequencerCommand::Update {
+            channel: channel.channel,
+            sample_index: channel.sample_index,
+            volume: self.scaled_channel_volume(channel.volume),
+            panning: channel.panning,
+            period: channel.period,
+            volume_envelope_val: channel.volume_envelope_val,
+            panning_envelope_val: channel.panning_envelope_val,
+            fadeout_volume: channel.fadeout_volume,
+            keyon: channel.keyon,
+        }
     }
 
     fn channel_command(&self, channel: &PlaybackChannelState) -> Option<SequencerCommand> {
@@ -140,17 +186,7 @@ impl Sequencer {
                 offset,
             })
         } else if channel.active {
-            Some(SequencerCommand::Update {
-                channel: channel.channel,
-                sample_index: channel.sample_index,
-                volume: self.scaled_channel_volume(channel.volume),
-                panning: channel.panning,
-                period: channel.period,
-                volume_envelope_val: channel.volume_envelope_val,
-                panning_envelope_val: channel.panning_envelope_val,
-                fadeout_volume: channel.fadeout_volume,
-                keyon: channel.keyon,
-            })
+            Some(self.update_command(channel))
         } else {
             None
         }
@@ -184,10 +220,89 @@ impl Sequencer {
         commands
     }
 
+    /// A pattern delay keeps the row going after its last normal tick.
+    fn row_is_held(&self) -> bool {
+        self.pattern_delay_ticks > 0
+            && self.clock.tick().saturating_add(1) >= self.clock.timing().ticks_per_row()
+    }
+
+    fn process_tick(&mut self, module: &Module) -> PlaybackResult<()> {
+        let tick = self.row_tick;
+        let speed = self.clock.timing().ticks_per_row();
+        let repeats_row = tick >= speed && tick.is_multiple_of(speed);
+
+        // A note delayed past the end of the row is never played.
+        let cell_starts =
+            |channel: &PlaybackChannelState| channel.note_delay == Some(tick) && tick < speed;
+        if self.channels.iter().any(cell_starts) {
+            let cells = row_cells(module, self.clock.position(module)?)?;
+            for (channel, (_, cell)) in self.channels.iter_mut().zip(cells) {
+                let starts_cell = cell_starts(channel);
+                if starts_cell {
+                    channel.apply_cell(module, cell)?;
+                }
+                channel.process_tick_effects(
+                    module,
+                    RowTick {
+                        tick,
+                        starts_cell,
+                        repeats_row,
+                    },
+                );
+            }
+        } else {
+            for channel in &mut self.channels {
+                channel.process_tick_effects(
+                    module,
+                    RowTick {
+                        tick,
+                        starts_cell: false,
+                        repeats_row,
+                    },
+                );
+            }
+        }
+        self.process_global_effects(tick);
+        Ok(())
+    }
+
+    /// Runs the row's `E6x` commands. Returns the row to go back to, if any.
+    fn process_pattern_loops<'a>(
+        &mut self,
+        module: &Module,
+        row: u16,
+        cells: impl Iterator<Item = (u16, &'a PatternCell)>,
+    ) -> Option<u16> {
+        let mut loop_row = None;
+        for (channel, cell) in cells {
+            let channel = &mut self.channels[usize::from(channel)];
+            for effect in &cell.effects {
+                if effect.effect != EFFECT_PATTERN_LOOP {
+                    continue;
+                }
+                if effect.operand == 0 {
+                    channel.pattern_loop_start = row;
+                } else if channel.pattern_loop_count == effect.operand {
+                    if !module.header.is_mod {
+                        self.next_pattern_row = Some(channel.pattern_loop_start);
+                    }
+                    channel.pattern_loop_start = 0;
+                    channel.pattern_loop_count = 0;
+                } else {
+                    channel.pattern_loop_count += 1;
+                    loop_row = Some(channel.pattern_loop_start);
+                }
+            }
+        }
+        loop_row
+    }
+
     fn trigger_current_row(&mut self, module: &Module) -> PlaybackResult<()> {
-        let cells = row_cells(module, self.clock.position(module)?)?;
+        let position = self.clock.position(module)?;
+        let cells = row_cells(module, position)?;
         let mut requested_order = None;
         let mut requested_row = None;
+        let mut row_repeats = 0;
 
         for (_, cell) in cells.clone() {
             for effect in &cell.effects {
@@ -205,15 +320,16 @@ impl Sequencer {
                     let bcd = effect.operand;
                     let row = u16::from(bcd >> 4) * 10 + u16::from(bcd & 0x0f);
                     requested_row = Some(row);
+                } else if effect.effect == EFFECT_PATTERN_DELAY {
+                    row_repeats = u16::from(effect.operand);
                 }
             }
         }
 
         if requested_order.is_some() || requested_row.is_some() {
-            let current_pos = self.clock.position(module)?;
             let target_order = match requested_order {
                 Some(order) => order,
-                None => current_pos.order_index + 1,
+                None => position.order_index + 1,
             };
             let target_order = order_or_restart(module, target_order);
             let target_row = requested_row.unwrap_or_default();
@@ -222,16 +338,65 @@ impl Sequencer {
                 pattern_index: usize::from(module.orders[target_order]),
                 row: target_row,
             });
+            self.next_pattern_row = None;
         }
+        self.row_tick = 0;
+        self.pattern_delay_ticks = self
+            .clock
+            .timing()
+            .ticks_per_row()
+            .saturating_mul(row_repeats);
+        self.set_pattern_loop_target(module, position, cells.clone());
 
         for (channel, cell) in cells {
             let ch_state = &mut self.channels[usize::from(channel)];
-            ch_state.apply_cell(module, cell)?;
-            ch_state.process_tick_effects(module, 0);
+            let delay = note_delay_ticks(cell);
+            if delay > 0 {
+                ch_state.delay_cell(delay);
+            } else {
+                ch_state.apply_cell(module, cell)?;
+            }
+            ch_state.process_tick_effects(
+                module,
+                RowTick {
+                    tick: 0,
+                    starts_cell: delay == 0,
+                    repeats_row: false,
+                },
+            );
         }
         self.process_global_effects(0);
 
         Ok(())
+    }
+
+    fn set_pattern_loop_target<'a>(
+        &mut self,
+        module: &Module,
+        position: PlaybackPosition,
+        cells: impl Iterator<Item = (u16, &'a PatternCell)>,
+    ) {
+        let loop_row = self.process_pattern_loops(module, position.row, cells);
+        let jump = self.clock.jump_target();
+        // Leaving for another order cancels the loop.
+        let stays = jump.is_none_or(|target| target.order_index == position.order_index);
+        if let Some(row) = loop_row.filter(|_| stays) {
+            self.clock
+                .set_jump_target(PlaybackPosition { row, ..position });
+            return;
+        }
+
+        let is_last_row = position.row + 1 >= module.patterns[position.pattern_index].rows();
+        let next_order = position.order_index + 1;
+        if jump.is_none() && is_last_row && next_order < module.orders.len() {
+            if let Some(row) = self.next_pattern_row.take() {
+                self.clock.set_jump_target(PlaybackPosition {
+                    order_index: next_order,
+                    pattern_index: usize::from(module.orders[next_order]),
+                    row,
+                });
+            }
+        }
     }
 
     fn process_global_effects(&mut self, tick: u16) {

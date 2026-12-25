@@ -15,6 +15,10 @@ fn active_points(env: &Envelope) -> &[EnvelopePoint] {
     &env.points[..env.points.len().min(usize::from(env.point_count))]
 }
 
+pub(crate) fn envelope_has_sustain(env: &Envelope) -> bool {
+    (env.flags & XM_ENVELOPE_SUSTAIN_FLAG) != 0
+}
+
 pub(crate) fn envelope_is_active(env: &Envelope) -> bool {
     (env.flags & XM_ENVELOPE_ENABLED_FLAG) != 0 && !active_points(env).is_empty()
 }
@@ -81,6 +85,42 @@ impl PlaybackEnvelopeState {
                 self.a += 1;
                 self.b += 1;
             }
+        }
+    }
+
+    /// Moves to `tick` like the XM `L` effect: past the last point the envelope
+    /// stays at its end, and a loop end point wraps to the loop start.
+    pub(crate) fn set_to_tick(&mut self, env: &Envelope, tick: u16) {
+        if !envelope_is_active(env) {
+            return;
+        }
+
+        let points = active_points(env);
+        let last = points.len() - 1;
+        let segment = points
+            .windows(2)
+            .position(|pair| pair[0].frame <= tick && tick < pair[1].frame);
+        if let Some(index) = segment {
+            self.a = index;
+            self.b = index + 1;
+            self.step = tick;
+        } else {
+            self.a = last;
+            self.b = last + 1;
+            self.step = points[last].frame;
+            if tick > points[last].frame {
+                return;
+            }
+        }
+
+        let loop_start = usize::from(env.loop_start_point);
+        let at_loop_end = points
+            .get(usize::from(env.loop_end_point))
+            .is_some_and(|point| point.frame == self.step);
+        if (env.flags & XM_ENVELOPE_LOOP_FLAG) != 0 && at_loop_end && loop_start < points.len() {
+            self.a = loop_start;
+            self.b = loop_start + 1;
+            self.step = points[loop_start].frame;
         }
     }
 

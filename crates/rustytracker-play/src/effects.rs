@@ -1,6 +1,7 @@
 use crate::channel::{sample_period_for_note, PlaybackChannelState};
 use crate::envelope::{
-    envelope_is_active, PLAYBACK_ENVELOPE_DEFAULT_PANNING, PLAYBACK_ENVELOPE_DEFAULT_VOLUME,
+    envelope_has_sustain, envelope_is_active, PLAYBACK_ENVELOPE_DEFAULT_PANNING,
+    PLAYBACK_ENVELOPE_DEFAULT_VOLUME,
 };
 use rustytracker_core::Module;
 
@@ -27,12 +28,27 @@ pub const EFFECT_GLOBAL_VOLUME: u8 = 0x10;
 pub const EFFECT_GLOBAL_VOLUME_SLIDE: u8 = 0x11;
 pub const EFFECT_PANNING_SLIDE: u8 = 0x19;
 pub const EFFECT_TREMOR: u8 = 0x1d;
+pub const EFFECT_TONE_PORTAMENTO_VOLSLIDE: u8 = 0x05;
+pub const EFFECT_KEY_OFF: u8 = 0x14;
+pub const EFFECT_ENVELOPE_POSITION: u8 = 0x15;
+pub const EFFECT_MULTI_RETRIG: u8 = 0x1b;
+pub const EFFECT_FINE_PORTAMENTO_UP: u8 = 0x31;
+pub const EFFECT_FINE_PORTAMENTO_DOWN: u8 = 0x32;
+pub const EFFECT_FINETUNE: u8 = 0x35;
+pub const EFFECT_PATTERN_LOOP: u8 = 0x36;
+pub const EFFECT_RETRIG: u8 = 0x39;
+pub const EFFECT_NOTE_DELAY: u8 = 0x3d;
+pub const EFFECT_PATTERN_DELAY: u8 = 0x3e;
+pub const EFFECT_EXTRA_FINE_PORTAMENTO_UP: u8 = 0x41;
+pub const EFFECT_EXTRA_FINE_PORTAMENTO_DOWN: u8 = 0x42;
 
 pub(crate) const EFFECT_MEMORY_REUSE_OPERAND: u8 = 0;
 const EFFECT_LOW_NIBBLE_MASK: u8 = 0x0f;
 const EFFECT_HIGH_NIBBLE_SHIFT: u32 = 4;
 const EFFECT_VOLUME_SCALE: u8 = 4;
 const EFFECT_PORTAMENTO_PERIOD_SCALE: u32 = 4;
+/// Shortest period, and so the highest pitch, a fine slide reaches.
+const MIN_SLIDE_PERIOD: u32 = 50;
 pub(crate) const EFFECT_SAMPLE_OFFSET_FRAME_SCALE: usize = 256;
 const ARPEGGIO_TICK_CYCLE: u16 = 3;
 const ARPEGGIO_BASE_TICK: u16 = 0;
@@ -55,24 +71,68 @@ fn should_apply_arpeggio(effect: u8, operand: u8) -> bool {
         || (effect == EFFECT_ARPEGGIO_ZERO && operand != EFFECT_MEMORY_REUSE_OPERAND)
 }
 
+/// Operand to use for an effect with memory: zero repeats the last value.
+fn remember(memory: &mut u8, operand: u8) -> u8 {
+    if operand != EFFECT_MEMORY_REUSE_OPERAND {
+        *memory = operand;
+    }
+    *memory
+}
+
+/// Volume after a multi retrig, by the high nibble of its operand.
+fn multi_retrig_volume(volume: u8, change: u8) -> u8 {
+    match change {
+        0x1..=0x5 => volume.saturating_sub(EFFECT_VOLUME_SCALE << (change - 0x1)),
+        0x6 => (u16::from(volume) * 2 / 3) as u8,
+        0x7 => volume / 2,
+        0x9..=0xd => volume.saturating_add(EFFECT_VOLUME_SCALE << (change - 0x9)),
+        0xe => (u16::from(volume) * 3 / 2).min(u16::from(u8::MAX)) as u8,
+        0xf => volume.saturating_mul(2),
+        _ => volume,
+    }
+}
+
+/// Where a tick lies in its row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct RowTick {
+    /// Ticks since the row began. A pattern delay counts on past the row's speed.
+    pub tick: u16,
+    /// The channel's cell starts now: on tick 0, or later with a note delay.
+    pub starts_cell: bool,
+    /// A pattern delay begins the row again. ProTracker then repeats some effects
+    /// that otherwise run once.
+    pub repeats_row: bool,
+}
+
 impl PlaybackChannelState {
-    pub(crate) fn process_tick_effects(&mut self, module: &Module, tick: u16) {
+    pub(crate) fn process_tick_effects(&mut self, module: &Module, row_tick: RowTick) {
+        let RowTick {
+            tick,
+            starts_cell,
+            repeats_row,
+        } = row_tick;
+        let runs_once = starts_cell || (repeats_row && module.header.is_mod);
         self.ensure_effect_memory_slots();
 
         let mut active_arpeggio_op = None;
         let mut active_vibrato_slot = None;
         let mut active_tremolo_slot = None;
         let mut active_tremor_op = None;
+        let mut sets_volume = false;
+        let mut key_off = false;
+        let mut retrigger = false;
 
-        for (slot_idx, effect) in self.active_effects.iter().enumerate() {
+        for slot_idx in 0..self.active_effects.len() {
+            let effect = self.active_effects[slot_idx];
             match effect.effect {
-                EFFECT_VOLUME if tick == 0 => {
+                EFFECT_VOLUME if runs_once => {
                     self.base_volume = effect.operand;
+                    sets_volume = true;
                 }
-                EFFECT_PANNING if tick == 0 => {
+                EFFECT_PANNING if starts_cell => {
                     self.panning = effect.operand;
                 }
-                EFFECT_FINE_VOLUME_SLIDE_UP if tick == 0 => {
+                EFFECT_FINE_VOLUME_SLIDE_UP if runs_once => {
                     let mut op = effect.operand;
                     if op == EFFECT_MEMORY_REUSE_OPERAND {
                         op = self.fine_volume_slide_memory;
@@ -83,7 +143,7 @@ impl PlaybackChannelState {
                         .base_volume
                         .saturating_add(op.saturating_mul(EFFECT_VOLUME_SCALE));
                 }
-                EFFECT_FINE_VOLUME_SLIDE_DOWN if tick == 0 => {
+                EFFECT_FINE_VOLUME_SLIDE_DOWN if runs_once => {
                     let mut op = effect.operand;
                     if op == EFFECT_MEMORY_REUSE_OPERAND {
                         op = self.fine_volume_slide_memory;
@@ -97,32 +157,14 @@ impl PlaybackChannelState {
                 EFFECT_NOTE_CUT if tick == u16::from(effect.operand) => {
                     self.base_volume = 0;
                 }
-                EFFECT_VOLUME_SLIDE if tick > 0 => {
-                    let mut op = effect.operand;
-                    if op == EFFECT_MEMORY_REUSE_OPERAND {
-                        op = self.volume_slide_memory;
-                    } else {
-                        self.volume_slide_memory = op;
-                    }
-                    let x = op >> EFFECT_HIGH_NIBBLE_SHIFT;
-                    let y = op & EFFECT_LOW_NIBBLE_MASK;
-                    if x > 0 {
-                        self.base_volume = self
-                            .base_volume
-                            .saturating_add(x.saturating_mul(EFFECT_VOLUME_SCALE));
-                    } else if y > 0 {
-                        self.base_volume = self
-                            .base_volume
-                            .saturating_sub(y.saturating_mul(EFFECT_VOLUME_SCALE));
-                    }
-                }
-                EFFECT_GLISSANDO_CONTROL if tick == 0 => {
+                EFFECT_VOLUME_SLIDE if tick > 0 => self.slide_volume(effect.operand),
+                EFFECT_GLISSANDO_CONTROL if starts_cell => {
                     self.glissando = effect.operand != 0;
                 }
-                EFFECT_VIBRATO_CONTROL if tick == 0 => {
+                EFFECT_VIBRATO_CONTROL if starts_cell => {
                     self.vibrato_waveform.fill(effect.operand);
                 }
-                EFFECT_TREMOLO_CONTROL if tick == 0 => {
+                EFFECT_TREMOLO_CONTROL if starts_cell => {
                     self.tremolo_waveform.fill(effect.operand);
                 }
                 EFFECT_TREMOLO => {
@@ -199,29 +241,20 @@ impl PlaybackChannelState {
                     }
                 }
                 EFFECT_TONE_PORTAMENTO => {
-                    let mut op = effect.operand;
-                    if op == EFFECT_MEMORY_REUSE_OPERAND {
-                        op = self.tone_portamento_speed;
+                    // FT2 ignores the speed given next to a note delay.
+                    let operand = if self.cell_is_delayed && !module.header.is_mod {
+                        EFFECT_MEMORY_REUSE_OPERAND
                     } else {
-                        self.tone_portamento_speed = op;
+                        effect.operand
+                    };
+                    let speed = remember(&mut self.tone_portamento_speed, operand);
+                    if tick > 0 {
+                        self.slide_to_target_period(speed);
                     }
-                    if tick > 0 && self.target_period > PLAYBACK_EMPTY_PERIOD {
-                        if self.base_period < self.target_period {
-                            self.base_period = self
-                                .base_period
-                                .saturating_add(u32::from(op) * EFFECT_PORTAMENTO_PERIOD_SCALE);
-                            if self.base_period > self.target_period {
-                                self.base_period = self.target_period;
-                            }
-                        } else if self.base_period > self.target_period {
-                            self.base_period = self
-                                .base_period
-                                .saturating_sub(u32::from(op) * EFFECT_PORTAMENTO_PERIOD_SCALE);
-                            if self.base_period < self.target_period {
-                                self.base_period = self.target_period;
-                            }
-                        }
-                    }
+                }
+                EFFECT_TONE_PORTAMENTO_VOLSLIDE if tick > 0 => {
+                    self.slide_to_target_period(self.tone_portamento_speed);
+                    self.slide_volume(effect.operand);
                 }
                 EFFECT_VIBRATO => {
                     let x = effect.operand >> EFFECT_HIGH_NIBBLE_SHIFT;
@@ -237,27 +270,91 @@ impl PlaybackChannelState {
                 EFFECT_VIBRATO_VOLSLIDE => {
                     active_vibrato_slot = Some(slot_idx);
                     if tick > 0 {
-                        let mut op = effect.operand;
-                        if op == EFFECT_MEMORY_REUSE_OPERAND {
-                            op = self.volume_slide_memory;
-                        } else {
-                            self.volume_slide_memory = op;
+                        self.slide_volume(effect.operand);
+                    }
+                }
+                EFFECT_KEY_OFF if tick > 0 && tick == u16::from(effect.operand) => {
+                    key_off = true;
+                }
+                EFFECT_ENVELOPE_POSITION if starts_cell => {
+                    self.set_envelope_position(module, effect.operand);
+                }
+                EFFECT_FINE_PORTAMENTO_UP if runs_once => {
+                    let op = remember(&mut self.fine_portamento_up_memory, effect.operand);
+                    self.fine_slide_up(u32::from(op) * EFFECT_PORTAMENTO_PERIOD_SCALE);
+                }
+                EFFECT_FINE_PORTAMENTO_DOWN if runs_once => {
+                    let op = remember(&mut self.fine_portamento_down_memory, effect.operand);
+                    self.base_period = self
+                        .base_period
+                        .saturating_add(u32::from(op) * EFFECT_PORTAMENTO_PERIOD_SCALE);
+                }
+                EFFECT_EXTRA_FINE_PORTAMENTO_UP if starts_cell => {
+                    let op = remember(&mut self.extra_fine_portamento_up_memory, effect.operand);
+                    self.fine_slide_up(u32::from(op));
+                }
+                EFFECT_EXTRA_FINE_PORTAMENTO_DOWN if starts_cell => {
+                    let op = remember(&mut self.extra_fine_portamento_down_memory, effect.operand);
+                    self.base_period = self.base_period.saturating_add(u32::from(op));
+                }
+                EFFECT_RETRIG => {
+                    let interval = i16::from(effect.operand & EFFECT_LOW_NIBBLE_MASK);
+                    if runs_once {
+                        self.retrig_counter = i16::from(interval > 0 && self.cell_has_note);
+                        if interval == 0 && !self.cell_has_note {
+                            self.restart_envelopes();
+                            retrigger = true;
                         }
-                        let x = op >> EFFECT_HIGH_NIBBLE_SHIFT;
-                        let y = op & EFFECT_LOW_NIBBLE_MASK;
-                        if x > EFFECT_MEMORY_REUSE_OPERAND {
-                            self.base_volume = self
-                                .base_volume
-                                .saturating_add(x.saturating_mul(EFFECT_VOLUME_SCALE));
-                        } else if y > EFFECT_MEMORY_REUSE_OPERAND {
-                            self.base_volume = self
-                                .base_volume
-                                .saturating_sub(y.saturating_mul(EFFECT_VOLUME_SCALE));
+                    }
+                    if interval > 0 && tick > 0 {
+                        if self.retrig_counter >= interval {
+                            self.retrig_counter = 0;
+                            self.restart_envelopes();
+                            retrigger = true;
                         }
+                        self.retrig_counter += 1;
+                    }
+                }
+                EFFECT_MULTI_RETRIG => {
+                    if starts_cell {
+                        let interval = effect.operand & EFFECT_LOW_NIBBLE_MASK;
+                        let change = effect.operand & !EFFECT_LOW_NIBBLE_MASK;
+                        if interval > 0 {
+                            self.multi_retrig_memory =
+                                (self.multi_retrig_memory & !EFFECT_LOW_NIBBLE_MASK) | interval;
+                        }
+                        if change > 0 {
+                            self.multi_retrig_memory =
+                                (self.multi_retrig_memory & EFFECT_LOW_NIBBLE_MASK) | change;
+                        }
+                        // FT2 waits one tick longer when the volume column sets a volume.
+                        if sets_volume && !module.header.is_mod {
+                            self.multi_retrig_counter = -1;
+                        }
+                        self.multi_retrig_counter += i16::from(self.cell_has_note);
+                    }
+                    let interval = i16::from(self.multi_retrig_memory & EFFECT_LOW_NIBBLE_MASK);
+                    if interval > 0 {
+                        if self.multi_retrig_counter >= interval {
+                            self.multi_retrig_counter = 0;
+                            self.base_volume = multi_retrig_volume(
+                                self.base_volume,
+                                self.multi_retrig_memory >> EFFECT_HIGH_NIBBLE_SHIFT,
+                            );
+                            retrigger = true;
+                        }
+                        self.multi_retrig_counter += 1;
                     }
                 }
                 _ => {}
             }
+        }
+
+        if key_off {
+            self.key_off(module);
+        }
+        if retrigger {
+            self.retrigger_sample(module);
         }
 
         let mut pitch_offset = 0;
@@ -364,6 +461,55 @@ impl PlaybackChannelState {
 
         self.volume_envelope_val = volume_envelope_val;
         self.panning_envelope_val = panning_envelope_val;
+    }
+
+    fn slide_volume(&mut self, operand: u8) {
+        let op = remember(&mut self.volume_slide_memory, operand);
+        let up = op >> EFFECT_HIGH_NIBBLE_SHIFT;
+        let down = op & EFFECT_LOW_NIBBLE_MASK;
+        self.base_volume = if up > 0 {
+            self.base_volume.saturating_add(up * EFFECT_VOLUME_SCALE)
+        } else {
+            self.base_volume.saturating_sub(down * EFFECT_VOLUME_SCALE)
+        };
+    }
+
+    fn fine_slide_up(&mut self, step: u32) {
+        let lowest = MIN_SLIDE_PERIOD.min(self.base_period);
+        self.base_period = self.base_period.saturating_sub(step).max(lowest);
+    }
+
+    fn slide_to_target_period(&mut self, speed: u8) {
+        if self.target_period == PLAYBACK_EMPTY_PERIOD {
+            return;
+        }
+        let step = u32::from(speed) * EFFECT_PORTAMENTO_PERIOD_SCALE;
+        self.base_period = if self.base_period < self.target_period {
+            self.base_period
+                .saturating_add(step)
+                .min(self.target_period)
+        } else {
+            self.base_period
+                .saturating_sub(step)
+                .max(self.target_period)
+        };
+    }
+
+    fn set_envelope_position(&mut self, module: &Module, operand: u8) {
+        let Some(instrument) = self
+            .instrument_index
+            .and_then(|index| module.instruments.get(index))
+        else {
+            return;
+        };
+        let tick = u16::from(operand);
+        self.volume_envelope_state
+            .set_to_tick(&instrument.volume_envelope, tick);
+        // FT2 moves the panning envelope only if the volume envelope has a sustain point.
+        if envelope_has_sustain(&instrument.volume_envelope) {
+            self.panning_envelope_state
+                .set_to_tick(&instrument.panning_envelope, tick);
+        }
     }
 
     pub(crate) fn ensure_effect_memory_slots(&mut self) {
