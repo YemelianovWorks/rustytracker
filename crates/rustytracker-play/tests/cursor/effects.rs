@@ -555,12 +555,12 @@ fn test_effect_arpeggio() {
     // Tick 0 -> Tick 1
     playback.advance_tick(&module).unwrap();
     let ch = &playback.channels()[0];
-    assert_eq!(ch.period, 4608 - 3 * 64); // Tick 1 -> offset 3
+    assert_eq!(ch.period, 4608 - 7 * 64); // Tick 1 -> offset 7
 
     // Tick 1 -> Tick 2
     playback.advance_tick(&module).unwrap();
     let ch = &playback.channels()[0];
-    assert_eq!(ch.period, 4608 - 7 * 64); // Tick 2 -> offset 7
+    assert_eq!(ch.period, 4608 - 3 * 64); // Tick 2 -> offset 3
 
     // Tick 2 -> Row 1 Tick 0
     playback.advance_tick(&module).unwrap();
@@ -570,12 +570,12 @@ fn test_effect_arpeggio() {
     // Tick 0 -> Tick 1 of Row 1
     playback.advance_tick(&module).unwrap();
     let ch = &playback.channels()[0];
-    assert_eq!(ch.period, 4608 - 3 * 64); // Tick 1 -> offset 3 (from memory)
+    assert_eq!(ch.period, 4608 - 7 * 64); // Tick 1 -> offset 3 (from memory)
 
     // Tick 1 -> Tick 2 of Row 1
     playback.advance_tick(&module).unwrap();
     let ch = &playback.channels()[0];
-    assert_eq!(ch.period, 4608 - 7 * 64); // Tick 2 -> offset 7 (from memory)
+    assert_eq!(ch.period, 4608 - 3 * 64); // Tick 2 -> offset 3 (from memory)
 }
 
 #[test]
@@ -603,10 +603,10 @@ fn raw_zero_effect_nonzero_operand_applies_arpeggio() {
     assert_eq!(playback.channels()[0].period, 4608);
 
     playback.advance_tick(&module).unwrap();
-    assert_eq!(playback.channels()[0].period, 4608 - 3 * 64);
+    assert_eq!(playback.channels()[0].period, 4608 - 7 * 64);
 
     playback.advance_tick(&module).unwrap();
-    assert_eq!(playback.channels()[0].period, 4608 - 7 * 64);
+    assert_eq!(playback.channels()[0].period, 4608 - 3 * 64);
 }
 
 #[test]
@@ -631,7 +631,7 @@ fn default_effect_slots_do_not_reuse_arpeggio_memory() {
 
     let mut playback = PlaybackState::start(&module).unwrap();
     playback.advance_tick(&module).unwrap();
-    assert_eq!(playback.channels()[0].period, 4608 - 3 * 64);
+    assert_eq!(playback.channels()[0].period, 4608 - 7 * 64);
 
     playback.advance_tick(&module).unwrap();
     playback.advance_tick(&module).unwrap();
@@ -1292,7 +1292,7 @@ fn test_effect_vibrato_control() {
     playback.advance_tick(&module).unwrap(); // Tick 2
 
     playback.advance_tick(&module).unwrap(); // Row 1 Tick 0
-    let pos_after = playback.channels()[0].vibrato_pos[0];
+    let pos_after = playback.channels()[0].vibrato_pos[1];
     assert_ne!(pos_after, 0);
 }
 

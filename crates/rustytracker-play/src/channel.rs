@@ -186,7 +186,6 @@ pub struct PlaybackChannelState {
     pub period: u32,
     pub base_period: u32,
     pub target_period: u32,
-    pub portamento_speed: u8,
     pub portamento_up_speed: u8,
     pub portamento_down_speed: u8,
     pub tone_portamento_speed: u8,
@@ -200,6 +199,9 @@ pub struct PlaybackChannelState {
     pub tremolo_depth: Vec<u8>,
     pub tremolo_pos: Vec<u8>,
     pub glissando: bool,
+    /// Period at which a volume column vibrato left the note. FT2 holds it until
+    /// something else sets the pitch.
+    pub held_vibrato_period: Option<u32>,
     pub panning_slide_memory: u8,
     pub tremor_memory: u8,
     pub tremor_tick: u16,
@@ -267,7 +269,6 @@ impl PlaybackChannelState {
             period: PLAYBACK_EMPTY_PERIOD,
             base_period: PLAYBACK_EMPTY_PERIOD,
             target_period: PLAYBACK_EMPTY_PERIOD,
-            portamento_speed: EFFECT_MEMORY_REUSE_OPERAND,
             portamento_up_speed: EFFECT_MEMORY_REUSE_OPERAND,
             portamento_down_speed: EFFECT_MEMORY_REUSE_OPERAND,
             tone_portamento_speed: EFFECT_MEMORY_REUSE_OPERAND,
@@ -281,6 +282,7 @@ impl PlaybackChannelState {
             tremolo_depth: vec![EFFECT_MEMORY_REUSE_OPERAND; DEFAULT_EFFECT_SLOTS as usize],
             tremolo_pos: vec![EFFECT_MEMORY_REUSE_OPERAND; DEFAULT_EFFECT_SLOTS as usize],
             glissando: false,
+            held_vibrato_period: None,
             panning_slide_memory: EFFECT_MEMORY_REUSE_OPERAND,
             tremor_memory: EFFECT_MEMORY_REUSE_OPERAND,
             tremor_tick: 0,
@@ -515,10 +517,27 @@ impl PlaybackChannelState {
         self.panning =
             panning_for_triggered_sample(module.header.frequency_table, self.channel, sample);
         self.multi_retrig_counter = 0;
+        self.restart_waves();
         if plays_note {
             self.envelope_instrument_index = self.instrument_index;
         }
         self.restart_envelopes();
+    }
+
+    /// Vibrato, tremolo and tremor start over with an instrument number, not
+    /// with a note. Waveforms from 4 up go on instead.
+    fn restart_waves(&mut self) {
+        for (position, waveform) in self.vibrato_pos.iter_mut().zip(&self.vibrato_waveform) {
+            if *waveform < 4 {
+                *position = 0;
+            }
+        }
+        for (position, waveform) in self.tremolo_pos.iter_mut().zip(&self.tremolo_waveform) {
+            if *waveform < 4 {
+                *position = 0;
+            }
+        }
+        self.tremor_tick = 0;
     }
 
     fn trigger_key(
@@ -531,15 +550,7 @@ impl PlaybackChannelState {
         self.note = Note::Key(note);
         self.key = Some(note);
         self.last_played_key = Some(note);
-        for slot in 0..self.vibrato_pos.len() {
-            if slot < self.vibrato_waveform.len() && self.vibrato_waveform[slot] < 4 {
-                self.vibrato_pos[slot] = EFFECT_MEMORY_REUSE_OPERAND;
-            }
-            if slot < self.tremolo_waveform.len() && self.tremolo_waveform[slot] < 4 {
-                self.tremolo_pos[slot] = EFFECT_MEMORY_REUSE_OPERAND;
-            }
-        }
-        self.tremor_tick = 0;
+        self.held_vibrato_period = None;
         self.sample_backward = false;
 
         let sample_index = self
@@ -655,7 +666,12 @@ pub(crate) fn sample_period_for_note(note: u8, sample: &Sample, table: Frequency
     period_for_note(note, sample.relative_note, sample.finetune, table)
 }
 
-fn period_for_note(note: u8, relative_note: i8, finetune: i8, table: FrequencyTable) -> u32 {
+pub(crate) fn period_for_note(
+    note: u8,
+    relative_note: i8,
+    finetune: i8,
+    table: FrequencyTable,
+) -> u32 {
     match table {
         FrequencyTable::Linear => linear_period_for_note(note, relative_note, finetune),
         FrequencyTable::Amiga => amiga_log_period_for_note(note, relative_note, finetune),

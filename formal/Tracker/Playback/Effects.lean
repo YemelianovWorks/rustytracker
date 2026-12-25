@@ -31,19 +31,23 @@ theorem step_memory_idempotent (op mem : Nat) :
 
 -- PLAY-04 & PLAY-05: Portamento Up & Down
 
-/-- Portamento up decreases period (increases frequency) with saturation at zero. -/
-def applyPortaUp (period op : Nat) : Nat :=
-  period - min period (op * 4)
+/-- Portamento up decreases period (increases frequency) down to `shortest`. A period
+that is shorter already stays. -/
+def applyPortaUp (period op shortest : Nat) : Nat :=
+  max (period - op * 4) (min shortest period)
 
-theorem porta_up_decreases (period op : Nat) : applyPortaUp period op ≤ period := by
+theorem porta_up_decreases (period op shortest : Nat) :
+    applyPortaUp period op shortest ≤ period := by
   unfold applyPortaUp
   omega
 
-/-- Portamento down increases period (decreases frequency). -/
-def applyPortaDown (period op : Nat) : Nat :=
-  period + op * 4
+/-- Portamento down increases period (decreases frequency) up to `longest`. A period
+that is longer already stays. -/
+def applyPortaDown (period op longest : Nat) : Nat :=
+  min (period + op * 4) (max longest period)
 
-theorem porta_down_increases (period op : Nat) : period ≤ applyPortaDown period op := by
+theorem porta_down_increases (period op longest : Nat) :
+    period ≤ applyPortaDown period op longest := by
   unfold applyPortaDown
   omega
 
@@ -128,7 +132,8 @@ theorem pan_slide_down_bounds (pan y : Nat) (h : pan ≤ 255) : applyPanSlideDow
 
 -- PLAY-04 & PLAY-05: Arpeggio Cycle and Bounds
 
-/-- Arpeggio semitone offset selection across the 3-tick cyclic sequence. -/
+/-- Arpeggio semitone offset selection across the 3-tick cyclic sequence. In a MOD
+`tick` counts the ticks of the row; in an XM it is the step of `ft2ArpeggioStep`. -/
 def arpeggioOffset (op : Nat) (tick : Nat) : Nat :=
   match tick % 3 with
   | 0 => 0
@@ -155,6 +160,18 @@ theorem arpeggio_cycle (op tick : Nat) :
   unfold arpeggioOffset
   have : (tick + 3) % 3 = tick % 3 := Nat.add_mod_right tick 3
   rw [this]
+
+/-- FT2 counts the ticks of a row down and reads the step from a table of 16. -/
+def ft2ArpeggioStep (speed tick : Nat) : Nat :=
+  if tick % speed = 0 then 0
+  else if speed - tick % speed = 16 then 0
+  else if speed - tick % speed > 16 then 2
+  else (speed - tick % speed) % 3
+
+/-- Every row begins with the note itself. -/
+theorem ft2_arpeggio_row_start (op speed : Nat) :
+    arpeggioOffset op (ft2ArpeggioStep speed 0) = 0 := by
+  simp [arpeggioOffset, ft2ArpeggioStep]
 
 theorem arpeggio_offset_bound (op tick : Nat) (h_op : op ≤ 255) :
     arpeggioOffset op tick ≤ 15 := by
@@ -249,7 +266,7 @@ theorem value_bounds (vol pan period fadeout op : Nat)
     (∀ y, applyVolSlideDown vol y ≤ 255) ∧
     (∀ x, applyPanSlideUp pan x ≤ 255) ∧
     (∀ y, applyPanSlideDown pan y ≤ 255) ∧
-    (∀ p, applyPortaUp period p ≤ period) ∧
+    (∀ p shortest, applyPortaUp period p shortest ≤ period) ∧
     (∀ target p, min period target ≤ applyTonePorta period target p ∧ applyTonePorta period target p ≤ max period target) ∧
     (∀ tick, arpeggioOffset op tick ≤ 15) ∧
     (applySampleOffset op ≤ 65280) ∧
@@ -259,7 +276,7 @@ theorem value_bounds (vol pan period fadeout op : Nat)
   · intro y; have := vol_slide_down_bounds vol y; omega
   · intro x; exact pan_slide_up_bounds pan x
   · intro y; exact pan_slide_down_bounds pan y h_pan
-  · intro p; exact porta_up_decreases period p
+  · intro p shortest; exact porta_up_decreases period p shortest
   · intro target p; exact tone_porta_bounds period target p
   · intro tick; exact arpeggio_offset_bound op tick h_op
   · exact sample_offset_bound op h_op

@@ -37,12 +37,12 @@ The formal playback model captures the discrete execution semantics of the track
 - [formal/Tracker/Playback/Effects.lean](formal/Tracker/Playback/Effects.lean) (`PLAY-04`, `PLAY-05`): Discrete effect state memory, tick-level effect ordering, and bounded parameter arithmetic.
   - Models effect slots, memory registers (porta, volume slide, vibrato, tremor), and per-tick processing pipelines matching production [crates/rustytracker-play/src/effects.rs](crates/rustytracker-play/src/effects.rs).
   - Proves operand memory semantics: `step_memory_zero` reuses previous memory on zero operand, `step_memory_nonzero` updates memory on nonzero operand, and `step_memory_idempotent` confirms stability under repeated queries.
-  - Proves arpeggio 3-tick cyclic progression: `arpeggio_tick_0` selects base note, `arpeggio_tick_1` selects note offset $x$, `arpeggio_tick_2` selects note offset $y$, and `arpeggio_cycle` proves full modular invariance over ticks.
+  - Proves arpeggio 3-tick cyclic progression: `arpeggio_tick_0` selects base note, `arpeggio_tick_1` selects note offset $x$, `arpeggio_tick_2` selects note offset $y$, and `arpeggio_cycle` proves full modular invariance over ticks. In a MOD the tick of the row selects the note; in an XM it is the step of `ft2ArpeggioStep`, which counts the row down, and `ft2_arpeggio_row_start` proves that every row begins with the note itself.
   - Proves note cut row/tick ordering: `note_cut_before` proves untouched channel volume prior to the cut tick, and `note_cut_at_or_after` proves immediate volume cutoff to 0 at or after the cut tick.
   - Proves tone portamento convergence: `tone_porta_at_target` proves exact target period latching when period delta is within step distance.
   - Headline theorem `Effects.operand_memory_and_order` (`PLAY-04`): unifies zero-operand reuse, nonzero update, arpeggio cyclic step, note cut ordering, and tone portamento convergence.
   - Proves parameter bounds under all valid transitions:
-    - Pitch/Period: `porta_up_decreases` and `porta_down_increases` prove monotonic frequency changes; `tone_porta_bounds` proves clamping within `[minPeriod, maxPeriod]`.
+    - Pitch/Period: `porta_up_decreases` and `porta_down_increases` prove monotonic frequency changes under any slide limit; `tone_porta_bounds` proves clamping within `[minPeriod, maxPeriod]`.
     - Volume: `vol_slide_up_bounds` and `vol_slide_down_bounds` prove strict clamping within `[0, 64]`.
     - Panning: `pan_slide_up_bounds` and `pan_slide_down_bounds` prove strict clamping within `[0, 255]`.
     - Note cut: `note_cut_bounds` proves output volume remains within `[0, 64]`.

@@ -236,9 +236,15 @@ impl Sequencer {
             && self.clock.tick().saturating_add(1) >= self.clock.timing().ticks_per_row()
     }
 
+    fn is_last_tick(&self) -> bool {
+        self.pattern_delay_ticks == 0
+            && self.clock.tick().saturating_add(1) >= self.clock.timing().ticks_per_row()
+    }
+
     fn process_tick(&mut self, module: &Module) -> PlaybackResult<()> {
         let tick = self.row_tick;
         let speed = self.clock.timing().ticks_per_row();
+        let is_last = self.is_last_tick();
         let repeats_row = tick >= speed && tick.is_multiple_of(speed);
 
         // A note delayed past the end of the row is never played.
@@ -257,6 +263,8 @@ impl Sequencer {
                         tick,
                         starts_cell,
                         repeats_row,
+                        speed,
+                        is_last,
                     },
                 );
             }
@@ -268,6 +276,8 @@ impl Sequencer {
                         tick,
                         starts_cell: false,
                         repeats_row,
+                        speed,
+                        is_last,
                     },
                 );
             }
@@ -357,6 +367,8 @@ impl Sequencer {
             .ticks_per_row()
             .saturating_mul(row_repeats);
         self.set_pattern_loop_target(module, position, cells.clone());
+        let speed = self.clock.timing().ticks_per_row();
+        let is_last = self.is_last_tick();
 
         for (channel, cell) in cells {
             let ch_state = &mut self.channels[usize::from(channel)];
@@ -372,6 +384,8 @@ impl Sequencer {
                     tick: 0,
                     starts_cell: delay == 0,
                     repeats_row: false,
+                    speed,
+                    is_last,
                 },
             );
         }

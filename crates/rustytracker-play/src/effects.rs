@@ -1,4 +1,4 @@
-use crate::channel::{sample_period_for_note, PlaybackChannelState};
+use crate::channel::{period_for_note, sample_period_for_note, PlaybackChannelState};
 use crate::envelope::{
     envelope_has_sustain, PLAYBACK_ENVELOPE_DEFAULT_PANNING, PLAYBACK_ENVELOPE_DEFAULT_VOLUME,
 };
@@ -46,14 +46,20 @@ const EFFECT_LOW_NIBBLE_MASK: u8 = 0x0f;
 const EFFECT_HIGH_NIBBLE_SHIFT: u32 = 4;
 const EFFECT_VOLUME_SCALE: u8 = 4;
 const EFFECT_PORTAMENTO_PERIOD_SCALE: u32 = 4;
-/// Shortest period, and so the highest pitch, a fine slide reaches.
-const MIN_SLIDE_PERIOD: u32 = 50;
+/// Shortest and longest period, and so the highest and lowest pitch, a slide reaches.
+type SlideLimits = (u32, u32);
+const FT2_SLIDE_LIMITS: SlideLimits = (50, u32::MAX);
+/// Notes B-3 and C-1 of ProTracker.
+const PROTRACKER_SLIDE_LIMITS: SlideLimits = (113 * 4, 856 * 4);
 pub(crate) const EFFECT_SAMPLE_OFFSET_FRAME_SCALE: usize = 256;
 const ARPEGGIO_TICK_CYCLE: u16 = 3;
-const ARPEGGIO_BASE_TICK: u16 = 0;
-const ARPEGGIO_FIRST_OFFSET_TICK: u16 = 1;
-const ARPEGGIO_SECOND_OFFSET_TICK: u16 = 2;
-const ARPEGGIO_PERIOD_STEP: i32 = 64;
+/// FT2 reads its arpeggio steps from a table with this many entries. Slower rows
+/// run into the numbers behind it.
+const FT2_ARPEGGIO_TABLE_LENGTH: u16 = 16;
+/// Highest note, counting from C-0 as 1, that an arpeggio reaches in FT2.
+const FT2_ARPEGGIO_NOTE_LIMIT: i32 = 97;
+/// FT2 keeps the vibrato of both columns with the effect column.
+const FT2_EFFECT_COLUMN: usize = 1;
 pub(crate) const PLAYBACK_EMPTY_PERIOD: u32 = 0;
 const VIBRATO_TABLE_INDEX_MASK: usize = 31;
 const VIBRATO_PHASE_MASK: usize = 63;
@@ -101,6 +107,28 @@ pub(crate) struct RowTick {
     /// A pattern delay begins the row again. ProTracker then repeats some effects
     /// that otherwise run once.
     pub repeats_row: bool,
+    /// Ticks per row, without a pattern delay.
+    pub speed: u16,
+    /// Nothing but the next row follows.
+    pub is_last: bool,
+}
+
+impl RowTick {
+    /// Which note an arpeggio plays: 0 for the note itself, 1 or 2 for the others.
+    fn arpeggio_step(self, is_mod: bool) -> u16 {
+        if is_mod {
+            return self.tick % ARPEGGIO_TICK_CYCLE;
+        }
+        // FT2 counts the ticks of a row down.
+        match self.tick % self.speed.max(1) {
+            0 => 0,
+            tick => match self.speed - tick {
+                FT2_ARPEGGIO_TABLE_LENGTH => 0,
+                left if left > FT2_ARPEGGIO_TABLE_LENGTH => 2,
+                left => left % ARPEGGIO_TICK_CYCLE,
+            },
+        }
+    }
 }
 
 impl PlaybackChannelState {
@@ -109,17 +137,50 @@ impl PlaybackChannelState {
             tick,
             starts_cell,
             repeats_row,
+            is_last,
+            ..
         } = row_tick;
         let runs_once = starts_cell || (repeats_row && module.header.is_mod);
         self.ensure_effect_memory_slots();
 
-        let mut active_arpeggio_op = None;
-        let mut active_vibrato_slot = None;
+        let is_mod = module.header.is_mod;
+        // Files with more channels come from other trackers, which slide further.
+        let limits = if is_mod && module.header.channel_count == 4 {
+            PROTRACKER_SLIDE_LIMITS
+        } else {
+            FT2_SLIDE_LIMITS
+        };
+        // Pitch set by an arpeggio or vibrato on this tick.
+        let mut moved_period = None;
         let mut active_tremolo_slot = None;
         let mut active_tremor_op = None;
         let mut sets_volume = false;
         let mut key_off = false;
         let mut retrigger = false;
+
+        // Fine slides come first, so a vibrato in the other column already hears them.
+        for slot_idx in 0..self.active_effects.len() {
+            let effect = self.active_effects[slot_idx];
+            match effect.effect {
+                EFFECT_FINE_PORTAMENTO_UP if runs_once => {
+                    let op = remember(&mut self.fine_portamento_up_memory, effect.operand);
+                    self.slide_up(u32::from(op) * EFFECT_PORTAMENTO_PERIOD_SCALE, limits);
+                }
+                EFFECT_FINE_PORTAMENTO_DOWN if runs_once => {
+                    let op = remember(&mut self.fine_portamento_down_memory, effect.operand);
+                    self.slide_down(u32::from(op) * EFFECT_PORTAMENTO_PERIOD_SCALE, limits);
+                }
+                EFFECT_EXTRA_FINE_PORTAMENTO_UP if starts_cell => {
+                    let op = remember(&mut self.extra_fine_portamento_up_memory, effect.operand);
+                    self.slide_up(u32::from(op), limits);
+                }
+                EFFECT_EXTRA_FINE_PORTAMENTO_DOWN if starts_cell => {
+                    let op = remember(&mut self.extra_fine_portamento_down_memory, effect.operand);
+                    self.slide_down(u32::from(op), limits);
+                }
+                _ => {}
+            }
+        }
 
         for slot_idx in 0..self.active_effects.len() {
             let effect = self.active_effects[slot_idx];
@@ -209,34 +270,20 @@ impl PlaybackChannelState {
                     } else {
                         self.arpeggio_memory = op;
                     }
-                    active_arpeggio_op = Some(op);
+                    moved_period = self
+                        .arpeggio_period(module, op, row_tick.arpeggio_step(is_mod))
+                        .or(moved_period);
                 }
                 EFFECT_PORTAMENTO_UP => {
-                    let mut op = effect.operand;
-                    if op == EFFECT_MEMORY_REUSE_OPERAND {
-                        op = self.portamento_up_speed;
-                    } else {
-                        self.portamento_up_speed = op;
-                        self.portamento_speed = op;
-                    }
+                    let op = remember(&mut self.portamento_up_speed, effect.operand);
                     if tick > 0 {
-                        self.base_period = self
-                            .base_period
-                            .saturating_sub(u32::from(op) * EFFECT_PORTAMENTO_PERIOD_SCALE);
+                        self.slide_up(u32::from(op) * EFFECT_PORTAMENTO_PERIOD_SCALE, limits);
                     }
                 }
                 EFFECT_PORTAMENTO_DOWN => {
-                    let mut op = effect.operand;
-                    if op == EFFECT_MEMORY_REUSE_OPERAND {
-                        op = self.portamento_down_speed;
-                    } else {
-                        self.portamento_down_speed = op;
-                        self.portamento_speed = op;
-                    }
+                    let op = remember(&mut self.portamento_down_speed, effect.operand);
                     if tick > 0 {
-                        self.base_period = self
-                            .base_period
-                            .saturating_add(u32::from(op) * EFFECT_PORTAMENTO_PERIOD_SCALE);
+                        self.slide_down(u32::from(op) * EFFECT_PORTAMENTO_PERIOD_SCALE, limits);
                     }
                 }
                 EFFECT_TONE_PORTAMENTO => {
@@ -256,18 +303,27 @@ impl PlaybackChannelState {
                     self.slide_volume(effect.operand);
                 }
                 EFFECT_VIBRATO => {
+                    let slot = if is_mod {
+                        slot_idx
+                    } else {
+                        slot_idx.max(FT2_EFFECT_COLUMN.min(self.vibrato_pos.len() - 1))
+                    };
                     let x = effect.operand >> EFFECT_HIGH_NIBBLE_SHIFT;
                     let y = effect.operand & EFFECT_LOW_NIBBLE_MASK;
                     if x > EFFECT_MEMORY_REUSE_OPERAND {
-                        self.vibrato_speed[slot_idx] = x;
+                        self.vibrato_speed[slot] = x;
                     }
                     if y > EFFECT_MEMORY_REUSE_OPERAND {
-                        self.vibrato_depth[slot_idx] = y;
+                        self.vibrato_depth[slot] = y;
                     }
-                    active_vibrato_slot = Some(slot_idx);
+                    let period = self.vibrato_period(slot, tick);
+                    moved_period = Some(period);
+                    if is_last && !is_mod {
+                        self.held_vibrato_period = (slot_idx != slot).then_some(period);
+                    }
                 }
                 EFFECT_VIBRATO_VOLSLIDE => {
-                    active_vibrato_slot = Some(slot_idx);
+                    moved_period = Some(self.vibrato_period(slot_idx, tick));
                     if tick > 0 {
                         self.slide_volume(effect.operand);
                     }
@@ -277,24 +333,6 @@ impl PlaybackChannelState {
                 }
                 EFFECT_ENVELOPE_POSITION if starts_cell => {
                     self.set_envelope_position(module, effect.operand);
-                }
-                EFFECT_FINE_PORTAMENTO_UP if runs_once => {
-                    let op = remember(&mut self.fine_portamento_up_memory, effect.operand);
-                    self.fine_slide_up(u32::from(op) * EFFECT_PORTAMENTO_PERIOD_SCALE);
-                }
-                EFFECT_FINE_PORTAMENTO_DOWN if runs_once => {
-                    let op = remember(&mut self.fine_portamento_down_memory, effect.operand);
-                    self.base_period = self
-                        .base_period
-                        .saturating_add(u32::from(op) * EFFECT_PORTAMENTO_PERIOD_SCALE);
-                }
-                EFFECT_EXTRA_FINE_PORTAMENTO_UP if starts_cell => {
-                    let op = remember(&mut self.extra_fine_portamento_up_memory, effect.operand);
-                    self.fine_slide_up(u32::from(op));
-                }
-                EFFECT_EXTRA_FINE_PORTAMENTO_DOWN if starts_cell => {
-                    let op = remember(&mut self.extra_fine_portamento_down_memory, effect.operand);
-                    self.base_period = self.base_period.saturating_add(u32::from(op));
                 }
                 EFFECT_RETRIG => {
                     let interval = i16::from(effect.operand & EFFECT_LOW_NIBBLE_MASK);
@@ -356,17 +394,7 @@ impl PlaybackChannelState {
             self.retrigger_sample(module);
         }
 
-        let mut pitch_offset = 0;
         let mut volume_offset = 0;
-
-        if let Some(slot) = active_vibrato_slot {
-            let vm = self.calc_vibrato(slot);
-            if tick > 0 {
-                self.vibrato_pos[slot] =
-                    self.vibrato_pos[slot].wrapping_add(self.vibrato_speed[slot]);
-            }
-            pitch_offset += vm;
-        }
 
         if let Some(slot) = active_tremolo_slot {
             let tm = self.calc_tremolo(slot);
@@ -375,18 +403,6 @@ impl PlaybackChannelState {
                     self.tremolo_pos[slot].wrapping_add(self.tremolo_speed[slot]);
             }
             volume_offset += tm;
-        }
-
-        if let Some(arpeg_op) = active_arpeggio_op {
-            let x = arpeg_op >> EFFECT_HIGH_NIBBLE_SHIFT;
-            let y = arpeg_op & EFFECT_LOW_NIBBLE_MASK;
-            let offset = match tick % ARPEGGIO_TICK_CYCLE {
-                ARPEGGIO_BASE_TICK => 0,
-                ARPEGGIO_FIRST_OFFSET_TICK => x,
-                ARPEGGIO_SECOND_OFFSET_TICK => y,
-                _ => unreachable!(),
-            };
-            pitch_offset -= i32::from(offset) * ARPEGGIO_PERIOD_STEP;
         }
 
         let mut effective_base_period = self.base_period;
@@ -408,7 +424,9 @@ impl PlaybackChannelState {
             }
         }
 
-        self.period = (effective_base_period as i32 + pitch_offset).max(0) as u32;
+        self.period = moved_period
+            .or(self.held_vibrato_period)
+            .unwrap_or(effective_base_period);
         self.volume = (self.base_volume as i32 + volume_offset).clamp(0, 255) as u8;
 
         if let Some(tremor_op) = active_tremor_op {
@@ -470,15 +488,60 @@ impl PlaybackChannelState {
         };
     }
 
-    fn fine_slide_up(&mut self, step: u32) {
-        let lowest = MIN_SLIDE_PERIOD.min(self.base_period);
-        self.base_period = self.base_period.saturating_sub(step).max(lowest);
+    fn slide_up(&mut self, step: u32, (shortest, _): SlideLimits) {
+        let shortest = shortest.min(self.base_period);
+        self.base_period = self.base_period.saturating_sub(step).max(shortest);
+        self.held_vibrato_period = None;
+    }
+
+    fn slide_down(&mut self, step: u32, (_, longest): SlideLimits) {
+        let longest = longest.max(self.base_period);
+        self.base_period = self.base_period.saturating_add(step).min(longest);
+        self.held_vibrato_period = None;
+    }
+
+    /// Period of this tick's note of an arpeggio, or `None` before the first note.
+    fn arpeggio_period(&self, module: &Module, operand: u8, step: u16) -> Option<u32> {
+        let key = self.key?;
+        let up = match step {
+            0 => return Some(self.base_period),
+            1 => operand >> EFFECT_HIGH_NIBBLE_SHIFT,
+            _ => operand & EFFECT_LOW_NIBBLE_MASK,
+        };
+        let mut note = i32::from(key) + i32::from(up);
+        let relative_note = i32::from(self.relative_note);
+        if !module.header.is_mod {
+            note = note.min(FT2_ARPEGGIO_NOTE_LIMIT - relative_note);
+        }
+        let period = |note: u8| {
+            i64::from(period_for_note(
+                note,
+                self.relative_note,
+                self.finetune,
+                module.header.frequency_table,
+            ))
+        };
+        let note = note.clamp(1, i32::from(u8::MAX)) as u8;
+        let moved = i64::from(self.base_period) + period(note) - period(key);
+        Some(moved.clamp(0, i64::from(u32::MAX)) as u32)
+    }
+
+    /// Period of this tick of a vibrato; then moves the wave on.
+    fn vibrato_period(&mut self, slot: usize, tick: u16) -> u32 {
+        let period = self
+            .base_period
+            .saturating_add_signed(self.calc_vibrato(slot));
+        if tick > 0 {
+            self.vibrato_pos[slot] = self.vibrato_pos[slot].wrapping_add(self.vibrato_speed[slot]);
+        }
+        period
     }
 
     fn slide_to_target_period(&mut self, speed: u8) {
         if self.target_period == PLAYBACK_EMPTY_PERIOD {
             return;
         }
+        self.held_vibrato_period = None;
         let step = u32::from(speed) * EFFECT_PORTAMENTO_PERIOD_SCALE;
         self.base_period = if self.base_period < self.target_period {
             self.base_period
