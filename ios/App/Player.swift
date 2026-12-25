@@ -19,6 +19,9 @@ final class Player {
     var errorMessage: String?
 
     @ObservationIgnored private var editor: SongEditor?
+    @ObservationIgnored private var preview: NotePreview?
+    @ObservationIgnored private let draft: Draft?
+    @ObservationIgnored private var draftTask: Task<Void, Never>?
     /// The song must be made again before it plays: it was edited, or the
     /// cursor was moved away from where playback stopped.
     @ObservationIgnored private var songIsStale = false
@@ -26,7 +29,9 @@ final class Player {
     @ObservationIgnored private var node: AVAudioSourceNode?
     @ObservationIgnored private var observers: [Task<Void, Never>] = []
 
-    init() {
+    /// Picks up the changes left in `draft` when the app was last closed.
+    init(draft: Draft? = nil) {
+        self.draft = draft
         observe(AVAudioSession.interruptionNotification) { player, info in
             player.interrupted(info)
         }
@@ -38,6 +43,7 @@ final class Player {
             // The system stops the engine when the output device changes.
             if player.isPlaying, !player.engine.isRunning { player.play() }
         }
+        restoreDraft()
     }
 
     /// Reads a file picked by the user. A bad file leaves the current song alone.
@@ -49,24 +55,32 @@ final class Player {
                 let editor = try SongEditor(data: Data(contentsOf: url))
                 return (editor, try editor.song())
             }.value
-            self.editor = editor
-            fileName = url.deletingPathExtension().lastPathComponent
-            instruments = editor.instruments
-            instrument = 1
-            hasUnsavedChanges = false
-            canUndo = false
-            canRedo = false
-            cursor = SongEditor.Cell()
-            use(song)
-            showPattern()
+            discardDraft()
+            show(editor, song, from: url)
             play()
         } catch {
             errorMessage = "\(url.lastPathComponent): \(error.localizedDescription)"
         }
     }
 
+    private func show(_ editor: SongEditor, _ song: Song, from url: URL) {
+        self.editor = editor
+        preview?.stop()
+        preview = NotePreview(voice: editor.previewVoice())
+        fileName = url.deletingPathExtension().lastPathComponent
+        instruments = editor.instruments
+        instrument = 1
+        hasUnsavedChanges = false
+        canUndo = false
+        canRedo = false
+        cursor = SongEditor.Cell()
+        use(song)
+        showPattern()
+    }
+
     func play() {
         guard let editor else { return }
+        preview?.stop()
         do {
             if songIsStale { use(try editor.song(order: cursor.order, row: cursor.row)) }
             guard let song else { return }
@@ -133,6 +147,15 @@ final class Player {
         if cursor.order != old.order || cursor.row != old.row { songIsStale = true }
     }
 
+    /// Sounds a note for as long as its key is held.
+    func press(note: UInt8) {
+        guard !isPlaying else { return }
+        // The note is still entered if it cannot be heard, for example during a call.
+        try? preview?.press(note: note, instrument: instrument)
+    }
+
+    func letGo() { preview?.letGo() }
+
     /// Writes a note and moves on to the next row.
     func enter(note: UInt8) {
         edit { $0.setNote(note, instrument: instrument, at: cursor) }
@@ -150,11 +173,54 @@ final class Player {
     /// The song as an XM file.
     func xm() throws -> Data { try editor?.xm() ?? Data() }
 
-    func saved() { hasUnsavedChanges = false }
+    func saved() { discardDraft() }
+
+    // MARK: Draft
+
+    /// Writes unsaved changes to disk now, for when the app may be closed.
+    func keepDraft() {
+        draftTask?.cancel()
+        draftTask = nil
+        guard let draft, let editor, hasUnsavedChanges else { return }
+        do {
+            try draft.write(editor.xm(), name: fileName)
+        } catch {
+            errorMessage = "Your changes could not be kept: \(error.localizedDescription)"
+        }
+    }
+
+    /// Waits for a pause in editing, because each draft is a whole file.
+    private func keepDraftSoon() {
+        guard draft != nil else { return }
+        draftTask?.cancel()
+        draftTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            if !Task.isCancelled { self?.keepDraft() }
+        }
+    }
+
+    private func discardDraft() {
+        draftTask?.cancel()
+        draftTask = nil
+        hasUnsavedChanges = false
+        draft?.remove()
+    }
+
+    private func restoreDraft() {
+        guard let url = draft?.file else { return }
+        do {
+            let editor = try SongEditor(data: Data(contentsOf: url))
+            show(editor, try editor.song(), from: url)
+            hasUnsavedChanges = true
+        } catch {
+            errorMessage = "Your last changes could not be read: \(error.localizedDescription)"
+        }
+    }
 
     private func edit(_ change: (SongEditor) -> Bool) {
         guard let editor, !isPlaying, change(editor) else { return }
         hasUnsavedChanges = true
+        keepDraftSoon()
         canUndo = editor.canUndo
         canRedo = editor.canRedo
         do {

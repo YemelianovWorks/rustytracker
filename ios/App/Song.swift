@@ -108,6 +108,8 @@ final class SongEditor: @unchecked Sendable {
         Song(handle: try withReason { rt_editor_song(handle, UInt16(clamping: order), UInt16(clamping: row), $0, $1) })
     }
 
+    func previewVoice() -> PreviewVoice { PreviewVoice(handle: rt_preview_new(handle)) }
+
     func setNote(_ note: UInt8, instrument: Int, at cell: Cell) -> Bool {
         rt_editor_set_note(handle, cell.engineCell, note, UInt8(clamping: instrument))
     }
@@ -124,6 +126,24 @@ final class SongEditor: @unchecked Sendable {
         let bytes = try withReason { rt_editor_write_xm(handle, &length, $0, $1) }
         defer { rt_bytes_free(bytes, length) }
         return Data(bytes: bytes, count: length)
+    }
+}
+
+/// Single notes, played with the instruments of the song being edited.
+///
+/// `render` belongs to the audio thread, the rest to the main thread.
+final class PreviewVoice: @unchecked Sendable {
+    private let handle: OpaquePointer
+
+    fileprivate init(handle: OpaquePointer) { self.handle = handle }
+
+    deinit { rt_preview_free(handle) }
+
+    func play(note: UInt8, instrument: Int) { rt_preview_note(handle, UInt8(clamping: instrument), note) }
+    func silence() { rt_preview_note(handle, 0, 0) }
+
+    func render(sampleRate: UInt32, left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>, frames: Int) {
+        rt_preview_render(handle, sampleRate, left, right, frames)
     }
 }
 

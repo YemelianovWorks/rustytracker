@@ -216,8 +216,8 @@ Open `http://localhost:8080/web/` and load an XM or MOD file.
 ## iPhone and iPad Prototype
 
 A SwiftUI app on the Rust engine: open an XM or MOD file, play it and watch the
-pattern follow. While paused, pick a cell, enter or erase notes with the on-screen
-piano, undo, and save as XM.
+pattern follow. While paused, pick a cell, hear and enter notes with the on-screen
+piano, erase, undo, and save as XM. Unsaved changes are kept if iOS closes the app.
 It needs Xcode, `xcodegen` and the `aarch64-apple-ios-sim` Rust target, and has
 only been run in a simulator so far.
 

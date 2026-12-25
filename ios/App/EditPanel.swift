@@ -17,7 +17,7 @@ struct EditPanel: View {
                     HStack(spacing: 20) { instrument; Spacer(); octavePicker }
                 }
             }
-            Piano(octave: octave, octaves: octaves) { player.enter(note: $0) }
+            Piano(octave: octave, octaves: octaves, enter: player.enter, press: player.press, letGo: player.letGo)
                 .frame(height: 120)
         }
         .padding(.horizontal)
@@ -70,7 +70,9 @@ struct EditPanel: View {
 private struct Piano: View {
     let octave: Int
     let octaves: Int
+    let enter: (UInt8) -> Void
     let press: (UInt8) -> Void
+    let letGo: () -> Void
 
     private static let names = ["C-", "C#", "D-", "D#", "E-", "F-", "F#", "G-", "G#", "A-", "A#", "B-"]
     private static let white = [0, 2, 4, 5, 7, 9, 11]
@@ -103,7 +105,7 @@ private struct Piano: View {
     private func key(_ step: Int, _ semitone: Int, isBlack: Bool) -> some View {
         let note = (octave + step) * 12 + semitone + 1
         let name = "\(Self.names[semitone])\(octave + step)"
-        Button { press(UInt8(note)) } label: {
+        Button { enter(UInt8(note)) } label: {
             RoundedRectangle(cornerRadius: 5)
                 .fill(isBlack ? Color.black : Color.white)
                 .strokeBorder(.gray, lineWidth: 1)
@@ -113,18 +115,20 @@ private struct Piano: View {
                     }
                 }
         }
-        .buttonStyle(PianoKeyStyle())
+        .buttonStyle(PianoKeyStyle { $0 ? press(UInt8(note)) : letGo() })
         .disabled(note > Int(SongEditor.notes.upperBound))
         .accessibilityLabel(name)
     }
 }
 
 private struct PianoKeyStyle: ButtonStyle {
+    let pressed: (Bool) -> Void
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .overlay { if configuration.isPressed { RoundedRectangle(cornerRadius: 5).fill(.blue.opacity(0.4)) } }
             .opacity(isEnabled ? 1 : 0.3)
+            .onChange(of: configuration.isPressed) { pressed(configuration.isPressed) }
     }
 }

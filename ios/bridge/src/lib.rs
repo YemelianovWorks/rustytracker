@@ -6,7 +6,9 @@
 
 mod editor;
 mod pattern_text;
+mod preview;
 
+use editor::RtEditor;
 use rustytracker_core::{Module, Pattern};
 use rustytracker_play::{PlaybackSettings, PlaybackState};
 use rustytracker_xm::XM_HEADER_SIGNATURE;

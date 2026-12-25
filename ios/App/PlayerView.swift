@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 
 struct PlayerView: View {
     @Bindable var player: Player
+    @Environment(\.scenePhase) private var scenePhase
     @State private var choosingFile = false
     @State private var fileToSave: SongFile?
     /// A song waiting for the user to give up unsaved changes.
@@ -41,6 +42,7 @@ struct PlayerView: View {
             }
         }
         .onOpenURL { open($0) }
+        .onChange(of: scenePhase) { if scenePhase != .active { player.keepDraft() } }
         .fileExporter(isPresented: isSaving, document: fileToSave, contentType: .xmSong, defaultFilename: player.fileName) { result in
             switch result {
             case .success: player.saved()
