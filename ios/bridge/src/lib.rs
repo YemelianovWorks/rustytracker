@@ -2,7 +2,9 @@
 //!
 //! The audio thread renders while the main thread reads the position, so the
 //! engine sits in an `UnsafeCell` only `rt_song_render` touches, and the
-//! position is published through an atomic.
+//! position is published through an atomic. An edited song reaches the audio
+//! thread through a one-place mailbox, and the old one comes back through
+//! another, so the audio thread neither locks nor frees.
 
 mod editor;
 mod effects;
@@ -12,11 +14,13 @@ mod preview;
 
 use editor::RtEditor;
 use rustytracker_core::{Module, Pattern};
-use rustytracker_play::{PlaybackSettings, PlaybackState};
+use rustytracker_play::{MixerTrackControl, PlaybackSettings, PlaybackState};
 use rustytracker_xm::XM_HEADER_SIGNATURE;
 use std::cell::UnsafeCell;
 use std::ffi::{c_char, CString};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::ptr::null_mut;
+use std::sync::atomic::{AtomicPtr, AtomicU32, AtomicU64, Ordering};
+use std::sync::Arc;
 
 const PCM16_MIN: i32 = -32_768;
 const PCM16_MAX: i32 = 32_767;
@@ -66,10 +70,74 @@ impl RtSongPosition {
 }
 
 pub struct RtSong {
-    module: Module,
+    /// The song as the main thread sees it, and as the audio thread plays it.
+    module: UnsafeCell<Arc<Module>>,
+    playing: UnsafeCell<Arc<Module>>,
+    /// Mailboxes to and from the audio thread, holding `Arc::into_raw` or null.
+    next: AtomicPtr<Module>,
+    played: AtomicPtr<Module>,
+    /// Silenced channels, one bit each, and what the mixer was last told.
+    muted: AtomicU32,
+    mixed_muted: UnsafeCell<u32>,
     title: CString,
     playback: UnsafeCell<PlaybackState>,
     position: AtomicU64,
+}
+
+/// Empties a mailbox and frees what was in it.
+fn discard(mailbox: &AtomicPtr<Module>, replacement: *mut Module) {
+    let old = mailbox.swap(replacement, Ordering::AcqRel);
+    if !old.is_null() {
+        // SAFETY: mailboxes only hold pointers from `Arc::into_raw`, and the
+        // swap makes this thread the only owner.
+        drop(unsafe { Arc::from_raw(old) });
+    }
+}
+
+impl Drop for RtSong {
+    fn drop(&mut self) {
+        discard(&self.next, null_mut());
+        discard(&self.played, null_mut());
+    }
+}
+
+impl RtSong {
+    /// Picks up an edited song and muted channels. Audio thread only.
+    ///
+    /// # Safety
+    /// No other thread may be rendering.
+    unsafe fn receive(&self, playback: &mut PlaybackState) {
+        // Wait while the last song has not been taken back.
+        if self.played.load(Ordering::Acquire).is_null() {
+            let next = self.next.swap(null_mut(), Ordering::AcqRel);
+            if !next.is_null() {
+                let old = std::mem::replace(&mut *self.playing.get(), Arc::from_raw(next));
+                self.played
+                    .store(Arc::into_raw(old).cast_mut(), Ordering::Release);
+            }
+        }
+        let muted = self.muted.load(Ordering::Relaxed);
+        if muted != *self.mixed_muted.get() {
+            *self.mixed_muted.get() = muted;
+            playback.set_track_controls(&std::array::from_fn::<_, 32, _>(|channel| {
+                MixerTrackControl {
+                    muted: muted & 1 << channel != 0,
+                    ..MixerTrackControl::default()
+                }
+            }));
+        }
+    }
+}
+
+/// Whether playback can go on with `new` in place of `old`: only cells differ.
+fn same_shape(old: &Module, new: &Module) -> bool {
+    old.orders == new.orders
+        && old.header == new.header
+        && old.instruments.len() == new.instruments.len()
+        && old.samples.len() == new.samples.len()
+        && old.patterns.len() == new.patterns.len()
+        && (old.patterns.iter().zip(&new.patterns))
+            .all(|(old, new)| (old.rows(), old.channels()) == (new.rows(), new.channels()))
 }
 
 /// About half an hour of music. Songs that loop would otherwise be searched
@@ -110,8 +178,14 @@ fn play_up_to(module: &Module, order: u16, row: u16) -> Result<Option<PlaybackSt
 fn song(module: Module, playback: PlaybackState) -> RtSong {
     let title = module.header.title.as_str().replace('\0', " ");
     let position = AtomicU64::new(position_of(&playback).pack());
+    let module = Arc::new(module);
     RtSong {
-        module,
+        module: UnsafeCell::new(module.clone()),
+        playing: UnsafeCell::new(module),
+        next: AtomicPtr::new(null_mut()),
+        played: AtomicPtr::new(null_mut()),
+        muted: AtomicU32::new(0),
+        mixed_muted: UnsafeCell::new(0),
         title: CString::new(title).unwrap_or_default(),
         playback: UnsafeCell::new(playback),
         position,
@@ -191,7 +265,7 @@ pub unsafe extern "C" fn rt_song_free(song: *mut RtSong) {
 /// `song` must be a live song from `rt_song_open`.
 #[no_mangle]
 pub unsafe extern "C" fn rt_song_info(song: *const RtSong) -> RtSongInfo {
-    let module = &(*song).module;
+    let module = &*(*song).module.get();
     RtSongInfo {
         channels: module.header.channel_count,
         orders: module.orders.len() as u16,
@@ -223,6 +297,8 @@ pub unsafe extern "C" fn rt_song_render(
     let left = std::slice::from_raw_parts_mut(left, frames);
     let right = std::slice::from_raw_parts_mut(right, frames);
     let playback = &mut *song.playback.get();
+    song.receive(playback);
+    let module = &**song.playing.get();
     // At 0 Hz a tick never fills up, so the engine would not return.
     let mut failed = sample_rate == 0
         || RtSongPosition::unpack(song.position.load(Ordering::Relaxed)).state
@@ -233,7 +309,7 @@ pub unsafe extern "C" fn rt_song_render(
             (0, 0)
         } else {
             playback
-                .render_raw_stereo_frame(&song.module, sample_rate)
+                .render_raw_stereo_frame(module, sample_rate)
                 .unwrap_or_else(|_| {
                     failed = true;
                     (0, 0)
@@ -257,6 +333,42 @@ pub unsafe extern "C" fn rt_song_position(song: *const RtSong) -> RtSongPosition
     RtSongPosition::unpack((*song).position.load(Ordering::Relaxed))
 }
 
+/// Plays the song on as it is in `editor` now. Returns false, and changes
+/// nothing, if more than cells was edited.
+///
+/// # Safety
+/// `song` and `editor` must be live and not used by another thread, except that
+/// one may be rendering the song.
+#[no_mangle]
+pub unsafe extern "C" fn rt_song_update(song: *const RtSong, editor: *const RtEditor) -> bool {
+    let song = &*song;
+    let edited = (*editor).module();
+    if !same_shape(&*song.module.get(), edited) {
+        return false;
+    }
+    let edited = Arc::new(edited.clone());
+    *song.module.get() = edited.clone();
+    discard(&song.played, null_mut());
+    discard(&song.next, Arc::into_raw(edited).cast_mut());
+    true
+}
+
+/// # Safety
+/// `song` must be a live song from `rt_song_open`.
+#[no_mangle]
+pub unsafe extern "C" fn rt_song_set_muted(song: *const RtSong, channels: u32) {
+    (*song).muted.store(channels, Ordering::Relaxed);
+}
+
+/// # Safety
+/// `song` must be a live song from `rt_song_open`.
+#[no_mangle]
+pub unsafe extern "C" fn rt_song_order_pattern(song: *const RtSong, order: u16) -> u8 {
+    let module = &*(*song).module.get();
+    let pattern = module.orders.get(usize::from(order));
+    pattern.copied().unwrap_or_default()
+}
+
 fn pattern_at(module: &Module, order: u16) -> Option<&Pattern> {
     let index = *module.orders.get(usize::from(order))?;
     module.patterns.get(usize::from(index))
@@ -266,7 +378,7 @@ fn pattern_at(module: &Module, order: u16) -> Option<&Pattern> {
 /// `song` must be a live song from `rt_song_open`.
 #[no_mangle]
 pub unsafe extern "C" fn rt_song_order_rows(song: *const RtSong, order: u16) -> u16 {
-    pattern_at(&(*song).module, order).map_or(0, Pattern::rows)
+    pattern_at(&*(*song).module.get(), order).map_or(0, Pattern::rows)
 }
 
 /// # Safety
@@ -280,7 +392,7 @@ pub unsafe extern "C" fn rt_song_row_text(
     text: *mut c_char,
     capacity: usize,
 ) -> usize {
-    let line = pattern_at(&(*song).module, order)
+    let line = pattern_at(&*(*song).module.get(), order)
         .and_then(|pattern| pattern_text::row(pattern, row))
         .filter(|line| line.len() < capacity)
         .unwrap_or_default();
@@ -420,6 +532,80 @@ mod tests {
                 state,
             };
             assert_eq!(RtSongPosition::unpack(position.pack()), position);
+        }
+    }
+
+    /// The loudest sample of the next half second.
+    unsafe fn peak(song: *mut RtSong) -> f32 {
+        let (mut left, mut right) = (vec![0.0f32; 24_000], vec![0.0f32; 24_000]);
+        rt_song_render(song, RATE, left.as_mut_ptr(), right.as_mut_ptr(), 24_000);
+        left.iter()
+            .chain(&right)
+            .fold(0.0, |peak, sample| sample.abs().max(peak))
+    }
+
+    #[test]
+    fn a_playing_song_takes_edits_and_mutes() {
+        unsafe {
+            let editor = editor::rt_editor_new();
+            let song = editor::rt_editor_song(editor, 0, 0, null_mut(), 0);
+            assert_eq!(peak(song), 0.0);
+            for row in 0..64 {
+                let cell = editor::RtCell {
+                    order: 0,
+                    row,
+                    channel: 2,
+                };
+                assert!(editor::rt_editor_set_note(editor, cell, 49, 1));
+                // More updates than the audio thread picks up.
+                assert!(rt_song_update(song, editor));
+            }
+            assert!(peak(song) > 0.01);
+            assert_eq!(rt_song_position(song).state, RtSongState::Playing);
+
+            rt_song_set_muted(song, 1 << 2);
+            peak(song);
+            assert_eq!(peak(song), 0.0);
+            rt_song_set_muted(song, 1 << 1);
+            assert!(peak(song) > 0.01);
+
+            assert!(editor::rt_editor_add_pattern(editor, 0, false));
+            assert!(!rt_song_update(song, editor), "another pattern");
+            assert_eq!(rt_song_order_pattern(song, 0), 0);
+            rt_song_free(song);
+            editor::rt_editor_free(editor);
+        }
+    }
+
+    #[test]
+    fn edits_can_arrive_while_another_thread_renders() {
+        struct Shared(*mut RtSong);
+        unsafe impl Send for Shared {}
+        unsafe {
+            let editor = editor::rt_editor_new();
+            let song = editor::rt_editor_song(editor, 0, 0, null_mut(), 0);
+            let shared = Shared(song);
+            let audio = std::thread::spawn(move || {
+                let shared = shared;
+                for _ in 0..20 {
+                    peak(shared.0);
+                }
+            });
+            let mut note = 0;
+            while !audio.is_finished() {
+                note = note % 90 + 1;
+                let cell = editor::RtCell {
+                    order: 0,
+                    row: u16::from(note) % 64,
+                    channel: 0,
+                };
+                assert!(editor::rt_editor_set_note(editor, cell, note, 1));
+                assert!(rt_song_update(song, editor));
+                rt_song_set_muted(song, u32::from(note) & 1);
+            }
+            audio.join().unwrap();
+            rt_song_free(song);
+            editor::rt_editor_free(editor);
         }
     }
 }

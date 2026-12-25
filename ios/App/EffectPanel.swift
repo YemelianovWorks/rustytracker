@@ -14,6 +14,7 @@ struct VolumeEditor: View {
                 Button("Clear") { player.set(volume: nil) }.disabled(player.volume == nil)
             }
             .monospacedDigit()
+            .frame(height: 32)
             Slider(value: Binding(get: { dragged ?? Double(player.volume ?? SongEditor.maxVolume) }, set: { dragged = $0 }),
                    in: 0...Double(SongEditor.maxVolume), step: 1) { isDragging in
                 if !isDragging {
@@ -22,6 +23,7 @@ struct VolumeEditor: View {
                     dragged = nil
                 }
             }
+            .tint(Theme.volume)
             .accessibilityLabel("Volume")
         }
     }
@@ -53,15 +55,25 @@ struct EffectEditor: View {
                         ForEach(Self.names, id: \.number) { Text(Self.label($0.number)).tag($0.number) }
                     }
                 } label: {
-                    Label(Self.label(number), systemImage: "waveform").lineLimit(1)
+                    HStack {
+                        Text(Self.label(number)).lineLimit(1)
+                        Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+                    }
+                    .foregroundStyle(Theme.effect)
+                    .padding(.horizontal, 8)
+                    .frame(maxHeight: .infinity)
+                    .modifier(Bevel())
                 }
+                .buttonStyle(.plain)
                 .accessibilityIdentifier("effect")
                 Spacer()
                 Text(player.effect.map { "\(Self.letter($0.number))\(String(format: "%02X", $0.operand))" } ?? "...")
                     .monospaced()
+                    .foregroundStyle(Theme.effect)
                 Button("Clear") { player.set(effect: nil) }.disabled(player.effect == nil)
             }
-            Grid(horizontalSpacing: 6, verticalSpacing: 6) {
+            .frame(height: 30)
+            Grid(horizontalSpacing: 0, verticalSpacing: 0) {
                 ForEach(0..<2, id: \.self) { row in
                     GridRow {
                         ForEach(0..<8, id: \.self) { column in key(UInt8(row * 8 + column)) }
@@ -80,7 +92,6 @@ struct EffectEditor: View {
             Text(String(digit, radix: 16, uppercase: true))
                 .font(.body.monospaced())
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.quaternary, in: .rect(cornerRadius: 6))
         }
         .accessibilityIdentifier("digit-\(digit)")
     }

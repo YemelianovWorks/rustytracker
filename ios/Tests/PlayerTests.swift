@@ -115,8 +115,6 @@ final class PlayerTests: XCTestCase {
     func testEditsPlayAndSave() async throws {
         let player = Player()
         await player.open(try write(tinyMod(short: false), "long.mod"))
-        player.enter(note: 49)
-        XCTAssertFalse(player.canUndo, "no editing while the song plays")
 
         player.stop()
         player.moveCursor(row: 10, channel: 2)
@@ -142,7 +140,7 @@ final class PlayerTests: XCTestCase {
         player.redo()
         XCTAssertEqual(cell(player, 10, 2).prefix(6), "C-4 01")
         player.moveCursor(row: 10)
-        player.clearCell()
+        player.erase()
         XCTAssertEqual(cell(player, 10, 2).prefix(6), "... ..")
     }
 
@@ -176,6 +174,75 @@ final class PlayerTests: XCTestCase {
         player.play()
         try await wait(for: player) { $0.cursor.row > 1 }
         XCTAssertNil(player.errorMessage)
+    }
+
+    func testRecordsIntoThePlayingSong() async throws {
+        let player = Player()
+        await player.open(try write(tinyMod(short: false), "long.mod"))
+        player.moveCursor(channel: 3)
+        player.enter(note: 49)
+        XCTAssertTrue(player.isPlaying, "the song goes on")
+        let row = player.pattern.rows[player.cursor.row]
+        XCTAssertTrue(row.dropFirst(3 * PatternPage.cellColumns).hasPrefix("C-4 01"), row)
+        player.toggleMute(0)
+        XCTAssertTrue(player.isMuted(0))
+        player.undo()
+        XCTAssertTrue(player.isPlaying)
+        XCTAssertFalse(player.canUndo)
+        player.stop()
+        XCTAssertTrue(player.isMuted(0), "outlasts the playback")
+        player.solo(2)
+        XCTAssertEqual((0..<4).map(player.isMuted), [true, true, false, true])
+        player.unmuteAll()
+        XCTAssertFalse(player.isMuted(1))
+        XCTAssertNil(player.errorMessage)
+    }
+
+    func testMovesThroughTheCellsAndEditsBlocks() async throws {
+        let player = Player()
+        player.startNewSong()
+        player.step = 4
+        player.enter(note: 49)
+        XCTAssertEqual(player.cursor.row, 4)
+        player.moveField(by: 1)
+        XCTAssertEqual(player.field, .instrument)
+        player.moveField(by: 3)
+        XCTAssertEqual(player.field, .note)
+        XCTAssertEqual(player.cursor.channel, 1)
+        player.moveField(by: -99)
+        XCTAssertEqual(player.cursor.channel, 0)
+
+        player.moveCursor(row: 0)
+        player.enter(instrument: 2)
+        XCTAssertTrue(player.pattern.rows[0].hasPrefix("C-4 02"))
+        player.startBlock()
+        player.moveCursor(row: 1, channel: 1)
+        XCTAssertEqual(player.block, .init(order: 0, rows: 0...1, channels: 0...1))
+        player.transposeBlock(by: 12)
+        XCTAssertTrue(player.pattern.rows[0].hasPrefix("C-5 02"))
+        XCTAssertNotNil(player.block)
+        player.cutBlock()
+        XCTAssertNil(player.block)
+        XCTAssertTrue(player.pattern.rows[0].hasPrefix("..."))
+        player.moveCursor(row: 8, channel: 0)
+        player.paste()
+        XCTAssertTrue(player.pattern.rows[8].hasPrefix("C-5 02"))
+        player.insertRow()
+        XCTAssertTrue(player.pattern.rows[9].hasPrefix("C-5 02"))
+        player.deleteRow()
+        XCTAssertTrue(player.pattern.rows[8].hasPrefix("C-5 02"))
+
+        player.mark(.pattern)
+        XCTAssertEqual(player.block, .init(order: 0, rows: 0...63, channels: 0...7))
+        player.addPattern(copying: false)
+        XCTAssertNil(player.block, "another pattern")
+        XCTAssertEqual(player.orderPatterns, [0, 1])
+        player.changePattern(by: -1)
+        XCTAssertEqual(player.orderPatterns, [0, 0])
+        player.changePattern(by: -1)
+        XCTAssertEqual(player.orderPatterns, [0, 0])
+        player.jump(to: 0)
+        XCTAssertEqual(player.cursor.order, 0)
     }
 
     func testTheCursorStaysInTheSong() async throws {

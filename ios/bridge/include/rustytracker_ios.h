@@ -48,6 +48,12 @@ void rt_song_render(RtSong *_Nonnull song, uint32_t sample_rate,
 /// Where rendering has got to. Safe to call while another thread renders.
 RtSongPosition rt_song_position(const RtSong *_Nonnull song);
 
+/// Silences channels, one bit each, from the next render on.
+void rt_song_set_muted(const RtSong *_Nonnull song, uint32_t channels);
+
+/// Number of the pattern played at `order`.
+uint8_t rt_song_order_pattern(const RtSong *_Nonnull song, uint16_t order);
+
 /// Columns one channel takes in a row's text: "C-4 01 C40 A0F" and a gap.
 #define RT_CELL_COLUMNS 16
 
@@ -85,9 +91,38 @@ void rt_editor_free(RtEditor *_Nullable editor);
 RtSong *_Nullable rt_editor_song(const RtEditor *_Nonnull editor, uint16_t order, uint16_t row,
                                  char *_Nullable error, size_t error_capacity);
 
+/// Plays the song on with the cells as they are in the editor now. Returns false
+/// and changes nothing if more was edited than cells. Safe to call while another
+/// thread renders, but not while one reads rows.
+bool rt_song_update(const RtSong *_Nonnull song, const RtEditor *_Nonnull editor);
+
 /// The edits return false and change nothing if the cell or note does not exist.
 bool rt_editor_set_note(RtEditor *_Nonnull editor, RtCell cell, uint8_t note, uint8_t instrument);
 bool rt_editor_clear_cell(RtEditor *_Nonnull editor, RtCell cell);
+
+/// Instrument 0 is none.
+bool rt_editor_set_instrument(RtEditor *_Nonnull editor, RtCell cell, uint8_t instrument);
+
+/// A rectangle of cells, with its last row and channel included.
+typedef struct {
+    uint16_t order;
+    uint16_t first_row;
+    uint16_t last_row;
+    uint16_t first_channel;
+    uint16_t last_channel;
+} RtBlock;
+
+bool rt_editor_copy(RtEditor *_Nonnull editor, RtBlock block);
+/// Writes the copied cells with their top left corner at `cell`, leaving out
+/// what does not fit. Returns false if nothing changed.
+bool rt_editor_paste(RtEditor *_Nonnull editor, RtCell cell);
+bool rt_editor_clear_block(RtEditor *_Nonnull editor, RtBlock block);
+bool rt_editor_transpose(RtEditor *_Nonnull editor, RtBlock block, int8_t semitones);
+/// Move the rows below down or up in every channel. The pattern keeps its length.
+bool rt_editor_insert_row(RtEditor *_Nonnull editor, uint16_t order, uint16_t row);
+bool rt_editor_delete_row(RtEditor *_Nonnull editor, uint16_t order, uint16_t row);
+/// Plays another pattern of the song at `order`.
+bool rt_editor_set_order_pattern(RtEditor *_Nonnull editor, uint16_t order, uint8_t pattern);
 
 /// Adds a position after `order`, playing a new empty pattern or a copy of the
 /// one at `order`.

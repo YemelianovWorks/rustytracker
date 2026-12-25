@@ -16,6 +16,14 @@ final class Player {
     private(set) var instruments: [String] = []
     private(set) var fileName = ""
     var instrument = 1
+    /// The part of the selected cell the cursor stands on.
+    var field = CellField.note
+    /// Rows to move down after something was entered.
+    var step = 1
+    private(set) var canPaste = false
+    /// Silenced channels, one bit each.
+    private(set) var muted: UInt32 = 0 { didSet { song?.set(muted: muted) } }
+    private var mark: Mark?
     var errorMessage: String?
 
     @ObservationIgnored private var editor: SongEditor?
@@ -86,6 +94,10 @@ final class Player {
         canUndo = false
         canRedo = false
         cursor = SongEditor.Cell()
+        field = .note
+        mark = nil
+        canPaste = false
+        muted = 0
         use(song)
         showPattern()
     }
@@ -133,6 +145,7 @@ final class Player {
         let now = song.position
         if now.order != cursor.order || now.row != cursor.row {
             let newPattern = now.order != cursor.order
+            if newPattern { mark = nil }
             cursor.order = now.order
             cursor.row = now.row
             if newPattern { showPattern() }
@@ -147,38 +160,152 @@ final class Player {
         }
     }
 
-    // MARK: Editing, while the song is not playing
+    // MARK: Moving around
 
-    /// Selects a cell, keeping within the song.
+    var orderPatterns: [Int] { song?.orderPatterns ?? [] }
+
+    func instrumentLabel(_ number: Int) -> String {
+        String(format: "%02X ", number) + (instruments.indices.contains(number - 1) ? instruments[number - 1] : "")
+    }
+
+    /// Goes to a position, and plays on from there if the song is playing.
+    func jump(to order: Int) {
+        let wasPlaying = isPlaying
+        pause()
+        moveCursor(order: order, row: 0)
+        if wasPlaying { play() }
+    }
+
+    /// Moves through the parts of a cell and on to the next channel.
+    func moveField(by offset: Int) {
+        guard let song else { return }
+        let count = CellField.allCases.count
+        let place = min(max(cursor.channel * count + field.rawValue + offset, 0), song.channels * count - 1)
+        field = CellField(rawValue: place % count) ?? .note
+        moveCursor(channel: place / count)
+    }
+
+    /// Selects a cell, keeping within the song. While the song plays, it leads
+    /// and only the channel can be picked.
     func moveCursor(order: Int? = nil, row: Int? = nil, channel: Int? = nil) {
-        guard let song, !isPlaying else { return }
+        guard let song else { return }
+        guard !isPlaying else {
+            cursor.channel = min(max(channel ?? cursor.channel, 0), song.channels - 1)
+            return
+        }
         let old = cursor
         cursor.order = min(max(order ?? cursor.order, 0), song.orders - 1)
-        if cursor.order != old.order { showPattern() }
+        if cursor.order != old.order { mark = nil; showPattern() }
         cursor.row = min(max(row ?? cursor.row, 0), max(pattern.rows.count - 1, 0))
         cursor.channel = min(max(channel ?? cursor.channel, 0), song.channels - 1)
         if cursor.order != old.order || cursor.row != old.row { songIsStale = true }
     }
 
+    // MARK: Muting
+
+    func isMuted(_ channel: Int) -> Bool { muted & 1 << channel != 0 }
+    func toggleMute(_ channel: Int) { muted ^= 1 << channel }
+    func solo(_ channel: Int) { muted = ~(1 << channel) }
+    func unmuteAll() { muted = 0 }
+
+    // MARK: Editing
+
     /// Sounds a note for as long as its key is held.
     func press(note: UInt8) {
-        guard !isPlaying else { return }
         // The note is still entered if it cannot be heard, for example during a call.
         try? preview?.press(note: note, instrument: instrument)
     }
 
     func letGo() { preview?.letGo() }
 
-    /// Writes a note and moves on to the next row.
+    /// Writes a note and moves on. While the song plays, the note goes where the
+    /// song is.
     func enter(note: UInt8) {
+        if isPlaying { refresh() }
         edit { $0.setNote(note, instrument: instrument, at: cursor) }
-        moveCursor(row: cursor.row + 1)
+        moveCursor(row: cursor.row + step)
     }
 
-    func clearCell() {
-        edit { $0.clear(cursor) }
-        moveCursor(row: cursor.row + 1)
+    /// Picks an instrument, and gives it to the cell if there is a note.
+    func enter(instrument number: Int) {
+        instrument = number
+        guard let song, let row = song.patternRows(atOrder: cursor.order).dropFirst(cursor.row).first else { return }
+        let cell = row.dropFirst(cursor.channel * PatternPage.cellColumns)
+        guard !cell.hasPrefix("..."), !cell.hasPrefix("===") else { return }
+        edit { $0.set(instrument: number, at: cursor) }
     }
+
+    /// Empties the volume or effect under the cursor, or else the whole cell.
+    func erase() {
+        switch field {
+        case .note, .instrument: edit { $0.clear(cursor) }
+        case .volume: set(volume: nil)
+        case .effect: set(effect: nil)
+        }
+        moveCursor(row: cursor.row + step)
+    }
+
+    // MARK: Blocks
+
+    private struct Mark {
+        var start: SongEditor.Cell
+        /// Nil while the block reaches to the cursor.
+        var end: SongEditor.Cell?
+    }
+
+    enum Area { case channel, pattern }
+
+    var block: SongEditor.Block? {
+        guard let mark else { return nil }
+        let end = mark.end ?? cursor
+        return .init(order: mark.start.order,
+                     rows: min(mark.start.row, end.row)...max(mark.start.row, end.row),
+                     channels: min(mark.start.channel, end.channel)...max(mark.start.channel, end.channel))
+    }
+
+    func startBlock() { mark = Mark(start: cursor) }
+    func unmark() { mark = nil }
+
+    func mark(_ area: Area) {
+        guard let song else { return }
+        var (start, end) = (cursor, cursor)
+        start.row = 0
+        end.row = max(pattern.rows.count - 1, 0)
+        if area == .pattern {
+            start.channel = 0
+            end.channel = song.channels - 1
+        }
+        mark = Mark(start: start, end: end)
+    }
+
+    func copyBlock() {
+        guard let editor, let block, editor.copy(block) else { return }
+        canPaste = true
+        mark = nil
+    }
+
+    func cutBlock() {
+        guard let block else { return }
+        copyBlock()
+        edit { $0.clear(block) }
+    }
+
+    func clearBlock() {
+        guard let block else { return }
+        edit { $0.clear(block) }
+        mark = nil
+    }
+
+    /// Keeps the block marked, to go on transposing it.
+    func transposeBlock(by semitones: Int) {
+        guard let block else { return }
+        if mark?.end == nil { mark?.end = cursor }
+        edit { $0.transpose(block, by: semitones) }
+    }
+
+    func paste() { edit { $0.paste(at: cursor) } }
+    func insertRow() { edit { $0.insertRow(at: cursor) } }
+    func deleteRow() { edit { $0.deleteRow(at: cursor) } }
 
     /// The selected cell's volume and effect.
     var volume: Int? { selected?.volume(at: cursor) }
@@ -200,6 +327,12 @@ final class Player {
     }
 
     func repeatPattern() { edit { $0.repeatPattern(at: cursor.order) } }
+    /// Plays another of the song's patterns at this position.
+    func changePattern(by offset: Int) {
+        guard orderPatterns.indices.contains(cursor.order) else { return }
+        edit { $0.play(pattern: orderPatterns[cursor.order] + offset, at: cursor.order) }
+    }
+
     func removePosition() { edit { $0.removePosition(cursor.order) } }
 
     var tempo: SongEditor.Tempo { editor?.tempo ?? .init(bpm: 125, speed: 6) }
@@ -256,11 +389,15 @@ final class Player {
     }
 
     private func edit(_ change: (SongEditor) -> Bool) {
-        guard let editor, !isPlaying, change(editor) else { return }
+        guard let editor, change(editor) else { return }
         hasUnsavedChanges = true
         keepDraftSoon()
         canUndo = editor.canUndo
         canRedo = editor.canRedo
+        if isPlaying, let song, song.update(from: editor) {
+            showPattern()
+            return
+        }
         do {
             use(try editor.song())
             songIsStale = true
@@ -283,6 +420,7 @@ final class Player {
         node = nil
         isPlaying = false
         self.song = song
+        song.set(muted: muted)
         songIsStale = false
     }
 

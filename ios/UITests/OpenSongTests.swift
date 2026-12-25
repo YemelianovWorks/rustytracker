@@ -3,6 +3,12 @@ import XCTest
 /// Drives the real file picker. `scripts/ios.sh test <song>` puts the song into
 /// the app's folder first.
 final class OpenSongTests: XCTestCase {
+    /// A test that failed may leave the device on its side.
+    override func setUp() async throws {
+        continueAfterFailure = false
+        await MainActor.run { XCUIDevice.shared.orientation = .portrait }
+    }
+
     @MainActor
     func testOpensASongFromFilesAndPlaysIt() throws {
         let app = XCUIApplication()
@@ -13,7 +19,7 @@ final class OpenSongTests: XCTestCase {
 
         // The picker opens on the last folder used, or on Recents.
         let file = app.cells.matching(NSPredicate(format: "label CONTAINS 'ui-test-song'")).firstMatch
-        if !file.waitForExistence(timeout: 3) {
+        if !file.waitForExistence(timeout: 10) {
             // On iPhone the folders are behind a tab.
             let browse = app.buttons["Browse"].firstMatch
             if browse.exists { browse.tap() }
@@ -59,14 +65,14 @@ final class OpenSongTests: XCTestCase {
         attach("edited")
 
         // Give the cell below a volume and an effect.
-        app.buttons["Volume"].tap()
+        for _ in 0..<2 { app.buttons["Right"].tap() }
         app.sliders["Volume"].adjust(toNormalizedSliderPosition: 0.5)
         let volume = /C[1-3][0-9A-F]/ // the slider is not placed exactly
         XCTAssertNotNil((pattern.value as? String ?? "").firstMatch(of: volume), "the volume was not set")
         attach("volume")
-        app.buttons["Effect"].tap()
+        app.buttons["Right"].tap()
         app.buttons["effect"].tap()
-        app.buttons["A Volume slide"].firstMatch.tap()
+        app.collectionViews.buttons["A Volume slide"].tap()
         app.buttons["digit-0"].tap()
         app.buttons["digit-4"].tap()
         attach("effect")
@@ -119,6 +125,7 @@ final class OpenSongTests: XCTestCase {
         attach("new")
 
         app.buttons["Songs"].firstMatch.tap()
+        sleep(1)
         attach("songs")
         app.buttons["October Chip"].tap()
         answer([app.buttons["Discard and open"]])
@@ -128,12 +135,63 @@ final class OpenSongTests: XCTestCase {
         XCTAssertFalse(app.alerts.firstMatch.exists)
     }
 
+    /// Turns the phone and works with blocks, channels and a playing song.
+    @MainActor
+    func testWorksInLandscape() throws {
+        let app = XCUIApplication()
+        app.launchEnvironment["RUSTYTRACKER_MUTED"] = "1"
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        app.launch()
+        // A song may be left from another test.
+        app.buttons["Songs"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Open from Files"].waitForExistence(timeout: 10))
+        sleep(1) // rows still move while the sheet slides in
+        app.collectionViews.buttons["New song"].tap()
+        answer([app.buttons["Discard and open"]], patience: 3)
+        attach("landscape-opening")
+        XCTAssertTrue(app.staticTexts["title"].waitForExistence(timeout: 10))
+        attach("landscape-start")
+        let pattern = app.otherElements["pattern"]
+        func cells() -> String { pattern.value as? String ?? "" }
+        for control in ["Undo", "Erase", "Block", "Channel 1", "C-4", "Play", "Position 1, pattern 0"] {
+            XCTAssertTrue(app.buttons[control].isHittable, control)
+        }
+
+        app.buttons["C-4"].tap()
+        app.buttons["E-4"].tap()
+        app.buttons["Up"].tap()
+        XCTAssertTrue(cells().hasPrefix("E-4"), cells())
+        app.buttons["Block"].tap()
+        app.buttons["Mark channel"].tap()
+        attach("landscape-block")
+        app.buttons["Block"].tap()
+        app.buttons["Copy"].tap()
+        for _ in 0..<4 { app.buttons["Right"].tap() }
+        app.buttons["Up"].tap()
+        app.buttons["Block"].tap()
+        app.buttons["Paste"].tap()
+        XCTAssertTrue(cells().dropFirst(16).hasPrefix("C-4"), cells())
+
+        app.buttons["Channel 1"].tap()
+        XCTAssertEqual(app.buttons["Channel 1"].value as? String, "Muted")
+        app.buttons["Play"].tap()
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 10))
+        app.buttons["G-4"].tap()
+        app.buttons["Pause"].tap()
+        XCTAssertTrue(app.staticTexts["details"].label.contains("Edited"))
+        attach("landscape")
+        app.buttons["Hide keyboard"].tap()
+        attach("landscape-pattern")
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+    }
+
     /// Taps whichever button turns up until it is gone, because a tap is lost
     /// while a question is still sliding in.
     @MainActor
-    private func answer(_ buttons: [XCUIElement]) {
+    private func answer(_ buttons: [XCUIElement], patience: Int = 15) {
         var asked = false
-        for _ in 0..<15 {
+        for _ in 0..<patience {
             if let button = buttons.first(where: { $0.exists && $0.isHittable }) {
                 asked = true
                 button.tap()
