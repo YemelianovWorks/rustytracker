@@ -764,8 +764,10 @@ fn serialize_and_reload(
 // Pattern dumps only hold checksums, so list changed cell values here. Equal
 // changes share one entry to keep the report small.
 fn describe_cell_changes(before: &Module, after: &Module, changes: &mut Vec<serde_json::Value>) {
-    // (field, slot, before, after) -> (count, first pattern, row, channel)
-    type Change = (&'static str, usize, (u8, u8), (u8, u8));
+    // (field, before, after) -> (count, first pattern, row, channel), with
+    // values as (slot, value, operand).
+    type Value = Option<(usize, u8, u8)>;
+    type Change = (&'static str, Value, Value);
     let mut found = std::collections::BTreeMap::<Change, (usize, usize, u16, u16)>::new();
     let channels = before.header.channel_count.min(after.header.channel_count);
     for (index, (old, new)) in before.patterns.iter().zip(&after.patterns).enumerate() {
@@ -774,34 +776,57 @@ fn describe_cell_changes(before: &Module, after: &Module, changes: &mut Vec<serd
                 let (Ok(a), Ok(b)) = (old.cell(channel, row), new.cell(channel, row)) else {
                     continue;
                 };
-                let mut record = |field, slot, before, after| {
+                let mut record = |field, before: Value, after: Value| {
                     if before != after {
                         found
-                            .entry((field, slot, before, after))
+                            .entry((field, before, after))
                             .or_insert((0, index, row, channel))
                             .0 += 1;
                     }
                 };
-                record("note", 0, (a.note.raw(), 0), (b.note.raw(), 0));
-                record("instrument", 0, (a.instrument, 0), (b.instrument, 0));
-                for slot in 0..a.effects.len().max(b.effects.len()) {
-                    let x = a.effects.get(slot).copied().unwrap_or_default();
-                    let y = b.effects.get(slot).copied().unwrap_or_default();
-                    record("effect", slot, (x.effect, x.operand), (y.effect, y.operand));
+                let scalar = |value: u8| (value != 0).then_some((0, value, 0));
+                record("note", scalar(a.note.raw()), scalar(b.note.raw()));
+                record("instrument", scalar(a.instrument), scalar(b.instrument));
+
+                // Moving an effect to another slot keeps it, so match by value,
+                // then by command for effects whose operand was converted.
+                let used = |cell: &rustytracker_core::PatternCell| -> Vec<(usize, u8, u8)> {
+                    cell.effects
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, e)| **e != rustytracker_core::EffectCommand::default())
+                        .map(|(slot, e)| (slot, e.effect, e.operand))
+                        .collect()
+                };
+                let (mut lost, mut added) = (used(a), used(b));
+                lost.retain(|x| {
+                    let kept = added.iter().position(|y| (x.1, x.2) == (y.1, y.2));
+                    kept.map(|index| added.remove(index)).is_none()
+                });
+                for x in lost {
+                    let converted = added.iter().position(|y| x.1 == y.1);
+                    record(
+                        "effect",
+                        Some(x),
+                        converted.map(|index| added.remove(index)),
+                    );
+                }
+                for y in added {
+                    record("effect", None, Some(y));
                 }
             }
         }
     }
-    for ((field, slot, old, new), (count, pattern, row, channel)) in found {
-        let value = |(first, second): (u8, u8)| {
-            if field == "effect" {
-                json!({"slot": slot, "effect": first, "operand": second})
-            } else {
-                json!(first)
+    for ((field, old, new), (count, pattern, row, channel)) in found {
+        let value = |value: Value| match value {
+            None => serde_json::Value::Null,
+            Some((slot, effect, operand)) if field == "effect" => {
+                json!({"slot": slot, "effect": effect, "operand": operand})
             }
+            Some((_, value, _)) => json!(value),
         };
         changes.push(json!({
-            "kind": if new == (0, 0) { "omission" } else { "conversion" },
+            "kind": if new.is_none() { "omission" } else { "conversion" },
             "field": format!("cells.{field}"),
             "before": value(old),
             "after": value(new),
