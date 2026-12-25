@@ -112,8 +112,14 @@ impl PlaybackState {
     }
 
     pub fn advance_tick(&mut self, module: &Module) -> PlaybackResult<TickAdvance> {
-        let (advance, commands) = self.sequencer.advance_tick(module)?;
-        self.mixer.handle_commands(&commands);
+        let already_ended = self.sequencer.song_ended;
+        let advance = self.sequencer.advance_tick(module)?;
+        // An ended song does not repeat the commands of its last tick.
+        if !already_ended {
+            for command in self.sequencer.commands() {
+                self.mixer.handle_commands(std::slice::from_ref(&command));
+            }
+        }
         self.mixer.sync_to_channels(&mut self.sequencer.channels);
         Ok(advance)
     }

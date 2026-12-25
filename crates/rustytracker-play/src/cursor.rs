@@ -267,10 +267,11 @@ fn pattern_for_row(module: &Module, pattern_index: usize, row: u16) -> PlaybackR
     Ok(pattern)
 }
 
-fn row_state_for_position(
+/// Cells of the row at `position`, one per module channel, without copying them.
+pub(crate) fn row_cells(
     module: &Module,
     position: PlaybackPosition,
-) -> PlaybackResult<PlaybackRowState> {
+) -> PlaybackResult<impl Iterator<Item = (u16, &PatternCell)> + Clone> {
     let pattern = &module.patterns[position.pattern_index];
     let module_channels = module.header.channel_count;
     let pattern_channels = pattern.channels();
@@ -283,13 +284,24 @@ fn row_state_for_position(
         });
     }
 
-    let channels = (PLAYBACK_FIRST_CHANNEL..module_channels)
-        .map(|channel| ChannelRowState {
-            channel,
-            cell: pattern
+    Ok(
+        (PLAYBACK_FIRST_CHANNEL..module_channels).map(move |channel| {
+            let cell = pattern
                 .cell(channel, position.row)
-                .expect("row state validates channel and row bounds before reading")
-                .clone(),
+                .expect("row cells validate channel and row bounds before reading");
+            (channel, cell)
+        }),
+    )
+}
+
+fn row_state_for_position(
+    module: &Module,
+    position: PlaybackPosition,
+) -> PlaybackResult<PlaybackRowState> {
+    let channels = row_cells(module, position)?
+        .map(|(channel, cell)| ChannelRowState {
+            channel,
+            cell: cell.clone(),
         })
         .collect();
 

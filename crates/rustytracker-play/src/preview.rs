@@ -15,6 +15,8 @@ pub struct PreviewVoice {
     mixer: Mixer,
     channels: Vec<PlaybackChannelState>,
     settings: PlaybackSettings,
+    /// Reused by every note, because `note_on` runs in the audio callback.
+    cell: PatternCell,
 }
 
 impl Default for PreviewVoice {
@@ -29,6 +31,7 @@ impl PreviewVoice {
             mixer: Mixer::new(1),
             channels: vec![PlaybackChannelState::empty(PREVIEW_CHANNEL)],
             settings: PlaybackSettings::default(),
+            cell: PatternCell::default(),
         }
     }
 
@@ -47,12 +50,9 @@ impl PreviewVoice {
             channel: PREVIEW_CHANNEL,
         }]);
 
-        let cell = PatternCell {
-            note: Note::Key(note),
-            instrument,
-            ..PatternCell::default()
-        };
-        self.channels[0].apply_cell(module, &cell)?;
+        self.cell.note = Note::Key(note);
+        self.cell.instrument = instrument;
+        self.channels[0].apply_cell(module, &self.cell)?;
         // Songs play on without a missing instrument; a preview reports it.
         if instrument != 0 && self.channels[0].instrument_index.is_none() {
             return Err(PlaybackError::MissingInstrument {
