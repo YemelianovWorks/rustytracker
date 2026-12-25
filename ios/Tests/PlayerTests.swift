@@ -16,6 +16,30 @@ final class SongTests: XCTestCase {
         XCTAssertEqual(song.position.state, .ended)
     }
 
+    func testGivesThePatternOfEachOrder() throws {
+        let song = try Song(data: tinyMod())
+        let rows = song.patternRows(atOrder: 1)
+        XCTAssertEqual(rows.count, 64)
+        XCTAssertTrue(rows.allSatisfy { $0.count == 4 * PatternPage.cellColumns })
+        XCTAssertTrue(rows[0].hasPrefix("C-"), rows[0])
+        XCTAssertTrue(rows[3].contains("D60"), rows[3])
+        XCTAssertEqual(song.patternRows(atOrder: 2), [])
+        XCTAssertEqual(song.patternRows(atOrder: -1), [])
+    }
+
+    func testStylingKeepsTheText() throws {
+        let rows = try Song(data: tinyMod()).patternRows(atOrder: 0)
+        XCTAssertEqual(PatternPage(rows: rows).lines.map { String($0.characters) }, rows)
+    }
+
+    /// The largest pattern there is must not hold up the interface for long.
+    func testStylesTheLargestPatternQuickly() {
+        let rows = [String](repeating: String(repeating: "C-4 01 C40 A0F  ", count: 32), count: 256)
+        let time = ContinuousClock().measure { _ = PatternPage(rows: rows) }
+        print("largest pattern styled in \(time)")
+        XCTAssertLessThan(time, .seconds(1))
+    }
+
     func testExplainsAnUnreadableFile() {
         XCTAssertThrowsError(try Song(data: Data("not a song".utf8))) {
             XCTAssertTrue($0.localizedDescription.hasPrefix("Not a readable XM or MOD"), $0.localizedDescription)
@@ -32,6 +56,8 @@ final class PlayerTests: XCTestCase {
         XCTAssertNil(player.errorMessage)
         XCTAssertTrue(player.isPlaying)
         try await wait(for: player) { $0.position.row > 1 }
+
+        XCTAssertEqual(player.pattern.rows.count, 64)
 
         player.pause()
         XCTAssertFalse(player.isPlaying)

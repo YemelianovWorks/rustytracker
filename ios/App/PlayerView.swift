@@ -54,16 +54,18 @@ struct PlayerView: View {
     }
 
     private func nowPlaying(_ song: Song) -> some View {
-        VStack(spacing: 32) {
-            VStack(spacing: 8) {
+        VStack(spacing: 16) {
+            VStack(spacing: 4) {
                 Text(song.title.isEmpty ? "Untitled" : song.title)
-                    .font(.largeTitle.bold())
+                    .font(.title.bold())
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("title")
                 Text("\(song.format) · \(song.channels) channels")
                     .foregroundStyle(.secondary)
             }
-            VStack(spacing: 12) {
+            .padding(.horizontal)
+            PatternView(page: player.pattern, channels: song.channels, currentRow: player.position.row)
+            VStack(spacing: 8) {
                 ProgressView(value: Double(player.position.order), total: Double(max(song.orders, 1)))
                 HStack {
                     Text("Position \(player.position.order + 1) of \(song.orders)")
@@ -73,6 +75,8 @@ struct PlayerView: View {
                 }
                 .font(.body.monospacedDigit())
             }
+            .frame(maxWidth: 560)
+            .padding(.horizontal)
             HStack(spacing: 40) {
                 Button("Stop", systemImage: "stop.fill") { player.stop() }
                 Button(player.isPlaying ? "Pause" : "Play", systemImage: player.isPlaying ? "pause.fill" : "play.fill") {
@@ -80,9 +84,8 @@ struct PlayerView: View {
                 }
             }
             .labelStyle(.iconOnly)
-            .font(.system(size: 44))
+            .font(.system(size: 36))
         }
-        .frame(maxWidth: 560)
-        .padding(32)
+        .padding(.vertical)
     }
 }

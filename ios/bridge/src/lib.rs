@@ -4,7 +4,9 @@
 //! engine sits in an `UnsafeCell` only `rt_song_render` touches, and the
 //! position is published through an atomic.
 
-use rustytracker_core::Module;
+mod pattern_text;
+
+use rustytracker_core::{Module, Pattern};
 use rustytracker_play::{PlaybackSettings, PlaybackState};
 use rustytracker_xm::XM_HEADER_SIGNATURE;
 use std::cell::UnsafeCell;
@@ -105,17 +107,17 @@ fn normalize(sample: i32) -> f32 {
 /// Copies as much of `message` as fits, always ending with a NUL.
 ///
 /// # Safety
-/// `error` must be null or point to `capacity` writable bytes.
-unsafe fn write_error(message: &str, error: *mut c_char, capacity: usize) {
-    if error.is_null() || capacity == 0 {
+/// `output` must be null or point to `capacity` writable bytes.
+unsafe fn write_text(message: &str, output: *mut c_char, capacity: usize) {
+    if output.is_null() || capacity == 0 {
         return;
     }
     let mut length = message.len().min(capacity - 1);
     while !message.is_char_boundary(length) {
         length -= 1;
     }
-    std::ptr::copy_nonoverlapping(message.as_ptr(), error.cast::<u8>(), length);
-    *error.add(length) = 0;
+    std::ptr::copy_nonoverlapping(message.as_ptr(), output.cast::<u8>(), length);
+    *output.add(length) = 0;
 }
 
 /// # Safety
@@ -136,7 +138,7 @@ pub unsafe extern "C" fn rt_song_open(
     match open(bytes) {
         Ok(song) => Box::into_raw(Box::new(song)),
         Err(message) => {
-            write_error(&message, error, error_capacity);
+            write_text(&message, error, error_capacity);
             std::ptr::null_mut()
         }
     }
@@ -220,6 +222,37 @@ pub unsafe extern "C" fn rt_song_render(
 #[no_mangle]
 pub unsafe extern "C" fn rt_song_position(song: *const RtSong) -> RtSongPosition {
     RtSongPosition::unpack((*song).position.load(Ordering::Relaxed))
+}
+
+fn pattern_at(module: &Module, order: u16) -> Option<&Pattern> {
+    let index = *module.orders.get(usize::from(order))?;
+    module.patterns.get(usize::from(index))
+}
+
+/// # Safety
+/// `song` must be a live song from `rt_song_open`.
+#[no_mangle]
+pub unsafe extern "C" fn rt_song_order_rows(song: *const RtSong, order: u16) -> u16 {
+    pattern_at(&(*song).module, order).map_or(0, Pattern::rows)
+}
+
+/// # Safety
+/// `song` must be a live song from `rt_song_open`, and `text` must point to
+/// `capacity` writable bytes.
+#[no_mangle]
+pub unsafe extern "C" fn rt_song_row_text(
+    song: *const RtSong,
+    order: u16,
+    row: u16,
+    text: *mut c_char,
+    capacity: usize,
+) -> usize {
+    let line = pattern_at(&(*song).module, order)
+        .and_then(|pattern| pattern_text::row(pattern, row))
+        .filter(|line| line.len() < capacity)
+        .unwrap_or_default();
+    write_text(&line, text, capacity);
+    line.len()
 }
 
 #[cfg(test)]
@@ -308,9 +341,36 @@ mod tests {
     }
 
     #[test]
+    fn pattern_rows_are_readable() {
+        let song = open_song(&tiny_mod()).unwrap();
+        let mut text = [1 as c_char; 100];
+        let mut read = |order, row, capacity| unsafe {
+            let length = rt_song_row_text(song, order, row, text.as_mut_ptr(), capacity);
+            let line = CStr::from_ptr(text.as_ptr()).to_str().unwrap().to_owned();
+            assert_eq!(line.len(), length);
+            line
+        };
+        unsafe {
+            assert_eq!(
+                (rt_song_order_rows(song, 1), rt_song_order_rows(song, 2)),
+                (64, 0)
+            );
+        }
+        let first = read(0, 0, 100);
+        assert_eq!(first.len(), 4 * 16);
+        assert!(first.starts_with("C-"), "{first}");
+        assert_eq!(&first[4..6], "01");
+        assert!(read(1, 3, 100).contains("D60"));
+        assert_eq!(read(0, 64, 100), "");
+        assert_eq!(read(2, 0, 100), "");
+        assert_eq!(read(0, 0, 64), "", "no room for the NUL");
+        unsafe { rt_song_free(song) };
+    }
+
+    #[test]
     fn long_reasons_are_cut_at_a_character() {
         let mut error = [1 as c_char; 4];
-        unsafe { write_error("abїї", error.as_mut_ptr(), error.len()) };
+        unsafe { write_text("abїї", error.as_mut_ptr(), error.len()) };
         assert_eq!(unsafe { CStr::from_ptr(error.as_ptr()) }.to_str(), Ok("ab"));
     }
 

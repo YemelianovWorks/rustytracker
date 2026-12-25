@@ -29,6 +29,7 @@ final class OpenSongTests: XCTestCase {
         let row = app.staticTexts["row"]
         let moved = expectation(for: NSPredicate(format: "label != %@", row.label), evaluatedWith: row)
         wait(for: [moved], timeout: 10)
+        XCTAssertNotEqual(app.otherElements["pattern"].value as? String ?? "", "", "the pattern is empty")
         attach("playing")
 
         app.buttons["Pause"].tap()

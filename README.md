@@ -215,7 +215,8 @@ Open `http://localhost:8080/web/` and load an XM or MOD file.
 
 ## iPhone and iPad Prototype
 
-A SwiftUI player on the Rust engine: open an XM or MOD file, play, pause, stop.
+A SwiftUI player on the Rust engine: open an XM or MOD file, play,
+pause, stop, and watch the pattern follow the song.
 It needs Xcode, `xcodegen` and the `aarch64-apple-ios-sim` Rust target, and has
 only been run in a simulator so far.
 

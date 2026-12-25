@@ -7,6 +7,8 @@ final class Player {
     private(set) var song: Song?
     private(set) var isPlaying = false
     private(set) var position = Song.Position()
+    /// The pattern being played.
+    private(set) var pattern = PatternPage(rows: [])
     var errorMessage: String?
 
     @ObservationIgnored private var data = Data()
@@ -77,6 +79,7 @@ final class Player {
     func refresh() {
         guard let song else { return }
         let now = song.position
+        if now.order != position.order { pattern = PatternPage(rows: song.patternRows(atOrder: now.order)) }
         if now != position { position = now }
         guard isPlaying else { return }
         switch now.state {
@@ -97,6 +100,7 @@ final class Player {
         self.data = data
         self.song = song
         position = song.position
+        pattern = PatternPage(rows: song.patternRows(atOrder: position.order))
     }
 
     private func connect(_ song: Song) {
