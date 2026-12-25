@@ -54,7 +54,7 @@ impl PreviewVoice {
         self.cell.instrument = instrument;
         self.channels[0].apply_cell(module, &self.cell)?;
         // Songs play on without a missing instrument; a preview reports it.
-        if instrument != 0 && self.channels[0].instrument_index.is_none() {
+        if instrument != 0 && usize::from(instrument) > module.instruments.len() {
             return Err(PlaybackError::MissingInstrument {
                 channel: PREVIEW_CHANNEL,
                 instrument,

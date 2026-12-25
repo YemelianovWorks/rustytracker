@@ -224,7 +224,7 @@ fn playback_state_preserves_active_channel_on_empty_rows() {
 }
 
 #[test]
-fn playback_state_releases_channel_on_note_off() {
+fn playback_state_silences_channel_on_note_off_without_envelope() {
     let mut module = module_with_two_channel_cells(
         PLAY_TEST_TWO_ROWS,
         &[
@@ -252,10 +252,12 @@ fn playback_state_releases_channel_on_note_off() {
     );
     let channel = &playback.channels()[PLAY_TEST_CHANNEL_ZERO as usize];
 
-    assert!(!channel.active);
+    // The sample plays on in silence, so a later volume can bring it back.
+    assert!(channel.active);
+    assert!(!channel.keyon);
     assert_eq!(channel.note, Note::Off);
-    assert_eq!(channel.sample_index, None);
-    assert_eq!(channel.sample_frame, PLAY_TEST_SAMPLE_START_FRAME);
+    assert_eq!(channel.volume, 0);
+    assert_eq!(channel.sample_index, Some(PLAY_TEST_FIRST_SAMPLE_INDEX));
 }
 
 #[test]

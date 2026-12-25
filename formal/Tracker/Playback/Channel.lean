@@ -28,6 +28,7 @@ structure PlaybackChannelState where
   period : Nat := 0
   keyOn : Bool := true
   fadeoutVolume : Nat := 65535
+  /-- Whether the instrument of the note being played has a volume envelope. -/
   volumeEnvelopeEnabled : Bool := false
   stopped : Bool := false
   deriving DecidableEq, Repr
@@ -60,18 +61,17 @@ def sampleLookup (m : Module) (k : Fin 96) (insMem : Option Nat) : Option (Nat �
   let smp ← m.samples[smpIdx]?
   some (smpIdx, smp.volume)
 
-/-- Release voice immediately when no volume envelope is active. -/
-def releaseKey (ch : PlaybackChannelState) (insMem : Option Nat) (insNum : Nat) : PlaybackChannelState :=
+/-- Without a volume envelope the voice falls silent but plays on, so a later
+    volume or instrument number brings it back. -/
+def silenceKey (ch : PlaybackChannelState) (insMem : Option Nat) (insNum : Nat) : PlaybackChannelState :=
   { ch with
-    active := false
     note := .off
+    keyOn := false
+    volume := 0
     instrument := insNum
-    instrumentIndex := insMem
-    sampleIndex := none
-    sampleFrame := 0
-    stopped := true }
+    instrumentIndex := insMem }
 
-/-- Note-off handling: envelope release or immediate cutoff. -/
+/-- Note-off handling: envelope release or immediate silence. -/
 def noteOff (ch : PlaybackChannelState) (insMem : Option Nat) (insNum : Nat) : PlaybackChannelState :=
   if ch.volumeEnvelopeEnabled then
     { ch with
@@ -80,12 +80,14 @@ def noteOff (ch : PlaybackChannelState) (insMem : Option Nat) (insNum : Nat) : P
       instrument := insNum
       instrumentIndex := insMem }
   else
-    releaseKey ch insMem insNum
+    silenceKey ch insMem insNum
 
-/-- Key trigger handling: activate voice and resolve sample if mapping exists. -/
-def triggerKey (m : Module) (k : Fin 96) (insMem : Option Nat) (insNum : Nat) (ch : PlaybackChannelState) : PlaybackChannelState :=
+/-- Key trigger handling: activate voice and resolve sample if mapping exists.
+    Only a cell with its own instrument number brings back the sample's volume
+    and presses the key again; a note alone keeps what it finds. -/
+def triggerKey (m : Module) (k : Fin 96) (insMem : Option Nat) (insNum : Nat) (hasInstrument : Bool) (ch : PlaybackChannelState) : PlaybackChannelState :=
   let (act, smpIdx, vol) := match sampleLookup m k insMem with
-    | some (idx, v) => (true, some idx, v)
+    | some (idx, v) => (true, some idx, if hasInstrument then v else ch.volume)
     | none => (false, none, ch.volume)
   { ch with
     active := act
@@ -95,7 +97,7 @@ def triggerKey (m : Module) (k : Fin 96) (insMem : Option Nat) (insNum : Nat) (c
     sampleIndex := smpIdx
     sampleFrame := 0
     volume := vol
-    keyOn := true
+    keyOn := hasInstrument || ch.keyOn
     stopped := false }
 
 /-- Apply a pattern cell to a channel state, updating memory, note, and voice. -/
@@ -111,7 +113,7 @@ def applyCell (m : Module) (cell : Cell) (ch : PlaybackChannelState) : PlaybackC
   | .off =>
     noteOff ch newMemory newInsNum
   | .key k =>
-    triggerKey m k newMemory newInsNum ch
+    triggerKey m k newMemory newInsNum (cell.instrument != 0) ch
 
 -- Auxiliary: stepInstrumentMemory properties
 
@@ -138,11 +140,11 @@ theorem step_memory_eq_remember (ins : Nat) (note : Note) (prev : Option Nat)
 
 -- Auxiliary: sub-handler projections
 
-theorem releaseKey_instrumentIndex (ch : PlaybackChannelState) (insMem : Option Nat) (insNum : Nat) :
-    (releaseKey ch insMem insNum).instrumentIndex = insMem := rfl
+theorem silenceKey_instrumentIndex (ch : PlaybackChannelState) (insMem : Option Nat) (insNum : Nat) :
+    (silenceKey ch insMem insNum).instrumentIndex = insMem := rfl
 
-theorem releaseKey_instrument (ch : PlaybackChannelState) (insMem : Option Nat) (insNum : Nat) :
-    (releaseKey ch insMem insNum).instrument = insNum := rfl
+theorem silenceKey_instrument (ch : PlaybackChannelState) (insMem : Option Nat) (insNum : Nat) :
+    (silenceKey ch insMem insNum).instrument = insNum := rfl
 
 theorem noteOff_instrumentIndex (ch : PlaybackChannelState) (insMem : Option Nat) (insNum : Nat) :
     (noteOff ch insMem insNum).instrumentIndex = insMem := by
@@ -154,13 +156,13 @@ theorem noteOff_instrument (ch : PlaybackChannelState) (insMem : Option Nat) (in
   unfold noteOff
   split <;> rfl
 
-theorem triggerKey_instrumentIndex (m : Module) (k : Fin 96) (insMem : Option Nat) (insNum : Nat) (ch : PlaybackChannelState) :
-    (triggerKey m k insMem insNum ch).instrumentIndex = insMem := by
+theorem triggerKey_instrumentIndex (m : Module) (k : Fin 96) (insMem : Option Nat) (insNum : Nat) (hasIns : Bool) (ch : PlaybackChannelState) :
+    (triggerKey m k insMem insNum hasIns ch).instrumentIndex = insMem := by
   unfold triggerKey
   rfl
 
-theorem triggerKey_instrument (m : Module) (k : Fin 96) (insMem : Option Nat) (insNum : Nat) (ch : PlaybackChannelState) :
-    (triggerKey m k insMem insNum ch).instrument = insNum := by
+theorem triggerKey_instrument (m : Module) (k : Fin 96) (insMem : Option Nat) (insNum : Nat) (hasIns : Bool) (ch : PlaybackChannelState) :
+    (triggerKey m k insMem insNum hasIns ch).instrument = insNum := by
   unfold triggerKey
   rfl
 
@@ -172,7 +174,7 @@ theorem applyCell_instrumentIndex (m : Module) (cell : Cell) (ch : PlaybackChann
   cases dn with
   | empty => rfl
   | off => exact noteOff_instrumentIndex ch _ _
-  | key k => exact triggerKey_instrumentIndex m k _ _ ch
+  | key k => exact triggerKey_instrumentIndex m k _ _ _ ch
 
 theorem applyCell_instrument (m : Module) (cell : Cell) (ch : PlaybackChannelState) :
     (applyCell m cell ch).instrument =
@@ -182,7 +184,7 @@ theorem applyCell_instrument (m : Module) (cell : Cell) (ch : PlaybackChannelSta
   cases dn with
   | empty => rfl
   | off => exact noteOff_instrument ch _ _
-  | key k => exact triggerKey_instrument m k _ _ ch
+  | key k => exact triggerKey_instrument m k _ _ _ ch
 
 -- Published Theorems: PLAY-03 Channel Memory and Transitions
 
@@ -218,12 +220,10 @@ theorem applyCell_note_off (m : Module) (cell : Cell) (ch : PlaybackChannelState
     (applyCell m cell ch).instrumentIndex = ch.instrumentIndex ∧
     (applyCell m cell ch).instrument = ch.instrument ∧
     (applyCell m cell ch).note = .off ∧
-    (if ch.volumeEnvelopeEnabled then
-       (applyCell m cell ch).keyOn = false
-     else
-       (applyCell m cell ch).active = false ∧
-       (applyCell m cell ch).sampleIndex = none ∧
-       (applyCell m cell ch).stopped = true) := by
+    (applyCell m cell ch).keyOn = false ∧
+    (applyCell m cell ch).active = ch.active ∧
+    (applyCell m cell ch).sampleIndex = ch.sampleIndex ∧
+    (applyCell m cell ch).volume = if ch.volumeEnvelopeEnabled then ch.volume else 0 := by
   have hd : (Note.decode cell.note |>.getD .empty) = .off := by
     simp [h_off]
   have h_idx : (applyCell m cell ch).instrumentIndex = ch.instrumentIndex := by
@@ -232,13 +232,9 @@ theorem applyCell_note_off (m : Module) (cell : Cell) (ch : PlaybackChannelState
   have h_num : (applyCell m cell ch).instrument = ch.instrument := by
     rw [applyCell_instrument, hd]
     rfl
-  refine ⟨h_idx, h_num, ?_, ?_⟩
-  · unfold applyCell
-    simp [hd, noteOff, releaseKey]
+  refine ⟨h_idx, h_num, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp only [applyCell, hd, noteOff, silenceKey] <;>
     split <;> rfl
-  · unfold applyCell
-    simp [hd, noteOff, releaseKey]
-    split <;> simp
 
 theorem applyCell_note_only_reuses_memory (m : Module) (cell : Cell) (ch : PlaybackChannelState)
     (k : Fin 96) (h_note : Note.decode cell.note = some (.key k))
@@ -246,7 +242,8 @@ theorem applyCell_note_only_reuses_memory (m : Module) (cell : Cell) (ch : Playb
     (applyCell m cell ch).instrumentIndex = ch.instrumentIndex ∧
     (applyCell m cell ch).instrument = ch.instrument ∧
     (applyCell m cell ch).note = .key k ∧
-    (applyCell m cell ch).keyOn = true ∧
+    (applyCell m cell ch).keyOn = ch.keyOn ∧
+    (applyCell m cell ch).volume = ch.volume ∧
     (applyCell m cell ch).stopped = false := by
   have hd : (Note.decode cell.note |>.getD .empty) = .key k := by simp [h_note]
   have h_idx : (applyCell m cell ch).instrumentIndex = ch.instrumentIndex := by
@@ -255,9 +252,12 @@ theorem applyCell_note_only_reuses_memory (m : Module) (cell : Cell) (ch : Playb
   have h_num : (applyCell m cell ch).instrument = ch.instrument := by
     rw [applyCell_instrument, hd]
     simp [stepInstrumentNumber, h_zero]
-  refine ⟨h_idx, h_num, ?_, ?_, ?_⟩
+  refine ⟨h_idx, h_num, ?_, ?_, ?_, ?_⟩
   · unfold applyCell; simp [hd, triggerKey]
-  · unfold applyCell; simp [hd, triggerKey]
+  · unfold applyCell; simp [hd, triggerKey, h_zero]
+  · unfold applyCell
+    simp only [hd, triggerKey, h_zero]
+    split <;> simp_all
   · unfold applyCell; simp [hd, triggerKey]
 
 -- Auxiliary: storage/instrument validity properties
@@ -331,10 +331,10 @@ theorem playable_sampleLookup_success (m : Module) (prof : Profile) (h_play : Pl
 
 theorem playable_triggerKey_success (m : Module) (prof : Profile) (h_play : Playable prof m)
     (k : Fin 96) (insIdx : Nat) (h_ins : insIdx < m.instruments.length)
-    (insNum : Nat) (ch : PlaybackChannelState) (smpIdx : Nat)
+    (insNum : Nat) (hasIns : Bool) (ch : PlaybackChannelState) (smpIdx : Nat)
     (h_entry : m.instruments[insIdx].noteMap[k.val]? = some (some smpIdx)) :
-    (triggerKey m k (some insIdx) insNum ch).active = true ∧
-    (triggerKey m k (some insIdx) insNum ch).sampleIndex = some smpIdx := by
+    (triggerKey m k (some insIdx) insNum hasIns ch).active = true ∧
+    (triggerKey m k (some insIdx) insNum hasIns ch).sampleIndex = some smpIdx := by
   obtain ⟨vol, h_lookup⟩ := playable_sampleLookup_success m prof h_play k insIdx h_ins smpIdx h_entry
   unfold triggerKey
   simp [h_lookup]
@@ -352,12 +352,10 @@ theorem instrument_memory (m : Module) (prof : Profile) (cell : Cell) (ch : Play
       (applyCell m cell ch).instrumentIndex = ch.instrumentIndex ∧
       (applyCell m cell ch).instrument = ch.instrument ∧
       (applyCell m cell ch).note = .off ∧
-      (if ch.volumeEnvelopeEnabled then
-         (applyCell m cell ch).keyOn = false
-       else
-         (applyCell m cell ch).active = false ∧
-         (applyCell m cell ch).sampleIndex = none ∧
-         (applyCell m cell ch).stopped = true)) ∧
+      (applyCell m cell ch).keyOn = false ∧
+      (applyCell m cell ch).active = ch.active ∧
+      (applyCell m cell ch).sampleIndex = ch.sampleIndex ∧
+      (applyCell m cell ch).volume = if ch.volumeEnvelopeEnabled then ch.volume else 0) ∧
     (Playable prof m →
       ∀ (insIdx : Nat) (h_ins : insIdx < m.instruments.length) (k : Fin 96) (smpIdx : Nat),
         m.instruments[insIdx].noteMap[k.val]? = some (some smpIdx) →

@@ -265,14 +265,14 @@ fn pattern_loop_repeats_rows_and_moves_the_next_pattern_start_in_xm() {
 }
 
 #[test]
-fn key_off_effect_ends_the_note_on_its_tick() {
+fn key_off_effect_silences_the_note_on_its_tick() {
     let module = song(false, &[(0, note_fx(KEY, 1, 0, 0)), (1, fx(0x14, 3))]);
     let states = play(&module, 12);
-    assert!(states[8].active);
-    assert!(!states[9].active);
+    assert_eq!((states[8].keyon, states[8].volume), (true, 200));
+    assert_eq!((states[9].keyon, states[9].volume), (false, 0));
 
     let module = song(false, &[(0, note_fx(KEY, 1, 0, 0)), (1, fx(0x14, 0))]);
-    assert!(!play(&module, 7)[6].active);
+    assert_eq!(play(&module, 7)[6].volume, 0);
 }
 
 #[test]
@@ -289,4 +289,95 @@ fn envelope_position_effect_moves_the_envelope() {
     let states = play(&module, 7);
     assert_eq!(states[0].volume_envelope_val, 150);
     assert_eq!(states[6].volume_envelope_val, 100);
+}
+
+fn with_instrument(instrument: u8, cell: PatternCell) -> PatternCell {
+    PatternCell { instrument, ..cell }
+}
+
+/// Volume and envelope position on the first tick of each of the first rows.
+fn row_starts(module: &Module, rows: usize) -> Vec<(u8, u16)> {
+    play(module, rows * usize::from(SPEED))
+        .iter()
+        .step_by(usize::from(SPEED))
+        .map(|state| (state.base_volume, state.volume_envelope_state.step))
+        .collect()
+}
+
+/// `song` with a rising volume envelope of 100 ticks.
+fn enveloped_song(is_mod: bool, cells: &[(u16, PatternCell)]) -> Module {
+    let mut module = song(is_mod, cells);
+    module.instruments[0].volume_envelope = Envelope {
+        points: vec![
+            EnvelopePoint {
+                frame: 0,
+                value: 64,
+            },
+            EnvelopePoint {
+                frame: 100,
+                value: 256,
+            },
+        ],
+        point_count: 2,
+        flags: 1,
+        ..Envelope::default()
+    };
+    module
+}
+
+#[test]
+fn only_an_instrument_number_restores_volume_and_envelope() {
+    for is_mod in [false, true] {
+        let module = enveloped_song(
+            is_mod,
+            &[
+                (0, note_fx(KEY, 1, 0x0c, 40)),
+                (1, note_only_cell(KEY + 2)),
+                (2, with_instrument(1, PatternCell::default())),
+                (3, fx(0x0c, 30)),
+                (4, note_fx(KEY, 1, 0x03, 4)),
+            ],
+        );
+        let rows = row_starts(&module, 5);
+        // The first tick already moves the envelope one step.
+        let volumes: Vec<u8> = rows.iter().map(|row| row.0).collect();
+        assert_eq!(volumes, [40, 40, 200, 30, 200], "is_mod {is_mod}");
+        let fresh = rows[0].1;
+        assert_eq!(rows[1].1, fresh + SPEED);
+        assert_eq!(rows[2].1, fresh);
+        assert_eq!(rows[3].1, fresh + SPEED);
+        assert_eq!(rows[4].1, fresh);
+    }
+}
+
+#[test]
+fn an_instrument_without_a_note_does_not_restart_the_sample() {
+    let module = song(
+        false,
+        &[
+            (0, note_fx(KEY, 1, 0, 0)),
+            (1, with_instrument(1, PatternCell::default())),
+        ],
+    );
+    assert_eq!(starts(&play(&module, 12)), [0]);
+}
+
+#[test]
+fn a_silenced_note_comes_back_with_a_volume_or_instrument() {
+    for revive in [fx(0x0c, 90), with_instrument(1, PatternCell::default())] {
+        let expected = if revive.instrument == 0 { 90 } else { 200 };
+        let module = song(
+            false,
+            &[
+                (0, note_fx(KEY, 1, 0, 0)),
+                (1, note_off_cell()),
+                (2, revive),
+            ],
+        );
+        let states = play(&module, 13);
+        assert_eq!(states[6].volume, 0);
+        assert!(states[12].active);
+        assert_eq!(states[12].volume, expected);
+        assert_eq!(starts(&states), [0]);
+    }
 }

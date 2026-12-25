@@ -1127,8 +1127,11 @@ fn test_volume_envelope_and_fadeout() {
     playback.advance_tick(&module).unwrap();
     {
         let ch = &playback.channels()[0];
-        // step advanced to 5. volume envelope is 0 -> deactivates channel!
-        assert!(!ch.active);
+        // The envelope and fadeout reached 0. The voice is silent but plays on,
+        // because an instrument number can revive it.
+        assert!(ch.active);
+        assert_eq!(ch.volume_envelope_val, 0);
+        assert_eq!(ch.fadeout_volume, 0);
     }
 }
 
