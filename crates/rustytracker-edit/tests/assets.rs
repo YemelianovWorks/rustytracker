@@ -1,4 +1,4 @@
-use rustytracker_core::{Module, Note, PatternCell};
+use rustytracker_core::{Module, Note, PatternCell, Sample, SampleData, SampleLoopKind};
 use rustytracker_edit::ModuleEditor;
 
 #[test]
@@ -114,4 +114,51 @@ fn attachment_validates_indexes_and_is_undoable() {
     assert_eq!(editor.module(), &module);
     assert!(editor.redo());
     assert_eq!(editor.module().instruments[0].sample_slots[0], Some(16));
+}
+
+#[test]
+fn an_editor_without_history_makes_the_same_edits() {
+    type Edit = fn(&mut ModuleEditor) -> bool;
+    let pcm = |frames: usize| Sample {
+        data: SampleData::pcm16((0..frames as i16).collect::<Vec<_>>()),
+        ..Sample::default()
+    };
+    let mut source = Module::empty_with_channels(4).unwrap();
+    source.samples = vec![pcm(16), pcm(8)];
+    let mut replacement = source.clone();
+    replacement.header.bpm = 99;
+    // Each edit reports whether it succeeded; the failing ones must match too.
+    let edits: [Edit; 20] = [
+        |e| e.insert_track(1).is_ok(),
+        |e| e.insert_track(99).is_ok(),
+        |e| e.delete_track(0).is_ok(),
+        |e| e.create_pattern(Some(16)).is_ok(),
+        |e| e.create_pattern(Some(0)).is_ok(),
+        |e| e.set_note(1, 0, 3, Note::Key(49)).is_ok(),
+        |e| e.create_instrument(Some(0), None, Some(1)).is_ok(),
+        |e| e.set_instrument(1, 0, 3, 2).is_ok(),
+        |e| e.rename_instrument(0, "Lead".into()).is_ok(),
+        |e| e.attach_sample(0, 1, 1).is_ok(),
+        |e| e.attach_sample(0, 1, 99).is_ok(),
+        |e| e.create_sample(Some(0), Sample::default()).is_ok(),
+        |e| e.rename_sample(1, "Kick".into()).is_ok(),
+        |e| e.set_sample_loop(1, SampleLoopKind::Forward, 2, 4).is_ok(),
+        |e| e.crop_sample(1, 1, 12).is_ok(),
+        |e| e.reverse_sample(1).is_ok(),
+        |e| e.delete_sample(0).is_ok(),
+        |e| e.delete_instrument(0).is_ok(),
+        |e| e.insert_row(1, 0).is_ok(),
+        |e| e.delete_pattern(0).is_ok(),
+    ];
+    let mut recorded = ModuleEditor::new(source.clone());
+    let mut plain = ModuleEditor::without_history(source);
+    for (step, edit) in edits.iter().enumerate() {
+        assert_eq!(edit(&mut recorded), edit(&mut plain), "edit {step}");
+        assert_eq!(recorded.module(), plain.module(), "edit {step}");
+        assert!(!plain.can_undo(), "edit {step}");
+    }
+    plain.replace_module_with_undo(replacement.clone());
+    assert_eq!(plain.module(), &replacement);
+    assert!(!plain.undo());
+    assert!(recorded.can_undo());
 }

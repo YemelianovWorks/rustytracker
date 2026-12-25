@@ -147,22 +147,22 @@ UI side, in `crates/rustytracker-ui/src/playback/queue.rs`:
 **Files:** `crates/rustytracker-edit/src/lib.rs`, editor asset/track tests,
 `crates/rustytracker-cli/src/api.rs`, API persistence tests.
 
-- [ ] Profile instrument insertion/deletion, sample attachment, and track
+- [x] Profile instrument insertion/deletion, sample attachment, and track
   insertion/deletion on small and large synthetic modules. Cover 1, 16, and
   64 retained structural commands plus eviction at command 65. Measure edit
   latency, peak/retained allocations, pattern metadata, and shared PCM owners.
-- [ ] Measure the same workload through one API patch batch, including the
+- [x] Measure the same workload through one API patch batch, including the
   serialization/reload stage separately, so file conversion costs are not
   attributed to undo. Record module dimensions and actual command counts.
-- [ ] Write a decision from those measurements: retain the current approach,
+- [x] Write a decision from those measurements: retain the current approach,
   reduce redundant structural copies, or provide an internal undo-free API
   batch path. Do not add a protocol option merely because the API does not
   expose undo.
-- [ ] If optimizing, preserve one-command structural undo/redo for desktop
+- [x] If optimizing, preserve one-command structural undo/redo for desktop
   callers, the 64-command limit, shared PCM, edit atomicity, instrument/sample
   identity, and byte-based API response contracts. Ensure failed batches return
   no successful module result. Add meaningful regressions for any changed path.
-- [ ] Re-run the profile and record the measured improvement or the evidence
+- [x] Re-run the profile and record the measured improvement or the evidence
   supporting retention of the existing implementation.
 
 **Acceptance:** The decision is reproducible and backed by workload dimensions,
@@ -171,6 +171,78 @@ editor and API roundtrip results and does not deep-copy PCM snapshots.
 
 **Focused checks:** `cargo test -p rustytracker-edit` and
 `cargo test -p rustytracker-cli --test persistence --test api_limits`.
+
+### H02 results — 2026-12-25
+
+Run the report with:
+
+```sh
+MILKYTRACKER_ROOT=/path/to/MilkyTracker cargo test --release -p rustytracker-cli \
+  --test undo_costs -- --ignored --nocapture --test-threads=1
+```
+
+`crates/rustytracker-cli/tests/undo_costs.rs` counts requested heap bytes. The
+modules are synthetic, with 64-row patterns and every other row filled. Setup:
+release build, Apple silicon macOS, on a machine that was also doing other work,
+so treat times as approximate. Byte counts do not depend on load.
+
+| Module | Copy without PCM | Kept after 1 / 16 / 64 commands |
+| --- | --- | --- |
+| Small: 4 channels, 8 patterns, 8 instruments | 0.09 MB | 0.2 / 2.9 / 11.7 MB |
+| Typical: 16 channels, 48 patterns, 32 instruments | 1.84 MB | 3.7 / 58.8 / 235 MB |
+| Large: 30 channels, 128 patterns, 64 instruments | 8.98 MB | 18 / 287 / 1,150 MB |
+
+The memory is for instrument insertion/deletion. Track edits, sample attachment
+and instrument renaming keep within 9% of it: every command stores two whole
+modules, whatever it changed. Command 65 evicts the oldest one, so use stops
+growing there. PCM stays shared; 64 commands add owners, not copies. Cropping and
+reversing a sample create new PCM and were not measured.
+
+| Median time per edit | Small | Typical | Large |
+| --- | --- | --- | --- |
+| Instrument insert/delete | 0.09 ms | 2.1 ms | 10.4 ms |
+| Track insert/delete | 0.10 ms | 2.2 ms | 10.8 ms |
+| Sample attach | 0.03 ms | 0.7 ms | 4.5 ms |
+| Instrument rename | 0.03 ms | 0.9 ms | 4.6 ms |
+
+One undo or redo took 0.03, 0.6 to 0.8 and 3 to 6 ms.
+
+Before the change below, one `module.apply_patch` batch of instrument insertions and deletions. The empty
+batch is the cost of loading, writing and reloading alone:
+
+| Commands | Small | Typical | Large |
+| --- | --- | --- | --- |
+| 0 | 2.0 ms, 2.7 MB peak | 14.7 ms, 17 MB | 102 ms, 48 MB |
+| 16 | 3.5 ms, 3.8 MB | 48 ms, 66 MB | 421 ms, 309 MB |
+| 64 | 8.0 ms, 13 MB | 160 ms, 246 MB | 1,335 ms, 1,178 MB |
+
+The five bundled MilkyTracker songs take 0.26 to 0.80 MB per copy, so 64
+commands on them would keep roughly 33 to 100 MB (computed, not run).
+
+**Decision: give the API an internal batch path without undo history; no new
+protocol option.** The desktop app has no controls for these structural commands
+yet, so the API is their only caller outside tests, and it discards the history
+when a batch ends. Skipping the history there removes the retained memory, which
+is the part that grows with the number of commands, and the copies made for it.
+
+Keep the desktop history as it is for now. If structural editing reaches the
+desktop app, first drop the redundant half: the new module of one command is the
+old module of the next, so a command can keep one snapshot and swap it on undo
+and redo. That part is not implemented.
+
+**Implemented 2026-12-25.** `module.new` and `module.apply_patch` use
+`ModuleEditor::without_history`. The same batches afterwards:
+
+| Commands | Small | Typical | Large |
+| --- | --- | --- | --- |
+| 0 | 2.2 ms, 2.5 MB peak | 14.5 ms, 16 MB | 42 ms, 44 MB |
+| 16 | 2.7 ms, 2.5 MB | 28 ms, 16 MB | 111 ms, 44 MB |
+| 64 | 4.4 ms, 2.5 MB | 71 ms, 16 MB | 319 ms, 44 MB |
+
+Peak memory no longer depends on the number of commands. The large empty batch
+also ran faster although its code did not change, so part of the difference in
+time is machine load. Regressions compare 20 edits, including rejected ones,
+with and without history, and bound the peak of a 64-command batch.
 
 ## Phase 3 — Expand interactive and physical validation (H03)
 

@@ -608,6 +608,10 @@ impl UndoHistory {
         }
     }
 
+    fn keeps_commands(&self) -> bool {
+        self.limit > 0
+    }
+
     pub fn push_command(&mut self, command: EditCommand) {
         self.undo_stack.push_back(command);
         if self.undo_stack.len() > self.limit {
@@ -677,6 +681,31 @@ impl ModuleEditor {
         }
     }
 
+    /// An editor for callers that never undo. Structural edits then skip the
+    /// two copies of the whole module that each of them would keep.
+    pub fn without_history(module: Module) -> Self {
+        Self {
+            module,
+            history: UndoHistory::new(0),
+        }
+    }
+
+    /// The module as undo must restore it, unless there is no history to keep it.
+    fn snapshot(&self) -> Option<Box<Module>> {
+        self.history
+            .keeps_commands()
+            .then(|| Box::new(self.module.clone()))
+    }
+
+    fn record_replacement(&mut self, old: Option<Box<Module>>) {
+        if let Some(old_module) = old {
+            self.history.push_command(EditCommand::ReplaceModule {
+                old_module,
+                new_module: Box::new(self.module.clone()),
+            });
+        }
+    }
+
     pub fn module(&self) -> &Module {
         &self.module
     }
@@ -688,12 +717,9 @@ impl ModuleEditor {
     /// Replace the module as a single undoable transaction when a caller edits a full snapshot.
     pub fn replace_module_with_undo(&mut self, module: Module) {
         if self.module != module {
-            let cmd = EditCommand::ReplaceModule {
-                old_module: Box::new(self.module.clone()),
-                new_module: Box::new(module.clone()),
-            };
+            let old = self.snapshot();
             self.module = module;
-            self.history.push_command(cmd);
+            self.record_replacement(old);
         }
     }
 
@@ -792,9 +818,9 @@ impl ModuleEditor {
             });
         }
 
-        let old = self.module.clone();
-        let active = old.header.channel_count;
-        let mut updated = old.clone();
+        let old = self.snapshot();
+        let active = self.module.header.channel_count;
+        let mut updated = self.module.clone();
         for pattern in &mut updated.patterns {
             if pattern.channels() < active {
                 return Err(CoreError::InvalidChannel {
@@ -820,10 +846,7 @@ impl ModuleEditor {
         }
         updated.header.channel_count += 1;
         self.module = updated;
-        self.history.push_command(EditCommand::ReplaceModule {
-            old_module: Box::new(old),
-            new_module: Box::new(self.module.clone()),
-        });
+        self.record_replacement(old);
         Ok(usize::from(index))
     }
 
@@ -838,8 +861,8 @@ impl ModuleEditor {
                 capacity: active,
             });
         }
-        let old = self.module.clone();
-        let mut updated = old.clone();
+        let old = self.snapshot();
+        let mut updated = self.module.clone();
         for pattern in &mut updated.patterns {
             if pattern.channels() < active {
                 return Err(CoreError::InvalidChannel {
@@ -861,10 +884,7 @@ impl ModuleEditor {
         }
         updated.header.channel_count -= 1;
         self.module = updated;
-        self.history.push_command(EditCommand::ReplaceModule {
-            old_module: Box::new(old),
-            new_module: Box::new(self.module.clone()),
-        });
+        self.record_replacement(old);
         Ok(())
     }
 
@@ -878,7 +898,7 @@ impl ModuleEditor {
             return Err(CoreError::InvalidRow { row: 0, rows });
         }
 
-        let old = self.module.clone();
+        let old = self.snapshot();
         let index = self.module.patterns.len();
         self.module.patterns.push(Pattern::new(
             rows,
@@ -886,10 +906,7 @@ impl ModuleEditor {
             DEFAULT_EFFECT_SLOTS,
         ));
 
-        self.history.push_command(EditCommand::ReplaceModule {
-            old_module: Box::new(old),
-            new_module: Box::new(self.module.clone()),
-        });
+        self.record_replacement(old);
 
         Ok(index)
     }
@@ -902,7 +919,7 @@ impl ModuleEditor {
             return Err(CoreError::PatternNumberOverflow);
         }
 
-        let old = self.module.clone();
+        let old = self.snapshot();
         self.module.patterns.remove(pattern_index);
 
         for order in &mut self.module.orders {
@@ -913,10 +930,7 @@ impl ModuleEditor {
             }
         }
 
-        self.history.push_command(EditCommand::ReplaceModule {
-            old_module: Box::new(old),
-            new_module: Box::new(self.module.clone()),
-        });
+        self.record_replacement(old);
 
         Ok(())
     }
@@ -964,8 +978,8 @@ impl ModuleEditor {
             instrument.name = InstrumentName::new(&name);
         }
 
-        let old = self.module.clone();
-        let mut updated = old.clone();
+        let old = self.snapshot();
+        let mut updated = self.module.clone();
         for pattern in &mut updated.patterns {
             for row in 0..pattern.rows() {
                 for channel in 0..pattern.channels() {
@@ -983,10 +997,7 @@ impl ModuleEditor {
         updated.instruments.insert(index, instrument);
         self.module = updated;
 
-        self.history.push_command(EditCommand::ReplaceModule {
-            old_module: Box::new(old),
-            new_module: Box::new(self.module.clone()),
-        });
+        self.record_replacement(old);
 
         Ok(index)
     }
@@ -999,7 +1010,7 @@ impl ModuleEditor {
             });
         }
 
-        let old = self.module.clone();
+        let old = self.snapshot();
         self.module.instruments.remove(index);
         for pattern in &mut self.module.patterns {
             for row in 0..pattern.rows() {
@@ -1016,10 +1027,7 @@ impl ModuleEditor {
             }
         }
 
-        self.history.push_command(EditCommand::ReplaceModule {
-            old_module: Box::new(old),
-            new_module: Box::new(self.module.clone()),
-        });
+        self.record_replacement(old);
 
         Ok(())
     }
@@ -1032,13 +1040,10 @@ impl ModuleEditor {
             });
         }
 
-        let old = self.module.clone();
+        let old = self.snapshot();
         self.module.instruments[index].name = InstrumentName::new(&name);
 
-        self.history.push_command(EditCommand::ReplaceModule {
-            old_module: Box::new(old),
-            new_module: Box::new(self.module.clone()),
-        });
+        self.record_replacement(old);
 
         Ok(())
     }
@@ -1071,7 +1076,7 @@ impl ModuleEditor {
                 len: self.module.samples.len(),
             });
         }
-        let old = self.module.clone();
+        let old = self.snapshot();
         let owner = &mut self.module.instruments[instrument];
         let previous = owner.sample_slots[slot];
         owner.sample_slots[slot] = Some(sample);
@@ -1080,10 +1085,7 @@ impl ModuleEditor {
                 *note = Some(sample);
             }
         }
-        self.history.push_command(EditCommand::ReplaceModule {
-            old_module: Box::new(old),
-            new_module: Box::new(self.module.clone()),
-        });
+        self.record_replacement(old);
         Ok(())
     }
 
@@ -1096,7 +1098,7 @@ impl ModuleEditor {
             });
         }
 
-        let old = self.module.clone();
+        let old = self.snapshot();
 
         for instrument in &mut self.module.instruments {
             for slot in &mut instrument.sample_slots {
@@ -1129,10 +1131,7 @@ impl ModuleEditor {
 
         self.module.samples.insert(index, sample);
 
-        self.history.push_command(EditCommand::ReplaceModule {
-            old_module: Box::new(old),
-            new_module: Box::new(self.module.clone()),
-        });
+        self.record_replacement(old);
 
         Ok(index)
     }
@@ -1145,7 +1144,7 @@ impl ModuleEditor {
             });
         }
 
-        let old = self.module.clone();
+        let old = self.snapshot();
         self.module.samples.remove(index);
 
         for instrument in &mut self.module.instruments {
@@ -1173,10 +1172,7 @@ impl ModuleEditor {
             }
         }
 
-        self.history.push_command(EditCommand::ReplaceModule {
-            old_module: Box::new(old),
-            new_module: Box::new(self.module.clone()),
-        });
+        self.record_replacement(old);
 
         Ok(())
     }
@@ -1189,13 +1185,10 @@ impl ModuleEditor {
             });
         }
 
-        let old = self.module.clone();
+        let old = self.snapshot();
         self.module.samples[index].name = SampleName::new(&name);
 
-        self.history.push_command(EditCommand::ReplaceModule {
-            old_module: Box::new(old),
-            new_module: Box::new(self.module.clone()),
-        });
+        self.record_replacement(old);
 
         Ok(())
     }
@@ -1230,7 +1223,7 @@ impl ModuleEditor {
             }
         }
 
-        let old = self.module.clone();
+        let old = self.snapshot();
         let sample = &mut self.module.samples[sample_index];
         if loop_kind == SampleLoopKind::None {
             sample.loop_kind = SampleLoopKind::None;
@@ -1242,10 +1235,7 @@ impl ModuleEditor {
             sample.loop_length = loop_length;
         }
 
-        self.history.push_command(EditCommand::ReplaceModule {
-            old_module: Box::new(old),
-            new_module: Box::new(self.module.clone()),
-        });
+        self.record_replacement(old);
 
         Ok(())
     }
@@ -1265,7 +1255,7 @@ impl ModuleEditor {
             return Err(CoreError::InvalidSampleRange);
         }
 
-        let old = self.module.clone();
+        let old = self.snapshot();
         let sample = &mut self.module.samples[sample_index];
 
         sample.data = sample.data.crop(start, end);
@@ -1289,10 +1279,7 @@ impl ModuleEditor {
             sample.loop_length = 0;
         }
 
-        self.history.push_command(EditCommand::ReplaceModule {
-            old_module: Box::new(old),
-            new_module: Box::new(self.module.clone()),
-        });
+        self.record_replacement(old);
 
         Ok(())
     }
@@ -1308,7 +1295,7 @@ impl ModuleEditor {
                 })?;
 
         let frame_count = sample.data.frame_count();
-        let old = self.module.clone();
+        let old = self.snapshot();
         let sample = &mut self.module.samples[sample_index];
 
         sample.data = sample.data.reverse();
@@ -1322,10 +1309,7 @@ impl ModuleEditor {
             }
         }
 
-        self.history.push_command(EditCommand::ReplaceModule {
-            old_module: Box::new(old),
-            new_module: Box::new(self.module.clone()),
-        });
+        self.record_replacement(old);
 
         Ok(())
     }
