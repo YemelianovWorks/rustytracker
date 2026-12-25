@@ -143,6 +143,8 @@ position. MOD leaves notes 1-9, note-offs and effects above `0x0F` empty (extend
 effects `0x30`-`0x3F` and arpeggio `0x20` are stored in MOD form). A MOD cell has
 one effect: the effect column (slot 1) wins over the volume column (slot 0) unless
 MOD cannot store it. Moving an effect between slots is not reported as a loss.
+Patterns shorter than 64 rows are padded and end with an added pattern break
+(`D00`); export fails if their last row has no free cell for it.
 
 Sample indexes address the global pool. Ownership is explicit: after creating a
 sample, attach it using `{"op":"attach_sample","instrument":0,"slot":0,"sample":2048}`

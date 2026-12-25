@@ -189,13 +189,13 @@ fn mod_writer_exports_samples_through_instrument_slots() {
 fn mod_writer_rejects_patterns_that_do_not_match_mod_shape() {
     let mut module = Module::empty();
     module.header.channel_count = 4;
-    module.patterns[0] = Pattern::new(63, 4, rustytracker_core::DEFAULT_EFFECT_SLOTS);
+    module.patterns[0] = Pattern::new(65, 4, rustytracker_core::DEFAULT_EFFECT_SLOTS);
 
     assert_eq!(
         write_mod_module(&module).unwrap_err(),
         ModWriteError::InvalidPatternShape {
             pattern_index: 0,
-            rows: 63,
+            rows: 65,
             channels: 4,
             required_rows: 64,
             required_channels: 4,
@@ -618,4 +618,66 @@ fn unsupported_cell_count_matches_what_the_writer_drops() {
         module.patterns[0].set_cell(0, row, cell).unwrap();
     }
     assert_eq!(rustytracker_mod::count_unsupported_mod_cells(&module), 3);
+}
+
+/// A 4-channel module whose only pattern has 32 rows, with `last_row` effects.
+fn short_pattern_module(last_row: [(u8, u8); 4]) -> Module {
+    let mut module = Module::empty();
+    module.header.channel_count = 4;
+    module.patterns = vec![Pattern::new(32, 4, 2)];
+    for (channel, (effect, operand)) in (0..).zip(last_row) {
+        let cell = PatternCell {
+            note: Note::Key(37),
+            instrument: 1,
+            effects: vec![EffectCommand { effect, operand }, EffectCommand::default()],
+        };
+        module.patterns[0].set_cell(channel, 31, cell).unwrap();
+    }
+    module
+}
+
+fn stored_row_effects(module: &Module, row: u16) -> Vec<(u8, u8)> {
+    let parsed = parse_mod_module(&write_mod_module(module).unwrap()).unwrap();
+    assert_eq!(parsed.patterns[0].rows(), 64);
+    (0..4)
+        .map(|channel| {
+            let effect = parsed.patterns[0].cell(channel, row).unwrap().effects[0];
+            (effect.effect, effect.operand)
+        })
+        .collect()
+}
+
+#[test]
+fn short_patterns_end_with_a_break_in_a_free_cell() {
+    let module = short_pattern_module([(0x0a, 4), (0x0f, 6), (0, 0), (0, 0)]);
+    assert_eq!(
+        stored_row_effects(&module, 31),
+        [(0x0a, 4), (0x0f, 6), (0x0d, 0), (0, 0)]
+    );
+    assert_eq!(stored_row_effects(&module, 32), [(0, 0); 4]);
+}
+
+#[test]
+fn short_patterns_keep_a_jump_they_already_end_with() {
+    for jump in [(0x0b, 0), (0x0d, 0x10)] {
+        let module = short_pattern_module([(0, 0), jump, (0, 0), (0, 0)]);
+        assert_eq!(
+            stored_row_effects(&module, 31),
+            [(0, 0), jump, (0, 0), (0, 0)]
+        );
+    }
+}
+
+#[test]
+fn short_patterns_without_room_for_a_break_are_rejected() {
+    // A break would also cancel the pattern loop (0x36) in the second case.
+    for last_row in [[(0x0a, 4); 4], [(0x36, 2), (0, 0), (0, 0), (0, 0)]] {
+        assert_eq!(
+            write_mod_module(&short_pattern_module(last_row)).unwrap_err(),
+            ModWriteError::NoRoomForPatternBreak {
+                pattern_index: 0,
+                rows: 32,
+            }
+        );
+    }
 }

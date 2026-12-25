@@ -117,7 +117,10 @@ Changed notes, instruments and effects are listed by value with a count and the
 first position. The MOD writer leaves unrepresentable notes and effects empty
 instead of truncating them into different ones. When a cell uses both effect
 slots, it keeps the effect column if MOD can store it, otherwise the volume
-column; the other effect is reported as an omission.
+column; the other effect is reported as an omission. Patterns shorter than 64
+rows are padded, with a pattern break in a free cell of their last real row
+unless it already jumps. Without a free cell, or with a pattern loop there,
+export fails. Longer patterns are rejected.
 
 Acceptance: cover XM and MOD, sample names and PCM, instrument references,
 frequency-table conversion, and supported/unsupported format features.
