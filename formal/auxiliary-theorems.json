@@ -3802,6 +3802,10 @@
       "module": "Tracker.Playback.Channel"
     },
     {
+      "declaration": "Tracker.Playback.Channel.applyCell.eq_1",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
       "declaration": "Tracker.Playback.Channel.applyCell_instrument",
       "module": "Tracker.Playback.Channel"
     },
@@ -3898,15 +3902,15 @@
       "module": "Tracker.Playback.Channel"
     },
     {
-      "declaration": "Tracker.Playback.Channel.releaseKey.eq_1",
+      "declaration": "Tracker.Playback.Channel.silenceKey.eq_1",
       "module": "Tracker.Playback.Channel"
     },
     {
-      "declaration": "Tracker.Playback.Channel.releaseKey_instrument",
+      "declaration": "Tracker.Playback.Channel.silenceKey_instrument",
       "module": "Tracker.Playback.Channel"
     },
     {
-      "declaration": "Tracker.Playback.Channel.releaseKey_instrumentIndex",
+      "declaration": "Tracker.Playback.Channel.silenceKey_instrumentIndex",
       "module": "Tracker.Playback.Channel"
     },
     {

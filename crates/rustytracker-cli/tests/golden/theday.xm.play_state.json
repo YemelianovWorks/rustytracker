@@ -1516,7 +1516,7 @@
             "instrument_index": 4,
             "sample_index": 64,
             "sample_frame": 0,
-            "volume": 199,
+            "volume": 255,
             "panning": 128
           }
         },
@@ -1545,7 +1545,7 @@
             "sample_index": 64,
             "sample_frame": 0,
             "volume": 128,
-            "panning": 128
+            "panning": 99
           }
         },
         {
@@ -1748,7 +1748,7 @@
             "instrument_index": 4,
             "sample_index": 64,
             "sample_frame": 0,
-            "volume": 183,
+            "volume": 239,
             "panning": 128
           }
         },
@@ -1777,7 +1777,7 @@
             "sample_index": 64,
             "sample_frame": 0,
             "volume": 112,
-            "panning": 128
+            "panning": 99
           }
         },
         {
@@ -1980,7 +1980,7 @@
             "instrument_index": 4,
             "sample_index": 64,
             "sample_frame": 0,
-            "volume": 167,
+            "volume": 255,
             "panning": 128
           }
         },
@@ -2009,7 +2009,7 @@
             "sample_index": 64,
             "sample_frame": 0,
             "volume": 96,
-            "panning": 124
+            "panning": 95
           }
         },
         {
@@ -2212,7 +2212,7 @@
             "instrument_index": 4,
             "sample_index": 64,
             "sample_frame": 0,
-            "volume": 139,
+            "volume": 227,
             "panning": 128
           }
         },
@@ -2241,7 +2241,7 @@
             "sample_index": 64,
             "sample_frame": 0,
             "volume": 68,
-            "panning": 117
+            "panning": 88
           }
         },
         {
@@ -2444,7 +2444,7 @@
             "instrument_index": 4,
             "sample_index": 64,
             "sample_frame": 0,
-            "volume": 111,
+            "volume": 255,
             "panning": 128
           }
         },
@@ -2473,7 +2473,7 @@
             "sample_index": 64,
             "sample_frame": 0,
             "volume": 40,
-            "panning": 110
+            "panning": 81
           }
         },
         {
@@ -2529,7 +2529,7 @@
             "sample_index": 64,
             "sample_frame": 0,
             "volume": 128,
-            "panning": 128
+            "panning": 157
           }
         },
         {
@@ -2676,7 +2676,7 @@
             "instrument_index": 4,
             "sample_index": 64,
             "sample_frame": 0,
-            "volume": 111,
+            "volume": 255,
             "panning": 128
           }
         },
@@ -2705,7 +2705,7 @@
             "sample_index": 64,
             "sample_frame": 0,
             "volume": 24,
-            "panning": 106
+            "panning": 77
           }
         },
         {
@@ -2761,7 +2761,7 @@
             "sample_index": 64,
             "sample_frame": 0,
             "volume": 112,
-            "panning": 128
+            "panning": 157
           }
         },
         {
@@ -2908,7 +2908,7 @@
             "instrument_index": 4,
             "sample_index": 64,
             "sample_frame": 0,
-            "volume": 111,
+            "volume": 255,
             "panning": 128
           }
         },
@@ -2937,7 +2937,7 @@
             "sample_index": 64,
             "sample_frame": 0,
             "volume": 128,
-            "panning": 128
+            "panning": 73
           }
         },
         {
@@ -2993,7 +2993,7 @@
             "sample_index": 64,
             "sample_frame": 0,
             "volume": 96,
-            "panning": 132
+            "panning": 161
           }
         },
         {
@@ -3140,7 +3140,7 @@
             "instrument_index": 4,
             "sample_index": 64,
             "sample_frame": 0,
-            "volume": 83,
+            "volume": 227,
             "panning": 128
           }
         },
@@ -3169,7 +3169,7 @@
             "sample_index": 64,
             "sample_frame": 0,
             "volume": 100,
-            "panning": 128
+            "panning": 73
           }
         },
         {
@@ -3225,7 +3225,7 @@
             "sample_index": 64,
             "sample_frame": 0,
             "volume": 68,
-            "panning": 139
+            "panning": 168
           }
         },
         {
@@ -3372,7 +3372,7 @@
             "instrument_index": 4,
             "sample_index": 64,
             "sample_frame": 0,
-            "volume": 55,
+            "volume": 255,
             "panning": 128
           }
         },
@@ -3401,7 +3401,7 @@
             "sample_index": 64,
             "sample_frame": 0,
             "volume": 72,
-            "panning": 121
+            "panning": 66
           }
         },
         {
@@ -3457,7 +3457,7 @@
             "sample_index": 64,
             "sample_frame": 0,
             "volume": 40,
-            "panning": 146
+            "panning": 175
           }
         },
         {
@@ -3604,7 +3604,7 @@
             "instrument_index": 4,
             "sample_index": 64,
             "sample_frame": 0,
-            "volume": 39,
+            "volume": 239,
             "panning": 128
           }
         },
@@ -3633,7 +3633,7 @@
             "sample_index": 64,
             "sample_frame": 0,
             "volume": 56,
-            "panning": 117
+            "panning": 62
           }
         },
         {
@@ -3689,7 +3689,7 @@
             "sample_index": 64,
             "sample_frame": 0,
             "volume": 24,
-            "panning": 150
+            "panning": 179
           }
         },
         {

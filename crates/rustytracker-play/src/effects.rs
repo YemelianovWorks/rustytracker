@@ -1,7 +1,6 @@
 use crate::channel::{sample_period_for_note, PlaybackChannelState};
 use crate::envelope::{
-    envelope_has_sustain, envelope_is_active, PLAYBACK_ENVELOPE_DEFAULT_PANNING,
-    PLAYBACK_ENVELOPE_DEFAULT_VOLUME,
+    envelope_has_sustain, PLAYBACK_ENVELOPE_DEFAULT_PANNING, PLAYBACK_ENVELOPE_DEFAULT_VOLUME,
 };
 use rustytracker_core::Module;
 
@@ -428,7 +427,7 @@ impl PlaybackChannelState {
         let mut panning_envelope_val = PLAYBACK_ENVELOPE_DEFAULT_PANNING;
 
         if self.active {
-            if let Some(ins_idx) = self.instrument_index {
+            if let Some(ins_idx) = self.envelope_instrument_index {
                 if ins_idx < module.instruments.len() {
                     let ins = &module.instruments[ins_idx];
 
@@ -449,12 +448,6 @@ impl PlaybackChannelState {
                         .advance(&ins.volume_envelope, self.keyon);
                     self.panning_envelope_state
                         .advance(&ins.panning_envelope, self.keyon);
-
-                    if (envelope_is_active(&ins.volume_envelope) && volume_envelope_val == 0)
-                        || self.fadeout_volume == 0
-                    {
-                        self.stop_sample();
-                    }
                 }
             }
         }
@@ -497,7 +490,7 @@ impl PlaybackChannelState {
 
     fn set_envelope_position(&mut self, module: &Module, operand: u8) {
         let Some(instrument) = self
-            .instrument_index
+            .envelope_instrument_index
             .and_then(|index| module.instruments.get(index))
         else {
             return;

@@ -214,8 +214,14 @@ pub struct PlaybackChannelState {
     pub key: Option<u8>,
     /// The key a note delay without a note plays: the last one not slid to.
     pub last_played_key: Option<u8>,
-    /// Finetune the last played key got from `E5x`; later slides keep it.
-    pub finetune_override: Option<i8>,
+    /// Tuning of the last played key; slides to a note keep it.
+    pub relative_note: i8,
+    pub finetune: i8,
+    /// Sample of the last played key, kept after the voice ends.
+    pub played_sample_index: Option<usize>,
+    /// Instrument whose envelopes and fadeout run. An instrument number without
+    /// a note leaves it alone.
+    pub envelope_instrument_index: Option<usize>,
     /// The current cell holds a note or a note off.
     pub cell_has_note: bool,
     /// The current cell started late because of a note delay.
@@ -284,7 +290,10 @@ impl PlaybackChannelState {
             retrig_counter: 0,
             key: None,
             last_played_key: None,
-            finetune_override: None,
+            relative_note: 0,
+            finetune: 0,
+            played_sample_index: None,
+            envelope_instrument_index: None,
             cell_has_note: false,
             cell_is_delayed: false,
             note_delay: None,
@@ -343,19 +352,33 @@ impl PlaybackChannelState {
             replayed_key.map_or(cell.note, Note::Key)
         };
 
-        if cell.instrument != DEFAULT_INSTRUMENT_NUMBER && note != Note::Off {
-            let instrument_exists = self.set_instrument(module, cell.instrument);
-            // Like MilkyTracker, FT2 songs only cut the voice on a newly played
-            // note, while ProTracker songs always do.
-            let plays_note = matches!(note, Note::Key(_)) && !tone_porta;
-            if !instrument_exists && (module.header.is_mod || plays_note) {
+        let sets_instrument = cell.instrument != DEFAULT_INSTRUMENT_NUMBER && note != Note::Off;
+        let plays_note = matches!(note, Note::Key(_)) && !tone_porta;
+        if sets_instrument {
+            let key = match note {
+                Note::Key(key) => Some(key),
+                _ => self.key,
+            };
+            let instrument_index = instrument_index_for_number(cell.instrument)
+                .filter(|index| instrument_plays(module, *index, key));
+            if let Some(index) = instrument_index {
+                // FT2 keeps the old instrument while sliding to a note.
+                if module.header.is_mod || !tone_porta {
+                    self.instrument = cell.instrument;
+                    self.instrument_index = Some(index);
+                }
+            } else if module.header.is_mod || plays_note {
+                // Like MilkyTracker, FT2 songs only cut the voice on a newly played
+                // note, while ProTracker songs always do.
                 self.instrument = DEFAULT_INSTRUMENT_NUMBER;
                 self.instrument_index = None;
+                self.played_sample_index = None;
+                if module.header.is_mod {
+                    self.base_volume = PLAYBACK_EMPTY_VOLUME;
+                    self.volume = PLAYBACK_EMPTY_VOLUME;
+                }
                 self.stop_sample();
                 return Ok(());
-            }
-            if instrument_exists && !tone_porta {
-                self.multi_retrig_counter = 0;
             }
         }
 
@@ -379,90 +402,50 @@ impl PlaybackChannelState {
         }
 
         match note {
-            Note::Empty => {
-                if module.header.is_mod
-                    && cell.instrument != DEFAULT_INSTRUMENT_NUMBER
-                    && self.active
-                {
-                    if let Note::Key(prev_note) = self.note {
-                        if let Some(instrument_index) = self.instrument_index {
-                            if let Some(note_index) = note_sample_map_index(prev_note) {
-                                if let Some(sample_index) = module.instruments[instrument_index]
-                                    .note_sample_map
-                                    .get(note_index)
-                                    .and_then(|sample_index| *sample_index)
-                                {
-                                    if let Some(sample) = module.samples.get(sample_index) {
-                                        self.sample_index = Some(sample_index);
-                                        self.base_volume = sample.volume;
-                                        self.volume = sample.volume;
-                                        self.panning = panning_for_triggered_sample(
-                                            module.header.frequency_table,
-                                            self.channel,
-                                            sample,
-                                        );
-                                        let period = sample_period_for_note(
-                                            prev_note,
-                                            sample,
-                                            module.header.frequency_table,
-                                        );
-                                        self.base_period = period;
-                                        self.period = period;
-                                    } else {
-                                        self.stop_sample();
-                                    }
-                                } else {
-                                    self.stop_sample();
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            Note::Off => {
-                if !tone_porta {
-                    self.key_off(module);
-                }
-            }
+            Note::Empty => {}
+            Note::Off => self.key_off(module),
             Note::Key(note) => {
                 if tone_porta {
-                    if let Some(target) = self.calculate_note_period(module, note)? {
-                        self.target_period = target;
-                        self.last_played_key = self.key;
-                        self.key = Some(note);
-                    }
+                    self.target_period = period_for_note(
+                        note,
+                        self.relative_note,
+                        self.finetune,
+                        module.header.frequency_table,
+                    );
+                    self.last_played_key = self.key;
+                    self.key = Some(note);
                 } else {
-                    let (volume, panning) = (self.base_volume, self.panning);
                     self.trigger_key(module, note, offset_to_apply, finetune)?;
-                    if replayed_key.is_some() && cell.instrument == DEFAULT_INSTRUMENT_NUMBER {
-                        self.base_volume = volume;
-                        self.volume = volume;
-                        self.panning = panning;
-                    }
                 }
             }
         }
 
+        if sets_instrument {
+            if module.header.is_mod && !plays_note {
+                self.swap_sample(module);
+            }
+            self.apply_instrument_defaults(module, plays_note);
+        }
         if has_effect(EFFECT_NOTE_DELAY) {
             self.restart_envelopes();
         }
         Ok(())
     }
 
-    /// Releases the note. Without a volume envelope to fade it, the sound ends.
+    /// Releases the note. Without a volume envelope it falls silent, but the sample
+    /// plays on, so a later volume or instrument number brings it back.
     pub(crate) fn key_off(&mut self, module: &Module) {
         let has_volume_envelope = self
-            .instrument_index
+            .envelope_instrument_index
             .and_then(|index| module.instruments.get(index))
             .is_some_and(|instrument| envelope_is_active(&instrument.volume_envelope));
 
-        if has_volume_envelope {
-            self.keyon = false;
-            self.note = Note::Off;
-        } else {
+        if !has_volume_envelope {
             self.base_volume = PLAYBACK_EMPTY_VOLUME;
-            self.release();
+            self.volume = PLAYBACK_EMPTY_VOLUME;
         }
+        self.keyon = false;
+        self.note = Note::Off;
     }
 
     pub(crate) fn restart_envelopes(&mut self) {
@@ -480,11 +463,7 @@ impl PlaybackChannelState {
             return;
         };
         let sample_index = self
-            .instrument_index
-            .and_then(|index| module.instruments.get(index))
-            .zip(note_sample_map_index(key))
-            .and_then(|(instrument, index)| instrument.note_sample_map.get(index).copied())
-            .flatten()
+            .played_sample_index
             .filter(|index| *index < module.samples.len());
         if sample_index.is_none() {
             return;
@@ -501,47 +480,38 @@ impl PlaybackChannelState {
         self.stopped = false;
     }
 
-    fn calculate_note_period(&self, module: &Module, note: u8) -> PlaybackResult<Option<u32>> {
-        let Some(instrument_index) = self.instrument_index else {
-            return Ok(None);
-        };
-        let Some(note_index) = note_sample_map_index(note) else {
-            return Ok(None);
-        };
-        let Some(sample_index) = module.instruments[instrument_index]
-            .note_sample_map
-            .get(note_index)
-            .and_then(|sample_index| *sample_index)
-        else {
-            return Ok(None);
-        };
-        let Some(sample) = module.samples.get(sample_index) else {
-            return Err(PlaybackError::MissingSample {
-                channel: self.channel,
-                instrument_index,
-                sample_index,
-            });
-        };
-
-        Ok(Some(period_for_note(
-            note,
-            sample.relative_note,
-            self.finetune_override.unwrap_or(sample.finetune),
-            module.header.frequency_table,
-        )))
+    /// ProTracker changes the sample under a playing note, keeping pitch and position.
+    fn swap_sample(&mut self, module: &Module) {
+        let sample_index = self
+            .instrument_index
+            .zip(self.key)
+            .and_then(|(instrument, key)| mapped_sample(module, instrument, key));
+        if let Some(index) = sample_index {
+            self.played_sample_index = Some(index);
+            if self.active {
+                self.sample_index = Some(index);
+            }
+        }
     }
 
-    /// Returns false, changing nothing, if the module has no such instrument.
-    fn set_instrument(&mut self, module: &Module, instrument: u8) -> bool {
-        let Some(instrument_index) = instrument_index_for_number(instrument)
-            .filter(|index| *index < module.instruments.len())
+    /// An instrument number brings back the volume, panning and envelopes, with a
+    /// new note or without. A note on its own keeps the ones it finds.
+    fn apply_instrument_defaults(&mut self, module: &Module, plays_note: bool) {
+        let Some(sample) = self
+            .played_sample_index
+            .and_then(|index| module.samples.get(index))
         else {
-            return false;
+            return;
         };
-
-        self.instrument = instrument;
-        self.instrument_index = Some(instrument_index);
-        true
+        self.base_volume = sample.volume;
+        self.volume = sample.volume;
+        self.panning =
+            panning_for_triggered_sample(module.header.frequency_table, self.channel, sample);
+        self.multi_retrig_counter = 0;
+        if plays_note {
+            self.envelope_instrument_index = self.instrument_index;
+        }
+        self.restart_envelopes();
     }
 
     fn trigger_key(
@@ -554,7 +524,6 @@ impl PlaybackChannelState {
         self.note = Note::Key(note);
         self.key = Some(note);
         self.last_played_key = Some(note);
-        self.finetune_override = finetune;
         for slot in 0..self.vibrato_pos.len() {
             if slot < self.vibrato_waveform.len() && self.vibrato_waveform[slot] < 4 {
                 self.vibrato_pos[slot] = EFFECT_MEMORY_REUSE_OPERAND;
@@ -565,27 +534,21 @@ impl PlaybackChannelState {
         }
         self.tremor_tick = 0;
         self.sample_backward = false;
-        self.restart_envelopes();
-        self.triggered = Some(start_offset);
-        self.stopped = false;
 
-        let Some(instrument_index) = self.instrument_index else {
-            self.active = false;
-            self.sample_index = None;
-            return Ok(());
-        };
-        let Some(note_index) = note_sample_map_index(note) else {
-            self.active = false;
-            self.sample_index = None;
-            return Ok(());
-        };
-        let Some(sample_index) = module.instruments[instrument_index]
-            .note_sample_map
-            .get(note_index)
-            .and_then(|sample_index| *sample_index)
+        let sample_index = self
+            .instrument_index
+            .zip(note_sample_map_index(note))
+            .and_then(|(instrument, index)| {
+                module.instruments[instrument]
+                    .note_sample_map
+                    .get(index)
+                    .copied()
+            })
+            .flatten();
+        self.played_sample_index = sample_index;
+        let (Some(instrument_index), Some(sample_index)) = (self.instrument_index, sample_index)
         else {
-            self.active = false;
-            self.sample_index = None;
+            self.stop_sample();
             return Ok(());
         };
         let Some(sample) = module.samples.get(sample_index) else {
@@ -597,16 +560,17 @@ impl PlaybackChannelState {
         };
 
         self.active = true;
+        self.stopped = false;
+        self.triggered = Some(start_offset);
+        // The voice may start with the envelopes of the note before.
+        self.retriggered = true;
         self.sample_index = Some(sample_index);
-        self.volume = sample.volume;
-        self.base_volume = sample.volume;
-        self.panning =
-            panning_for_triggered_sample(module.header.frequency_table, self.channel, sample);
-
+        self.relative_note = sample.relative_note;
+        self.finetune = finetune.unwrap_or(sample.finetune);
         let period = period_for_note(
             note,
-            sample.relative_note,
-            finetune.unwrap_or(sample.finetune),
+            self.relative_note,
+            self.finetune,
             module.header.frequency_table,
         );
         self.base_period = period;
@@ -626,15 +590,6 @@ impl PlaybackChannelState {
         Ok(())
     }
 
-    fn release(&mut self) {
-        self.active = false;
-        self.note = Note::Off;
-        self.sample_index = None;
-        self.sample_frame = PLAYBACK_EMPTY_SAMPLE_FRAME;
-        self.sample_frame_fraction = PLAYBACK_EMPTY_SAMPLE_FRACTION;
-        self.stopped = true;
-    }
-
     pub(crate) fn stop_sample(&mut self) {
         self.active = false;
         self.sample_index = None;
@@ -648,6 +603,23 @@ fn instrument_index_for_number(instrument: u8) -> Option<usize> {
     instrument
         .checked_sub(PLAYBACK_INSTRUMENT_NUMBER_BASE)
         .map(usize::from)
+}
+
+fn mapped_sample(module: &Module, instrument_index: usize, key: u8) -> Option<usize> {
+    *module
+        .instruments
+        .get(instrument_index)?
+        .note_sample_map
+        .get(note_sample_map_index(key)?)?
+}
+
+/// Whether the instrument has a sample for `key`, or exists at all if nothing
+/// was played yet.
+fn instrument_plays(module: &Module, instrument_index: usize, key: Option<u8>) -> bool {
+    match key {
+        Some(key) => mapped_sample(module, instrument_index, key).is_some(),
+        None => instrument_index < module.instruments.len(),
+    }
 }
 
 fn note_sample_map_index(note: u8) -> Option<usize> {
