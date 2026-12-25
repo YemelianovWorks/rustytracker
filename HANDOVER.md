@@ -28,7 +28,8 @@ evidence and separate empirical follow-ups are in the
 H01 is done: rendering no longer uses the heap in the callback, and a full command
 queue no longer loses commands. H02 is done: API batches keep no undo history.
 H03 is done: the desktop app, the physical output and the browser player were checked
-live, and the desktop defects found there are fixed. H04 remains planned.
+live, and the desktop defects found there are fixed. H04 is done: the browser player
+renders in an `AudioWorklet` ([docs/specs/016-browser-audio-transport.md](docs/specs/016-browser-audio-transport.md)).
 
 Formal verification: **48 of 59 families have proved model leaves; 11 are planned**: `CODEC-06`, `CODEC-07`, `CODEC-11`, `DSP-05`, `API-01`, `RT-05`, `UI-03` and `MILKY-01`–`MILKY-04`. Their theorems hold but do not establish the catalog claim, mostly because a definition is compared with itself. Reasons per family, and four kept families with a narrower meaning, are in [docs/formal/headline-audit.md](docs/formal/headline-audit.md). The authoritative scope is
 [docs/superpowers/plans/2026-10-10-lean4-verification.md](docs/superpowers/plans/2026-10-10-lean4-verification.md),
