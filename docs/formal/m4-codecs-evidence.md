@@ -7,6 +7,10 @@ The declarations in [formal/Tracker/Codec/Proofs.lean](formal/Tracker/Codec/Proo
 [crates/rustytracker-xm/src/writer.rs](crates/rustytracker-xm/src/writer.rs), and [crates/rustytracker-mod/src/lib.rs](crates/rustytracker-mod/src/lib.rs).
 No extracted Rust or C++ codec implementation is asserted.
 
+> **Correction, 2026-12-25:** `CODEC-07` is planned too: its headline theorem compares a definition with itself, and its model keeps patterns, tempo and panning that the production MOD exporter changes or drops.
+> Its 23 theorems stay in the audited auxiliary inventory. The `CODEC-07` claims below describe only the
+> idealized model, and the retained counts and JSON reports predate this change.
+
 ## Binary primitives, delta encodings, and packed cells
 
 The formal codec foundation models the binary formats and streaming serialization used by tracker modules:

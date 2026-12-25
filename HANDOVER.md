@@ -1,6 +1,6 @@
 # RustyTracker handover
 
-Updated: 2026-12-25, after a repository review returned `MILKY-02` and `MILKY-04` to planned (57 of 59 theorem families have proved model leaves).
+Updated: 2026-12-25, after a repository review returned `CODEC-07`, `MILKY-02` and `MILKY-04` to planned (56 of 59 theorem families have proved model leaves).
 
 ## Workspace and user intent
 
@@ -27,18 +27,18 @@ evidence and separate empirical follow-ups are in the
 [docs/superpowers/plans/2026-10-10-review-follow-ups.md](docs/superpowers/plans/2026-10-10-review-follow-ups.md).
 H01–H04 remain planned; proof work does not complete those measurements.
 
-Formal verification: **57 of 59 families have proved model leaves (`CORE-01`–`CORE-06`, `EDIT-01`–`EDIT-10`, `CODEC-01`–`CODEC-11`, `PLAY-01`–`PLAY-09`, `DSP-01`–`DSP-07`, `API-01`–`API-04`, `RT-01`–`RT-05`, `UI-01`–`UI-03`, `MILKY-01`, `MILKY-03`); 2 families planned**. `MILKY-02` and `MILKY-04` are planned: their Lean theorems hold, but compare a model with itself. `compatStep` stands for both engines, and `correctModLoop` and `rustSaturatingModLoop` are two handwritten copies of one formula. Neither is bound to the C++ or Rust source. The authoritative scope is
+Formal verification: **56 of 59 families have proved model leaves (`CORE-01`–`CORE-06`, `EDIT-01`–`EDIT-10`, `CODEC-01`–`CODEC-06`, `CODEC-08`–`CODEC-11`, `PLAY-01`–`PLAY-09`, `DSP-01`–`DSP-07`, `API-01`–`API-04`, `RT-01`–`RT-05`, `UI-01`–`UI-03`, `MILKY-01`, `MILKY-03`); 3 families planned**. `CODEC-07` is planned too: its headline theorem compares a definition with itself, and its model keeps patterns, tempo and panning that the production MOD exporter changes or drops. `MILKY-02` and `MILKY-04` are planned: their Lean theorems hold, but compare a model with itself. `compatStep` stands for both engines, and `correctModLoop` and `rustSaturatingModLoop` are two handwritten copies of one formula. Neither is bound to the C++ or Rust source. The authoritative scope is
 [docs/superpowers/plans/2026-10-10-lean4-verification.md](docs/superpowers/plans/2026-10-10-lean4-verification.md),
 [docs/specs/015-lean4-verification.md](docs/specs/015-lean4-verification.md) and
 [docs/formal/theorem-catalog.md](docs/formal/theorem-catalog.md).
 
 | Package/evidence | Current result |
 | --- | --- |
-| Dependency-free `formal/` root | 737 published `model_only` + 1259 support = 1996 audited declarations |
-| Root breakdown | 54 bootstrap/core + 245 editor + 158 codec + 91 playback + 75 DSP + 89 integration + 25 compatibility declarations |
-| Coverage manifest | 57 families with scoped proved model leaves; 2 planned (`MILKY-02`, `MILKY-04`) |
+| Dependency-free `formal/` root | 714 published `model_only` + 1282 support = 1996 audited declarations |
+| Root breakdown | 54 bootstrap/core + 245 editor + 135 codec + 91 playback + 75 DSP + 89 integration + 25 compatibility declarations |
+| Coverage manifest | 56 families with scoped proved model leaves; 3 planned (`CODEC-07`, `MILKY-02`, `MILKY-04`) |
 | Separate M2 package | 2 published `rust_extracted` + 23 support = 25 audited declarations |
-| Across both packages | 739 published + 1282 support = 2021 audited declarations |
+| Across both packages | 716 published + 1305 support = 2021 audited declarations |
 | Editor native comparisons | 375 scenarios, 2360 complete observations |
 | Actual semantic mutations | 37 rejected: 21 Rust observation mismatches, 16 Lean compilation failures |
 
@@ -103,7 +103,7 @@ not current source fingerprints.
 
 ## Validation completed
 
-The root proof package (57 families proved, 737 published, 1259 auxiliary = 1996 audited declarations, 0 sorry, 0 native_decide) passed the fresh proof audit,
+The root proof package (56 families proved, 714 published, 1282 auxiliary = 1996 audited declarations, 0 sorry, 0 native_decide) passed the fresh proof audit,
 the baseline 28 proof-gate / 15 extraction-inventory / 19 WAV-audit tests, 19 comparison/admission tests, 37 actual semantic mutations,
 all workspace cargo tests (`cargo test --locked`), Rustfmt, adapter
 Clippy with warnings denied, Python compilation and whitespace checks passed.
@@ -137,10 +137,10 @@ against the same package/cache. No verification subprocess remains running.
 
 ## Verification roadmap status
 
-57 of 59 theorem families are proved in the model without custom axioms:
+56 of 59 theorem families are proved in the model without custom axioms:
 - Core Stack: `CORE-01` through `CORE-06` (6 families)
 - Structural Editor Stack: `EDIT-01` through `EDIT-10` (10 families)
-- Codecs & Formats Stack: `CODEC-01` through `CODEC-11` (11 families)
+- Codecs & Formats Stack: `CODEC-01` through `CODEC-11` except `CODEC-07` (10 families)
 - Playback & Effects Stack: `PLAY-01` through `PLAY-09` (9 families)
 - DSP Mathematics & Machine Arithmetic: `DSP-01` through `DSP-07` (7 families)
 - Application & Integration Layer: `API-01`..`04`, `RT-01`..`05`, `UI-01`..`03` (12 families)
@@ -148,7 +148,7 @@ against the same package/cache. No verification subprocess remains running.
 
 `MILKY-02` and `MILKY-04` are planned: their Lean theorems hold, but compare a model with itself. `compatStep` stands for both engines, and `correctModLoop` and `rustSaturatingModLoop` are two handwritten copies of one formula. Neither is bound to the C++ or Rust source.
 
-Total published proofs: 737. Total auxiliary theorems: 1259. Total audited declarations: 1996.
+Total published proofs: 714. Total auxiliary theorems: 1282. Total audited declarations: 1996.
 0 sorry, 0 native_decide. Allowed transitive axioms strictly `propext`, `Quot.sound`, `Classical.choice`.
 
 ## M2 extraction precautions
@@ -182,7 +182,7 @@ classified counterexamples rather than changing PCM goldens to hide them.
 
 ## Next steps for resuming session
 
-`MILKY-02` and `MILKY-04` still need real bindings. The next scheduled work is executing the empirical review follow-ups in [docs/superpowers/plans/2026-10-10-review-follow-ups.md](docs/superpowers/plans/2026-10-10-review-follow-ups.md):
+`CODEC-07` needs a model of the MOD writer and parser; `MILKY-02` and `MILKY-04` need real bindings. The next scheduled work is executing the empirical review follow-ups in [docs/superpowers/plans/2026-10-10-review-follow-ups.md](docs/superpowers/plans/2026-10-10-review-follow-ups.md):
 
 1. **Phase 1: Callback Allocation and Lifetime Audit (`H01`)**:
    - Files: [crates/rustytracker-ui/src/playback.rs](crates/rustytracker-ui/src/playback.rs), [crates/rustytracker-ui/src/reclaimer.rs](crates/rustytracker-ui/src/reclaimer.rs), callback-reachable paths in [crates/rustytracker-play/src/](crates/rustytracker-play/src/).

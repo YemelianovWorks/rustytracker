@@ -13,7 +13,10 @@ def projectModSample (instName : List Char) (s : Sample) : Sample :=
     name := instName
     flags := 1 }
 
-/-- Independently defined ProTracker MOD module projection. -/
+/-- An idealized MOD projection, not the production writer. The Rust exporter also
+    drops notes, effects and tempo that MOD cannot store, pads short patterns,
+    rounds sample volume and finetune, resets panning, and allows 1 to 32
+    channels. The `preserves` theorems below describe only this definition. -/
 def projectModModule (m : Module) : Module :=
   { m with
     active := 4
@@ -136,7 +139,9 @@ theorem project_mod_samples_flag_one (m : Module) :
   rcases hs with ⟨⟨_s0, _n⟩, _, rfl⟩
   rfl
 
-/-- Main theorem for CODEC-07: MOD module roundtrip projection preserves representable assets and applies conversions. -/
+/-- Unfolds `observeProjectedMod`. Both sides are the same definition and the
+    profile is unused, so this proves nothing about writing or parsing MOD files;
+    CODEC-07 stays planned until both are modeled. -/
 theorem module_roundtrip_projected (m : Module) (_hprof : ModProjectionProfile m) :
     observeModule (projectModModule m) = observeProjectedMod m := rfl
 

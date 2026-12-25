@@ -734,6 +734,10 @@
       "module": "Tracker.Codec.WAV"
     },
     {
+      "declaration": "Tracker.Codec.module_roundtrip_projected",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
       "declaration": "Tracker.Codec.pack_length_le_six._proof_1_1",
       "module": "Tracker.Codec.PackedCell"
     },
@@ -788,6 +792,94 @@
     {
       "declaration": "Tracker.Codec.parse_zero_orders_rejected._proof_1_2",
       "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_active_four",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_is_mod",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_linear_false",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_preserves_instrument_count",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_preserves_orders",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_preserves_patterns",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_preserves_sample_count",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_preserves_timing",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_preserves_title",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_sample_bits",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_sample_flags",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_sample_idempotent",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_sample_length",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_sample_loop_kind",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_sample_loop_length",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_sample_loop_start",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_sample_name",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_sample_pan",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_sample_pcm",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_sample_volume",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_samples_eight_bit",
+      "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.project_mod_samples_flag_one",
+      "module": "Tracker.Codec.MOD"
     },
     {
       "declaration": "Tracker.Codec.read_byte_eof._proof_1_1",
