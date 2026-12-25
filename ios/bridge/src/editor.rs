@@ -33,7 +33,7 @@ pub struct RtTempo {
 }
 
 /// The editor, and the rows of cells last copied.
-pub struct RtEditor(ModuleEditor, Vec<Vec<PatternCell>>);
+pub struct RtEditor(pub(crate) ModuleEditor, Vec<Vec<PatternCell>>);
 
 /// A rectangle of cells, with its last row and channel included.
 #[repr(C)]

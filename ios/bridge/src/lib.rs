@@ -8,6 +8,7 @@
 
 mod editor;
 mod effects;
+mod instrument;
 mod new_song;
 mod pattern_text;
 mod preview;
@@ -134,6 +135,11 @@ fn same_shape(old: &Module, new: &Module) -> bool {
     old.orders == new.orders
         && old.header == new.header
         && old.instruments.len() == new.instruments.len()
+        // A note in the middle of an envelope would run past its new points.
+        && (old.instruments.iter().zip(&new.instruments)).all(|(old, new)| {
+            old.volume_envelope == new.volume_envelope
+                && old.panning_envelope == new.panning_envelope
+        })
         && old.samples.len() == new.samples.len()
         && old.patterns.len() == new.patterns.len()
         && (old.patterns.iter().zip(&new.patterns))
@@ -334,7 +340,7 @@ pub unsafe extern "C" fn rt_song_position(song: *const RtSong) -> RtSongPosition
 }
 
 /// Plays the song on as it is in `editor` now. Returns false, and changes
-/// nothing, if more than cells was edited.
+/// nothing, if more was edited than cells and samples.
 ///
 /// # Safety
 /// `song` and `editor` must be live and not used by another thread, except that

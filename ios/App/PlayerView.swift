@@ -8,6 +8,7 @@ struct PlayerView: View {
     @State private var choosingSong = false
     @State private var choice: LibraryView.Choice?
     @State private var changingSettings = false
+    @State private var editingInstrument = false
     @State private var fileToSave: SongFile?
     /// A song waiting for the user to give up unsaved changes.
     @State private var nextSong: NextSong?
@@ -16,7 +17,8 @@ struct PlayerView: View {
         Group {
             if let song = player.song {
                 TrackerView(player: player, song: song, openSongs: { choosingSong = true },
-                            openSettings: { player.pause(); changingSettings = true }, save: save)
+                            openSettings: { player.pause(); changingSettings = true },
+                            openInstrument: { editingInstrument = true }, save: save)
             } else {
                 ContentUnavailableView {
                     Label("No song open", systemImage: "music.note")
@@ -44,6 +46,7 @@ struct PlayerView: View {
         .sheet(isPresented: $changingSettings) {
             SongSettings(player: player, title: player.song?.title ?? "", tempo: player.tempo)
         }
+        .fullScreenCover(isPresented: $editingInstrument) { InstrumentView(player: player) }
         // XM and MOD have no system file type, so any file can be picked and
         // the engine says whether it is a song.
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.data]) { result in
