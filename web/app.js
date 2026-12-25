@@ -1,6 +1,6 @@
-import init, { RustyTrackerWasmEngine } from "./pkg/rustytracker_wasm.js";
+import { initSync, RustyTrackerWasmEngine } from "./pkg/rustytracker_wasm.js";
+import { PlaybackTransport } from "./transport.js";
 
-const AUDIO_BUFFER_FRAMES = 2048;
 const TRACKER_FILE_EXTENSIONS = [".xm", ".mod"];
 
 const elements = {
@@ -28,11 +28,9 @@ const appState = {
 
 window.__rustytrackerWeb = appState;
 
-let audioContext = null;
-let processor = null;
-let engine = null;
+let transport = null;
 let loadedBytes = null;
-let animationFrame = 0;
+let loadRequest = 0;
 
 boot();
 
@@ -41,7 +39,18 @@ async function boot() {
   setStatus("WASM loading");
 
   try {
-    await init({ module_or_path: "./pkg/rustytracker_wasm_bg.wasm" });
+    const response = await fetch(new URL("./pkg/rustytracker_wasm_bg.wasm", import.meta.url));
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} for ${response.url}`);
+    }
+    const wasmBytes = await response.arrayBuffer();
+    initSync({ module: await WebAssembly.compile(wasmBytes) });
+    transport = new PlaybackTransport({
+      wasmBytes,
+      onPosition: showPosition,
+      onEnded: () => showStopped("Ended"),
+      onError: showPlaybackError,
+    });
     appState.wasmReady = true;
     setStatus("WASM ready");
     log("No module loaded.");
@@ -62,30 +71,36 @@ elements.fileInput.addEventListener("change", async (event) => {
 });
 
 elements.playButton.addEventListener("click", async () => {
-  if (!engine) {
+  if (!loadedBytes) {
     return;
   }
 
-  await ensureAudioContext();
-  audioContext.resume();
   appState.playing = true;
   elements.playState.textContent = "Playing";
   elements.stopButton.disabled = false;
   elements.playButton.disabled = true;
   log(`Playing ${appState.fileName}`);
+  try {
+    await transport.play();
+    if (transport.sampleRate) {
+      elements.sampleRate.textContent = `${Math.round(transport.sampleRate)} Hz`;
+    }
+  } catch (error) {
+    showPlaybackError(error);
+  }
 });
 
 elements.stopButton.addEventListener("click", () => {
   stopPlayback("Stopped");
 });
 
-elements.resetButton.addEventListener("click", async () => {
+elements.resetButton.addEventListener("click", () => {
   if (!loadedBytes || !appState.fileName) {
     return;
   }
 
-  stopPlayback("Reloaded");
-  await createEngine(loadedBytes, appState.fileName);
+  loadRequest += 1;
+  loadSong(loadedBytes, appState.fileName);
 });
 
 async function loadModuleFile(file) {
@@ -100,85 +115,75 @@ async function loadModuleFile(file) {
   }
 
   stopPlayback("Loading");
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  await createEngine(bytes, file.name);
-}
-
-async function createEngine(bytes, fileName) {
+  loadRequest += 1;
+  const request = loadRequest;
+  let bytes;
   try {
-    engine = new RustyTrackerWasmEngine(bytes);
-    loadedBytes = bytes;
-    appState.fileName = fileName;
-    appState.loaded = true;
-    appState.lastError = "";
-    elements.fileName.textContent = fileName;
-    elements.playState.textContent = "Loaded";
-    setTransportEnabled(true);
-    updateCursorReadout();
-    log(`Loaded ${fileName} (${bytes.byteLength.toLocaleString()} bytes).`);
+    bytes = new Uint8Array(await file.arrayBuffer());
   } catch (error) {
-    engine = null;
-    loadedBytes = null;
-    appState.fileName = "";
-    appState.loaded = false;
-    appState.lastError = errorMessage(error);
-    setTransportEnabled(false);
-    elements.fileName.textContent = "None loaded";
-    elements.playState.textContent = "Load failed";
-    updateCursorReadout();
-    log(`Could not load ${fileName}: ${appState.lastError}`);
+    if (request === loadRequest) {
+      showLoadError(error, file.name);
+    }
+    return;
+  }
+  // A file chosen later may have been read first.
+  if (request === loadRequest) {
+    loadSong(bytes, file.name);
   }
 }
 
-async function ensureAudioContext() {
-  if (audioContext) {
+function loadSong(bytes, fileName) {
+  try {
+    // The audio thread parses the song again when playback starts. Checking it here
+    // reports a broken file at once, and before any audio exists.
+    new RustyTrackerWasmEngine(bytes).free();
+  } catch (error) {
+    showLoadError(error, fileName);
     return;
   }
 
-  audioContext = new AudioContext();
-  elements.sampleRate.textContent = `${Math.round(audioContext.sampleRate)} Hz`;
-
-  processor = audioContext.createScriptProcessor(AUDIO_BUFFER_FRAMES, 0, 2);
-  processor.onaudioprocess = (event) => {
-    const left = event.outputBuffer.getChannelData(0);
-    const right = event.outputBuffer.getChannelData(1);
-
-    if (!appState.playing || !engine) {
-      left.fill(0.0);
-      right.fill(0.0);
-      return;
-    }
-
-    engine.render_stereo(Math.round(audioContext.sampleRate), left, right);
-
-    if (engine.song_ended()) {
-      appState.playing = false;
-      elements.playState.textContent = "Ended";
-      elements.playButton.disabled = false;
-      elements.stopButton.disabled = true;
-    }
-  };
-  processor.connect(audioContext.destination);
-
-  startCursorLoop();
+  transport.load(bytes);
+  loadedBytes = bytes;
+  appState.fileName = fileName;
+  appState.loaded = true;
+  appState.playing = false;
+  appState.lastError = "";
+  elements.fileName.textContent = fileName;
+  elements.playState.textContent = "Loaded";
+  setTransportEnabled(true);
+  showPosition({ order: 0, row: 0, tick: 0 });
+  log(`Loaded ${fileName} (${bytes.byteLength.toLocaleString()} bytes).`);
 }
 
-function startCursorLoop() {
-  if (animationFrame) {
-    return;
-  }
+function showLoadError(error, fileName) {
+  transport.load(null);
+  loadedBytes = null;
+  appState.fileName = "";
+  appState.loaded = false;
+  appState.playing = false;
+  appState.lastError = errorMessage(error);
+  setTransportEnabled(false);
+  elements.fileName.textContent = "None loaded";
+  elements.playState.textContent = "Load failed";
+  showPosition({ order: 0, row: 0, tick: 0 });
+  log(`Could not load ${fileName}: ${appState.lastError}`);
+}
 
-  const tick = () => {
-    updateCursorReadout();
-    animationFrame = requestAnimationFrame(tick);
-  };
-  animationFrame = requestAnimationFrame(tick);
+function showPlaybackError(error) {
+  appState.lastError = errorMessage(error);
+  showStopped("Playback failed");
+  log(`Could not play ${appState.fileName}: ${appState.lastError}`);
 }
 
 function stopPlayback(label) {
+  transport.stop();
+  showStopped(label);
+}
+
+function showStopped(label) {
   appState.playing = false;
   elements.playState.textContent = label;
-  elements.playButton.disabled = !engine;
+  elements.playButton.disabled = !loadedBytes;
   elements.stopButton.disabled = true;
 }
 
@@ -188,17 +193,10 @@ function setTransportEnabled(enabled) {
   elements.resetButton.disabled = !enabled;
 }
 
-function updateCursorReadout() {
-  if (!engine) {
-    elements.orderValue.textContent = "00";
-    elements.rowValue.textContent = "00";
-    elements.tickValue.textContent = "00";
-    return;
-  }
-
-  elements.orderValue.textContent = toHex2(engine.current_order());
-  elements.rowValue.textContent = toHex2(engine.current_row());
-  elements.tickValue.textContent = toHex2(engine.current_tick());
+function showPosition({ order, row, tick }) {
+  elements.orderValue.textContent = toHex2(order);
+  elements.rowValue.textContent = toHex2(row);
+  elements.tickValue.textContent = toHex2(tick);
 }
 
 function isTrackerFile(fileName) {

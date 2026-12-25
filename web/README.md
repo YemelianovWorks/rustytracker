@@ -24,4 +24,17 @@ Then open:
 http://localhost:8080/web/
 ```
 
+Playback needs HTTPS or `localhost`, because browsers offer `AudioWorklet` only there.
+
+## Test
+
+After building:
+
+```sh
+cd web && npm test
+```
+
+The design is described in
+[docs/specs/016-browser-audio-transport.md](../docs/specs/016-browser-audio-transport.md).
+
 The generated `web/pkg/` directory is ignored by git.

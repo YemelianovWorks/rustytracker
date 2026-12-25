@@ -325,24 +325,47 @@ change.
 existing deprecation warning. This is a maintenance follow-up, not a failed
 F01–F14 acceptance check.
 
-- [ ] Write a separate transport design against current official browser
+- [x] Write a separate transport design against current official browser
   documentation. Choose the processing context and WASM ownership, message
   protocol, readiness/error states, sample-rate handling, buffering, and
   load/stop/reload/shutdown behavior before implementation. Reuse the shared
   Rust mixer; define the supported browser matrix and deployment requirements.
-- [ ] Implement that design in a separate change. Bound queues and buffers;
+- [x] Implement that design in a separate change. Bound queues and buffers;
   prevent an old engine from continuing to render after stop/reload. Keep
   actionable loading/playback failures visible in the existing UI.
-- [ ] Verify transport output against shared-engine stereo frames for a
+- [x] Verify transport output against shared-engine stereo frames for a
   synthetic panned module, and compare load/play/stop/reload, song end, and
   repeated module changes with the Phase 3 baseline.
-- [ ] Run the supported-browser smoke matrix and record console output.
+- [x] Run the supported-browser smoke matrix and record console output.
   Confirm the legacy transport warning is removed and avoid introducing
   unrelated API or desktop changes.
 
 **Acceptance:** The new transport preserves sample rate, stereo placement,
 cursor progression, and stop/reload semantics. Supported browsers pass the
 documented smoke checks without the legacy warning or console errors.
+
+### Results (2026-12-25)
+
+Design: [016-browser-audio-transport.md](../../specs/016-browser-audio-transport.md).
+
+| Check | Chromium 161 | Firefox 162 | WebKit 27.2 |
+| --- | --- | --- | --- |
+| XM: load, play, stop, resume, reload, play | Passed | Passed | Passed |
+| MOD opened while the XM plays, then played | Passed | Passed | Passed |
+| 15 song changes in a row, some while playing | Passed, silent afterwards, one audio graph | same | same |
+| Broken file, song end | Shown on the page | same | same |
+| 3 s of a panned module rendered offline against the shared engine | 132300 of 132300 stereo frames identical | same | same |
+| Console | Empty | Empty | Empty |
+
+These are Playwright builds on macOS. Safari itself was not tested, and sound was judged from
+levels, not by ear. On a page without a secure context Chromium shows what to do.
+
+Rendering one 128-frame block in Node.js took 18-34 us at p50 and 76-161 us at p99 for three
+MilkyTracker songs, against 2667 us available. Longer pauses occurred too, but an empty loop
+had the same ones on this overloaded machine, so the worst case is not known.
+
+Eleven tests in `web/tests` cover the same rules, a busy page, an interrupted start and
+recovery from a failure. The Rust engine was not changed.
 
 ## Final gates and evidence
 
