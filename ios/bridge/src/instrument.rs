@@ -440,7 +440,7 @@ pub unsafe extern "C" fn rt_editor_sample_peaks(
         return;
     }
     let edge = |column: usize| first + (last - first) * column / columns;
-    for (column, pair) in peaks.chunks_exact_mut(2).enumerate() {
+    for (column, pair) in peaks.as_chunks_mut::<2>().0.iter_mut().enumerate() {
         let from = edge(column).min(last - 1);
         let to = edge(column + 1).clamp(from + 1, last);
         let (mut low, mut high) = (value(from), value(from));
