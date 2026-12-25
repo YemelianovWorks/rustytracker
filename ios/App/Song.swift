@@ -6,7 +6,7 @@ struct SongError: LocalizedError {
     var errorDescription: String? { reason }
 }
 
-/// One loaded song and its playback position, owned by the Rust engine.
+/// One copy of a song and its playback position, owned by the Rust engine.
 ///
 /// `render` belongs to the audio thread and everything else may be called from
 /// any thread, which is what the engine's C interface allows.
@@ -26,14 +26,8 @@ final class Song: @unchecked Sendable {
 
     private let handle: OpaquePointer
 
-    init(data: Data) throws {
-        var error = [CChar](repeating: 0, count: 256)
-        let handle = data.withUnsafeBytes { bytes in
-            rt_song_open(bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, &error, error.count)
-        }
-        guard let handle else {
-            throw SongError(reason: error.withUnsafeBufferPointer { String(cString: $0.baseAddress!) })
-        }
+    /// Takes over a song made by the engine.
+    fileprivate init(handle: OpaquePointer) {
         self.handle = handle
         let info = rt_song_info(handle)
         title = String(cString: rt_song_title(handle)).trimmingCharacters(in: .whitespaces)
@@ -66,5 +60,75 @@ final class Song: @unchecked Sendable {
 
     func render(sampleRate: UInt32, left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>, frames: Int) {
         rt_song_render(handle, sampleRate, left, right, frames)
+    }
+}
+
+/// Calls an engine function that reports failure through a text buffer.
+private func withReason<Result>(_ body: (UnsafeMutablePointer<CChar>, Int) -> Result?) throws -> Result {
+    var reason = [CChar](repeating: 0, count: 256)
+    guard let result = reason.withUnsafeMutableBufferPointer({ body($0.baseAddress!, $0.count) }) else {
+        throw SongError(reason: reason.withUnsafeBufferPointer { String(cString: $0.baseAddress!) })
+    }
+    return result
+}
+
+/// The song being edited. It is only used from one thread at a time: read in
+/// the background, then handed to the main actor for good.
+final class SongEditor: @unchecked Sendable {
+    struct Cell: Equatable {
+        var order = 0
+        var row = 0
+        var channel = 0
+    }
+
+    static let noteOff = UInt8(RT_NOTE_OFF)
+    static let notes = UInt8(RT_FIRST_NOTE)...UInt8(RT_LAST_NOTE)
+
+    /// Names by instrument number; the first belongs to number 1.
+    let instruments: [String]
+
+    private let handle: OpaquePointer
+
+    init(data: Data) throws {
+        let handle = try data.withUnsafeBytes { bytes in
+            try withReason { rt_editor_open(bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, $0, $1) }
+        }
+        self.handle = handle
+        instruments = (0..<rt_editor_instrument_count(handle)).map { index in
+            var name = [CChar](repeating: 0, count: 64)
+            rt_editor_instrument_name(handle, index, &name, name.count)
+            return name.withUnsafeBufferPointer { String(cString: $0.baseAddress!) }.trimmingCharacters(in: .whitespaces)
+        }
+    }
+
+    deinit { rt_editor_free(handle) }
+
+    /// A copy of the song as it is now, ready to play from a row.
+    func song(order: Int = 0, row: Int = 0) throws -> Song {
+        Song(handle: try withReason { rt_editor_song(handle, UInt16(clamping: order), UInt16(clamping: row), $0, $1) })
+    }
+
+    func setNote(_ note: UInt8, instrument: Int, at cell: Cell) -> Bool {
+        rt_editor_set_note(handle, cell.engineCell, note, UInt8(clamping: instrument))
+    }
+
+    func clear(_ cell: Cell) -> Bool { rt_editor_clear_cell(handle, cell.engineCell) }
+
+    var canUndo: Bool { rt_editor_can_undo(handle) }
+    var canRedo: Bool { rt_editor_can_redo(handle) }
+    func undo() -> Bool { rt_editor_undo(handle) }
+    func redo() -> Bool { rt_editor_redo(handle) }
+
+    func xm() throws -> Data {
+        var length = 0
+        let bytes = try withReason { rt_editor_write_xm(handle, &length, $0, $1) }
+        defer { rt_bytes_free(bytes, length) }
+        return Data(bytes: bytes, count: length)
+    }
+}
+
+private extension SongEditor.Cell {
+    var engineCell: RtCell {
+        RtCell(order: UInt16(clamping: order), row: UInt16(clamping: row), channel: UInt16(clamping: channel))
     }
 }

@@ -2,6 +2,7 @@
 #ifndef RUSTYTRACKER_IOS_H
 #define RUSTYTRACKER_IOS_H
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -58,5 +59,46 @@ uint16_t rt_song_order_rows(const RtSong *_Nonnull song, uint16_t order);
 /// `capacity` is too small. Safe to call while another thread renders.
 size_t rt_song_row_text(const RtSong *_Nonnull song, uint16_t order, uint16_t row,
                         char *_Nonnull text, size_t capacity);
+
+/// A song being edited, with its undo history. Use it from one thread at a time.
+typedef struct RtEditor RtEditor;
+
+typedef struct {
+    uint16_t order;
+    uint16_t row;
+    uint16_t channel;
+} RtCell;
+
+#define RT_FIRST_NOTE 1
+#define RT_LAST_NOTE 96
+#define RT_NOTE_OFF 121
+
+/// As rt_song_open, but for editing.
+RtEditor *_Nullable rt_editor_open(const uint8_t *_Nullable bytes, size_t length,
+                                   char *_Nullable error, size_t error_capacity);
+void rt_editor_free(RtEditor *_Nullable editor);
+
+/// A copy of the song as it is now, ready to play from a row. If the song never
+/// plays that row, it starts at the row's pattern or at the top.
+RtSong *_Nullable rt_editor_song(const RtEditor *_Nonnull editor, uint16_t order, uint16_t row,
+                                 char *_Nullable error, size_t error_capacity);
+
+/// The edits return false and change nothing if the cell or note does not exist.
+bool rt_editor_set_note(RtEditor *_Nonnull editor, RtCell cell, uint8_t note, uint8_t instrument);
+bool rt_editor_clear_cell(RtEditor *_Nonnull editor, RtCell cell);
+bool rt_editor_undo(RtEditor *_Nonnull editor);
+bool rt_editor_redo(RtEditor *_Nonnull editor);
+bool rt_editor_can_undo(const RtEditor *_Nonnull editor);
+bool rt_editor_can_redo(const RtEditor *_Nonnull editor);
+
+/// Pattern cells number instruments from 1; `index` counts from 0.
+size_t rt_editor_instrument_count(const RtEditor *_Nonnull editor);
+void rt_editor_instrument_name(const RtEditor *_Nonnull editor, size_t index,
+                               char *_Nonnull name, size_t capacity);
+
+/// The song as an XM file, to be freed with rt_bytes_free, or NULL and a reason.
+uint8_t *_Nullable rt_editor_write_xm(const RtEditor *_Nonnull editor, size_t *_Nonnull length,
+                                      char *_Nullable error, size_t error_capacity);
+void rt_bytes_free(uint8_t *_Nullable bytes, size_t length);
 
 #endif

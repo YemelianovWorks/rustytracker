@@ -12,8 +12,12 @@ final class OpenSongTests: XCTestCase {
         // The picker opens on the last folder used, or on Recents.
         let file = app.cells.matching(NSPredicate(format: "label CONTAINS 'ui-test-song'")).firstMatch
         if !file.waitForExistence(timeout: 3) {
+            // On iPhone the folders are behind a tab.
+            let browse = app.buttons["Browse"].firstMatch
+            if browse.exists { browse.tap() }
             let device = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'On My iP'")).firstMatch
-            XCTAssertTrue(device.waitForExistence(timeout: 20), "no device folder in the picker")
+            if !device.waitForExistence(timeout: 20) { attach("picker") }
+            XCTAssertTrue(device.exists, "no device folder in the picker")
             device.tap()
             let folder = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'RustyTracker'")).firstMatch
             if folder.waitForExistence(timeout: 10) { folder.tap() }
@@ -37,6 +41,41 @@ final class OpenSongTests: XCTestCase {
         app.buttons["Stop"].tap()
         XCTAssertTrue(row.wait(for: \.label, toEqual: "Row 0", timeout: 10), "Stop did not go back to the start")
         attach("stopped")
+
+        // Edit: scroll, pick a cell, enter a note, undo it and enter it again.
+        let pattern = app.otherElements["pattern"]
+        pattern.swipeUp(velocity: .slow)
+        XCTAssertNotEqual(row.label, "Row 0", "dragging did not scroll the pattern")
+        pattern.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.6)).tap()
+        let picked = row.label
+        app.buttons["C-4"].tap()
+        XCTAssertNotEqual(row.label, picked, "entering a note did not move on")
+        app.buttons["Undo"].tap()
+        XCTAssertFalse(app.buttons["Undo"].isEnabled)
+        app.buttons["Redo"].tap()
+        XCTAssertTrue(app.staticTexts["details"].label.contains("Edited"))
+        attach("edited")
+
+        app.buttons["Save as XM"].tap()
+        let save = app.buttons.matching(NSPredicate(format: "label IN {'Move', 'Save', 'Export'}")).firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 20), "no save dialog")
+        attach("saving")
+        let details = app.staticTexts["details"]
+        save.tap()
+        // The system asks before replacing the file, from a process of its own.
+        let hosts = [app] + ["com.apple.DocumentManagerUICore.Service", "com.apple.springboard"].map(XCUIApplication.init(bundleIdentifier:))
+        let replace = hosts.map { $0.buttons["Replace"].firstMatch }
+        for _ in 0..<15 {
+            if let button = replace.first(where: \.exists) {
+                button.tap()
+                break
+            }
+            sleep(1)
+        }
+        let saved = expectation(for: NSPredicate(format: "NOT label CONTAINS 'Edited'"), evaluatedWith: details)
+        wait(for: [saved], timeout: 20)
+        attach("saved")
+        XCTAssertFalse(app.alerts.firstMatch.exists)
     }
 
     @MainActor

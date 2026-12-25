@@ -6,12 +6,22 @@ import Observation
 final class Player {
     private(set) var song: Song?
     private(set) var isPlaying = false
-    private(set) var position = Song.Position()
-    /// The pattern being played.
+    /// The pattern on screen: the one being played, or the one at the cursor.
     private(set) var pattern = PatternPage(rows: [])
+    /// The selected cell. It follows the song while it plays.
+    private(set) var cursor = SongEditor.Cell()
+    private(set) var canUndo = false
+    private(set) var canRedo = false
+    private(set) var hasUnsavedChanges = false
+    private(set) var instruments: [String] = []
+    private(set) var fileName = ""
+    var instrument = 1
     var errorMessage: String?
 
-    @ObservationIgnored private var data = Data()
+    @ObservationIgnored private var editor: SongEditor?
+    /// The song must be made again before it plays: it was edited, or the
+    /// cursor was moved away from where playback stopped.
+    @ObservationIgnored private var songIsStale = false
     @ObservationIgnored private let engine = AVAudioEngine()
     @ObservationIgnored private var node: AVAudioSourceNode?
     @ObservationIgnored private var observers: [Task<Void, Never>] = []
@@ -33,13 +43,22 @@ final class Player {
     /// Reads a file picked by the user. A bad file leaves the current song alone.
     func open(_ url: URL) async {
         do {
-            let (data, song) = try await Task.detached {
+            let (editor, song) = try await Task.detached {
                 let scoped = url.startAccessingSecurityScopedResource()
                 defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-                let data = try Data(contentsOf: url)
-                return (data, try Song(data: data))
+                let editor = try SongEditor(data: Data(contentsOf: url))
+                return (editor, try editor.song())
             }.value
-            use(song, data)
+            self.editor = editor
+            fileName = url.deletingPathExtension().lastPathComponent
+            instruments = editor.instruments
+            instrument = 1
+            hasUnsavedChanges = false
+            canUndo = false
+            canRedo = false
+            cursor = SongEditor.Cell()
+            use(song)
+            showPattern()
             play()
         } catch {
             errorMessage = "\(url.lastPathComponent): \(error.localizedDescription)"
@@ -47,8 +66,10 @@ final class Player {
     }
 
     func play() {
-        guard let song else { return }
+        guard let editor else { return }
         do {
+            if songIsStale { use(try editor.song(order: cursor.order, row: cursor.row)) }
+            guard let song else { return }
             try AVAudioSession.sharedInstance().setCategory(.playback)
             try AVAudioSession.sharedInstance().setActive(true)
             if node == nil { connect(song) }
@@ -61,15 +82,19 @@ final class Player {
     }
 
     func pause() {
+        guard isPlaying else { return }
         engine.pause()
         isPlaying = false
+        refresh()
     }
 
     /// Stops and goes back to the start of the song.
     func stop() {
-        guard song != nil else { return }
+        guard let editor else { return }
         do {
-            use(try Song(data: data), data)
+            use(try editor.song())
+            moveCursor(order: 0, row: 0)
+            songIsStale = false
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -77,10 +102,14 @@ final class Player {
 
     /// Called at the display's pace while a song plays.
     func refresh() {
-        guard let song else { return }
+        guard let song, !songIsStale else { return }
         let now = song.position
-        if now.order != position.order { pattern = PatternPage(rows: song.patternRows(atOrder: now.order)) }
-        if now != position { position = now }
+        if now.order != cursor.order || now.row != cursor.row {
+            let newPattern = now.order != cursor.order
+            cursor.order = now.order
+            cursor.row = now.row
+            if newPattern { showPattern() }
+        }
         guard isPlaying else { return }
         switch now.state {
         case .playing: break
@@ -91,16 +120,64 @@ final class Player {
         }
     }
 
-    private func use(_ song: Song, _ data: Data) {
+    // MARK: Editing, while the song is not playing
+
+    /// Selects a cell, keeping within the song.
+    func moveCursor(order: Int? = nil, row: Int? = nil, channel: Int? = nil) {
+        guard let song, !isPlaying else { return }
+        let old = cursor
+        cursor.order = min(max(order ?? cursor.order, 0), song.orders - 1)
+        if cursor.order != old.order { showPattern() }
+        cursor.row = min(max(row ?? cursor.row, 0), max(pattern.rows.count - 1, 0))
+        cursor.channel = min(max(channel ?? cursor.channel, 0), song.channels - 1)
+        if cursor.order != old.order || cursor.row != old.row { songIsStale = true }
+    }
+
+    /// Writes a note and moves on to the next row.
+    func enter(note: UInt8) {
+        edit { $0.setNote(note, instrument: instrument, at: cursor) }
+        moveCursor(row: cursor.row + 1)
+    }
+
+    func clearCell() {
+        edit { $0.clear(cursor) }
+        moveCursor(row: cursor.row + 1)
+    }
+
+    func undo() { edit { $0.undo() } }
+    func redo() { edit { $0.redo() } }
+
+    /// The song as an XM file.
+    func xm() throws -> Data { try editor?.xm() ?? Data() }
+
+    func saved() { hasUnsavedChanges = false }
+
+    private func edit(_ change: (SongEditor) -> Bool) {
+        guard let editor, !isPlaying, change(editor) else { return }
+        hasUnsavedChanges = true
+        canUndo = editor.canUndo
+        canRedo = editor.canRedo
+        do {
+            use(try editor.song())
+            songIsStale = true
+            showPattern()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func showPattern() {
+        pattern = PatternPage(rows: song?.patternRows(atOrder: cursor.order) ?? [])
+    }
+
+    private func use(_ song: Song) {
         // The engine must be stopped before the old song's node goes away.
         engine.stop()
         if let node { engine.detach(node) }
         node = nil
         isPlaying = false
-        self.data = data
         self.song = song
-        position = song.position
-        pattern = PatternPage(rows: song.patternRows(atOrder: position.order))
+        songIsStale = false
     }
 
     private func connect(_ song: Song) {

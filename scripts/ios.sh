@@ -2,8 +2,9 @@
 # Builds the iOS app and runs its tests in a simulator.
 #
 #   scripts/ios.sh generate          create ios/RustyTracker.xcodeproj
-#   scripts/ios.sh test [song]       run the tests; with an XM or MOD file, also
-#                                    open it through the real file picker
+#   scripts/ios.sh test [song]       run the tests; with an XM file, also open,
+#                                    edit and save it through the real file
+#                                    pickers
 #
 # IOS_SIMULATOR picks the simulator by name or UDID; the default is the first
 # available iPad.
@@ -63,5 +64,9 @@ if [ -n "$SONG" ]; then
   RESUMER=$!
   trap 'kill "$RESUMER" 2>/dev/null || true' EXIT
   run test-without-building -only-testing:RustyTrackerUITests -resultBundlePath "$DERIVED/ui.xcresult"
+  if cmp -s "$SONG" "$DOCUMENTS/ui-test-song.xm"; then
+    echo "the edited song was not saved over the one that was opened" >&2
+    exit 1
+  fi
 fi
 echo "iOS tests passed"

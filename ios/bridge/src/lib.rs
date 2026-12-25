@@ -4,6 +4,7 @@
 //! engine sits in an `UnsafeCell` only `rt_song_render` touches, and the
 //! position is published through an atomic.
 
+mod editor;
 mod pattern_text;
 
 use rustytracker_core::{Module, Pattern};
@@ -67,24 +68,50 @@ pub struct RtSong {
     position: AtomicU64,
 }
 
-fn open(bytes: &[u8]) -> Result<RtSong, String> {
-    let module = if bytes.starts_with(XM_HEADER_SIGNATURE) {
+/// About half an hour of music. Songs that loop would otherwise be searched
+/// forever for a row they never play.
+const SEEK_TICK_LIMIT: usize = 100_000;
+
+fn read_module(bytes: &[u8]) -> Result<Module, String> {
+    if bytes.starts_with(XM_HEADER_SIGNATURE) {
         rustytracker_xm::parse_xm_module(bytes)
-            .map_err(|error| format!("This XM file is damaged ({error:?})"))?
+            .map_err(|error| format!("This XM file is damaged ({error:?})"))
     } else {
         rustytracker_mod::parse_mod_module(bytes)
-            .map_err(|error| format!("Not a readable XM or MOD file ({error})"))?
-    };
-    let playback = PlaybackState::start_with_settings(&module, PlaybackSettings::default())
-        .map_err(|error| format!("This song cannot be played ({error:?})"))?;
+            .map_err(|error| format!("Not a readable XM or MOD file ({error})"))
+    }
+}
+
+fn start(module: &Module) -> Result<PlaybackState, String> {
+    PlaybackState::start_with_settings(module, PlaybackSettings::default())
+        .map_err(|error| format!("This song cannot be played ({error:?})"))
+}
+
+/// Playback that has just reached `row` of `order`, with the tempo, volumes
+/// and instruments the song has set by then. `None` if the song never plays it.
+fn play_up_to(module: &Module, order: u16, row: u16) -> Result<Option<PlaybackState>, String> {
+    let mut playback = start(module)?;
+    for _ in 0..SEEK_TICK_LIMIT {
+        let position = position_of(&playback);
+        if (position.order, position.row) == (order, row) {
+            return Ok(Some(playback));
+        }
+        if position.state != RtSongState::Playing || playback.advance_tick(module).is_err() {
+            break;
+        }
+    }
+    Ok(None)
+}
+
+fn song(module: Module, playback: PlaybackState) -> RtSong {
     let title = module.header.title.as_str().replace('\0', " ");
     let position = AtomicU64::new(position_of(&playback).pack());
-    Ok(RtSong {
+    RtSong {
         module,
         title: CString::new(title).unwrap_or_default(),
         playback: UnsafeCell::new(playback),
         position,
-    })
+    }
 }
 
 fn position_of(playback: &PlaybackState) -> RtSongPosition {
@@ -135,7 +162,9 @@ pub unsafe extern "C" fn rt_song_open(
     } else {
         std::slice::from_raw_parts(bytes, length)
     };
-    match open(bytes) {
+    let opened =
+        read_module(bytes).and_then(|module| start(&module).map(|playback| song(module, playback)));
+    match opened {
         Ok(song) => Box::into_raw(Box::new(song)),
         Err(message) => {
             write_text(&message, error, error_capacity);
@@ -264,7 +293,7 @@ mod tests {
 
     /// A 4-channel MOD playing one square-wave note: rows 0-3, then rows
     /// 60-63 of the same pattern, where the song ends by itself.
-    fn tiny_mod() -> Vec<u8> {
+    pub(crate) fn tiny_mod() -> Vec<u8> {
         let mut bytes = vec![0u8; 1084 + 1024];
         bytes[..4].copy_from_slice(b"Tiny");
         bytes[20 + 22..20 + 24].copy_from_slice(&16u16.to_be_bytes()); // words
