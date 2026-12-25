@@ -528,3 +528,84 @@ fn stale_order_entries_without_stored_patterns_are_ignored() {
         SampleData::pcm8((1..=8).collect::<Vec<i8>>())
     );
 }
+
+fn roundtrip_cell(note: Note, effect: EffectCommand) -> PatternCell {
+    let mut module = Module::empty();
+    module.header.channel_count = 4;
+    module.patterns = vec![Pattern::new(64, 4, 2)];
+    let cell = PatternCell {
+        note,
+        instrument: 17,
+        effects: vec![effect, EffectCommand::default()],
+    };
+    module.patterns[0].set_cell(0, 0, cell).unwrap();
+    let bytes = rustytracker_mod::write_mod_module(&module).unwrap();
+    parse_mod_module(&bytes).unwrap().patterns[0]
+        .cell(0, 0)
+        .unwrap()
+        .clone()
+}
+
+#[test]
+fn mod_writer_leaves_unsupported_effects_empty() {
+    for effect in (0x10..=0x1f).chain(0x21..=0x2f).chain(0x40..=0xff) {
+        let cell = roundtrip_cell(
+            Note::Key(37),
+            EffectCommand {
+                effect,
+                operand: 0x40,
+            },
+        );
+        assert_eq!(cell.effects[0], EffectCommand::default(), "{effect:#x}");
+        assert_eq!((cell.note, cell.instrument), (Note::Key(37), 17));
+    }
+}
+
+#[test]
+fn mod_writer_keeps_supported_effects() {
+    for effect in (0x01..=0x0d).chain([0x0f, 0x20]).chain(0x30..=0x3f) {
+        let written = EffectCommand {
+            effect,
+            operand: 0x04,
+        };
+        let cell = roundtrip_cell(Note::Key(37), written);
+        assert_eq!(cell.effects[0], written, "{effect:#x}");
+    }
+}
+
+#[test]
+fn mod_writer_leaves_notes_without_a_mod_period_empty() {
+    for note in (1..=9).map(Note::Key).chain([Note::Off]) {
+        let cell = roundtrip_cell(note, EffectCommand::default());
+        assert_eq!(cell.note, Note::Empty, "{note:?}");
+        assert_eq!(cell.instrument, 17);
+    }
+    for note in 10..=96 {
+        let cell = roundtrip_cell(Note::Key(note), EffectCommand::default());
+        assert_eq!(cell.note, Note::Key(note));
+    }
+}
+
+#[test]
+fn unsupported_cell_count_matches_what_the_writer_drops() {
+    let mut module = Module::empty();
+    module.header.channel_count = 4;
+    module.patterns = vec![Pattern::new(64, 4, 2)];
+    let cells = [
+        (Note::Off, 0x00),
+        (Note::Key(1), 0x10),
+        (Note::Key(37), 0x19),
+        (Note::Key(37), 0x0f),
+    ];
+    for (row, (note, effect)) in (0..).zip(cells) {
+        let operand = if effect == 0 { 0 } else { 4 };
+        let effects = vec![EffectCommand { effect, operand }, EffectCommand::default()];
+        let cell = PatternCell {
+            note,
+            instrument: 1,
+            effects,
+        };
+        module.patterns[0].set_cell(0, row, cell).unwrap();
+    }
+    assert_eq!(rustytracker_mod::count_unsupported_mod_cells(&module), 3);
+}

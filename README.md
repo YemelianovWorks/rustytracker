@@ -135,8 +135,12 @@ response includes `schema_version`, `ok`, `id`, `method`, and either `result` or
 
 Request IDs are optional strings. Unknown request, parameter, and patch fields
 return `invalid_request`. `module.new` and `module.apply_patch` return the dump
-of the serialized bytes; `conversion` lists meaningful format conversions and
-omissions, plus a separate pool-layout normalization notice.
+of the serialized bytes. They and the `module.write*` methods also return
+`conversion`, which lists meaningful format conversions and omissions, plus a
+separate pool-layout normalization notice. `cells.note`, `cells.instrument` and
+`cells.effect` entries group equal cell changes with a `count` and the `first`
+position. MOD leaves notes 1-9, note-offs and effects above `0x0F` empty (extended
+effects `0x30`-`0x3F` and arpeggio `0x20` are stored in MOD form).
 
 Sample indexes address the global pool. Ownership is explicit: after creating a
 sample, attach it using `{"op":"attach_sample","instrument":0,"slot":0,"sample":2048}`

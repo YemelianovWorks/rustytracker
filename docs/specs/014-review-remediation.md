@@ -112,6 +112,11 @@ MOD's Amiga frequency table, unsupported effects, or omitted meaningful samples.
 Report pool-index and placeholder-padding normalization separately. Placeholder
 count changes alone are not evidence of lost composition data.
 
+`module.write`, `module.write_xm` and `module.write_mod` return the same array.
+Changed notes, instruments and effects are listed by value with a count and the
+first position. The MOD writer leaves unrepresentable notes and effects empty
+instead of truncating them into different ones.
+
 Acceptance: cover XM and MOD, sample names and PCM, instrument references,
 frequency-table conversion, and supported/unsupported format features.
 

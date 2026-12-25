@@ -131,10 +131,18 @@ pub(crate) fn save_module_file(
         ));
     }
 
-    for warning in &module_val.warnings {
+    let mut warnings = module_val.warnings;
+    if extension == "mod" {
+        let lost = rustytracker_mod::count_unsupported_mod_cells(module);
+        if lost > 0 {
+            warnings.push(format!(
+                "{lost} pattern cells have notes or effects that MOD cannot store; they were left empty."
+            ));
+        }
+    }
+    for warning in &warnings {
         eprintln!("WARNING: {warning}");
     }
-    let warnings = module_val.warnings;
 
     let bytes = if extension == "xm" {
         rustytracker_xm::write_xm_module(module).map_err(|e| format!("{e:?}"))

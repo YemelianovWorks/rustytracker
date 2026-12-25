@@ -417,6 +417,23 @@ mod tests {
     }
 
     #[test]
+    fn saving_as_mod_warns_about_cells_it_cannot_store() {
+        let mut module = rustytracker_core::Module::empty();
+        module.header.channel_count = 4;
+        let mut cell = module.patterns[0].cell(0, 0).unwrap().clone();
+        cell.note = rustytracker_core::Note::Off;
+        module.patterns[0].set_cell(0, 0, cell).unwrap();
+        let path = unique_temp_path("losses.mod");
+
+        let report = io::save_module_file(&module, &path).unwrap();
+        std::fs::remove_file(path).ok();
+        assert!(report
+            .warnings
+            .iter()
+            .any(|warning| warning.starts_with("1 pattern cells")));
+    }
+
+    #[test]
     fn track_controls_for_channel_count_defaults_enabled_tracks() {
         let controls = RustyTrackerApp::track_controls_for_channel_count(4);
 

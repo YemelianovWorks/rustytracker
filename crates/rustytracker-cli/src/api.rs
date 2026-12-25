@@ -635,17 +635,7 @@ fn dispatch_method(
         ApiMethod::ModuleWrite => {
             let output_format =
                 parse_output_format(params.output_format.as_deref(), Some(source_format))?;
-            let bytes = write_module_bytes(&module, output_format).map_err(|error| {
-                (
-                    "module_write_failed".to_string(),
-                    format!("failed writing {}: {}", output_format.as_str(), error.1),
-                )
-            })?;
-
-            Ok(json!({
-                "format": output_format.as_str(),
-                "module_bytes_b64": STANDARD.encode(bytes),
-            }))
+            write_response(&module, output_format)
         }
         ApiMethod::ModuleApplyPatch => {
             let output_format =
@@ -661,24 +651,8 @@ fn dispatch_method(
             }))
         }
 
-        ApiMethod::ModuleWriteXm => {
-            let bytes = write_xm_module(&module).map_err(|error| {
-                (
-                    "module_write_failed".to_string(),
-                    format!("xm write failed: {error:?}"),
-                )
-            })?;
-            Ok(json!({"format":"xm","module_bytes_b64":STANDARD.encode(bytes)}))
-        }
-        ApiMethod::ModuleWriteMod => {
-            let bytes = write_mod_module(&module).map_err(|error| {
-                (
-                    "module_write_failed".to_string(),
-                    format!("mod write failed: {error:?}"),
-                )
-            })?;
-            Ok(json!({"format":"mod","module_bytes_b64":STANDARD.encode(bytes)}))
-        }
+        ApiMethod::ModuleWriteXm => write_response(&module, OutputFormat::Xm),
+        ApiMethod::ModuleWriteMod => write_response(&module, OutputFormat::Mod),
         ApiMethod::ModuleNew => unreachable!("module.new is handled before module loading"),
         ApiMethod::ApiMethods => unreachable!("api.methods is handled before module loading"),
         ApiMethod::Ping => unreachable!("ping is handled earlier"),
@@ -746,6 +720,18 @@ fn apply_patch_batch(
     Ok(())
 }
 
+fn write_response(
+    module: &Module,
+    format: OutputFormat,
+) -> Result<serde_json::Value, (String, String)> {
+    let (bytes, _, conversion) = serialize_and_reload(module, format)?;
+    Ok(json!({
+        "format": format.as_str(),
+        "module_bytes_b64": STANDARD.encode(bytes),
+        "conversion": conversion,
+    }))
+}
+
 fn serialize_and_reload(
     module: &Module,
     format: OutputFormat,
@@ -761,6 +747,7 @@ fn serialize_and_reload(
     let after = semantic_dump(&persisted, format.as_str())?;
     let mut conversion = Vec::new();
     describe_changes("", &before, &after, &mut conversion);
+    describe_cell_changes(module, &persisted, &mut conversion);
     if module.samples.len() != persisted.samples.len()
         || module.instruments.len() != persisted.instruments.len()
         || module
@@ -772,6 +759,56 @@ fn serialize_and_reload(
         conversion.push(json!({"kind":"normalization", "field":"pool_layout", "message":"sample indexes and placeholder pools normalized by the target format"}));
     }
     Ok((bytes, dump, json!(conversion)))
+}
+
+// Pattern dumps only hold checksums, so list changed cell values here. Equal
+// changes share one entry to keep the report small.
+fn describe_cell_changes(before: &Module, after: &Module, changes: &mut Vec<serde_json::Value>) {
+    // (field, slot, before, after) -> (count, first pattern, row, channel)
+    type Change = (&'static str, usize, (u8, u8), (u8, u8));
+    let mut found = std::collections::BTreeMap::<Change, (usize, usize, u16, u16)>::new();
+    let channels = before.header.channel_count.min(after.header.channel_count);
+    for (index, (old, new)) in before.patterns.iter().zip(&after.patterns).enumerate() {
+        for row in 0..old.rows().min(new.rows()) {
+            for channel in 0..channels {
+                let (Ok(a), Ok(b)) = (old.cell(channel, row), new.cell(channel, row)) else {
+                    continue;
+                };
+                let mut record = |field, slot, before, after| {
+                    if before != after {
+                        found
+                            .entry((field, slot, before, after))
+                            .or_insert((0, index, row, channel))
+                            .0 += 1;
+                    }
+                };
+                record("note", 0, (a.note.raw(), 0), (b.note.raw(), 0));
+                record("instrument", 0, (a.instrument, 0), (b.instrument, 0));
+                for slot in 0..a.effects.len().max(b.effects.len()) {
+                    let x = a.effects.get(slot).copied().unwrap_or_default();
+                    let y = b.effects.get(slot).copied().unwrap_or_default();
+                    record("effect", slot, (x.effect, x.operand), (y.effect, y.operand));
+                }
+            }
+        }
+    }
+    for ((field, slot, old, new), (count, pattern, row, channel)) in found {
+        let value = |(first, second): (u8, u8)| {
+            if field == "effect" {
+                json!({"slot": slot, "effect": first, "operand": second})
+            } else {
+                json!(first)
+            }
+        };
+        changes.push(json!({
+            "kind": if new == (0, 0) { "omission" } else { "conversion" },
+            "field": format!("cells.{field}"),
+            "before": value(old),
+            "after": value(new),
+            "count": count,
+            "first": {"pattern": pattern, "row": row, "channel": channel},
+        }));
+    }
 }
 
 // Compare meaningful state by instrument-local slots, independent of pool padding.
