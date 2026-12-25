@@ -1247,30 +1247,10 @@ fn format_instrument(instrument: u8) -> String {
 }
 
 fn format_effect(command: EffectCommand) -> String {
-    let text = if command.effect == 0 && command.operand == 0 {
-        "...".to_string()
-    } else if (0x30..=0x3f).contains(&command.effect) {
-        let ext_type = command.effect - 0x30;
-        format!("E{:X}{:X}", ext_type, command.operand & 0x0f)
-    } else {
-        let effect_char = match command.effect {
-            0x00..=0x09 => char::from(b'0' + command.effect),
-            0x0a => 'A',
-            0x0b => 'B',
-            0x0c => 'C',
-            0x0d => 'D',
-            0x0f => 'F',
-            0x20 => '0',
-            _ => '?',
-        };
-        if effect_char == '?' {
-            "???".to_string()
-        } else {
-            format!("{}{:02X}", effect_char, command.operand)
-        }
-    };
-
-    fit_field(&text, EFFECT_FIELD_COLUMNS)
+    fit_field(
+        &crate::effect_entry::effect_text(command),
+        EFFECT_FIELD_COLUMNS,
+    )
 }
 
 fn fit_field(text: &str, width: usize) -> String {

@@ -1,7 +1,7 @@
 use rustytracker_core::{
     EffectCommand, INTERNAL_EFFECT_EXTENDED_BASE, INTERNAL_EFFECT_EXTENDED_MAX,
-    INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX, INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN,
-    INTERNAL_EFFECT_NONZERO_ARPEGGIO, XM_EFFECT_EXTENDED,
+    INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE, INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX,
+    INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN, INTERNAL_EFFECT_NONZERO_ARPEGGIO, XM_EFFECT_EXTENDED,
 };
 
 const EFFECT_ENTRY_MASK: u16 = 0x0fff;
@@ -12,6 +12,56 @@ const EFFECT_OPERAND_MASK: u16 = 0x00ff;
 const EMPTY_EFFECT_COMMAND: u8 = 0x00;
 const EMPTY_EFFECT_OPERAND: u8 = 0x00;
 const NIBBLE_MASK: u8 = 0x0f;
+const EFFECT_VOLUME: u8 = 0x0c;
+const EFFECT_GLOBAL_VOLUME: u8 = 0x10;
+/// Volumes are typed and shown as 0-64 (hex 40) but stored as 0-255.
+const SHOWN_VOLUME_MAX: u16 = 64;
+const STORED_VOLUME_MAX: u16 = 255;
+/// X, the last effect XM can name, is digit 33 of base 36.
+const EFFECT_LAST_LETTER: u8 = 0x21;
+const EFFECT_LETTER_RADIX: u32 = 36;
+
+/// The effect as XM writes it, for example `C40`, `ED2` or `X15`.
+pub(crate) fn effect_text(command: EffectCommand) -> String {
+    let EffectCommand { effect, operand } = command;
+    match effect {
+        EMPTY_EFFECT_COMMAND if operand == EMPTY_EFFECT_OPERAND => "...".to_owned(),
+        INTERNAL_EFFECT_NONZERO_ARPEGGIO => format!("0{operand:02X}"),
+        EFFECT_VOLUME | EFFECT_GLOBAL_VOLUME => {
+            format!("{}{:02X}", effect_letter(effect), shown_volume(operand))
+        }
+        INTERNAL_EFFECT_EXTENDED_BASE..=INTERNAL_EFFECT_EXTENDED_MAX => format!(
+            "E{:X}{:X}",
+            effect - INTERNAL_EFFECT_EXTENDED_BASE,
+            operand & NIBBLE_MASK
+        ),
+        INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN..=INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX => format!(
+            "X{:X}{:X}",
+            effect - INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE,
+            operand & NIBBLE_MASK
+        ),
+        EMPTY_EFFECT_COMMAND..=EFFECT_LAST_LETTER => {
+            format!("{}{operand:02X}", effect_letter(effect))
+        }
+        _ => "???".to_owned(),
+    }
+}
+
+fn effect_letter(effect: u8) -> char {
+    char::from_digit(u32::from(effect), EFFECT_LETTER_RADIX)
+        .unwrap_or('?')
+        .to_ascii_uppercase()
+}
+
+fn shown_volume(stored: u8) -> u8 {
+    (u16::from(stored) * SHOWN_VOLUME_MAX / STORED_VOLUME_MAX) as u8
+}
+
+/// The smallest stored volume that is shown as `shown`, as the XM reader does.
+fn stored_volume(shown: u8) -> u8 {
+    let shown = u16::from(shown).min(SHOWN_VOLUME_MAX);
+    (shown * STORED_VOLUME_MAX).div_ceil(SHOWN_VOLUME_MAX) as u8
+}
 
 pub(crate) fn append_effect_digit(effect: EffectCommand, digit: u8) -> EffectCommand {
     let entry_value = effect_to_entry_value(effect);
@@ -39,6 +89,8 @@ fn effect_to_entry_value(effect: EffectCommand) -> u16 {
         .contains(&effect.effect)
     {
         (effect.effect, effect.operand)
+    } else if effect.effect == EFFECT_VOLUME {
+        (EFFECT_VOLUME, shown_volume(effect.operand))
     } else {
         (effect.effect & NIBBLE_MASK, effect.operand)
     };
@@ -63,6 +115,11 @@ fn effect_from_entry_value(value: u16) -> EffectCommand {
             effect: INTERNAL_EFFECT_NONZERO_ARPEGGIO,
             operand,
         }
+    } else if command == EFFECT_VOLUME {
+        EffectCommand {
+            effect: EFFECT_VOLUME,
+            operand: stored_volume(operand),
+        }
     } else if command == XM_EFFECT_EXTENDED {
         EffectCommand {
             effect: INTERNAL_EFFECT_EXTENDED_BASE + (operand >> EFFECT_NIBBLE_BITS),
@@ -86,6 +143,53 @@ fn effect_from_entry_value(value: u16) -> EffectCommand {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn typed_volumes_mean_what_they_say() {
+        let typed = |digits: [u8; 3]| {
+            digits
+                .into_iter()
+                .fold(EffectCommand::default(), append_effect_digit)
+        };
+        let full = typed([0x0c, 0x04, 0x00]);
+        assert_eq!((full.effect, full.operand), (0x0c, 255));
+        assert_eq!(effect_text(full), "C40");
+        assert_eq!(effect_text(typed([0x0c, 0x02, 0x00])), "C20");
+        assert_eq!(effect_text(typed([0x0c, 0x00, 0x00])), "C00");
+        assert_eq!(
+            effect_text(typed([0x0c, 0x0f, 0x0f])),
+            "C40",
+            "at most full"
+        );
+    }
+
+    #[test]
+    fn volumes_match_the_xm_reader() {
+        for shown in 0..=64u8 {
+            // The conversion in rustytracker-xm, which rounds up in 16.16.
+            let read = ((u32::from(shown) * 261_120 + 65_535) >> 16) as u8;
+            assert_eq!(stored_volume(shown), read, "{shown}");
+            assert_eq!(shown_volume(read), shown);
+        }
+    }
+
+    #[test]
+    fn effects_are_shown_with_the_letters_of_xm() {
+        let text = |effect, operand| effect_text(EffectCommand { effect, operand });
+        assert_eq!(text(0, 0), "...");
+        assert_eq!(text(INTERNAL_EFFECT_NONZERO_ARPEGGIO, 0x37), "037");
+        assert_eq!(text(0x0a, 0x0f), "A0F");
+        assert_eq!(text(0x10, 255), "G40");
+        assert_eq!(text(0x11, 0x01), "H01");
+        assert_eq!(text(0x14, 0x05), "K05");
+        assert_eq!(text(0x15, 0x05), "L05");
+        assert_eq!(text(0x19, 0x20), "P20");
+        assert_eq!(text(0x1b, 0x82), "R82");
+        assert_eq!(text(0x1d, 0x11), "T11");
+        assert_eq!(text(0x3d, 0x02), "ED2");
+        assert_eq!(text(INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN, 0x05), "X15");
+        assert_eq!(text(0x7f, 0), "???");
+    }
 
     #[test]
     fn effect_entry_accepts_command_and_operand_nibbles() {
