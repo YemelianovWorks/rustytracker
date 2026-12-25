@@ -43,7 +43,7 @@ Formal verification: **48 of 59 families have proved model leaves; 11 are planne
 | Coverage manifest | 48 families with scoped proved model leaves; 11 planned |
 | Separate M2 package | 2 published `rust_extracted` + 23 support = 25 audited declarations |
 | Across both packages | 641 published + 1380 support = 2021 audited declarations |
-| Editor native comparisons | 375 scenarios, 2360 complete observations |
+| Editor native comparisons | 376 scenarios, 2364 complete observations |
 | Actual semantic mutations | 37 rejected: 21 Rust observation mismatches, 16 Lean compilation failures |
 
 Counts do not measure a percentage of the application proved. A family marked

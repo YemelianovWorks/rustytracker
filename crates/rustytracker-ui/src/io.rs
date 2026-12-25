@@ -101,7 +101,9 @@ pub(crate) fn load_module_file(path: &Path) -> Result<Module, String> {
     {
         rustytracker_xm::parse_xm_module(&bytes).map_err(|e| format!("{e:?}"))
     } else {
-        rustytracker_mod::parse_mod_module(&bytes).map_err(|e| format!("{e:?}"))
+        // Without the XM signature a damaged XM ends up here too.
+        rustytracker_mod::parse_mod_module(&bytes)
+            .map_err(|e| format!("Not a readable XM or MOD file ({e})"))
     }
 }
 

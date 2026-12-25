@@ -22,23 +22,15 @@ covers callback and undo measurements, broader playback validation, and browser
 audio transport maintenance.
 
 The [Lean 4 verification design](docs/specs/015-lean4-verification.md) covers
-the whole system and a pinned MilkyTracker reference. Its
-[59 theorem families](docs/formal/theorem-catalog.md) and
-[ordered implementation roadmap](docs/superpowers/plans/2026-10-10-lean4-verification.md)
-now have [M0–M1 implementation](formal/README.md): 54 audited model declarations,
-six core families, and bounded Lean/Rust/MilkyTracker comparisons. The
-[M1 evidence](docs/formal/m1-evidence.md) records two MOD differences and the
-remaining coverage gaps. [M2](docs/formal/m2-evidence.md) now adds two audited
-theorems about the extracted production `wav_byte_len`, a reproducible Lean
-4.34.1 Aeneas port, and real Rust mutations rejected by the proof gate.
-The binding covers one helper on the recorded native extraction profile;
-WAV I/O and the broader codec/playback proofs remain planned. The
-[M3 editor leaves](docs/formal/m3-rows-evidence.md) now provide
-166 model declarations covering instrument/sample identity, attachments/defaults,
-track columns, cells and selections, orders/patterns, row shifts and saved-row
-undo, error atomicity and observable snapshot history. The finite comparison gate runs 357 production scenarios.
-Waveform/loop transforms, broader storage invariants and production
-command representation proofs remain later M3 work.
+the whole system and a pinned MilkyTracker reference. Of its
+[59 theorem families](docs/formal/theorem-catalog.md), 48 are proved for the Lean
+model and 11 are planned; the [headline audit](docs/formal/headline-audit.md)
+gives the reasons. The proofs are about the model. What ties it to the Rust code:
+
+- one extracted production helper, `wav_byte_len` ([M2](docs/formal/m2-evidence.md))
+- bounded Lean/Rust/MilkyTracker comparisons ([M1](docs/formal/m1-evidence.md))
+- a finite comparison of editor scenarios ([M3](docs/formal/m3-rows-evidence.md))
+
 Current continuation notes and validation commands: [HANDOVER.md](HANDOVER.md).
 
 ### LLM-friendly API (`api` subcommand)

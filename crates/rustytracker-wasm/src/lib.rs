@@ -33,7 +33,7 @@ impl RustyTrackerWasmEngine {
                 .map_err(|e| JsValue::from_str(&format!("XM parse err: {e:?}")))?
         } else {
             rustytracker_mod::parse_mod_module(module_bytes)
-                .map_err(|e| JsValue::from_str(&format!("MOD parse err: {e:?}")))?
+                .map_err(|e| JsValue::from_str(&format!("Not a readable XM or MOD file ({e})")))?
         };
 
         let playback = PlaybackState::start_with_settings(

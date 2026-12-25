@@ -1425,7 +1425,9 @@ fn load_module_from_params(params: &ApiParams) -> Result<(Module, &'static str),
             {
                 parse_module_xm(&bytes)?
             } else {
-                parse_module_mod(&bytes)?
+                parse_module_mod(&bytes).map_err(|(code, message)| {
+                    (code, format!("no XM signature, so read as MOD: {message}"))
+                })?
             }
         }
     };

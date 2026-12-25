@@ -13,6 +13,8 @@ use rustytracker_core::{
 };
 
 pub const DEFAULT_UNDO_LIMIT: usize = 64;
+/// The longest pattern an XM file can hold, as in FastTracker II.
+pub const MAX_PATTERN_ROWS: u16 = 256;
 
 /// Selection boundary defining a rectangular area in a pattern.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -58,6 +60,7 @@ pub enum EditCommand {
         old_effect: EffectCommand,
         new_effect: EffectCommand,
     },
+    /// Replaces a whole cell, for clearing it or for entering a note with its instrument.
     ClearCell {
         pattern_idx: usize,
         channel: u16,
@@ -897,6 +900,12 @@ impl ModuleEditor {
         if rows == 0 {
             return Err(CoreError::InvalidRow { row: 0, rows });
         }
+        if rows > MAX_PATTERN_ROWS {
+            return Err(CoreError::InvalidRow {
+                row: rows,
+                rows: MAX_PATTERN_ROWS,
+            });
+        }
 
         let old = self.snapshot();
         let index = self.module.patterns.len();
@@ -1435,20 +1444,55 @@ impl ModuleEditor {
             .patterns
             .get(pattern_idx)
             .ok_or(CoreError::PatternNumberOverflow)?;
-        let old_cell = pattern.cell(channel, row)?.clone();
         let effect_slots = pattern.effect_slots();
         let clean_cell = PatternCell {
             note: Note::Empty,
             instrument: 0,
             effects: vec![EffectCommand::default(); usize::from(effect_slots)],
         };
+        self.replace_cell(pattern_idx, channel, row, clean_cell)
+    }
+
+    /// Sets a note and its instrument as one undo step.
+    pub fn set_note_with_instrument(
+        &mut self,
+        pattern_idx: usize,
+        channel: u16,
+        row: u16,
+        note: Note,
+        instrument: u8,
+    ) -> CoreResult<()> {
+        let pattern = self
+            .module
+            .patterns
+            .get(pattern_idx)
+            .ok_or(CoreError::PatternNumberOverflow)?;
+        let mut cell = pattern.cell(channel, row)?.clone();
+        cell.note = note;
+        cell.instrument = instrument;
+        self.replace_cell(pattern_idx, channel, row, cell)
+    }
+
+    fn replace_cell(
+        &mut self,
+        pattern_idx: usize,
+        channel: u16,
+        row: u16,
+        new_cell: PatternCell,
+    ) -> CoreResult<()> {
+        let pattern = self
+            .module
+            .patterns
+            .get(pattern_idx)
+            .ok_or(CoreError::PatternNumberOverflow)?;
+        let old_cell = pattern.cell(channel, row)?.clone();
 
         let cmd = EditCommand::ClearCell {
             pattern_idx,
             channel,
             row,
             old_cell,
-            new_cell: clean_cell.clone(),
+            new_cell: new_cell.clone(),
         };
 
         let pattern = self
@@ -1456,7 +1500,7 @@ impl ModuleEditor {
             .patterns
             .get_mut(pattern_idx)
             .ok_or(CoreError::PatternNumberOverflow)?;
-        pattern.set_cell(channel, row, clean_cell)?;
+        pattern.set_cell(channel, row, new_cell)?;
 
         self.history.push_command(cmd);
         Ok(())

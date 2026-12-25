@@ -57,9 +57,10 @@ theorem pattern_blank_shape (rows channels : Nat) :
     (blankPattern rows channels).effectSlots = 2 ∧
     (blankPattern rows channels).cells.length = rows * channels := by simp [blankPattern]
 
-theorem pattern_create_success (m : Module) (rows : Nat) (hl : m.patterns.length < 256) (hr : rows ≠ 0) :
+theorem pattern_create_success (m : Module) (rows : Nat) (hl : m.patterns.length < 256) (hr : rows ≠ 0)
+    (hm : rows ≤ 256) :
     createPattern m rows = .ok ({ m with patterns := m.patterns ++ [blankPattern rows m.active] }, m.patterns.length) := by
-  simp [createPattern, Nat.not_le.mpr hl, hr]; rfl
+  simp [createPattern, Nat.not_le.mpr hl, hr, Nat.not_lt.mpr hm]; rfl
 
 theorem pattern_create_full (m : Module) (rows : Nat) (h : 256 ≤ m.patterns.length) :
     createPattern m rows = .error "pattern" := by simp [createPattern, h]; rfl

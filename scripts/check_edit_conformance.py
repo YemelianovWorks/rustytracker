@@ -152,7 +152,7 @@ def dataset():
     add("order-singleton-delete", [dict(op="order_delete", index=0), undo, redo], orders=[1])
     for source, target in [(0, 3), (3, 0), (1, 1), (4, 0), (0, 4)]:
         add(f"order-move-{source}-{target}", [dict(op="order_move", index=source, target=target), undo, redo], orders=[1, 0, 1, 0])
-    for rows in [None, 0, 1, 4]:
+    for rows in [None, 0, 1, 4, 257]:
         add(f"pattern-create-{rows}", [dict(op="pattern_create", rows=rows), undo, redo], active=1, allocated=[1])
     add("pattern-create-at-capacity", [dict(op="pattern_create", rows=0), undo, redo], active=1, allocated=[1] * 256)
     for count in [1, 2, 3]:
@@ -292,7 +292,7 @@ def validate(cases):
                 if k == "semitones":
                     require(type(v) is int and -128 <= v <= 127, "semitone domain"); continue
                 if kind == "pattern_create" and k == "rows":
-                    require(v is None or integer(v, 64), "pattern rows domain"); continue
+                    require(v is None or integer(v, 64) or type(v) is int and v == 257, "pattern rows domain"); continue
                 if kind == "order_set" and k == "target": require(integer(v, 255), "order target domain")
                 if k == "note": require(v in [0, 121] or integer(v, 96) and v >= 1, "canonical note domain")
                 if k in ["instrument", "slot", "effect", "operand", "from", "to"]:
