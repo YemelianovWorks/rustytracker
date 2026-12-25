@@ -4,3 +4,5 @@ web/pkg/
 formal/.lake/
 formal/extraction/.lake/
 __pycache__/
+ios/RustyTracker.xcodeproj/
+ios/App/Info.plist

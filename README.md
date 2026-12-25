@@ -198,6 +198,7 @@ crates/
   rustytracker-test-support/  Shared fixture discovery and required coverage
 docs/specs/                  Rewrite specs and TDD policy
 web/                         Browser player harness
+ios/                         iPhone and iPad player prototype
 ```
 
 ## Browser Harness
@@ -211,6 +212,20 @@ python3 -m http.server 8080
 ```
 
 Open `http://localhost:8080/web/` and load an XM or MOD file.
+
+## iPhone and iPad Prototype
+
+A SwiftUI player on the Rust engine: open an XM or MOD file, play, pause, stop.
+It needs Xcode, `xcodegen` and the `aarch64-apple-ios-sim` Rust target, and has
+only been run in a simulator so far. The file picker test also needs Developer
+Mode on the Mac (`sudo DevToolsSecurity -enable`).
+
+```sh
+rustup target add aarch64-apple-ios-sim
+./scripts/ios.sh generate                 # then open ios/RustyTracker.xcodeproj
+./scripts/ios.sh test                     # unit tests in the first iPad simulator
+./scripts/ios.sh test path/to/song.xm     # and open a song through the file picker
+```
 
 ## Test Policy
 

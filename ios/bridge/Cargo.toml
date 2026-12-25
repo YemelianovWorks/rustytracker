@@ -1,0 +1,20 @@
+# A workspace of its own: the proof manifest in formal/extraction covers the
+# root Cargo.toml and Cargo.lock, and an iOS-only library should not change it.
+[workspace]
+
+[package]
+name = "rustytracker-ios"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+rust-version = "1.88"
+publish = false
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+rustytracker-core = { path = "../../crates/rustytracker-core" }
+rustytracker-play = { path = "../../crates/rustytracker-play" }
+rustytracker-xm = { path = "../../crates/rustytracker-xm" }
+rustytracker-mod = { path = "../../crates/rustytracker-mod" }
