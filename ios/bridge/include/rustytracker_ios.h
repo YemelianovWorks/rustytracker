@@ -47,4 +47,16 @@ void rt_song_render(RtSong *_Nonnull song, uint32_t sample_rate,
 /// Where rendering has got to. Safe to call while another thread renders.
 RtSongPosition rt_song_position(const RtSong *_Nonnull song);
 
+/// Columns one channel takes in a row's text: "C-4 01 C40 A0F" and a gap.
+#define RT_CELL_COLUMNS 16
+
+/// Rows in the pattern played at `order`, or 0 if there is no such pattern.
+uint16_t rt_song_order_rows(const RtSong *_Nonnull song, uint16_t order);
+
+/// Writes one pattern row as ASCII, RT_CELL_COLUMNS per channel, and a NUL.
+/// Returns the length without the NUL, or 0 if the row does not exist or
+/// `capacity` is too small. Safe to call while another thread renders.
+size_t rt_song_row_text(const RtSong *_Nonnull song, uint16_t order, uint16_t row,
+                        char *_Nonnull text, size_t capacity);
+
 #endif

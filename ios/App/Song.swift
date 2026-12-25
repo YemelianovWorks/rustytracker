@@ -54,6 +54,16 @@ final class Song: @unchecked Sendable {
         return Position(order: Int(position.order), row: Int(position.row), state: state)
     }
 
+    /// The pattern played at `order` as text, one string per row.
+    func patternRows(atOrder order: Int) -> [String] {
+        guard let order = UInt16(exactly: order) else { return [] }
+        var text = [CChar](repeating: 0, count: channels * Int(RT_CELL_COLUMNS) + 1)
+        return (0..<rt_song_order_rows(handle, order)).map { row in
+            _ = rt_song_row_text(handle, order, row, &text, text.count)
+            return text.withUnsafeBufferPointer { String(cString: $0.baseAddress!) }
+        }
+    }
+
     func render(sampleRate: UInt32, left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>, frames: Int) {
         rt_song_render(handle, sampleRate, left, right, frames)
     }
