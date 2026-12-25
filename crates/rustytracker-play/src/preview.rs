@@ -1,5 +1,5 @@
 use crate::channel::PlaybackChannelState;
-use crate::error::PlaybackResult;
+use crate::error::{PlaybackError, PlaybackResult};
 use crate::{
     Mixer, PlaybackSettings, RawStereoPcmFrame, SequencerCommand, PLAYBACK_STEREO_SILENCE,
 };
@@ -53,6 +53,14 @@ impl PreviewVoice {
             ..PatternCell::default()
         };
         self.channels[0].apply_cell(module, &cell)?;
+        // Songs play on without a missing instrument; a preview reports it.
+        if instrument != 0 && self.channels[0].instrument_index.is_none() {
+            return Err(PlaybackError::MissingInstrument {
+                channel: PREVIEW_CHANNEL,
+                instrument,
+            });
+        }
+
         self.settings = settings;
 
         if self.channels[0].active {

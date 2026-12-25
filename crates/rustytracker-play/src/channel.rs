@@ -275,8 +275,22 @@ impl PlaybackChannelState {
                 self.tremolo_waveform.fill(effect.operand);
             }
         }
+        let tone_porta = cell
+            .effects
+            .iter()
+            .any(|eff| eff.effect == EFFECT_TONE_PORTAMENTO);
+
         if cell.instrument != DEFAULT_INSTRUMENT_NUMBER && cell.note != Note::Off {
-            self.set_instrument(module, cell.instrument)?;
+            let instrument_exists = self.set_instrument(module, cell.instrument);
+            // Like MilkyTracker, FT2 songs only cut the voice on a newly played
+            // note, while ProTracker songs always do.
+            let plays_note = matches!(cell.note, Note::Key(_)) && !tone_porta;
+            if !instrument_exists && (module.header.is_mod || plays_note) {
+                self.instrument = DEFAULT_INSTRUMENT_NUMBER;
+                self.instrument_index = None;
+                self.stop_sample();
+                return Ok(());
+            }
         }
 
         let mut offset_to_apply = None;
@@ -291,11 +305,6 @@ impl PlaybackChannelState {
                 offset_to_apply = Some(usize::from(op) * EFFECT_SAMPLE_OFFSET_FRAME_SCALE);
             }
         }
-
-        let tone_porta = cell
-            .effects
-            .iter()
-            .any(|eff| eff.effect == EFFECT_TONE_PORTAMENTO);
 
         match cell.note {
             Note::Empty => {
@@ -402,23 +411,17 @@ impl PlaybackChannelState {
         )))
     }
 
-    fn set_instrument(&mut self, module: &Module, instrument: u8) -> PlaybackResult<()> {
-        let Some(instrument_index) = instrument_index_for_number(instrument) else {
-            return Err(PlaybackError::MissingInstrument {
-                channel: self.channel,
-                instrument,
-            });
+    /// Returns false, changing nothing, if the module has no such instrument.
+    fn set_instrument(&mut self, module: &Module, instrument: u8) -> bool {
+        let Some(instrument_index) = instrument_index_for_number(instrument)
+            .filter(|index| *index < module.instruments.len())
+        else {
+            return false;
         };
-        if instrument_index >= module.instruments.len() {
-            return Err(PlaybackError::MissingInstrument {
-                channel: self.channel,
-                instrument,
-            });
-        }
 
         self.instrument = instrument;
         self.instrument_index = Some(instrument_index);
-        Ok(())
+        true
     }
 
     fn trigger_key(

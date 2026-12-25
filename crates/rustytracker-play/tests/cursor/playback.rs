@@ -369,7 +369,7 @@ fn playback_state_reuses_previous_instrument_for_note_only_rows() {
 }
 
 #[test]
-fn playback_state_rejects_missing_instruments() {
+fn playback_state_starts_silently_with_missing_instruments() {
     let module = module_with_two_channel_cells(
         PLAY_TEST_ONE_ROW,
         &[(
@@ -379,13 +379,10 @@ fn playback_state_rejects_missing_instruments() {
         )],
     );
 
-    assert_eq!(
-        PlaybackState::start(&module).unwrap_err(),
-        PlaybackError::MissingInstrument {
-            channel: PLAY_TEST_CHANNEL_ZERO,
-            instrument: PLAY_TEST_MISSING_INSTRUMENT,
-        }
-    );
+    let playback = PlaybackState::start(&module).unwrap();
+    let channel = &playback.channels()[usize::from(PLAY_TEST_CHANNEL_ZERO)];
+    assert!(!channel.active);
+    assert_eq!(channel.instrument_index, None);
 }
 
 #[test]

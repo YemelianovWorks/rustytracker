@@ -1,6 +1,7 @@
-//! Songs whose order jumps or envelopes leave the declared data.
+//! Songs whose order jumps, envelopes or instruments leave the declared data.
 use rustytracker_core::{
     EffectCommand, Envelope, EnvelopePoint, Module, Note, Pattern, PatternCell, SampleData,
+    SampleLoopKind,
 };
 use rustytracker_play::{PlaybackState, TickAdvance, EFFECT_PATTERN_BREAK, EFFECT_POSITION_JUMP};
 
@@ -116,4 +117,64 @@ fn enabled_envelope_without_active_points_is_neutral() {
     assert!(channel.active);
     assert_eq!(channel.volume_envelope_val, 256);
     assert_eq!(channel.panning_envelope_val, 128);
+}
+
+const PLAYING: Option<(Note, u8, u8)> = Some((Note::Key(49), 1, 0));
+
+/// Plays a looped sample on row 0 and `second` (note, instrument, effect) on row
+/// 1. Returns whether the channel is active and audible during row 1.
+fn plays_after(is_mod: bool, second: Option<(Note, u8, u8)>) -> (bool, bool) {
+    let mut module = Module::empty_with_channels(1).unwrap();
+    module.header.is_mod = is_mod;
+    module.instruments.truncate(7);
+    let length = 4096;
+    module.instruments[0].note_sample_map.fill(Some(0));
+    module.samples[0].volume = 255;
+    module.samples[0].length = length;
+    module.samples[0].loop_length = length;
+    module.samples[0].loop_kind = SampleLoopKind::Forward;
+    module.samples[0].data = SampleData::pcm8(vec![100; length as usize]);
+    module.patterns = vec![Pattern::new(64, 1, 2)];
+    for (row, cell) in (0..).zip([PLAYING, second]) {
+        let Some((note, instrument, effect)) = cell else {
+            continue;
+        };
+        let effects = vec![
+            EffectCommand { effect, operand: 0 },
+            EffectCommand::default(),
+        ];
+        let cell = PatternCell {
+            note,
+            instrument,
+            effects,
+        };
+        module.patterns[0].set_cell(0, row, cell).unwrap();
+    }
+
+    let mut playback = PlaybackState::start(&module).unwrap();
+    while playback.advance_tick(&module).unwrap() != TickAdvance::NextRow {}
+    let active = playback.channels()[0].active;
+    let pcm = playback.render_raw_mono_pcm(&module, 44_100, 64).unwrap();
+    assert!(!playback.song_ended());
+    (active, pcm.iter().any(|frame| *frame != 0))
+}
+
+#[test]
+fn missing_instruments_never_stop_the_song() {
+    const PLAYS_ON: (bool, bool) = (true, true);
+    const SILENT: (bool, bool) = (false, false);
+    let tone_portamento = 3;
+
+    assert_eq!(plays_after(false, None), PLAYS_ON);
+    for instrument in [8, 255] {
+        let note = |effect| Some((Note::Key(52), instrument, effect));
+        let no_note = Some((Note::Empty, instrument, 0));
+        assert_eq!(plays_after(false, note(0)), SILENT);
+        assert_eq!(plays_after(false, note(tone_portamento)), PLAYS_ON);
+        assert_eq!(plays_after(false, no_note), PLAYS_ON);
+        // ProTracker cuts the voice in every case.
+        assert_eq!(plays_after(true, note(0)), SILENT);
+        assert_eq!(plays_after(true, note(tone_portamento)), SILENT);
+        assert_eq!(plays_after(true, no_note), SILENT);
+    }
 }
