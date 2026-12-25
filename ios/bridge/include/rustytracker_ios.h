@@ -101,4 +101,18 @@ uint8_t *_Nullable rt_editor_write_xm(const RtEditor *_Nonnull editor, size_t *_
                                       char *_Nullable error, size_t error_capacity);
 void rt_bytes_free(uint8_t *_Nullable bytes, size_t length);
 
+/// Plays single notes with the instruments a song had when this was made.
+typedef struct RtPreview RtPreview;
+
+RtPreview *_Nonnull rt_preview_new(const RtEditor *_Nonnull editor);
+void rt_preview_free(RtPreview *_Nullable preview);
+
+/// Starts a note in place of the last one; note 0 is silence. Safe to call
+/// while another thread renders.
+void rt_preview_note(const RtPreview *_Nonnull preview, uint8_t instrument, uint8_t note);
+
+/// As rt_song_render.
+void rt_preview_render(RtPreview *_Nonnull preview, uint32_t sample_rate,
+                       float *_Nonnull left, float *_Nonnull right, size_t frames);
+
 #endif

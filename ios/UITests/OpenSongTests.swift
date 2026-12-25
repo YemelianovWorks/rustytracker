@@ -56,6 +56,15 @@ final class OpenSongTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["details"].label.contains("Edited"))
         attach("edited")
 
+        // iOS closes the app: the change is still there, and the song waits.
+        sleep(2)
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["details"].waitForExistence(timeout: 20), "the changed song did not come back")
+        XCTAssertTrue(app.staticTexts["details"].label.contains("Edited"))
+        XCTAssertTrue(app.buttons["Play"].exists)
+        attach("restored")
+
         app.buttons["Save as XM"].tap()
         let save = app.buttons.matching(NSPredicate(format: "label IN {'Move', 'Save', 'Export'}")).firstMatch
         XCTAssertTrue(save.waitForExistence(timeout: 20), "no save dialog")
@@ -65,9 +74,13 @@ final class OpenSongTests: XCTestCase {
         // The system asks before replacing the file, from a process of its own.
         let hosts = [app] + ["com.apple.DocumentManagerUICore.Service", "com.apple.springboard"].map(XCUIApplication.init(bundleIdentifier:))
         let replace = hosts.map { $0.buttons["Replace"].firstMatch }
+        var asked = false
         for _ in 0..<15 {
-            if let button = replace.first(where: \.exists) {
+            // A tap is lost while the question is still sliding in, so repeat it.
+            if let button = replace.first(where: { $0.exists && $0.isHittable }) {
+                asked = true
                 button.tap()
+            } else if asked {
                 break
             }
             sleep(1)

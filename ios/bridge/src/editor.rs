@@ -3,7 +3,7 @@
 
 use crate::{play_up_to, read_module, song, start, write_text, RtSong};
 use rustytracker_core::validation::validate_module_for_export;
-use rustytracker_core::{Note, FIRST_XM_NOTE_VALUE, MAX_XM_NOTES, NOTE_OFF_VALUE};
+use rustytracker_core::{Module, Note, FIRST_XM_NOTE_VALUE, MAX_XM_NOTES, NOTE_OFF_VALUE};
 use rustytracker_edit::ModuleEditor;
 use std::ffi::c_char;
 
@@ -18,6 +18,10 @@ pub struct RtCell {
 }
 
 impl RtEditor {
+    pub(crate) fn module(&self) -> &Module {
+        self.0.module()
+    }
+
     fn pattern(&self, order: u16) -> Option<usize> {
         let index = usize::from(*self.0.module().orders.get(usize::from(order))?);
         (index < self.0.module().patterns.len()).then_some(index)

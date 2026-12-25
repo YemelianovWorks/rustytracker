@@ -121,6 +121,82 @@ final class PlayerTests: XCTestCase {
         XCTAssertEqual(player.cursor, .init())
     }
 
+    func testKeysAreHeardOnlyWhilePaused() async throws {
+        let player = Player()
+        await player.open(try write(tinyMod(short: false), "long.mod"))
+        let preview = NotePreview(voice: try SongEditor(data: tinyMod()).previewVoice())
+        try preview.press(note: 49, instrument: 1)
+        XCTAssertTrue(preview.isRunning)
+        preview.letGo()
+        preview.stop()
+        XCTAssertFalse(preview.isRunning)
+
+        player.press(note: 49)
+        XCTAssertTrue(player.isPlaying)
+        player.pause()
+        player.press(note: 49)
+        player.enter(note: 49)
+        player.letGo()
+        player.play()
+        XCTAssertTrue(player.isPlaying)
+        XCTAssertNil(player.errorMessage)
+    }
+
+    func testPreviewVoiceSoundsUntilSilenced() throws {
+        let voice = try SongEditor(data: tinyMod()).previewVoice()
+        func isHeard() -> Bool {
+            var left = [Float](repeating: 0, count: 4_800), right = left
+            voice.render(sampleRate: 48_000, left: &left, right: &right, frames: left.count)
+            return left.contains { $0 != 0 }
+        }
+        XCTAssertFalse(isHeard())
+        voice.play(note: 49, instrument: 1)
+        XCTAssertTrue(isHeard())
+        voice.silence()
+        XCTAssertFalse(isHeard())
+    }
+
+    func testUnsavedChangesSurviveARestart() async throws {
+        let draft = Draft(folder: .temporaryDirectory.appending(path: "draft-\(UUID().uuidString)"))
+        defer { draft.remove() }
+        let first = Player(draft: draft)
+        XCTAssertNil(first.song)
+        await first.open(try write(tinyMod(short: false), "my song.mod"))
+        first.stop()
+        first.keepDraft()
+        XCTAssertNil(draft.file, "nothing was changed yet")
+        first.enter(note: 49)
+        for _ in 0..<60 where draft.file == nil { try await Task.sleep(for: .milliseconds(50)) }
+
+        let second = Player(draft: draft)
+        XCTAssertNil(second.errorMessage)
+        XCTAssertEqual(second.fileName, "my song")
+        XCTAssertTrue(second.hasUnsavedChanges)
+        XCTAssertFalse(second.isPlaying)
+        XCTAssertEqual(cell(second, 0, 0).prefix(6), "C-4 01")
+
+        await second.open(try write(Data("not a song".utf8), "bad.xm"))
+        XCTAssertNotNil(draft.file, "a file that cannot be opened costs nothing")
+        second.saved()
+        XCTAssertNil(draft.file)
+        XCTAssertNil(Player(draft: draft).song)
+
+        second.enter(note: 49)
+        second.keepDraft()
+        XCTAssertNotNil(draft.file)
+        await second.open(try write(tinyMod(short: false), "long.mod"))
+        XCTAssertNil(draft.file, "opening another song gives the changes up")
+    }
+
+    func testADamagedDraftIsReported() throws {
+        let draft = Draft(folder: .temporaryDirectory.appending(path: "draft-\(UUID().uuidString)"))
+        defer { draft.remove() }
+        try draft.write(Data("not a song".utf8), name: "song")
+        let player = Player(draft: draft)
+        XCTAssertNil(player.song)
+        XCTAssertTrue(player.errorMessage?.hasPrefix("Your last changes could not be read") == true)
+    }
+
     private func cell(_ player: Player, _ row: Int, _ channel: Int) -> Substring {
         player.pattern.rows[row].dropFirst(channel * PatternPage.cellColumns).prefix(PatternPage.cellColumns)
     }

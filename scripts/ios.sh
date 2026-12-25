@@ -56,8 +56,12 @@ SIMCTL_CHILD_DYLD_LIBRARY_PATH="$PLATFORM/usr/lib" \
 
 if [ -n "$SONG" ]; then
   xcrun simctl install "$DEVICE" "$PRODUCTS/RustyTracker.app"
-  DOCUMENTS="$(xcrun simctl get_app_container "$DEVICE" "$APP_ID" data)/Documents"
+  DATA="$(xcrun simctl get_app_container "$DEVICE" "$APP_ID" data)"
+  DOCUMENTS="$DATA/Documents"
   mkdir -p "$DOCUMENTS"
+  # A run that failed halfway leaves its unsaved song.
+  xcrun simctl terminate "$DEVICE" "$APP_ID" 2>/dev/null || true
+  rm -rf "$DATA/Library/Application Support/Draft"
   cp "$SONG" "$DOCUMENTS/ui-test-song.${SONG##*.}"
   rm -rf "$DERIVED/ui.xcresult"
   resume_launches &
