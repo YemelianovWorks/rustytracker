@@ -1,4 +1,4 @@
-use crate::app::{ActiveField, RustyTrackerApp};
+use crate::app::{ActiveField, RustyTrackerApp, ViewMode};
 use eframe::egui;
 use egui::Key;
 use rustytracker_core::{EffectCommand, Note, NoteName, PatternCell, MAX_INSTRUMENTS};
@@ -198,8 +198,8 @@ impl RustyTrackerApp {
                 }
             }
 
-            // Edit operations (requires edit mode)
-            if self.edit_mode && !shortcut {
+            // Edit operations (requires edit mode and a visible pattern)
+            if self.edits_pattern() && !shortcut {
                 // Delete cell with Delete / Backspace
                 if input.key_pressed(Key::Delete) || input.key_pressed(Key::Backspace) {
                     if self.clear_active_field() {
@@ -326,22 +326,18 @@ impl RustyTrackerApp {
 
     fn write_active_note(&mut self, note: Note, instrument: Option<u8>) -> bool {
         let active_pattern_idx = self.get_active_pattern_index();
-        let note_result = self.editor.set_note(
-            active_pattern_idx,
-            self.active_channel,
-            self.active_row,
-            note,
-        );
-        let instrument_result = instrument.map(|instrument| {
-            self.editor.set_instrument(
+        let (channel, row) = (self.active_channel, self.active_row);
+        match instrument {
+            Some(instrument) => self.editor.set_note_with_instrument(
                 active_pattern_idx,
-                self.active_channel,
-                self.active_row,
+                channel,
+                row,
+                note,
                 instrument,
-            )
-        });
-
-        note_result.is_ok() && instrument_result.is_none_or(|result| result.is_ok())
+            ),
+            None => self.editor.set_note(active_pattern_idx, channel, row, note),
+        }
+        .is_ok()
     }
 
     fn clear_active_field(&mut self) -> bool {
@@ -485,8 +481,13 @@ impl RustyTrackerApp {
         }
     }
 
+    /// In the instrument view the keys only play notes: the pattern is not on screen.
+    fn edits_pattern(&self) -> bool {
+        self.edit_mode && self.view_mode == ViewMode::PatternEditor
+    }
+
     fn should_preview_note_key(&self, key: Key) -> bool {
-        !(self.edit_mode
+        !(self.edits_pattern()
             && self.active_field != ActiveField::Note
             && key_to_hex_digit(key).is_some())
     }
@@ -697,11 +698,8 @@ mod tests {
                 egui::Modifiers::COMMAND | egui::Modifiers::SHIFT,
             ),
         ] {
-            // Entering a note also sets the instrument, which is a second command.
-            press(&mut app, &ctx, Key::Z, modifiers);
             press(&mut app, &ctx, Key::Z, modifiers);
             assert_eq!(app.editor.module(), &empty);
-            press(&mut app, &ctx, redo_key, redo_modifiers);
             press(&mut app, &ctx, redo_key, redo_modifiers);
             assert_eq!(app.editor.module(), &with_note);
         }
@@ -720,6 +718,25 @@ mod tests {
             }
         }
         assert_eq!(app.editor.module(), &before);
+    }
+
+    #[test]
+    fn keys_leave_the_pattern_alone_in_the_instrument_view() {
+        let ctx = egui::Context::default();
+        let mut app = RustyTrackerApp::new(&ctx);
+        app.edit_mode = true;
+        press(&mut app, &ctx, Key::Z, egui::Modifiers::NONE);
+        app.active_row = 0;
+        app.view_mode = ViewMode::InstrumentEditor;
+        let before = app.editor.module().clone();
+        for field in [ActiveField::Note, ActiveField::Instrument] {
+            app.active_field = field;
+            for key in [Key::X, Key::B, Key::Num1, Key::Num2, Key::Delete] {
+                press(&mut app, &ctx, key, egui::Modifiers::NONE);
+            }
+        }
+        assert_eq!(app.editor.module(), &before);
+        assert!(app.should_preview_note_key(Key::B));
     }
 
     #[test]

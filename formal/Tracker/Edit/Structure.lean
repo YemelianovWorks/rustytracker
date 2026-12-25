@@ -27,6 +27,7 @@ def blankPattern (rows channels : Nat) : Pattern :=
 def createPattern (m : Module) (rows : Nat) : Except String (Module × Nat) := do
   if m.patterns.length ≥ 256 then throw "pattern"
   if rows = 0 then throw "row"
+  if rows > 256 then throw "row"
   return ({ m with patterns := m.patterns ++ [blankPattern rows m.active] }, m.patterns.length)
 
 def deletePatternTarget (index target : Nat) : Nat :=

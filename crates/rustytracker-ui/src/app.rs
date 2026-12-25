@@ -455,6 +455,17 @@ mod tests {
     }
 
     #[test]
+    fn a_damaged_file_is_not_blamed_on_one_format() {
+        let path = unique_temp_path("damaged.xm");
+        for bytes in [&b"Extended Modul"[..], &[0; 4096][..]] {
+            std::fs::write(&path, bytes).unwrap();
+            let message = io::load_module_file(&path).unwrap_err();
+            assert!(message.contains("XM or MOD"), "{message}");
+        }
+        std::fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
     fn app_records_file_operation_failures() {
         let ctx = egui::Context::default();
         let mut app = RustyTrackerApp::new(&ctx);

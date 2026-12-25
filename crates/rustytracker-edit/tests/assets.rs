@@ -128,12 +128,13 @@ fn an_editor_without_history_makes_the_same_edits() {
     let mut replacement = source.clone();
     replacement.header.bpm = 99;
     // Each edit reports whether it succeeded; the failing ones must match too.
-    let edits: [Edit; 20] = [
+    let edits: [Edit; 21] = [
         |e| e.insert_track(1).is_ok(),
         |e| e.insert_track(99).is_ok(),
         |e| e.delete_track(0).is_ok(),
         |e| e.create_pattern(Some(16)).is_ok(),
         |e| e.create_pattern(Some(0)).is_ok(),
+        |e| e.create_pattern(Some(257)).is_ok(),
         |e| e.set_note(1, 0, 3, Note::Key(49)).is_ok(),
         |e| e.create_instrument(Some(0), None, Some(1)).is_ok(),
         |e| e.set_instrument(1, 0, 3, 2).is_ok(),

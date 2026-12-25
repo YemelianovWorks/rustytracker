@@ -936,3 +936,35 @@ fn test_reverse_sample_is_involution() {
     editor.reverse_sample(0).unwrap();
     assert_eq!(editor.module().samples[0], module.samples[0]);
 }
+
+#[test]
+fn a_note_with_its_instrument_is_one_undo_step() {
+    let mut editor = ModuleEditor::new(Module::empty());
+    let empty = editor.module().clone();
+    editor
+        .set_note_with_instrument(0, 1, 2, Note::Key(49), 3)
+        .unwrap();
+    let entered = editor.module().clone();
+    let cell = entered.patterns[0].cell(1, 2).unwrap();
+    assert_eq!((cell.note, cell.instrument), (Note::Key(49), 3));
+
+    assert!(editor.undo());
+    assert_eq!(editor.module(), &empty);
+    assert!(editor.redo());
+    assert_eq!(editor.module(), &entered);
+
+    assert!(editor
+        .set_note_with_instrument(0, 1, 999, Note::Key(49), 3)
+        .is_err());
+    assert_eq!(editor.module(), &entered);
+}
+
+#[test]
+fn a_pattern_has_at_most_256_rows() {
+    let mut editor = ModuleEditor::new(Module::empty());
+    let before = editor.module().clone();
+    assert!(editor.create_pattern(Some(257)).is_err());
+    assert_eq!(editor.module(), &before);
+    let index = editor.create_pattern(Some(256)).unwrap();
+    assert_eq!(editor.module().patterns[index].rows(), 256);
+}

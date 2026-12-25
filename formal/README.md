@@ -6,7 +6,7 @@ declared proved leaves and eleven planned, listed in the
 [headline audit](../docs/formal/headline-audit.md). A proved
 family has a model leaf; it does not mean the production code is verified, and
 broader obligations within families remain explicit. The finite comparison gate
-exercises 375 editor scenarios / 2360 full observations.
+exercises 376 editor scenarios / 2364 full observations.
 
 M2's separate [extraction package](extraction/README.md) adds two production WAV
 refinement theorems and 23 audited support declarations on the recorded native
