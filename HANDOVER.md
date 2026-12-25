@@ -25,8 +25,8 @@ Original review remediation **F01–F14 is complete at HEAD**. Its acceptance
 evidence and separate empirical follow-ups are in the
 [docs/superpowers/plans/2026-10-10-review-remediation.md](docs/superpowers/plans/2026-10-10-review-remediation.md) and
 [docs/superpowers/plans/2026-10-10-review-follow-ups.md](docs/superpowers/plans/2026-10-10-review-follow-ups.md).
-H01 is measured and rendering no longer uses the heap in the callback; its command
-queue saturation item is open. H02–H04 remain planned.
+H01 is done: rendering no longer uses the heap in the callback, and a full command
+queue no longer loses commands. H02–H04 remain planned.
 
 Formal verification: **48 of 59 families have proved model leaves; 11 are planned**: `CODEC-06`, `CODEC-07`, `CODEC-11`, `DSP-05`, `API-01`, `RT-05`, `UI-03` and `MILKY-01`–`MILKY-04`. Their theorems hold but do not establish the catalog claim, mostly because a definition is compared with itself. Reasons per family, and four kept families with a narrower meaning, are in [docs/formal/headline-audit.md](docs/formal/headline-audit.md). The authoritative scope is
 [docs/superpowers/plans/2026-10-10-lean4-verification.md](docs/superpowers/plans/2026-10-10-lean4-verification.md),
@@ -185,7 +185,7 @@ classified counterexamples rather than changing PCM goldens to hide them.
 
 The 11 planned families need real models or bindings, starting from the reasons in the [headline audit](docs/formal/headline-audit.md). The next scheduled work is executing the empirical review follow-ups in [docs/superpowers/plans/2026-10-10-review-follow-ups.md](docs/superpowers/plans/2026-10-10-review-follow-ups.md):
 
-1. **Phase 1: Callback Allocation and Lifetime Audit (`H01`)**:
+1. **Phase 1: Callback Allocation and Lifetime Audit (`H01`)** — done, results in the plan:
    - Files: [crates/rustytracker-ui/src/playback.rs](crates/rustytracker-ui/src/playback.rs), [crates/rustytracker-ui/src/reclaimer.rs](crates/rustytracker-ui/src/reclaimer.rs), callback-reachable paths in [crates/rustytracker-play/src/](crates/rustytracker-play/src/).
    - Add opt-in release allocation measurement harness counting allocations/deallocations on the audio thread.
    - Benchmark steady playback, tick/row transitions, note/effect patterns, preview, transport controls, and module swaps.

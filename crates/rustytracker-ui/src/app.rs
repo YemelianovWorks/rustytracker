@@ -328,6 +328,10 @@ impl eframe::App for RustyTrackerApp {
         if is_playing {
             ctx.request_repaint();
         }
+        // Without this, a stop held back by a stalled device would wait for input.
+        if self.audio_engine.has_waiting_commands() {
+            ctx.request_repaint_after(std::time::Duration::from_millis(50));
+        }
     }
 }
 

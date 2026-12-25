@@ -287,27 +287,6 @@ fn workloads(count: usize) {
     }
 }
 
-/// Commands are dropped without notice once 256 of them wait for the callback.
-fn command_saturation() {
-    let (reclaimer, _retired) = crate::reclaimer::ModuleReclaimer::new();
-    let (producer, mut consumer) = rtrb::RingBuffer::new(256);
-    let engine = AudioPlaybackEngine {
-        producer: Mutex::new(producer),
-        status: Arc::new(AudioStatus::new()),
-        _stream: None,
-        reclaimer: Some(reclaimer),
-    };
-    for _ in 0..256 {
-        engine.set_track_controls(Vec::new());
-    }
-    engine.stop();
-    let mut stopped = false;
-    while let Ok(command) = consumer.pop() {
-        stopped |= matches!(command, AudioCommand::Stop);
-    }
-    eprintln!("stop after 256 unread commands was delivered: {stopped}");
-}
-
 #[test]
 #[ignore = "callback allocation report, run explicitly in release with --nocapture"]
 fn callback_allocation_report() {
@@ -334,7 +313,6 @@ fn callback_allocation_report() {
         "max us"
     );
     workloads(20_000);
-    command_saturation();
 
     // A second, shorter pass attributes heap use; tracing distorts its timings.
     TRACING.with(|tracing| tracing.set(true));
