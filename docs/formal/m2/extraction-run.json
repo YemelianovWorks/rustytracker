@@ -1,0 +1,16 @@
+{
+  "artifacts": {
+    "RustytrackerPlay/Funs.lean": "9f92b1889b78113aaf73352f9a97d3da9c44c29b26d09e5fa0daf8c8fd1ed3b5",
+    "RustytrackerPlay/Types.lean": "53c81a004c09d5381fb7632977b37132d8b6395eb72ef93c98f47a0319b8d3b0"
+  },
+  "binary_sha256": {
+    "aeneas": "b1c06145610f88b87d561dfbd32cc247f79b63af8cb39105dd93ea7d0cea6a2b",
+    "charon": "05b74e9ba817db8f2e7cac185f858073e20071a5d8181111a96954cee30c6713",
+    "charon-driver": "f98b301ee30cd5fa8bdf384fa2d35fc69b2205b9750059d0589b87d81f9b74aa"
+  },
+  "inputs": 38,
+  "llbc_sha256": "430629b287e7309f3c76082df69fdcced88bdf0fa9b2a9632f1807a71420b229",
+  "proofs": [],
+  "rustc": "rustc 1.100.0-nightly (923c95cdf 2026-09-16)\nbinary: rustc\ncommit-hash: 923c95cdf5ba65cea505aa2ea829f578e1506ed8\ncommit-date: 2026-09-16\nhost: aarch64-apple-darwin\nrelease: 1.100.0-nightly\nLLVM version: 23.1.1\n",
+  "status": "regenerated_unverified"
+}

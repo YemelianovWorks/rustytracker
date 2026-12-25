@@ -21,7 +21,7 @@ pub(crate) enum AudioCommand {
     Play,
     Pause,
     Stop,
-    UpdateModule(Module),
+    UpdateModule(Arc<Module>),
     SetPlayback(Option<PlaybackState>),
     SetTrackControls(Vec<MixerTrackControl>),
     PreviewNoteOn {
@@ -158,17 +158,29 @@ impl AudioStatus {
 
 struct AudioThreadState {
     playback: Option<PlaybackState>,
-    module: Option<Module>,
+    module: Option<Arc<Module>>,
     transport: PlaybackTransportState,
     track_controls: Vec<MixerTrackControl>,
     sample_rate: u32,
+    device_channels: usize,
     preview: PreviewVoice,
+    retired: rtrb::Producer<Arc<Module>>,
+    pending: Option<AudioCommand>,
 }
 
 pub(crate) struct AudioPlaybackEngine {
     pub(crate) producer: Mutex<rtrb::Producer<AudioCommand>>,
     pub(crate) status: Arc<AudioStatus>,
     _stream: Option<cpal::Stream>,
+    reclaimer: Option<crate::reclaimer::ModuleReclaimer>,
+}
+
+impl Drop for AudioPlaybackEngine {
+    fn drop(&mut self) {
+        // CPAL stops callbacks and destroys their state before the worker exits.
+        self._stream.take();
+        self.reclaimer.take();
+    }
 }
 
 impl AudioPlaybackEngine {
@@ -185,6 +197,7 @@ impl AudioPlaybackEngine {
                     producer: Mutex::new(producer),
                     status,
                     _stream: None,
+                    reclaimer: None,
                 };
             }
         };
@@ -200,6 +213,7 @@ impl AudioPlaybackEngine {
                     producer: Mutex::new(producer),
                     status,
                     _stream: None,
+                    reclaimer: None,
                 };
             }
         };
@@ -208,6 +222,7 @@ impl AudioPlaybackEngine {
         let (producer, consumer) = rtrb::RingBuffer::new(256);
         let status = Arc::new(AudioStatus::new());
 
+        let (reclaimer, retired) = crate::reclaimer::ModuleReclaimer::new();
         let mut consumer_opt = Some(consumer);
         let mut local_state_opt = Some(AudioThreadState {
             playback: None,
@@ -215,7 +230,10 @@ impl AudioPlaybackEngine {
             transport: PlaybackTransportState::Stopped,
             track_controls: Vec::new(),
             sample_rate,
+            device_channels: usize::from(config.channels()),
             preview: PreviewVoice::new(),
+            retired,
+            pending: None,
         });
 
         let stream = match config.sample_format() {
@@ -298,12 +316,16 @@ impl AudioPlaybackEngine {
             producer: Mutex::new(producer),
             status,
             _stream: stream,
+            reclaimer: Some(reclaimer),
         }
     }
 
     pub(crate) fn update_module(&self, module: Module) {
         if let Ok(mut prod) = self.producer.lock() {
-            let _ = prod.push(AudioCommand::UpdateModule(module));
+            if let Some(reclaimer) = &self.reclaimer {
+                let owner = reclaimer.register(module);
+                let _ = prod.push(AudioCommand::UpdateModule(owner));
+            }
         }
     }
 
@@ -361,11 +383,6 @@ impl AudioPlaybackEngine {
         self.playback_status().device_error
     }
 
-    pub(crate) fn get_position(&self) -> (usize, u16) {
-        let status = self.playback_status();
-        (status.order_index, status.row)
-    }
-
     pub(crate) fn playback_status(&self) -> PlaybackStatusSnapshot {
         self.status.snapshot()
     }
@@ -379,7 +396,14 @@ fn write_audio<T>(
 ) where
     T: cpal::Sample + cpal::FromSample<f32>,
 {
-    while let Ok(cmd) = consumer.pop() {
+    while let Some(cmd) = local_state.pending.take().or_else(|| consumer.pop().ok()) {
+        if matches!(&cmd, AudioCommand::UpdateModule(_))
+            && local_state.module.is_some()
+            && local_state.retired.slots() == 0
+        {
+            local_state.pending = Some(cmd);
+            break;
+        }
         match cmd {
             AudioCommand::Play => {
                 local_state.transport = PlaybackTransportState::Playing;
@@ -392,7 +416,13 @@ fn write_audio<T>(
                 local_state.playback = None;
             }
             AudioCommand::UpdateModule(module) => {
-                local_state.module = Some(module);
+                if let Some(old) = local_state.module.replace(module) {
+                    // Capacity was checked above; there is only one producer.
+                    local_state
+                        .retired
+                        .push(old)
+                        .expect("retirement capacity changed");
+                }
             }
             AudioCommand::SetPlayback(playback) => {
                 local_state.playback = playback;
@@ -447,7 +477,13 @@ fn write_audio<T>(
     let mut master_left_peak = 0.0f32;
     let mut master_right_peak = 0.0f32;
 
-    for frame in output.chunks_mut(2) {
+    let channels = local_state.device_channels;
+    if channels == 0 {
+        write_silence(output);
+        return;
+    }
+    let mut frames = output.chunks_exact_mut(channels);
+    for frame in &mut frames {
         let (module_l, module_r) = if is_playing && !song_ended {
             match playback_opt.as_mut() {
                 Some(pb) => match pb.render_raw_stereo_frame(module, sample_rate) {
@@ -489,13 +525,15 @@ fn write_audio<T>(
         master_left_peak = master_left_peak.max(left.abs());
         master_right_peak = master_right_peak.max(right.abs());
 
-        if frame.len() >= 2 {
+        write_silence(frame);
+        if channels == 1 {
+            frame[0] = T::from_sample((left + right) * 0.5);
+        } else {
             frame[0] = T::from_sample(left);
             frame[1] = T::from_sample(right);
-        } else if !frame.is_empty() {
-            frame[0] = T::from_sample(left);
         }
     }
+    write_silence(frames.into_remainder());
 
     if song_ended {
         local_state.transport = PlaybackTransportState::Stopped;
@@ -660,11 +698,14 @@ mod tests {
         let module = module_with_preview_sample();
         let mut local_state = AudioThreadState {
             playback: None,
-            module: Some(module.clone()),
+            module: Some(Arc::new(module.clone())),
             transport: PlaybackTransportState::Stopped,
             track_controls: Vec::new(),
             sample_rate: 44_100,
+            device_channels: 2,
             preview: PreviewVoice::new(),
+            retired: rtrb::RingBuffer::new(4).0,
+            pending: None,
         };
         local_state
             .preview
@@ -693,11 +734,14 @@ mod tests {
         let module = module_with_preview_sample();
         let mut local_state = AudioThreadState {
             playback: None,
-            module: Some(module),
+            module: Some(Arc::new(module)),
             transport: PlaybackTransportState::Stopped,
             track_controls: Vec::new(),
             sample_rate: 44_100,
+            device_channels: 2,
             preview: PreviewVoice::new(),
+            retired: rtrb::RingBuffer::new(4).0,
+            pending: None,
         };
         let status = Arc::new(AudioStatus::new());
         let (mut producer, mut consumer) = rtrb::RingBuffer::<AudioCommand>::new(4);
@@ -717,5 +761,233 @@ mod tests {
         write_audio(&mut output, &mut consumer, &status, &mut local_state);
         assert_eq!(status.snapshot().transport, PlaybackTransportState::Stopped);
         assert!(!status.is_playing.load(Ordering::Relaxed));
+    }
+    #[test]
+    fn device_frames_preserve_time_and_route_mono_stereo_and_surround() {
+        let mut module = module_with_preview_sample();
+        module.samples[0].data = SampleData::pcm16(vec![12_000; 20000]);
+        module.samples[0].panning = 0;
+        let mut progress = Vec::new();
+        let mut first_samples = Vec::new();
+        for channels in [1, 2, 6] {
+            let mut state = AudioThreadState {
+                playback: None,
+                module: Some(Arc::new(module.clone())),
+                transport: PlaybackTransportState::Stopped,
+                track_controls: Vec::new(),
+                sample_rate: 44100,
+                device_channels: channels,
+                preview: PreviewVoice::new(),
+                retired: rtrb::RingBuffer::new(4).0,
+                pending: None,
+            };
+            state
+                .preview
+                .note_on(&module, 1, 49, PlaybackSettings::default())
+                .unwrap();
+            let (_, mut consumer) = rtrb::RingBuffer::new(4);
+            let status = Arc::new(AudioStatus::new());
+            let mut output = vec![9.0_f32; 1000 * channels + usize::from(channels > 1)];
+            write_audio(&mut output, &mut consumer, &status, &mut state);
+            progress.push(format!("{:?}", state.preview));
+            first_samples.push(output[0]);
+            if channels == 1 {
+                assert!(output[0] > 0.0);
+            } else {
+                assert!(output[0] > 0.0);
+                assert_eq!(output[1], 0.0);
+                assert_eq!(*output.last().unwrap(), 0.0);
+            }
+            if channels == 6 {
+                assert!(output[..6000]
+                    .as_chunks::<6>()
+                    .0
+                    .iter()
+                    .all(|f| f[2..].iter().all(|v| *v == 0.0)));
+            }
+        }
+        assert_eq!(first_samples[0], first_samples[1] * 0.5);
+        assert_eq!(progress[0], progress[1]);
+        assert_eq!(progress[1], progress[2]);
+    }
+    #[test]
+    fn retirement_backpressure_defers_updates_and_preserves_order() {
+        let module = module_with_preview_sample();
+        let (worker, _) = crate::reclaimer::ModuleReclaimer::new();
+        let current = worker.register(module.clone());
+        let weak = Arc::downgrade(&current);
+        let (mut retired, mut retired_consumer) = rtrb::RingBuffer::new(1);
+        retired.push(worker.register(Module::empty())).unwrap();
+        let mut state = AudioThreadState {
+            playback: None,
+            module: Some(current),
+            transport: PlaybackTransportState::Stopped,
+            track_controls: Vec::new(),
+            sample_rate: 44100,
+            device_channels: 2,
+            preview: PreviewVoice::new(),
+            retired,
+            pending: None,
+        };
+        let (mut commands, mut consumer) = rtrb::RingBuffer::new(4);
+        let incoming = worker.register(Module::empty());
+        let incoming_weak = Arc::downgrade(&incoming);
+        commands.push(AudioCommand::UpdateModule(incoming)).unwrap();
+        commands.push(AudioCommand::Play).unwrap();
+        let status = Arc::new(AudioStatus::new());
+        let mut output = [0.0_f32; 8];
+        write_audio(&mut output, &mut consumer, &status, &mut state);
+        assert!(Arc::ptr_eq(
+            state.module.as_ref().unwrap(),
+            &weak.upgrade().unwrap()
+        ));
+        assert!(state.pending.is_some());
+        assert_eq!(state.transport, PlaybackTransportState::Stopped);
+        drop(retired_consumer.pop().unwrap());
+        write_audio(&mut output, &mut consumer, &status, &mut state);
+        assert!(state.pending.is_none());
+        assert_eq!(state.transport, PlaybackTransportState::Playing);
+        assert!(Arc::ptr_eq(
+            state.module.as_ref().unwrap(),
+            &incoming_weak.upgrade().unwrap()
+        ));
+        assert!(weak.upgrade().is_some());
+        drop(retired_consumer.pop().unwrap());
+        drop(state);
+        drop(commands);
+        drop(consumer);
+        drop(retired_consumer);
+        drop(worker);
+        assert!(weak.upgrade().is_none());
+        assert!(incoming_weak.upgrade().is_none());
+    }
+
+    #[test]
+    #[ignore = "callback timing experiment, run explicitly with --nocapture"]
+    fn callback_latency_with_large_module_updates() {
+        let (worker, retired) = crate::reclaimer::ModuleReclaimer::new();
+        let mut module = module_with_preview_sample();
+        module.patterns = vec![rustytracker_core::Pattern::empty_editor_pattern(); 256];
+        module.samples[0].data = SampleData::pcm16(vec![12000; 1_000_000]);
+        module.patterns[0]
+            .set_cell(
+                0,
+                0,
+                rustytracker_core::PatternCell {
+                    note: rustytracker_core::Note::Key(49),
+                    instrument: 1,
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+        let mut state = AudioThreadState {
+            playback: Some(PlaybackState::start(&module).unwrap()),
+            module: None,
+            transport: PlaybackTransportState::Playing,
+            track_controls: Vec::new(),
+            sample_rate: 44100,
+            device_channels: 2,
+            preview: PreviewVoice::new(),
+            retired,
+            pending: None,
+        };
+        let (mut commands, mut consumer) = rtrb::RingBuffer::new(4);
+        let status = Arc::new(AudioStatus::new());
+        let mut output = [0.0_f32; 256];
+        let mut durations = Vec::new();
+        for _ in 0..200 {
+            commands
+                .push(AudioCommand::UpdateModule(worker.register(module.clone())))
+                .unwrap();
+            let start = std::time::Instant::now();
+            write_audio(&mut output, &mut consumer, &status, &mut state);
+            durations.push(start.elapsed().as_nanos());
+        }
+        durations.sort_unstable();
+        eprintln!("callback update latency (256 patterns, 1M PCM frames, 128 output frames): p50={}ns p99={}ns max={}ns",durations[100],durations[198],durations[199]);
+        drop(state);
+        drop(commands);
+        drop(consumer);
+        drop(worker);
+    }
+    #[test]
+    #[ignore = "requires a physical default output device; run explicitly with --nocapture"]
+    fn physical_output_device_smoke() {
+        let host = cpal::default_host();
+        let device = host
+            .default_output_device()
+            .expect("no default physical output device");
+        let config = device.default_output_config().unwrap();
+        eprintln!(
+            "physical output: {} / {} channels / {} Hz / {:?}",
+            device.name().unwrap(),
+            config.channels(),
+            config.sample_rate().0,
+            config.sample_format()
+        );
+        let engine = AudioPlaybackEngine::new();
+        assert!(!engine.device_error());
+        let mut module = module_with_preview_sample();
+        module.samples[0].length = 64;
+        module.samples[0].loop_kind = rustytracker_core::SampleLoopKind::Forward;
+        module.samples[0].loop_length = 64;
+        engine.update_module(module);
+        engine.preview_note_on(1, 49, PlaybackMixerMode::HiFi);
+        let mut sounded = false;
+        for _ in 0..100 {
+            let status = engine.playback_status();
+            if status.meters.master_left_peak > 0.0 || status.meters.master_right_peak > 0.0 {
+                sounded = true;
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        engine.preview_note_off();
+        assert!(sounded, "physical callback never published sounding output");
+        assert!(!engine.device_error());
+    }
+    #[test]
+    fn device_frames_advance_song_clock_equally() {
+        let mut module = module_with_preview_sample();
+        module.patterns[0]
+            .set_cell(
+                0,
+                0,
+                rustytracker_core::PatternCell {
+                    note: rustytracker_core::Note::Key(49),
+                    instrument: 1,
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+        module.samples[0].length = 64;
+        module.samples[0].loop_kind = rustytracker_core::SampleLoopKind::Forward;
+        module.samples[0].loop_length = 64;
+        let mut progress = Vec::new();
+        for channels in [1, 2, 6] {
+            let mut state = AudioThreadState {
+                playback: Some(PlaybackState::start(&module).unwrap()),
+                module: Some(Arc::new(module.clone())),
+                transport: PlaybackTransportState::Playing,
+                track_controls: Vec::new(),
+                sample_rate: 44100,
+                device_channels: channels,
+                preview: PreviewVoice::new(),
+                retired: rtrb::RingBuffer::new(4).0,
+                pending: None,
+            };
+            let (_, mut consumer) = rtrb::RingBuffer::new(4);
+            let status = Arc::new(AudioStatus::new());
+            write_audio(
+                &mut vec![0.0_f32; 10000 * channels],
+                &mut consumer,
+                &status,
+                &mut state,
+            );
+            let playback = state.playback.unwrap();
+            progress.push((playback.clock(), playback.channels().to_vec()));
+        }
+        assert_eq!(progress[0], progress[1]);
+        assert_eq!(progress[1], progress[2]);
     }
 }

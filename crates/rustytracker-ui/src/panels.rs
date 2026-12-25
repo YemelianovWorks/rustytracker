@@ -456,7 +456,7 @@ impl RustyTrackerApp {
             let track_id = idx as u16;
             let is_active = playback_status
                 .active_track
-                .map_or(false, |active| u16::from(active) == track_id);
+                .is_some_and(|active| u16::from(active) == track_id);
             let label = format!("CH{:02}", idx + 1);
             let accent = if is_active {
                 theme.pattern_note
@@ -1095,7 +1095,7 @@ fn render_envelope_preview(ui: &mut Ui, envelope: &Envelope) {
     painter.rect_stroke(
         rect,
         0.0,
-        egui::Stroke::new(1.0, visuals.widgets.noninteractive.bg_stroke.color),
+        egui::Stroke::new(1.0_f32, visuals.widgets.noninteractive.bg_stroke.color),
         egui::StrokeKind::Inside,
     );
 
@@ -1126,7 +1126,7 @@ fn render_envelope_preview(ui: &mut Ui, envelope: &Envelope) {
         egui::pos2(x, y)
     };
 
-    let stroke = egui::Stroke::new(1.5, visuals.selection.stroke.color);
+    let stroke = egui::Stroke::new(1.5_f32, visuals.selection.stroke.color);
     for points in active_points.windows(2) {
         painter.line_segment([to_screen(points[0]), to_screen(points[1])], stroke);
     }

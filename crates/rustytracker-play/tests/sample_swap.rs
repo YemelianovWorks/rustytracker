@@ -16,10 +16,11 @@ fn test_protracker_mod_sample_swap() {
     inst1.note_sample_map = vec![Some(0); 120];
     module.instruments[0] = inst1;
 
-    let mut sample0 = Sample::default();
-    sample0.volume = 64;
-    // Provide some sample data so rendering doesn't stop immediately
-    sample0.data = SampleData::pcm8(vec![10; 1000]);
+    let sample0 = Sample {
+        volume: 64,
+        data: SampleData::pcm8(vec![10; 1000]),
+        ..Default::default()
+    };
     module.samples[0] = sample0;
 
     // Set up instrument 2 (index 1) with sample 1
@@ -27,9 +28,11 @@ fn test_protracker_mod_sample_swap() {
     inst2.note_sample_map = vec![Some(1); 120];
     module.instruments[1] = inst2;
 
-    let mut sample1 = Sample::default();
-    sample1.volume = 32;
-    sample1.data = SampleData::pcm8(vec![20; 1000]);
+    let sample1 = Sample {
+        volume: 32,
+        data: SampleData::pcm8(vec![20; 1000]),
+        ..Default::default()
+    };
     module.samples[1] = sample1;
 
     // Set up pattern with 2 rows

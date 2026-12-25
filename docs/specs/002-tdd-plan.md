@@ -48,3 +48,18 @@ The rewrite cannot proceed to UI work until:
 - Playback has fixture render comparisons for tempo, envelopes, loops, volume,
   arpeggio, portamento, vibrato, pattern break, and order jump behavior.
 
+## Formal Verification
+
+The [Lean 4 design](015-lean4-verification.md),
+[theorem catalog](../formal/theorem-catalog.md), and
+[implementation roadmap](../superpowers/plans/2026-10-10-lean4-verification.md)
+add planned proof obligations across the model, edits, codecs, playback, DSP,
+API, audio ownership, and frontends, with MilkyTracker compatibility relations.
+
+Retain the test pyramid alongside this layer. Kernel-checked model theorems,
+executable conformance evidence, and proofs connected to production semantics
+have separate coverage statuses. Source changes invalidate affected bindings;
+passing existing Rust tests does not establish a new Lean proof. M0's build,
+audit, and bootstrap theorem are implemented; M1–M8 remain pending. Run
+`./scripts/check_formal.sh` for the current proof and failure gates.
+

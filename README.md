@@ -9,11 +9,37 @@ the behavioral reference, while RustyTracker gets a smaller, typed core:
 - XM/MOD load and save
 - pattern and instrument editing
 - playback and offline rendering
-- UI only after the headless core is proven
+- desktop editor and browser playback using the shared engine
 
-The first milestone is not a GUI. It is a Rust CLI/library that can load a
-reference XM, dump normalized structure, save it back, and render PCM close to
-MilkyTracker's output.
+The workspace includes a desktop tracker, a headless CLI/API, and a browser
+player. Synthetic behavioral tests and pinned MilkyTracker fixtures validate
+the shared parser, writer, editor, and playback crates.
+
+The [review remediation specification](docs/specs/014-review-remediation.md)
+defines the behavior covered by the combined AGY/CDX/CLD review. Its fourteen
+findings are fixed; the [ordered follow-up plan](docs/superpowers/plans/2026-10-10-review-follow-ups.md)
+covers callback and undo measurements, broader playback validation, and browser
+audio transport maintenance.
+
+The [Lean 4 verification design](docs/specs/015-lean4-verification.md) covers
+the whole system and a pinned MilkyTracker reference. Its
+[59 theorem families](docs/formal/theorem-catalog.md) and
+[ordered implementation roadmap](docs/superpowers/plans/2026-10-10-lean4-verification.md)
+now have [M0–M1 implementation](formal/README.md): 54 audited model declarations,
+six core families, and bounded Lean/Rust/MilkyTracker comparisons. The
+[M1 evidence](docs/formal/m1-evidence.md) records two MOD differences and the
+remaining coverage gaps. [M2](docs/formal/m2-evidence.md) now adds two audited
+theorems about the extracted production `wav_byte_len`, a reproducible Lean
+4.34.1 Aeneas port, and real Rust mutations rejected by the proof gate.
+The binding covers one helper on the recorded native extraction profile;
+WAV I/O and the broader codec/playback proofs remain planned. The
+[M3 editor leaves](docs/formal/m3-rows-evidence.md) now provide
+166 model declarations covering instrument/sample identity, attachments/defaults,
+track columns, cells and selections, orders/patterns, row shifts and saved-row
+undo, error atomicity and observable snapshot history. The finite comparison gate runs 357 production scenarios.
+Waveform/loop transforms, broader storage invariants and production
+command representation proofs remain later M3 work.
+Current continuation notes and validation commands: [HANDOVER.md](HANDOVER.md).
 
 ### LLM-friendly API (`api` subcommand)
 
@@ -54,7 +80,7 @@ addition to note/effect edits:
 - `insert_track` / `delete_track`
 - `create_pattern` / `delete_pattern` (pattern operations)
 - `create_instrument` / `delete_instrument` / `rename_instrument`
-- `create_sample` / `delete_sample` / `rename_sample`
+- `create_sample` / `attach_sample` / `delete_sample` / `rename_sample`
 
 Discovery + deterministic examples for LLM tool use:
 
@@ -73,7 +99,8 @@ Discovery + deterministic examples for LLM tool use:
       { "op": "create_pattern", "rows": 64 },
       { "op": "create_sample", "index": 0, "sample": { "name": "Kick", "data": { "kind": "empty" } } },
       { "op": "create_instrument", "index": 0, "name": "Drums", "default_sample_index": 0 },
-      { "op": "set_note", "pattern": 0, "channel": 0, "row": 0, "note": 49 }
+      { "op": "set_note", "pattern": 0, "channel": 0, "row": 0, "note": 49 },
+      { "op": "set_instrument", "pattern": 0, "channel": 0, "row": 0, "instrument": 1 }
     ]
   }
 }
@@ -104,26 +131,73 @@ This API is intentionally request/response oriented for tool callers: every
 response includes `schema_version`, `ok`, `id`, `method`, and either `result` or
 `error`.
 
+## API contracts
+
+Request IDs are optional strings. Unknown request, parameter, and patch fields
+return `invalid_request`. `module.new` and `module.apply_patch` return the dump
+of the serialized bytes; `conversion` lists meaningful format conversions and
+omissions, plus a separate pool-layout normalization notice.
+
+Sample indexes address the global pool. Ownership is explicit: after creating a
+sample, attach it using `{"op":"attach_sample","instrument":0,"slot":0,"sample":2048}`
+or pass its index to `create_instrument.default_sample_index` in the same patch.
+New meaningful samples must have an attachment that the output format can save,
+or the request returns `sample_not_persisted`. XM supports 16 slots per
+instrument; MOD saves slot zero in its first 31 instruments. Replacing a slot
+moves notes using its previous sample to the replacement; assigning empty slot
+zero initializes unmapped notes. Newly created instruments populate only slot
+zero. Protocol v1 still uses global sample zero when `default_sample_index` is
+omitted. Parsing may normalize pool indexes; use returned instrument slots to
+locate samples in a subsequent request. The empty core retains 128 instruments,
+16 slots each, and 32 allocated pattern channels.
+
+Pattern instrument numbers are one-based. Insertion/deletion remaps surviving
+references across all allocated channels. References to a deleted instrument
+become zero, preserving the note. Zero retains the existing previous-instrument
+memory semantics during playback. Structural edits are single undo operations;
+track edits stage all patterns before mutation. A nonempty hidden channel that
+would be activated/overwritten makes insertion fail atomically.
+
+WAV rendering defaults to five seconds. Choose exactly one explicit bound:
+`duration_ms` or `max_frames`. Rates range from 1 to 192,000 Hz; rendering is
+limited to one hour and checked RIFF sizes. Inline WAV data is limited to 8 MiB
+before base64 encoding. For longer renders provide explicit bounds,
+`include_wav:false`, and a `.wav` output path; this streams PCM to the file.
+`include_wav:false` requires an output path. The library's memory wrapper has a
+256 MiB limit; `PlaybackState::render_wav_to` streams without that buffer.
+Loop kinds are `none`, `forward`, and `ping_pong`; `ping-pong` and `pingpong`
+remain accepted aliases.
+
+The CLI is a trusted local tool: file destinations replace existing files, and
+`module.launch_ui.ui_binary` selects a local executable. Launch requires an
+extension matching the chosen module format. Child stdin/stdout are detached;
+stderr goes to `<module_path>.ui.log`, returned as `log_path`. The response and
+EOF do not wait for the UI to exit. Embeddings that expose these capabilities
+outside the local trust boundary should define their own executable and path
+restrictions.
+
+Desktop audio downmixes stereo to mono by averaging, writes stereo to the first
+two device channels, and silences extra channels and incomplete trailing frames.
+Mute/solo gates output while tracking notes/effects; stopped/disarmed tracks stop
+voices. A bounded retirement queue defers module updates under pressure. A
+worker keeps a final registered module owner through callback/queue release and
+stream shutdown so destruction happens outside the audio callback.
+
 ## Repository Layout
 
 ```text
 crates/
-  rustytracker-core/   Typed module, pattern, note, instrument, and sample model
-  rustytracker-cli/    Structural dump CLI and golden fixture tests
-  rustytracker-xm/     Read-only XM header, pattern metadata, and packed cell decoder
-  rustytracker-wasm/   Browser-loadable WASM playback engine bindings
-docs/specs/            Rewrite specs and TDD plan
-web/                   Minimal browser player harness for rustytracker-wasm
-```
-
-Planned crates:
-
-```text
-rustytracker-mod       MOD parser/writer
-rustytracker-play      Playback, effects, mixer, render-to-buffer
-rustytracker-edit      Editing commands, undo, transformations
-rustytracker-cli       Golden-test and inspection CLI
-rustytracker-ui        Eventual desktop UI
+  rustytracker-core/          Typed module model and validation
+  rustytracker-edit/          Editing commands, undo, transformations
+  rustytracker-xm/            XM parser and writer
+  rustytracker-mod/           MOD parser and writer
+  rustytracker-play/          Playback, effects, mixer, WAV rendering
+  rustytracker-cli/           Headless CLI/API and golden regression tests
+  rustytracker-ui/            Desktop tracker and device playback
+  rustytracker-wasm/          Browser playback bindings
+  rustytracker-test-support/  Shared fixture discovery and required coverage
+docs/specs/                  Rewrite specs and TDD policy
+web/                         Browser player harness
 ```
 
 ## Browser Harness
@@ -166,3 +240,20 @@ Current coverage:
   validation, and golden structural dumps for bundled fixtures.
 
 This API path is optimized for LLM/tool-driven composition and playback workflows (headless or headed).
+
+Required compatibility checks use MilkyTracker revision
+`e3ceb05105e8c5bdc907d6451245bf5a1926b1f9` (also pinned in CI):
+
+```sh
+MILKYTRACKER_ROOT=/path/to/MilkyTracker MILKYTRACKER_REQUIRE_FIXTURES=1 \
+  cargo test --workspace --no-fail-fast
+cargo fmt --check
+cargo clippy --workspace --all-targets -- -D warnings
+```
+
+Without the reference checkout, optional local fixture tests print a visible
+skip notice. Required mode fails instead. Core API/persistence/playback
+regressions use synthetic fixtures and always run. Physical output and callback
+timing experiments are opt-in UI tests; run their ignored tests explicitly with
+`--nocapture`. See the [remediation evidence](docs/superpowers/plans/2026-10-10-review-remediation.md)
+for fixture counts, PCM results, and smoke-test coverage.

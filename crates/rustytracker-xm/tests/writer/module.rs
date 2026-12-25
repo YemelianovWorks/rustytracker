@@ -36,40 +36,34 @@ fn roundtrips_bundled_fixture_headers_and_orders() {
         let written = write_xm_header(&module).unwrap();
         let header = parse_xm_header(&written).unwrap();
 
-        assert_eq!(header.title, module.header.title.as_str(), "{}", fixture);
+        assert_eq!(header.title, module.header.title.as_str(), "{fixture}");
         assert_eq!(
             header.channel_count, module.header.channel_count,
-            "{}",
-            fixture
+            "{fixture}"
         );
         assert_eq!(
             header.frequency_table, module.header.frequency_table,
-            "{}",
-            fixture
+            "{fixture}"
         );
         assert_eq!(
             header.default_tick_speed, module.header.tick_speed,
-            "{}",
-            fixture
+            "{fixture}"
         );
-        assert_eq!(header.default_bpm, module.header.bpm, "{}", fixture);
+        assert_eq!(header.default_bpm, module.header.bpm, "{fixture}");
         assert_eq!(
             header.restart_position, module.header.restart_position,
-            "{}",
-            fixture
+            "{fixture}"
         );
-        assert_eq!(header.orders, module.orders, "{}", fixture);
+        assert_eq!(header.orders, module.orders, "{fixture}");
         assert_eq!(
             header.pattern_count,
             module.patterns.len() as u16,
-            "{}",
-            fixture
+            "{fixture}"
         );
         assert_eq!(
             header.instrument_count,
             module.instruments.len() as u16,
-            "{}",
-            fixture
+            "{fixture}"
         );
     }
 }
@@ -261,9 +255,9 @@ fn roundtrips_synthetic_effect_cells_through_full_module_writer() {
     ] {
         let cell = roundtrip_single_cell_module(effects.to_vec());
 
-        assert_eq!(cell.note, Note::Key(XM_WRITER_TEST_NOTE), "{}", name);
-        assert_eq!(cell.instrument, XM_WRITER_TEST_INSTRUMENT, "{}", name);
-        assert_eq!(cell.effects, effects.to_vec(), "{}", name);
+        assert_eq!(cell.note, Note::Key(XM_WRITER_TEST_NOTE), "{name}");
+        assert_eq!(cell.instrument, XM_WRITER_TEST_INSTRUMENT, "{name}");
+        assert_eq!(cell.effects, effects.to_vec(), "{name}");
     }
 }
 

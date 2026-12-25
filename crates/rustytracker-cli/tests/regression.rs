@@ -29,7 +29,7 @@ fn fnv1a_hash(data: &[u8]) -> String {
         hash ^= byte as u64;
         hash = hash.wrapping_mul(0x100000001b3u64);
     }
-    format!("{:016x}", hash)
+    format!("{hash:016x}")
 }
 
 fn write_looped_sine_mod_file(path: &Path) {
@@ -134,9 +134,9 @@ fn run_regression_fixtures() {
                         .0
                         .get(*xm_file)
                         .and_then(|modes| modes.get(&mode_name))
-                        .expect(&format!(
-                            "Missing golden PCM hash for {xm_file} in mode {mode_name}"
-                        ));
+                        .unwrap_or_else(|| {
+                            panic!("Missing golden PCM hash for {xm_file} in mode {mode_name}")
+                        });
                     assert_eq!(
                         &hash, expected_hash,
                         "PCM output mismatch for {xm_file} in mode {mode_name}"
@@ -152,9 +152,8 @@ fn run_regression_fixtures() {
 
     // 2. Run synthetic MOD regression fixture (always runs)
     {
-        let temp_mod_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("tests")
-            .join("temp_synthetic_regression.mod");
+        let directory = tempfile::tempdir().unwrap();
+        let temp_mod_path = directory.path().join("synthetic.mod");
 
         write_looped_sine_mod_file(&temp_mod_path);
 
@@ -203,9 +202,9 @@ fn run_regression_fixtures() {
                     .0
                     .get("synthetic_mod")
                     .and_then(|modes| modes.get(&mode_name))
-                    .expect(&format!(
-                        "Missing golden PCM hash for synthetic_mod in mode {mode_name}"
-                    ));
+                    .unwrap_or_else(|| {
+                        panic!("Missing golden PCM hash for synthetic_mod in mode {mode_name}")
+                    });
                 assert_eq!(
                     &hash, expected_hash,
                     "PCM output mismatch for synthetic_mod in mode {mode_name}"
@@ -218,8 +217,6 @@ fn run_regression_fixtures() {
                 .0
                 .insert("synthetic_mod".to_string(), file_hashes);
         }
-
-        let _ = std::fs::remove_file(temp_mod_path);
     }
 
     if update_golden {

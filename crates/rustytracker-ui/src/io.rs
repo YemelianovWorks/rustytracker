@@ -63,6 +63,7 @@ impl FileOperationStatus {
         )
     }
 
+    #[cfg(test)]
     pub(crate) fn is_success(&self) -> bool {
         self.outcome == FileOperationOutcome::Success
     }
@@ -131,7 +132,7 @@ pub(crate) fn save_module_file(
     }
 
     for warning in &module_val.warnings {
-        eprintln!("WARNING: {}", warning);
+        eprintln!("WARNING: {warning}");
     }
     let warnings = module_val.warnings;
 

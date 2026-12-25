@@ -1,5 +1,5 @@
 use std::io::Read;
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use base64::{engine::general_purpose::STANDARD, Engine as _};
@@ -8,7 +8,7 @@ use rustytracker_core::{
     SampleName, DEFAULT_SONG_CHANNELS,
 };
 use rustytracker_edit::ModuleEditor;
-use rustytracker_play::{PlaybackMixerMode, PlaybackSettings, PlaybackState};
+use rustytracker_play::{validate_wav_render, PlaybackMixerMode, PlaybackSettings, PlaybackState};
 use rustytracker_xm::parse_xm_module;
 use rustytracker_xm::write_xm_module;
 use rustytracker_xm::{XM_HEADER_SIGNATURE, XM_HEADER_SIGNATURE_LENGTH};
@@ -17,12 +17,12 @@ use serde_json::json;
 
 use crate::{dump_module_to_json, play_state_module_to_json};
 use rustytracker_mod::parse_mod_module;
-use rustytracker_mod::write_mod_module;
+use rustytracker_mod::{write_mod_module, MOD_31_INSTRUMENT_COUNT};
 
 const API_PROTOCOL_VERSION: u16 = 1;
 const API_DEFAULT_SAMPLE_RATE: u32 = 44_100;
-const API_MAX_WAV_RENDER_SECONDS: u32 = 3600;
-const WAV_HEADER_SIZE: usize = 44;
+const API_DEFAULT_RENDER_SECONDS: u64 = 5;
+const API_INLINE_WAV_LIMIT: u64 = 8 * 1024 * 1024;
 
 #[derive(Debug, Serialize)]
 pub struct ApiResponse {
@@ -95,6 +95,7 @@ impl ApiMethod {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ApiRequest {
     pub id: Option<String>,
     pub method: ApiMethod,
@@ -103,7 +104,8 @@ pub struct ApiRequest {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
+#[derive(Default)]
 pub struct ApiParams {
     pub module_path: Option<String>,
     pub module_bytes_b64: Option<String>,
@@ -129,30 +131,8 @@ pub struct ApiParams {
     pub patch: Vec<ApiPatch>,
 }
 
-impl Default for ApiParams {
-    fn default() -> Self {
-        Self {
-            module_path: None,
-            module_bytes_b64: None,
-            module_format_hint: None,
-            module_title: None,
-            module_channel_count: None,
-            rows: None,
-            sample_rate: None,
-            duration_ms: None,
-            max_frames: None,
-            mixer: None,
-            ui_binary: None,
-            output_format: None,
-            output_path: None,
-            include_wav: None,
-            patch: Vec::new(),
-        }
-    }
-}
-
 #[derive(Debug, Serialize, Deserialize)]
-#[serde(tag = "op", rename_all = "snake_case")]
+#[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ApiPatch {
     InsertTrack {
         index: u16,
@@ -181,6 +161,11 @@ pub enum ApiPatch {
     CreateSample {
         index: Option<usize>,
         sample: ApiSamplePatch,
+    },
+    AttachSample {
+        instrument: usize,
+        slot: usize,
+        sample: usize,
     },
     DeleteSample {
         index: usize,
@@ -257,7 +242,8 @@ pub enum ApiPatch {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
+#[derive(Default)]
 pub struct ApiSamplePatch {
     pub name: Option<String>,
     pub length: Option<u32>,
@@ -274,40 +260,12 @@ pub struct ApiSamplePatch {
     pub data: Option<ApiSampleDataPatch>,
 }
 
-impl Default for ApiSamplePatch {
-    fn default() -> Self {
-        Self {
-            name: None,
-            length: None,
-            loop_start: None,
-            loop_length: None,
-            loop_kind: None,
-            volume: None,
-            panning: None,
-            flags: None,
-            volume_fadeout: None,
-            sample_type: None,
-            finetune: None,
-            relative_note: None,
-            data: None,
-        }
-    }
-}
-
 #[derive(Debug, Serialize, Deserialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
+#[derive(Default)]
 pub struct ApiSampleDataPatch {
     pub kind: Option<String>,
     pub data_b64: Option<String>,
-}
-
-impl Default for ApiSampleDataPatch {
-    fn default() -> Self {
-        Self {
-            kind: None,
-            data_b64: None,
-        }
-    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -325,10 +283,10 @@ impl OutputFormat {
     }
 }
 
-impl TryFrom<&str> for OutputFormat {
-    type Error = String;
+impl std::str::FromStr for OutputFormat {
+    type Err = String;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         match value.to_ascii_lowercase().as_str() {
             "xm" => Ok(Self::Xm),
             "mod" => Ok(Self::Mod),
@@ -471,21 +429,11 @@ fn handle_new_module_request(id: Option<String>, params: &ApiParams) -> ApiRespo
     module.header.is_mod = matches!(output_format, OutputFormat::Mod);
 
     let mut editor = ModuleEditor::new(module);
-    for patch in &params.patch {
-        if let Err(error) = apply_patch(&mut editor, patch) {
-            return ApiResponse::err(id, "module.new", &error.0, error.1);
-        }
+    if let Err(error) = apply_patch_batch(&mut editor, &params.patch, output_format) {
+        return ApiResponse::err(id, "module.new", &error.0, error.1);
     }
     module = editor.into_module();
-
-    let bytes = match write_module_bytes(&module, output_format) {
-        Ok(bytes) => bytes,
-        Err(error) => {
-            return ApiResponse::err(id, "module.new", &error.0, error.1);
-        }
-    };
-
-    let dump = match parse_module_dump(&module, output_format.as_str()) {
+    let (bytes, dump, conversion) = match serialize_and_reload(&module, output_format) {
         Ok(value) => value,
         Err(error) => return ApiResponse::err(id, "module.new", &error.0, error.1),
     };
@@ -497,6 +445,7 @@ fn handle_new_module_request(id: Option<String>, params: &ApiParams) -> ApiRespo
             "format": output_format.as_str(),
             "module_bytes_b64": STANDARD.encode(&bytes),
             "module": dump,
+            "conversion": conversion,
         }),
     )
 }
@@ -578,47 +527,49 @@ fn dispatch_method(
                 )
             })?;
             let max_frames = render_max_frames(params.max_frames, params.duration_ms, sample_rate)?;
-            let wav = match max_frames {
-                Some(frame_count) => {
-                    render_to_wav_with_frame_limit(&mut playback, &module, sample_rate, frame_count)
-                        .map_err(|error| {
-                            (
-                                "playback_failed".to_string(),
-                                format!("failed to render WAV: {error:?}"),
-                            )
-                        })?
-                }
-                None => playback
-                    .render_to_wav(&module, sample_rate)
-                    .map_err(|error| {
-                        (
-                            "playback_failed".to_string(),
-                            format!("failed to render WAV: {error:?}"),
-                        )
-                    })?,
-            };
             let include_wav = params.include_wav.unwrap_or(true);
-            let mut result = json!({
-                "format": source_format,
-                "sample_rate": sample_rate,
-                "mixer": mixer_mode.cli_name(),
-                "frame_limit": max_frames,
-                "source_format": source_format,
-                "wav_bytes_b64": serde_json::Value::Null
-            });
-
-            if include_wav {
-                let encoded = STANDARD.encode(&wav);
-                result["wav_bytes_b64"] = json!(encoded);
+            if !include_wav && params.output_path.is_none() {
+                return Err((
+                    "invalid_request".into(),
+                    "include_wav:false requires output_path".into(),
+                ));
             }
-
-            if let Some(path) = &params.output_path {
-                std::fs::write(path, &wav).map_err(|error| {
-                    (
-                        "render_failed".to_string(),
-                        format!("failed to write rendered wav to '{path}': {error}"),
-                    )
-                })?;
+            if include_wav
+                && validate_wav_render(sample_rate, max_frames)
+                    .map_err(|e| ("invalid_request".into(), format!("{e:?}")))?
+                    > API_INLINE_WAV_LIMIT
+            {
+                return Err(("invalid_request".into(), "inline WAV exceeds 8 MiB; use explicit bounds, output_path and include_wav:false".into()));
+            }
+            validate_output_path(params.output_path.as_deref(), "wav")?;
+            let mut result = json!({
+                "format": source_format, "sample_rate":sample_rate,
+                "mixer":mixer_mode.cli_name(), "frame_limit":max_frames,
+                "source_format":source_format, "wav_bytes_b64":serde_json::Value::Null,
+            });
+            let render_error = |e| {
+                (
+                    "playback_failed".to_string(),
+                    format!("failed to render WAV: {e:?}"),
+                )
+            };
+            if include_wav {
+                let wav = playback
+                    .render_to_wav_bounded(&module, sample_rate, max_frames)
+                    .map_err(render_error)?;
+                if let Some(path) = &params.output_path {
+                    std::fs::write(path, &wav)
+                        .map_err(|e| ("render_failed".into(), format!("{e}")))?;
+                    result["output_path"] = json!(path);
+                }
+                result["wav_bytes_b64"] = json!(STANDARD.encode(&wav));
+            } else if let Some(path) = &params.output_path {
+                let file = std::fs::File::create(path)
+                    .map_err(|e| ("render_failed".into(), format!("{e}")))?;
+                let mut writer = std::io::BufWriter::new(file);
+                playback
+                    .render_wav_to(&module, sample_rate, max_frames, &mut writer)
+                    .map_err(render_error)?;
                 result["output_path"] = json!(path);
             }
 
@@ -627,6 +578,7 @@ fn dispatch_method(
         ApiMethod::ModuleLaunchUi => {
             let output_format =
                 parse_output_format(params.output_format.as_deref(), Some(source_format))?;
+            validate_output_path(params.output_path.as_deref(), output_format.as_str())?;
             let output_path = params
                 .output_path
                 .clone()
@@ -651,6 +603,16 @@ fn dispatch_method(
                 .unwrap_or_else(|| "rustytracker-ui".to_string());
             let child = Command::new(&launch_command)
                 .arg(&output_path)
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::from(
+                    std::fs::File::create(format!("{output_path}.ui.log")).map_err(|e| {
+                        (
+                            "ui_launch_failed".into(),
+                            format!("cannot create UI log: {e}"),
+                        )
+                    })?,
+                ))
                 .spawn()
                 .map_err(|error| {
                     (
@@ -667,6 +629,7 @@ fn dispatch_method(
                 "ui_binary": launch_command,
                 "module_path": output_path,
                 "pid": pid,
+                "log_path":format!("{output_path}.ui.log"),
             }))
         }
         ApiMethod::ModuleWrite => {
@@ -685,26 +648,19 @@ fn dispatch_method(
             }))
         }
         ApiMethod::ModuleApplyPatch => {
-            let mut editor = ModuleEditor::new(module);
-            for patch in &params.patch {
-                apply_patch(&mut editor, patch)?;
-            }
-            module = editor.into_module();
             let output_format =
                 parse_output_format(params.output_format.as_deref(), Some(source_format))?;
-            let bytes = write_module_bytes(&module, output_format).map_err(|error| {
-                (
-                    "module_write_failed".to_string(),
-                    format!("failed writing {}: {}", output_format.as_str(), error.1),
-                )
-            })?;
+            let mut editor = ModuleEditor::new(module);
+            apply_patch_batch(&mut editor, &params.patch, output_format)?;
+            module = editor.into_module();
+            let (bytes, dump, conversion) = serialize_and_reload(&module, output_format)?;
             Ok(json!({
-                "format": output_format.as_str(),
-                "patch_count": params.patch.len(),
-                "module_bytes_b64": STANDARD.encode(bytes),
-                "module": parse_module_dump(&module, output_format.as_str())?,
+                "format": output_format.as_str(), "patch_count": params.patch.len(),
+                "module_bytes_b64": STANDARD.encode(bytes), "module": dump,
+                "conversion": conversion,
             }))
         }
+
         ApiMethod::ModuleWriteXm => {
             let bytes = write_xm_module(&module).map_err(|error| {
                 (
@@ -726,6 +682,203 @@ fn dispatch_method(
         ApiMethod::ModuleNew => unreachable!("module.new is handled before module loading"),
         ApiMethod::ApiMethods => unreachable!("api.methods is handled before module loading"),
         ApiMethod::Ping => unreachable!("ping is handled earlier"),
+    }
+}
+
+fn apply_patch_batch(
+    editor: &mut ModuleEditor,
+    patches: &[ApiPatch],
+    format: OutputFormat,
+) -> Result<(), (String, String)> {
+    let mut created = Vec::<usize>::new();
+    for patch in patches {
+        match patch {
+            ApiPatch::CreateSample { index, .. } => {
+                let index = index.unwrap_or(editor.module().samples.len());
+                for existing in &mut created {
+                    if *existing >= index {
+                        *existing += 1;
+                    }
+                }
+                created.push(index);
+            }
+            ApiPatch::DeleteSample { index } => {
+                created.retain(|existing| existing != index);
+                for existing in &mut created {
+                    if *existing > *index {
+                        *existing -= 1;
+                    }
+                }
+            }
+            _ => {}
+        }
+        apply_patch(editor, patch)?;
+    }
+    let module = editor.module();
+    for index in created {
+        if module.samples[index] == Sample::default() {
+            continue;
+        }
+        let attached =
+            module
+                .instruments
+                .iter()
+                .enumerate()
+                .any(|(instrument_index, instrument)| {
+                    instrument
+                        .sample_slots
+                        .iter()
+                        .enumerate()
+                        .any(|(slot, sample)| {
+                            *sample == Some(index)
+                                && match format {
+                                    OutputFormat::Xm => true,
+                                    OutputFormat::Mod => {
+                                        instrument_index < MOD_31_INSTRUMENT_COUNT && slot == 0
+                                    }
+                                }
+                        })
+                });
+        if !attached {
+            return Err(("sample_not_persisted".into(), format!("sample {index} cannot be persisted as {}; add attach_sample with an instrument and supported slot", format.as_str())));
+        }
+    }
+    Ok(())
+}
+
+fn serialize_and_reload(
+    module: &Module,
+    format: OutputFormat,
+) -> Result<(Vec<u8>, serde_json::Value, serde_json::Value), (String, String)> {
+    let bytes = write_module_bytes(module, format)?;
+    let persisted = match format {
+        OutputFormat::Xm => parse_xm_module(&bytes).map_err(|e| format!("{e:?}")),
+        OutputFormat::Mod => parse_mod_module(&bytes).map_err(|e| format!("{e:?}")),
+    }
+    .map_err(|e| ("module_reload_failed".into(), e))?;
+    let dump = parse_module_dump(&persisted, format.as_str())?;
+    let before = semantic_dump(module, format.as_str())?;
+    let after = semantic_dump(&persisted, format.as_str())?;
+    let mut conversion = Vec::new();
+    describe_changes("", &before, &after, &mut conversion);
+    if module.samples.len() != persisted.samples.len()
+        || module.instruments.len() != persisted.instruments.len()
+        || module
+            .instruments
+            .iter()
+            .zip(&persisted.instruments)
+            .any(|(a, b)| a.sample_slots != b.sample_slots)
+    {
+        conversion.push(json!({"kind":"normalization", "field":"pool_layout", "message":"sample indexes and placeholder pools normalized by the target format"}));
+    }
+    Ok((bytes, dump, json!(conversion)))
+}
+
+// Compare meaningful state by instrument-local slots, independent of pool padding.
+fn semantic_dump(module: &Module, format: &str) -> Result<serde_json::Value, (String, String)> {
+    let mut dump = parse_module_dump(module, format)?;
+    let sample_dump = dump.as_object_mut().unwrap().remove("samples").unwrap();
+    let attached: std::collections::BTreeSet<_> = module
+        .instruments
+        .iter()
+        .flat_map(|instrument| instrument.sample_slots.iter().flatten().copied())
+        .collect();
+    dump["unattached_samples"] = json!(module
+        .samples
+        .iter()
+        .enumerate()
+        .filter(|(index, sample)| !attached.contains(index) && **sample != Sample::default())
+        .map(|(index, _)| sample_dump[index].clone())
+        .collect::<Vec<_>>());
+    let mut instruments = Vec::new();
+    for (index, instrument) in module.instruments.iter().enumerate() {
+        let mut value = dump["instruments"][index].clone();
+        let object = value.as_object_mut().unwrap();
+        object.remove("index");
+        object.remove("sample_slots");
+        object.remove("note_sample_map_checksum");
+        let samples: Vec<_> = instrument
+            .sample_slots
+            .iter()
+            .map(|slot| {
+                slot.and_then(|i| module.samples.get(i))
+                    .filter(|s| **s != Sample::default())
+                    .map(|_sample| {
+                        let i = slot.unwrap();
+                        let mut sample_value = sample_dump[i].clone();
+                        sample_value.as_object_mut().unwrap().remove("index");
+                        sample_value
+                    })
+            })
+            .collect();
+        let meaningful = samples.iter().any(Option::is_some);
+        if meaningful {
+            object.insert(
+                "note_sample_map".into(),
+                json!(instrument
+                    .note_sample_map
+                    .iter()
+                    .map(|s| s.and_then(|sample| instrument
+                        .sample_slots
+                        .iter()
+                        .position(|slot| *slot == Some(sample))))
+                    .collect::<Vec<_>>()),
+            );
+        }
+        object.insert("samples".into(), json!(samples));
+        instruments.push(value);
+    }
+    while let Some(value) = instruments.last() {
+        let index = instruments.len() - 1;
+        let instrument = &module.instruments[index];
+        let mut metadata = instrument.clone();
+        metadata.sample_slots.fill(None);
+        metadata.note_sample_map.fill(None);
+        if metadata != rustytracker_core::Instrument::empty_without_instrument_samples()
+            || value["samples"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|s| !s.is_null())
+        {
+            break;
+        }
+        instruments.pop();
+    }
+    dump["instruments"] = json!(instruments);
+    Ok(dump)
+}
+
+fn describe_changes(
+    path: &str,
+    before: &serde_json::Value,
+    after: &serde_json::Value,
+    changes: &mut Vec<serde_json::Value>,
+) {
+    if before == after {
+        return;
+    }
+    if let (Some(a), Some(b)) = (before.as_object(), after.as_object()) {
+        let keys: std::collections::BTreeSet<_> = a.keys().chain(b.keys()).collect();
+        for key in keys {
+            let next = if path.is_empty() {
+                key.clone()
+            } else {
+                format!("{path}.{key}")
+            };
+            describe_changes(&next, &before[key], &after[key], changes);
+        }
+    } else if let (Some(a), Some(b)) = (before.as_array(), after.as_array()) {
+        for index in 0..a.len().max(b.len()) {
+            describe_changes(
+                &format!("{path}[{index}]"),
+                &before[index],
+                &after[index],
+                changes,
+            );
+        }
+    } else {
+        changes.push(json!({"kind": if after.is_null() { "omission" } else { "conversion" }, "field":path, "before":before, "after":after}));
     }
 }
 
@@ -754,6 +907,9 @@ fn parse_module_dump(module: &Module, format: &str) -> Result<serde_json::Value,
 fn api_methods_payload() -> serde_json::Value {
     json!({
         "api_version": API_PROTOCOL_VERSION,
+        "request_id_type":"string",
+        "render_limits":{"default_seconds":API_DEFAULT_RENDER_SECONDS,"inline_wav_bytes":API_INLINE_WAV_LIMIT,"max_sample_rate":rustytracker_play::WAV_MAX_SAMPLE_RATE,"max_seconds":rustytracker_play::WAV_MAX_RENDER_SECONDS},
+        "sample_loop_kinds":["none","forward","ping_pong"],
         "methods": [
             "ping",
             "module.new",
@@ -783,6 +939,7 @@ fn api_methods_payload() -> serde_json::Value {
             "create_pattern",
             "delete_pattern",
             "create_sample",
+            "attach_sample",
             "delete_sample",
             "rename_sample",
             "set_note",
@@ -823,141 +980,48 @@ fn render_max_frames(
     explicit_max_frames: Option<u64>,
     duration_ms: Option<u64>,
     sample_rate: u32,
-) -> Result<Option<usize>, (String, String)> {
-    if explicit_max_frames.is_none() && duration_ms.is_none() {
-        return Ok(None);
-    }
-
-    if sample_rate == 0 {
+) -> Result<u64, (String, String)> {
+    if explicit_max_frames.is_some() && duration_ms.is_some() {
         return Err((
-            "invalid_request".to_string(),
-            "sample_rate must be > 0".to_string(),
+            "invalid_request".into(),
+            "choose max_frames or duration_ms".into(),
         ));
     }
-
-    let max_seconds = sample_rate as u64 * API_MAX_WAV_RENDER_SECONDS as u64;
-    let max_frames = if let Some(frames) = explicit_max_frames {
-        if frames == 0 {
-            return Err((
-                "invalid_request".to_string(),
-                "max_frames must be > 0".to_string(),
-            ));
-        }
-        if frames > max_seconds {
-            return Err((
-                "invalid_request".to_string(),
-                format!("max_frames exceeds safety limit of {max_seconds}"),
-            ));
-        }
+    let frames = if let Some(frames) = explicit_max_frames {
         frames
+    } else if let Some(ms) = duration_ms {
+        ms.checked_mul(u64::from(sample_rate))
+            .ok_or(("invalid_request".into(), "duration overflow".into()))?
+            / 1000
     } else {
-        let duration_ms = duration_ms.unwrap_or_default();
-        if duration_ms == 0 {
-            return Err((
-                "invalid_request".to_string(),
-                "duration_ms must be > 0".to_string(),
-            ));
-        }
-        let duration_frames = sample_rate as u128 * duration_ms as u128 / 1000;
-        if duration_frames == 0 {
-            return Err((
-                "invalid_request".to_string(),
-                "duration_ms too small for requested sample rate".to_string(),
-            ));
-        }
-        if duration_frames > max_seconds as u128 {
-            return Err((
-                "invalid_request".to_string(),
-                format!("duration_ms exceeds safety limit of {API_MAX_WAV_RENDER_SECONDS} seconds"),
-            ));
-        }
-        duration_frames as u64
+        u64::from(sample_rate)
+            .checked_mul(API_DEFAULT_RENDER_SECONDS)
+            .ok_or(("invalid_request".into(), "frame count overflow".into()))?
     };
-
-    usize::try_from(max_frames).map(Some).map_err(|_| {
+    validate_wav_render(sample_rate, frames).map_err(|e| {
         (
-            "invalid_request".to_string(),
-            "max_frames does not fit in usize".to_string(),
-        )
-    })
-}
-
-fn render_to_wav_with_frame_limit(
-    playback: &mut PlaybackState,
-    module: &Module,
-    sample_rate: u32,
-    max_frames: usize,
-) -> Result<Vec<u8>, (String, String)> {
-    use std::io::{Cursor, Seek, SeekFrom, Write};
-
-    if max_frames == 0 {
-        return Err((
-            "invalid_request".to_string(),
-            "max_frames must be > 0".to_string(),
-        ));
-    }
-
-    let mut buffer = Cursor::new(Vec::new());
-    buffer.write_all(&[0u8; WAV_HEADER_SIZE]).map_err(|error| {
-        (
-            "playback_failed".to_string(),
-            format!("failed to initialize wav buffer: {error}"),
+            "invalid_request".into(),
+            format!("invalid WAV bounds: {e:?}"),
         )
     })?;
+    Ok(frames)
+}
 
-    let mut total_frames_written: u32 = 0;
-    for _ in 0..max_frames {
-        if playback.song_ended() {
-            break;
+fn validate_output_path(path: Option<&str>, format: &str) -> Result<(), (String, String)> {
+    if let Some(path) = path {
+        if path.is_empty()
+            || std::path::Path::new(path)
+                .extension()
+                .and_then(|e| e.to_str())
+                .is_none_or(|e| !e.eq_ignore_ascii_case(format))
+        {
+            return Err((
+                "invalid_request".into(),
+                format!("output_path must have a .{format} extension"),
+            ));
         }
-
-        let (left_i32, right_i32) = playback
-            .render_raw_stereo_frame(module, sample_rate)
-            .map_err(|error| ("playback_failed".to_string(), format!("{error:?}")))?;
-        let left_i16 = left_i32.clamp(-32768, 32767) as i16;
-        let right_i16 = right_i32.clamp(-32768, 32767) as i16;
-
-        buffer
-            .write_all(&left_i16.to_le_bytes())
-            .map_err(|error| ("playback_failed".to_string(), format!("{error}")))?;
-        buffer
-            .write_all(&right_i16.to_le_bytes())
-            .map_err(|error| ("playback_failed".to_string(), format!("{error}")))?;
-        total_frames_written += 1;
     }
-
-    let data_size = total_frames_written * 4;
-    let file_size = data_size + 36;
-    let byte_rate = sample_rate * 4;
-    let block_align: u16 = 4;
-    let bits_per_sample: u16 = 16;
-    let num_channels: u16 = 2;
-
-    let mut header = [0u8; WAV_HEADER_SIZE];
-    header[0..4].copy_from_slice(b"RIFF");
-    header[4..8].copy_from_slice(&file_size.to_le_bytes());
-    header[8..12].copy_from_slice(b"WAVE");
-    header[12..16].copy_from_slice(b"fmt ");
-    let subchunk1_size: u32 = 16;
-    header[16..20].copy_from_slice(&subchunk1_size.to_le_bytes());
-    let audio_format: u16 = 1; // PCM
-    header[20..22].copy_from_slice(&audio_format.to_le_bytes());
-    header[22..24].copy_from_slice(&num_channels.to_le_bytes());
-    header[24..28].copy_from_slice(&sample_rate.to_le_bytes());
-    header[28..32].copy_from_slice(&byte_rate.to_le_bytes());
-    header[32..34].copy_from_slice(&block_align.to_le_bytes());
-    header[34..36].copy_from_slice(&bits_per_sample.to_le_bytes());
-    header[36..40].copy_from_slice(b"data");
-    header[40..44].copy_from_slice(&data_size.to_le_bytes());
-
-    buffer
-        .seek(SeekFrom::Start(0))
-        .map_err(|error| ("playback_failed".to_string(), format!("{error}")))?;
-    buffer
-        .write_all(&header)
-        .map_err(|error| ("playback_failed".to_string(), format!("{error}")))?;
-
-    Ok(buffer.into_inner())
+    Ok(())
 }
 
 fn make_temp_module_path(prefix: &str, extension: &str) -> String {
@@ -977,9 +1041,13 @@ fn parse_output_format(
     source_format: Option<&str>,
 ) -> Result<OutputFormat, (String, String)> {
     if let Some(format) = requested {
-        OutputFormat::try_from(format).map_err(|error| ("invalid_request".to_string(), error))
+        format
+            .parse::<OutputFormat>()
+            .map_err(|error| ("invalid_request".to_string(), error))
     } else if let Some(source_format) = source_format {
-        OutputFormat::try_from(source_format).or_else(|_| Ok(OutputFormat::Xm))
+        source_format
+            .parse::<OutputFormat>()
+            .or(Ok(OutputFormat::Xm))
     } else {
         Ok(OutputFormat::Xm)
     }
@@ -1022,6 +1090,11 @@ fn apply_patch(editor: &mut ModuleEditor, patch: &ApiPatch) -> Result<(), (Strin
         ApiPatch::CreateSample { index, sample } => editor
             .create_sample(*index, parse_sample_patch(sample)?)
             .map(|_| ()),
+        ApiPatch::AttachSample {
+            instrument,
+            slot,
+            sample,
+        } => editor.attach_sample(*instrument, *slot, *sample),
         ApiPatch::DeleteSample { index } => editor.delete_sample(*index),
         ApiPatch::RenameSample { index, name } => editor.rename_sample(*index, name.clone()),
         ApiPatch::SetNote {
@@ -1216,8 +1289,10 @@ fn parse_pcm16_frames(data_b64: &str) -> Result<SampleData, (String, String)> {
     }
 
     let values = bytes
-        .chunks_exact(2)
-        .map(|chunk| i16::from_le_bytes([chunk[0], chunk[1]]))
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|chunk| i16::from_le_bytes(*chunk))
         .collect();
     Ok(SampleData::pcm16(values))
 }
@@ -1226,10 +1301,10 @@ fn parse_sample_loop_kind(value: &str) -> Result<SampleLoopKind, (String, String
     match value.to_ascii_lowercase().as_str() {
         "none" => Ok(SampleLoopKind::None),
         "forward" => Ok(SampleLoopKind::Forward),
-        "ping-pong" | "pingpong" => Ok(SampleLoopKind::PingPong),
+        "ping_pong" | "ping-pong" | "pingpong" => Ok(SampleLoopKind::PingPong),
         _ => Err((
             "invalid_request".to_string(),
-            format!("invalid loop_kind: {value}. expected one of none, forward, ping-pong"),
+            format!("invalid loop_kind: {value}. expected one of none, forward, ping_pong"),
         )),
     }
 }

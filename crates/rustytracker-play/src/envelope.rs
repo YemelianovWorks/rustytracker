@@ -1,6 +1,6 @@
-use rustytracker_core::Envelope;
+use rustytracker_core::{Envelope, EnvelopePoint};
 
-pub(crate) const XM_ENVELOPE_ENABLED_FLAG: u8 = 0x01;
+const XM_ENVELOPE_ENABLED_FLAG: u8 = 0x01;
 const XM_ENVELOPE_SUSTAIN_FLAG: u8 = 0x02;
 const XM_ENVELOPE_LOOP_FLAG: u8 = 0x04;
 
@@ -9,6 +9,15 @@ const PLAYBACK_ENVELOPE_INTERPOLATION_SHIFT: u32 = 16;
 const PLAYBACK_ENVELOPE_INTERPOLATION_SCALE: i32 = 1_i32 << PLAYBACK_ENVELOPE_INTERPOLATION_SHIFT;
 pub(crate) const PLAYBACK_ENVELOPE_DEFAULT_VOLUME: u16 = 256;
 pub(crate) const PLAYBACK_ENVELOPE_DEFAULT_PANNING: u16 = 128;
+
+/// Points in use. XM files store a fixed-size table, so `points` can be longer.
+fn active_points(env: &Envelope) -> &[EnvelopePoint] {
+    &env.points[..env.points.len().min(usize::from(env.point_count))]
+}
+
+pub(crate) fn envelope_is_active(env: &Envelope) -> bool {
+    (env.flags & XM_ENVELOPE_ENABLED_FLAG) != 0 && !active_points(env).is_empty()
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PlaybackEnvelopeState {
@@ -33,25 +42,26 @@ impl PlaybackEnvelopeState {
     }
 
     pub fn advance(&mut self, env: &Envelope, keyon: bool) {
-        if env.points.is_empty() || (env.flags & XM_ENVELOPE_ENABLED_FLAG) == 0 {
+        if !envelope_is_active(env) {
             return;
         }
 
-        let num = env.points.len();
+        let points = active_points(env);
+        let num = points.len();
 
         let is_sustain_point = (env.flags & XM_ENVELOPE_SUSTAIN_FLAG) != 0
             && self.a == env.sustain_point as usize
             && self.a < num
-            && self.step == env.points[self.a].frame;
+            && self.step == points[self.a].frame;
         if is_sustain_point && keyon {
             return;
         }
 
-        if self.b < num && self.step != env.points[self.b].frame {
+        if self.b < num && self.step != points[self.b].frame {
             self.step += 1;
         }
 
-        if self.b < num && self.step == env.points[self.b].frame {
+        if self.b < num && self.step == points[self.b].frame {
             if (env.flags & XM_ENVELOPE_LOOP_FLAG) != 0 {
                 let break_loop = !keyon
                     && (env.flags & XM_ENVELOPE_SUSTAIN_FLAG) != 0
@@ -61,7 +71,7 @@ impl PlaybackEnvelopeState {
                     self.a = env.loop_start_point as usize;
                     self.b = (env.loop_start_point + 1) as usize;
                     if self.a < num {
-                        self.step = env.points[self.a].frame;
+                        self.step = points[self.a].frame;
                     }
                     return;
                 }
@@ -75,20 +85,21 @@ impl PlaybackEnvelopeState {
     }
 
     pub fn get_value(&self, env: &Envelope, default_val: u16) -> u16 {
-        if env.points.is_empty() || (env.flags & XM_ENVELOPE_ENABLED_FLAG) == 0 {
+        if !envelope_is_active(env) {
             return default_val;
         }
 
-        let num = env.points.len();
+        let points = active_points(env);
+        let num = points.len();
         let idx_a = self.a.min(num - 1);
         let idx_b = self.b.min(num - 1);
 
         if idx_a == idx_b {
-            return env.points[idx_a].value;
+            return points[idx_a].value;
         }
 
-        let p_a = env.points[idx_a];
-        let p_b = env.points[idx_b];
+        let p_a = points[idx_a];
+        let p_b = points[idx_b];
 
         if self.step <= p_a.frame {
             return p_a.value;

@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "source_inputs": {
+    "Cargo.lock": "d152a4a5563108027aaba2f485efa535d6d4d34bcaabab6653aae59bf8e987d8",
+    "Cargo.toml": "e37888dc6526c62461f0396514a79eb19ca94a486c56471801fb996937b29e0d",
+    "crates/rustytracker-cli/Cargo.toml": "664b9ca00df63a58bd431b9dafe5fb53e4ab773c4af1c356d4df7263d92e580b",
+    "crates/rustytracker-cli/examples/formal_edit_observer.rs": "272dfa1a828d2b5e7e18d6d0bdb4f89473aee83225b11e10c0fef169928d5c1d",
+    "crates/rustytracker-core/Cargo.toml": "65d1bb7899a6e3edf4a1a62e4b89dc4cb3d610f0d73495267cbc6c18b43ad352",
+    "crates/rustytracker-core/src/lib.rs": "20d3eed53a0565e969335241802906fbf1ee591cdd8b82078d91fcc442d98ae4",
+    "crates/rustytracker-core/src/validation.rs": "790a5344e323162e358876d04cd88acd173c61700ee61f23b8bf35d8b40267b1",
+    "crates/rustytracker-edit/Cargo.toml": "968664145b6893671e14017c6f870e8b0c398467da57efaa985659e97ee50cfd",
+    "crates/rustytracker-edit/src/lib.rs": "dc4a3da773d9443cd3fae4d68e3aa493b80cbe3e6ca7d6ec35dcc38d477b5b6a",
+    "formal/Tracker.lean": "dacd5438e1c900db4e0fc924d9421584052b003b9e7e7d989c7abc2e66ba87a0",
+    "formal/Tracker/Audit.lean": "8958c996a319c361c1a2d343b2849c9dcc339b15b35769f61a9c6dd415df449b",
+    "formal/Tracker/Compat/Observation.lean": "7731457a60420731f7b4018aed53a408810494c51ca6ad94a826022532052964",
+    "formal/Tracker/Edit/Model.lean": "b988e637dc21c975701e7d685fd1069ea9e4d0acffa0580713ee44c17b584f92",
+    "formal/Tracker/Edit/Proofs.lean": "a93d49ccb8e3924512cbafc2195f50b56d1db6af25244bf2a2ee80e3850ff0c8",
+    "formal/Tracker/Model/Core.lean": "3edc7cffca454f9e44e532d82c8f2c06c4ab523b24f8610da35ec7d08c2f66a1",
+    "formal/Tracker/Proofs/Bootstrap.lean": "b9c8ad43df32691338b5518855dc6656bf3ffc08043dce98b56d42d411931c56",
+    "formal/Tracker/Proofs/Core.lean": "15a36676e08eb6871859275a5f960152bace833723db9274519e847c453daef0",
+    "formal/Tracker/Proofs/Profiles.lean": "1bc32b5aec76227310d3fbd08903d38ba33d1b0a769275d9c71fd63faa3e210b",
+    "formal/lake-manifest.json": "3bbae7c5a836b54bf4f7a8e19dcbef86dc2d902648ace26fe5300ae719c9aa66",
+    "formal/lean-toolchain": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+    "formal/tools/EditObserver.lean": "bc27cad7ca3c2895eeb828f1e71076b0a918b073504fd6ebd84ab000e19d57f8",
+    "scripts/check_edit_conformance.py": "7e64a577c5ee6cda9025ee4cb47566b0c1779ff63b4baa94e5d01599010256ec",
+    "scripts/check_formal_bindings.py": "3e7a39f3c71088286d7ce2503a90b68d5e58458db541ddb395737730b3946451",
+    "scripts/check_formal_conformance.py": "72c8551e653246d2f8b8c469ca002df22a21c0dd47816cfa8909f198f9b638ff",
+    "scripts/tests/test_edit_conformance.py": "006b99839556f64aed269b279733c13e3e51fb3282232150f5fefe593f07a0a6",
+    "scripts/tests/test_edit_semantics.py": "bd0fa596f8dc725de7bfc9a8ab8eae0baba7e2308ccf2d03ee90c3794d10a1e1"
+  },
+  "cases": [
+    {
+      "mutation": "Rust insertion retains stale numbers",
+      "witness": "insert-3-0",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].module.patterns[0].cells[1][1]",
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "path": "$.trace[1].module.patterns[0].cells[2][1]",
+          "expected": 4,
+          "actual": 3
+        },
+        {
+          "path": "$.trace[1].module.patterns[1].cells[1][1]",
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "path": "$.trace[1].module.patterns[1].cells[2][1]",
+          "expected": 4,
+          "actual": 3
+        }
+      ]
+    },
+    {
+      "mutation": "Rust new instrument populates every default slot",
+      "witness": "default-2-None",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].module.instruments[3].slots[1]",
+          "expected": null,
+          "actual": 0
+        },
+        {
+          "path": "$.trace[1].module.instruments[3].slots[2]",
+          "expected": null,
+          "actual": 0
+        },
+        {
+          "path": "$.trace[1].module.instruments[3].slots[3]",
+          "expected": null,
+          "actual": 0
+        },
+        {
+          "path": "$.trace[1].module.instruments[3].slots[4]",
+          "expected": null,
+          "actual": 0
+        }
+      ]
+    },
+    {
+      "mutation": "Rust overflow partially commits remapped pattern cells",
+      "witness": "overflow-after-valid-remaps",
+      "result": "complete observation mismatch",
+      "differences": [
+        {
+          "path": "$.trace[1].module.patterns[0].cells[0][1]",
+          "expected": 2,
+          "actual": 3
+        },
+        {
+          "path": "$.trace[1].module.patterns[0].cells[1][1]",
+          "expected": 3,
+          "actual": 4
+        },
+        {
+          "path": "$.trace[2].module.patterns[0].cells[0][1]",
+          "expected": 2,
+          "actual": 3
+        },
+        {
+          "path": "$.trace[2].module.patterns[0].cells[1][1]",
+          "expected": 3,
+          "actual": 4
+        }
+      ]
+    },
+    {
+      "mutation": "Lean insertion retains stale numbers",
+      "result": "kernel proof compilation rejected",
+      "diagnostic": "command failed (1): lake build Tracker\n\u2714 [7/10] Built Tracker.Edit.Model (338ms)\n\u2716 [8/10] Building Tracker.Edit.Proofs (300ms)\ntrace: .> LEAN_PATH=/private$MUTATION/formal/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean /private$MUTATION/formal/Tracker/Edit/Proofs.lean -o /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/Proofs.olean -i /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/Proofs.ilean -c /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/Proofs.c --setup /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/Proofs.setup.json --json\nerror: Tracker/Edit/Proofs.lean:15:42: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  a \u2265 0\nwhere\n a := \u2191(number - 1)\nerror: Tracker/Edit/Proofs.lean:14:2: unsolved goals\ncase pos.e_a\npool : List Instrument\nfresh : Instrument\nindex number : Nat\nhn : 0 < number\nh : number > index\n\u22a2 number - 1 - 1 = number - 1\nwarning: Tracker/Edit/Proofs.lean:35:5: Variable name `h` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _h\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nSome required targets logged failures:\n- Tracker.Edit.Proofs\n\nerror: build failed\n"
+    },
+    {
+      "mutation": "Lean new instrument populates every default slot",
+      "result": "kernel proof compilation rejected",
+      "diagnostic": "command failed (1): lake build Tracker\n\u2714 [7/10] Built Tracker.Edit.Model (355ms)\n\u2716 [8/10] Building Tracker.Edit.Proofs (381ms)\ntrace: .> LEAN_PATH=/private$MUTATION/formal/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean /private$MUTATION/formal/Tracker/Edit/Proofs.lean -o /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/Proofs.olean -i /private$MUTATION/formal/.lake/build/lib/lean/Tracker/Edit/Proofs.ilean -c /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/Proofs.c --setup /private$MUTATION/formal/.lake/build/ir/Tracker/Edit/Proofs.setup.json --json\nerror: Tracker/Edit/Proofs.lean:65:9: Application type mismatch: The argument\n  rfl\nhas type\n  ?m.19 = ?m.19\nbut is expected to have type\n  (defaultInstrument name (some sample)).slots = some sample :: List.replicate 15 none\nin the application\n  And.intro rfl\nerror: Tracker/Edit/Proofs.lean:73:76: unsolved goals\nname : List Char\nsample : Nat\n\u22a2 False\nSome required targets logged failures:\n- Tracker.Edit.Proofs\n\nerror: build failed\n"
+    }
+  ],
+  "original_sources_unchanged": true,
+  "pending": [
+    "Track partial-commit/last-index mutations require the pending track leaf."
+  ]
+}

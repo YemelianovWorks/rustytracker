@@ -11,6 +11,11 @@ pub enum PlaybackError {
     InvalidSampleRate {
         sample_rate: u32,
     },
+    WavSizeOverflow,
+    WavAllocationLimit,
+    WavWriteFailed {
+        kind: std::io::ErrorKind,
+    },
     EmptyOrderList,
     OrderIndexOutOfRange {
         order_index: usize,

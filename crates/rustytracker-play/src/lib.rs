@@ -12,6 +12,11 @@ mod sequencer;
 mod state;
 mod timing;
 mod warmth;
+mod wav;
+pub use wav::{
+    validate_wav_render, wav_byte_len, WAV_FRAME_BYTES, WAV_HEADER_SIZE, WAV_MAX_RENDER_SECONDS,
+    WAV_MAX_SAMPLE_RATE,
+};
 
 pub use channel::{
     ChannelSampleFrame, PlaybackChannelState, PlaybackSampleValue, PLAYBACK_EMPTY_VOLUME,

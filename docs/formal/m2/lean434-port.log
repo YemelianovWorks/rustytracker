@@ -1,0 +1,276 @@
+⚠ [27/475] Replayed AeneasMeta.Async.Test
+warning: AeneasMeta/Async/Test.lean:15:0: Definition `test1` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: AeneasMeta/Async/Test.lean:32:0: Definition `test2` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+⚠ [50/475] Replayed Aeneas.Tactic.Solver.Grind.Init
+warning: Aeneas/Tactic/Solver/Grind/Init.lean:19:5: Ambiguous namespace `Lean`: it is interpreted as `_root_.Aeneas.Grind.Lean` because this `open` occurs inside `namespace Aeneas.Grind`, while `_root_.Lean` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Aeneas.Grind.Lean`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+✔ [1537/1761] Built AeneasMeta.BvEnumToBitVec (631ms)
+✖ [1538/1761] Building Aeneas.Data.Coinductive.ITree (596ms)
+trace: .> LEAN_PATH=$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/Cli/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/build/lib/lean $ELAN/toolchains/leanprover--lean4---v4.34.1/bin/lean $REPO/formal/.lake/aeneas/backends/lean/Aeneas/Data/Coinductive/ITree.lean -o $REPO/formal/.lake/aeneas/backends/lean/.lake/build/lib/lean/Aeneas/Data/Coinductive/ITree.olean -i $REPO/formal/.lake/aeneas/backends/lean/.lake/build/lib/lean/Aeneas/Data/Coinductive/ITree.ilean -c $REPO/formal/.lake/aeneas/backends/lean/.lake/build/ir/Aeneas/Data/Coinductive/ITree.c --setup $REPO/formal/.lake/aeneas/backends/lean/.lake/build/ir/Aeneas/Data/Coinductive/ITree.setup.json --json
+error: Aeneas/Data/Coinductive/ITree.lean:64:56: unsolved goals
+E : Effect
+R : Type u
+r : R
+n : Nat
+⊢ ITreeF.ret r = ITreeF.ret r
+error: Aeneas/Data/Coinductive/ITree.lean:75:60: unsolved goals
+E : Effect
+R : Type u
+n : Nat
+⊢ ITreeF.div = ITreeF.div
+error: Aeneas/Data/Coinductive/ITree.lean:114:4: Tactic `right` failed: target is not an inductive datatype
+
+E : Effect
+R : Type u
+i : E.I
+t1 t2 : E.O i → ITree E R
+n : Nat
+hs : ∀ (o : E.O i), CoIndN.le (ITreeF E R) ((t1 o).approx n) ((t2 o).approx n)
+⊢ CoIndN.le (ITreeF E R) (ITreeF.vis i fun o => (t1 o).approx n) (ITreeF.vis i fun o => (t2 o).approx n)
+warning: Aeneas/Data/Coinductive/ITree.lean:113:10: This simp argument is unused:
+  CoIndN.le
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [PF.unpack]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Aeneas/Data/Coinductive/ITree.lean:113:21: This simp argument is unused:
+  PF.unpack
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [CoIndN.le]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Aeneas/Data/Coinductive/ITree.lean:132:40: unsolved goals
+case succ
+E : Effect
+R : Type u
+n✝ : Nat
+a✝ : (CoInd.bot (ITreeF E R)).approx n✝ = div.approx n✝
+⊢ ITreeF.div = ITreeF.div
+error: Aeneas/Data/Coinductive/ITree.lean:204:4: unsolved goals
+case succ.inl
+E : Effect
+R : Type u
+α : Sort u_1
+S : Type u_2
+inst✝ : PartialOrder α
+f : α → ITree E R
+g : α → R → ITree E S
+hf : monotone f
+hg : monotone g
+t1 t2✝ : α
+hle : t1 ⊑ t2✝
+n✝ : Nat
+a✝ :
+  ∀ (t1_1 t2 : ITree E R),
+    t1_1 ⊑ t2 → CoIndN.le (ITreeF E S) ((t1_1.bind (g t1)).approx n✝) ((t2.bind (g t2✝)).approx n✝)
+t2 : ITree E R
+⊢ CoIndN.le (ITreeF E S) ITreeF.div
+    ((match t2.unfold with
+        | ITreeF.ret r => g t2✝ r
+        | ITreeF.div => ITree.div
+        | ITreeF.vis i k => ITree.vis i fun o => (k o).bind (g t2✝)).approx
+      (n✝ + 1))
+warning: Aeneas/Data/Coinductive/ITree.lean:204:12: This simp argument is unused:
+  CoIndN.le
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [CoIndN.bot]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Aeneas/Data/Coinductive/ITree.lean:204:23: This simp argument is unused:
+  CoIndN.bot
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [CoIndN.le]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Aeneas/Data/Coinductive/ITree.lean:241:63: unsolved goals
+E : Effect
+R : Type u
+r : R
+n : Nat
+⊢ ITreeF.ret r = ITreeF.ret r
+error: Aeneas/Data/Coinductive/ITree.lean:245:13: unsolved goals
+case succ.ret
+E : Effect
+R : Type u
+α✝ : Type u_1
+n✝ : Nat
+a✝ : ∀ (t : ITree E α✝), (t.bind ITree.ret).approx n✝ = t.approx n✝
+r✝ : α✝
+⊢ ITreeF.ret r✝ = ITreeF.ret r✝
+
+case succ.div
+E : Effect
+R : Type u
+α✝ : Type u_1
+n✝ : Nat
+a✝ : ∀ (t : ITree E α✝), (t.bind ITree.ret).approx n✝ = t.approx n✝
+⊢ ITreeF.div = ITreeF.div
+
+case succ.vis
+E : Effect
+R : Type u
+α✝ : Type u_1
+n✝ : Nat
+a✝ : ∀ (t : ITree E α✝), (t.bind ITree.ret).approx n✝ = t.approx n✝
+i✝ : E.I
+k✝ : E.O i✝ → ITree E α✝
+⊢ (ITreeF.vis i✝ fun o => (k✝ o).approx n✝) = ITreeF.vis i✝ fun o => (k✝ o).approx n✝
+error: Aeneas/Data/Coinductive/ITree.lean:253:17: unsolved goals
+case h_2
+E : Effect
+R : Type u
+α✝ β✝ γ✝ : Type u_1
+t2 : α✝ → ITree E β✝
+t3 : β✝ → ITree E γ✝
+n✝ : Nat
+a✝ : ∀ (t1 : ITree E α✝), ((t1.bind t2).bind t3).approx n✝ = (t1.bind fun x => (t2 x).bind t3).approx n✝
+t1 : ITree E α✝
+x✝ : ITreeF E α✝ (ITree E α✝)
+heq✝ : t1.unfold = ITreeF.div
+⊢ ITreeF.div = ITreeF.div
+
+case h_3
+E : Effect
+R : Type u
+α✝ β✝ γ✝ : Type u_1
+t2 : α✝ → ITree E β✝
+t3 : β✝ → ITree E γ✝
+n✝ : Nat
+a✝ : ∀ (t1 : ITree E α✝), ((t1.bind t2).bind t3).approx n✝ = (t1.bind fun x => (t2 x).bind t3).approx n✝
+t1 : ITree E α✝
+x✝ : ITreeF E α✝ (ITree E α✝)
+i✝ : E.I
+k✝ : E.O i✝ → ITree E α✝
+heq✝ : t1.unfold = ITreeF.vis i✝ k✝
+⊢ (ITreeF.vis i✝ fun o => ((k✝ o).bind fun x => (t2 x).bind t3).approx n✝) =
+    ITreeF.vis i✝ fun o => ((k✝ o).bind fun x => (t2 x).bind t3).approx n✝
+warning: Aeneas/Data/Coinductive/ITree.lean:266:52: this parameter is redundant, environment already contains `Lean.Order.PartialOrder.rel_refl` annotated with `@[grind .]`
+warning: Aeneas/Data/Coinductive/ITree.lean:266:52: this parameter is redundant, environment already contains `Lean.Order.PartialOrder.rel_refl` annotated with `@[grind .]`
+warning: Aeneas/Data/Coinductive/ITree.lean:266:52: this parameter is redundant, environment already contains `Lean.Order.PartialOrder.rel_refl` annotated with `@[grind .]`
+warning: Aeneas/Data/Coinductive/ITree.lean:271:23: this parameter is redundant, environment already contains `Lean.Order.PartialOrder.rel_refl` annotated with `@[grind .]`
+warning: Aeneas/Data/Coinductive/ITree.lean:272:23: this parameter is redundant, environment already contains `Lean.Order.PartialOrder.rel_refl` annotated with `@[grind .]`
+✔ [1545/1761] Built AeneasMeta.BvEnumToBitVec:c.o (229ms)
+✔ [1546/1761] Built AeneasMeta.BvEnumToBitVec:dynlib (64ms)
+✔ [1547/1761] Built AeneasMeta (2.4s)
+✔ [1548/1761] Built AeneasMeta:c.o (52ms)
+✔ [1549/1761] Built AeneasMeta:shared (71ms)
+✔ [1550/1761] Built Aeneas.Tactic.Conv.Natify.Init (2.1s)
+✔ [1551/1761] Built Aeneas.Tactic.Conv.ZModify.Init (2.1s)
+✔ [1552/1761] Built Aeneas.Tactic.RustAttributes (2.2s)
+✔ [1553/1761] Built Aeneas.Tactic.Simproc.ReduceFin.Init (2.1s)
+✔ [1554/1761] Built Aeneas.Tactic.Simp.SimpIfs.Init (2.2s)
+✔ [1555/1761] Built Aeneas.Data.Tuples (2.4s)
+✔ [1556/1761] Built Aeneas.Data.Range.SRRange.Basic (2.7s)
+✔ [1557/1761] Built Aeneas.Tactic.Misc.Let.Let (2.6s)
+✔ [1558/1761] Built Aeneas.Data.Range.DivRange.Basic (2.8s)
+✔ [1559/1761] Built Aeneas.Data.Range.MulRange.Basic (2.9s)
+✔ [1560/1761] Built Aeneas.Tactic.Simproc.ReduceZMod.Init (1.2s)
+✔ [1561/1761] Built Aeneas.Tactic.Simp.SimpLists.Init (1.4s)
+✔ [1562/1761] Built Aeneas.Tactic.Simp.SimpScalar.Init (1.4s)
+✔ [1563/1761] Built Aeneas.Tactic.Simp.SimpBoolProp.Init (1.4s)
+✔ [1564/1761] Built Aeneas.Tactic.Conv.Bvify.Init (1.4s)
+✔ [1565/1761] Built Aeneas.Tactic.Solver.ScalarTac.Init (1.7s)
+✔ [1566/1761] Built Aeneas.Std.Spec (1.5s)
+✔ [1567/1761] Built Aeneas.Tactic.Simproc.ReduceFin.ReduceFin (1.9s)
+✔ [1568/1761] Built Aeneas.Tactic.Misc.Let (1.5s)
+✔ [1569/1761] Built Aeneas.Data.Byte (1.7s)
+✔ [1570/1761] Built Aeneas.Tactic.Step.DspecInduction (2.7s)
+✔ [1571/1761] Built Aeneas.Tactic.Simp.SimpBoolProp.SimpBoolProp (1.9s)
+✔ [1572/1761] Built Aeneas.Tactic.Simproc.ReduceNat (1.5s)
+✔ [1573/1761] Built Aeneas.Data.Range.Lemmas (1.6s)
+✔ [1574/1761] Built Aeneas.Tactic.Simproc.ReduceFin (1.1s)
+⚠ [1575/1761] Built Aeneas.Data.Range.DivRange.Lemmas (2.4s)
+warning: Aeneas/Data/Range/DivRange/Lemmas.lean:158:0: Definition `foldWhile'_step` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Data/Range/DivRange/Lemmas.lean:174:0: Definition `foldWhile'_id` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Data/Range/DivRange/Lemmas.lean:183:0: Definition `foldWhile_step` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Data/Range/DivRange/Lemmas.lean:190:0: Definition `foldWhile_id` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+✔ [1576/1761] Built Aeneas.Tactic.Misc (1.0s)
+✔ [1577/1761] Built Aeneas.Extract.Extract (3.4s)
+✔ [1578/1761] Built Aeneas.Extract (1.0s)
+✖ [1594/1761] Building Aeneas.Tactic.Simproc.ReduceZMod.ReduceZMod (3.8s)
+trace: .> LEAN_PATH=$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/Cli/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/build/lib/lean $ELAN/toolchains/leanprover--lean4---v4.34.1/bin/lean $REPO/formal/.lake/aeneas/backends/lean/Aeneas/Tactic/Simproc/ReduceZMod/ReduceZMod.lean -o $REPO/formal/.lake/aeneas/backends/lean/.lake/build/lib/lean/Aeneas/Tactic/Simproc/ReduceZMod/ReduceZMod.olean -i $REPO/formal/.lake/aeneas/backends/lean/.lake/build/lib/lean/Aeneas/Tactic/Simproc/ReduceZMod/ReduceZMod.ilean -c $REPO/formal/.lake/aeneas/backends/lean/.lake/build/ir/Aeneas/Tactic/Simproc/ReduceZMod/ReduceZMod.c --setup $REPO/formal/.lake/aeneas/backends/lean/.lake/build/ir/Aeneas/Tactic/Simproc/ReduceZMod/ReduceZMod.setup.json --json
+error: Aeneas/Tactic/Simproc/ReduceZMod/ReduceZMod.lean:86:10: Unknown constant `Monoid.toPow`
+✔ [1596/1761] Built Aeneas.Std.Core.Result (1.3s)
+✔ [1598/1761] Built Aeneas.Std.Core.Atomic (1.2s)
+✔ [1600/1761] Built Aeneas.Std.Core.Panic (1.2s)
+✔ [1601/1761] Built Aeneas.Std.Core.Pin (1.2s)
+⚠ [1602/1761] Built Aeneas.Data.Range.MulRange.Lemmas (1.6s)
+warning: Aeneas/Data/Range/MulRange/Lemmas.lean:172:0: Definition `foldWhile'_step` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Data/Range/MulRange/Lemmas.lean:184:0: Definition `foldWhile'_id` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Data/Range/MulRange/Lemmas.lean:192:0: Definition `foldWhile_step` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+warning: Aeneas/Data/Range/MulRange/Lemmas.lean:202:0: Definition `foldWhile_id` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+✔ [1603/1761] Built Aeneas.Tactic.Solver.ScalarTac.ScalarTac (2.6s)
+✔ [1625/1761] Built Aeneas.Data.Fin (1.4s)
+✔ [1626/1761] Built Aeneas.Data.Range.Notations (1.4s)
+✔ [1627/1761] Built Aeneas.Tactic.Solver.ScalarTac.CondSimpTac (3.2s)
+✖ [1628/1761] Building Aeneas.Tactic.Solver.Arith.Lemmas (3.5s)
+trace: .> LEAN_PATH=$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/Cli/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:$REPO/formal/.lake/aeneas/backends/lean/.lake/build/lib/lean $ELAN/toolchains/leanprover--lean4---v4.34.1/bin/lean $REPO/formal/.lake/aeneas/backends/lean/Aeneas/Tactic/Solver/Arith/Lemmas.lean -o $REPO/formal/.lake/aeneas/backends/lean/.lake/build/lib/lean/Aeneas/Tactic/Solver/Arith/Lemmas.olean -i $REPO/formal/.lake/aeneas/backends/lean/.lake/build/lib/lean/Aeneas/Tactic/Solver/Arith/Lemmas.ilean -c $REPO/formal/.lake/aeneas/backends/lean/.lake/build/ir/Aeneas/Tactic/Solver/Arith/Lemmas.c --setup $REPO/formal/.lake/aeneas/backends/lean/.lake/build/ir/Aeneas/Tactic/Solver/Arith/Lemmas.setup.json --json
+error: Aeneas/Tactic/Solver/Arith/Lemmas.lean:287:53: Unknown constant `AddLeftCancelMonoid.add_eq_zero`
+error: Aeneas/Tactic/Solver/Arith/Lemmas.lean:287:53: Unknown constant `AddLeftCancelMonoid.add_eq_zero`
+warning: Aeneas/Tactic/Solver/Arith/Lemmas.lean:287:86: This simp argument is unused:
+  one_ne_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [AddLeftCancelMonoid.add_eq_zero, and_false, not_false_eq_true, lt_add_iff_pos_left,
+    add_pos_iff, zero_lt_one, or_true, not_true_eq_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Aeneas/Tactic/Solver/Arith/Lemmas.lean:288:6: This simp argument is unused:
+  and_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [AddLeftCancelMonoid.add_eq_zero, one_ne_zero, not_false_eq_true, lt_add_iff_pos_left,
+    add_pos_iff, zero_lt_one, or_true, not_true_eq_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Aeneas/Tactic/Solver/Arith/Lemmas.lean:288:17: This simp argument is unused:
+  not_false_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [AddLeftCancelMonoid.add_eq_zero, one_ne_zero, and_false, lt_add_iff_pos_left, add_pos_iff,
+    zero_lt_one, or_true, not_true_eq_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [1664/1761] Built Aeneas.Data.Range.DivRange.Notations (2.5s)
+✔ [1665/1761] Built Aeneas.Data.Range.MulRange.Notations (2.5s)
+✔ [1666/1761] Built Aeneas.Data.Range.SRRange.Notations (2.5s)
+✔ [1667/1761] Built Aeneas.Tactic.Simp.SimpLists.SimpLists (1.8s)
+✔ [1668/1761] Built Aeneas.Tactic.Simp.SimpIfs.SimpIfs (1.8s)
+✔ [1669/1761] Built Aeneas.Tactic.Simp.SimpScalar.SimpScalar (1.9s)
+✔ [1689/1761] Built Aeneas.Data.Range.DivRange (1.6s)
+✔ [1690/1761] Built Aeneas.Data.Range.MulRange (1.6s)
+✔ [1692/1761] Built Aeneas.Tactic.Simp.SimpIfs (1.4s)
+✔ [1696/1761] Built Aeneas.Tactic.Simp.SimpBoolProp (1.4s)
+✔ [1697/1761] Built Aeneas.Tactic.Simp.SimpScalar.Lemmas (1.7s)
+✔ [1698/1761] Built Aeneas.Tactic.Simp.SimpScalar.Tests (1.1s)
+✔ [1699/1761] Built Aeneas.Tactic.Simp.SimpScalar (945ms)
+Some required targets logged failures:
+- Aeneas.Data.Coinductive.ITree
+- Aeneas.Tactic.Simproc.ReduceZMod.ReduceZMod
+- Aeneas.Tactic.Solver.Arith.Lemmas
+error: build failed

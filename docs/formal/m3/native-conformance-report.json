@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "binding": "finite_conformance_only",
+  "scope": [
+    "create_instrument",
+    "delete_instrument",
+    "attach_sample",
+    "ReplaceModule undo/redo"
+  ],
+  "seed": 1381256499,
+  "budgets": {
+    "cases": 128,
+    "operations_per_case": 210,
+    "instruments": 255,
+    "samples": 2,
+    "rows": 2,
+    "allocated": 32,
+    "input_bytes": 1048576,
+    "output_bytes": 33554432,
+    "runner_seconds": 60,
+    "build_seconds": 240
+  },
+  "source_inputs": {
+    "Cargo.lock": "d152a4a5563108027aaba2f485efa535d6d4d34bcaabab6653aae59bf8e987d8",
+    "Cargo.toml": "e37888dc6526c62461f0396514a79eb19ca94a486c56471801fb996937b29e0d",
+    "crates/rustytracker-cli/Cargo.toml": "664b9ca00df63a58bd431b9dafe5fb53e4ab773c4af1c356d4df7263d92e580b",
+    "crates/rustytracker-cli/examples/formal_edit_observer.rs": "272dfa1a828d2b5e7e18d6d0bdb4f89473aee83225b11e10c0fef169928d5c1d",
+    "crates/rustytracker-core/Cargo.toml": "65d1bb7899a6e3edf4a1a62e4b89dc4cb3d610f0d73495267cbc6c18b43ad352",
+    "crates/rustytracker-core/src/lib.rs": "20d3eed53a0565e969335241802906fbf1ee591cdd8b82078d91fcc442d98ae4",
+    "crates/rustytracker-core/src/validation.rs": "790a5344e323162e358876d04cd88acd173c61700ee61f23b8bf35d8b40267b1",
+    "crates/rustytracker-edit/Cargo.toml": "968664145b6893671e14017c6f870e8b0c398467da57efaa985659e97ee50cfd",
+    "crates/rustytracker-edit/src/lib.rs": "dc4a3da773d9443cd3fae4d68e3aa493b80cbe3e6ca7d6ec35dcc38d477b5b6a",
+    "formal/Tracker.lean": "dacd5438e1c900db4e0fc924d9421584052b003b9e7e7d989c7abc2e66ba87a0",
+    "formal/Tracker/Audit.lean": "8958c996a319c361c1a2d343b2849c9dcc339b15b35769f61a9c6dd415df449b",
+    "formal/Tracker/Compat/Observation.lean": "7731457a60420731f7b4018aed53a408810494c51ca6ad94a826022532052964",
+    "formal/Tracker/Edit/Model.lean": "b988e637dc21c975701e7d685fd1069ea9e4d0acffa0580713ee44c17b584f92",
+    "formal/Tracker/Edit/Proofs.lean": "a93d49ccb8e3924512cbafc2195f50b56d1db6af25244bf2a2ee80e3850ff0c8",
+    "formal/Tracker/Model/Core.lean": "3edc7cffca454f9e44e532d82c8f2c06c4ab523b24f8610da35ec7d08c2f66a1",
+    "formal/Tracker/Proofs/Bootstrap.lean": "b9c8ad43df32691338b5518855dc6656bf3ffc08043dce98b56d42d411931c56",
+    "formal/Tracker/Proofs/Core.lean": "15a36676e08eb6871859275a5f960152bace833723db9274519e847c453daef0",
+    "formal/Tracker/Proofs/Profiles.lean": "1bc32b5aec76227310d3fbd08903d38ba33d1b0a769275d9c71fd63faa3e210b",
+    "formal/lake-manifest.json": "3bbae7c5a836b54bf4f7a8e19dcbef86dc2d902648ace26fe5300ae719c9aa66",
+    "formal/lean-toolchain": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+    "formal/tools/EditObserver.lean": "bc27cad7ca3c2895eeb828f1e71076b0a918b073504fd6ebd84ab000e19d57f8",
+    "scripts/check_edit_conformance.py": "7e64a577c5ee6cda9025ee4cb47566b0c1779ff63b4baa94e5d01599010256ec",
+    "scripts/check_formal_bindings.py": "3e7a39f3c71088286d7ce2503a90b68d5e58458db541ddb395737730b3946451",
+    "scripts/check_formal_conformance.py": "72c8551e653246d2f8b8c469ca002df22a21c0dd47816cfa8909f198f9b638ff",
+    "scripts/tests/test_edit_conformance.py": "006b99839556f64aed269b279733c13e3e51fb3282232150f5fefe593f07a0a6",
+    "scripts/tests/test_edit_semantics.py": "bd0fa596f8dc725de7bfc9a8ab8eae0baba7e2308ccf2d03ee90c3794d10a1e1"
+  },
+  "compiler": {
+    "rust": "rustc 1.88.0 (6b00bc388 2025-06-23)\nbinary: rustc\ncommit-hash: 6b00bc3880198600130e1cf62b8f8a93494488cc\ncommit-date: 2025-06-23\nhost: aarch64-apple-darwin\nrelease: 1.88.0\nLLVM version: 20.1.5",
+    "lean": "Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+    "machine": "arm64"
+  },
+  "results": {
+    "cases_equal": 88,
+    "observations_equal": 663,
+    "operations": {
+      "create": 58,
+      "undo": 166,
+      "redo": 173,
+      "delete": 39,
+      "attach": 139
+    },
+    "results": {
+      "ok:create": 29,
+      "ok:undo:true": 113,
+      "ok:redo:true": 102,
+      "error:instrument": 62,
+      "ok:undo:false": 53,
+      "ok:redo:false": 71,
+      "ok:delete": 23,
+      "error:sample": 17,
+      "error:overflow": 2,
+      "ok:attach": 93,
+      "error:slot": 10
+    }
+  },
+  "elapsed_seconds": 6.87,
+  "evidence": {
+    "lean-traces.json.gz": "8d9153fb31e87797fe4455bb5c934eda3a3b15a274224870eff97e0b2af7d55a",
+    "rust-traces.json.gz": "8d9153fb31e87797fe4455bb5c934eda3a3b15a274224870eff97e0b2af7d55a",
+    "cases.json": "8649db60ace99e49593559180ad89f890ba4239ead3323760c47425718150b48"
+  },
+  "limitations": [
+    "Finite cases do not refine all Rust executions; published Lean editor proofs are model_only.",
+    "Rectangular Pattern::new fixtures, 16-slot/96-note instruments, valid u8 cells; dangling references included.",
+    "Observed history is undo/redo availability plus full action traces, not private stack inspection.",
+    "Track/sample pool/local/range/order/pattern edits, other EditCommand undo paths and C++ are pending."
+  ]
+}

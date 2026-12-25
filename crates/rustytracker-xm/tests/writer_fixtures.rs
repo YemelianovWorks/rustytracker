@@ -351,25 +351,22 @@ pub fn assert_module_roundtrip_summary_eq(
     expected: &ModuleRoundtripSummary,
     fixture: &str,
 ) {
-    assert_eq!(actual.header, expected.header, "{} header", fixture);
-    assert_eq!(actual.orders, expected.orders, "{} orders", fixture);
+    assert_eq!(actual.header, expected.header, "{fixture} header");
+    assert_eq!(actual.orders, expected.orders, "{fixture} orders");
     assert_eq!(
         actual.patterns.len(),
         expected.patterns.len(),
-        "{} pattern count",
-        fixture
+        "{fixture} pattern count"
     );
     assert_eq!(
         actual.instruments.len(),
         expected.instruments.len(),
-        "{} instrument count",
-        fixture
+        "{fixture} instrument count"
     );
     assert_eq!(
         actual.samples.len(),
         expected.samples.len(),
-        "{} sample count",
-        fixture
+        "{fixture} sample count"
     );
 
     for (index, (actual, expected)) in actual
@@ -378,7 +375,7 @@ pub fn assert_module_roundtrip_summary_eq(
         .zip(expected.patterns.iter())
         .enumerate()
     {
-        assert_eq!(actual, expected, "{} pattern {}", fixture, index);
+        assert_eq!(actual, expected, "{fixture} pattern {index}");
     }
 
     for (index, (actual, expected)) in actual
@@ -387,7 +384,7 @@ pub fn assert_module_roundtrip_summary_eq(
         .zip(expected.instruments.iter())
         .enumerate()
     {
-        assert_eq!(actual, expected, "{} instrument {}", fixture, index);
+        assert_eq!(actual, expected, "{fixture} instrument {index}");
     }
 
     for (index, (actual, expected)) in actual
@@ -396,7 +393,7 @@ pub fn assert_module_roundtrip_summary_eq(
         .zip(expected.samples.iter())
         .enumerate()
     {
-        assert_eq!(actual, expected, "{} sample {}", fixture, index);
+        assert_eq!(actual, expected, "{fixture} sample {index}");
     }
 }
 

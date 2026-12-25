@@ -102,12 +102,12 @@ fn api_module_new_creates_structure() {
                 {
                     "op": "create_instrument",
                     "name": "Lead",
-                    "default_sample_index": 0,
+                    "default_sample_index": 2048,
                     "index": 0
                 },
                 {
                     "op": "rename_sample",
-                    "index": 0,
+                    "index": 2048,
                     "name": "Kick"
                 },
             ]
@@ -135,7 +135,9 @@ fn api_module_new_creates_structure() {
     assert_eq!(module.header.title.as_str(), "LLM Builder");
     assert_eq!(module.patterns[1].rows(), 32);
     assert_eq!(module.instruments[0].name.as_str(), "Lead");
-    assert_eq!(module.samples[0].name.as_str(), "Kick");
+    let sample = &module.samples[module.instruments[0].sample_slots[0].unwrap()];
+    assert_eq!(sample.name.as_str(), "Kick");
+    assert_eq!(sample.data.frame_count(), 1);
 }
 
 #[test]
@@ -189,7 +191,8 @@ fn api_module_new_supports_empty_sample_kind() {
                             "kind": "empty"
                         }
                     }
-                }
+                },
+                {"op":"attach_sample", "instrument":0, "slot":0, "sample":2048}
             ]
         }
     })
@@ -414,7 +417,7 @@ fn api_module_launch_ui_requires_binary_or_fails_fast() {
     .unwrap();
 
     let value: serde_json::Value = serde_json::from_str(&output).unwrap();
-    assert_eq!(value["ok"].as_bool().unwrap(), false);
+    assert!(!value["ok"].as_bool().unwrap());
     assert_eq!(value["error"]["code"].as_str().unwrap(), "ui_launch_failed");
 }
 

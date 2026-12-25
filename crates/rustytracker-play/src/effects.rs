@@ -1,6 +1,6 @@
 use crate::channel::{sample_period_for_note, PlaybackChannelState};
 use crate::envelope::{
-    PLAYBACK_ENVELOPE_DEFAULT_PANNING, PLAYBACK_ENVELOPE_DEFAULT_VOLUME, XM_ENVELOPE_ENABLED_FLAG,
+    envelope_is_active, PLAYBACK_ENVELOPE_DEFAULT_PANNING, PLAYBACK_ENVELOPE_DEFAULT_VOLUME,
 };
 use rustytracker_core::Module;
 
@@ -353,8 +353,7 @@ impl PlaybackChannelState {
                     self.panning_envelope_state
                         .advance(&ins.panning_envelope, self.keyon);
 
-                    if ((ins.volume_envelope.flags & XM_ENVELOPE_ENABLED_FLAG) != 0
-                        && volume_envelope_val == 0)
+                    if (envelope_is_active(&ins.volume_envelope) && volume_envelope_val == 0)
                         || self.fadeout_volume == 0
                     {
                         self.stop_sample();

@@ -1,0 +1,5041 @@
+{
+  "schema_version": 1,
+  "declarations": [
+    {
+      "declaration": "Tracker.API.Launch.DescriptorTarget.file.inj",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.DescriptorTarget.file.injEq",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.DescriptorTarget.file.sizeOf_spec",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.DescriptorTarget.nullDevice.sizeOf_spec",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.DescriptorTarget.pipe.inj",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.DescriptorTarget.pipe.injEq",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.DescriptorTarget.pipe.sizeOf_spec",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.ProcessDescriptors.mk.inj",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.ProcessDescriptors.mk.injEq",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.ProcessDescriptors.mk.sizeOf_spec",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.appendBytes.eq_1",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.childLaunchDescriptors.eq_1",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.instDecidableEqDescriptorTarget.decEq._proof_1",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.instDecidableEqDescriptorTarget.decEq._proof_10",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.instDecidableEqDescriptorTarget.decEq._proof_2",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.instDecidableEqDescriptorTarget.decEq._proof_3",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.instDecidableEqDescriptorTarget.decEq._proof_4",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.instDecidableEqDescriptorTarget.decEq._proof_5",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.instDecidableEqDescriptorTarget.decEq._proof_6",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.instDecidableEqDescriptorTarget.decEq._proof_7",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.instDecidableEqDescriptorTarget.decEq._proof_8",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.instDecidableEqDescriptorTarget.decEq._proof_9",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.instDecidableEqProcessDescriptors.decEq._proof_1",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.instDecidableEqProcessDescriptors.decEq._proof_2",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.instDecidableEqProcessDescriptors.decEq._proof_3",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.instDecidableEqProcessDescriptors.decEq._proof_4",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.parentStderr.eq_1",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Launch.parentStdout.eq_1",
+      "module": "Tracker.API.Launch"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.OutputFormat.mod.sizeOf_spec",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.OutputFormat.ofNat_ctorIdx",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.OutputFormat.xm.sizeOf_spec",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.PersistResponse.mk.inj",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.PersistResponse.mk.injEq",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.PersistResponse.mk.sizeOf_spec",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.SampleBatchState.mk.inj",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.SampleBatchState.mk.injEq",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.SampleBatchState.mk.sizeOf_spec",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.addCreated.eq_1",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.deleteCreated.eq_1",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.instDecidableEqOutputFormat._proof_1",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.instDecidableEqOutputFormat._proof_2",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.instDecidableEqPersistResponse.decEq._proof_1",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.instDecidableEqPersistResponse.decEq._proof_2",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.instDecidableEqPersistResponse.decEq._proof_3",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.instDecidableEqPersistResponse.decEq._proof_4",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.instDecidableEqPersistResponse.decEq._proof_5",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.instDecidableEqSampleBatchState.decEq._proof_1",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.instDecidableEqSampleBatchState.decEq._proof_2",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.interim_filter_removes_created._simp_1_1",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.isAttachedMod.eq_1",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.mod_attachment_inst_bound._simp_1_2",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.mod_attachment_slot_zero_only._simp_1_2",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.validateCreatedSampleOwnership.eq_1",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.ApiResponse.mk.inj",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.ApiResponse.mk.injEq",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.ApiResponse.mk.sizeOf_spec",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.LoopKind.forward.sizeOf_spec",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.LoopKind.none.sizeOf_spec",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.LoopKind.ofNat_ctorIdx",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.LoopKind.pingPong.sizeOf_spec",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.instDecidableEqApiResponse.decEq._proof_1",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.instDecidableEqApiResponse.decEq._proof_2",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.instDecidableEqApiResponse.decEq._proof_3",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.instDecidableEqApiResponse.decEq._proof_4",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.instDecidableEqApiResponse.decEq._proof_5",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.instDecidableEqApiResponse.decEq._proof_6",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.instDecidableEqApiResponse.decEq._proof_7",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.instDecidableEqApiResponse.decEq._proof_8",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.instDecidableEqLoopKind._proof_1",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.instDecidableEqLoopKind._proof_2",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.validateParamsFields.eq_1",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Protocol.validateRequestFields.eq_1",
+      "module": "Tracker.API.Protocol"
+    },
+    {
+      "declaration": "Tracker.API.Render.RenderArtifact.fileOnly.inj",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.RenderArtifact.fileOnly.injEq",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.RenderArtifact.fileOnly.sizeOf_spec",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.RenderArtifact.inlineAndFile.inj",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.RenderArtifact.inlineAndFile.injEq",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.RenderArtifact.inlineAndFile.sizeOf_spec",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.RenderArtifact.inlineOnly.inj",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.RenderArtifact.inlineOnly.injEq",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.RenderArtifact.inlineOnly.sizeOf_spec",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.calculateFrames.eq_1",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.calculateFrames.eq_2",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.calculateFrames.eq_3",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.instDecidableEqRenderArtifact.decEq._proof_1",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.instDecidableEqRenderArtifact.decEq._proof_10",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.instDecidableEqRenderArtifact.decEq._proof_11",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.instDecidableEqRenderArtifact.decEq._proof_12",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.instDecidableEqRenderArtifact.decEq._proof_13",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.instDecidableEqRenderArtifact.decEq._proof_14",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.instDecidableEqRenderArtifact.decEq._proof_2",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.instDecidableEqRenderArtifact.decEq._proof_3",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.instDecidableEqRenderArtifact.decEq._proof_4",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.instDecidableEqRenderArtifact.decEq._proof_5",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.instDecidableEqRenderArtifact.decEq._proof_6",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.instDecidableEqRenderArtifact.decEq._proof_7",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.instDecidableEqRenderArtifact.decEq._proof_8",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.instDecidableEqRenderArtifact.decEq._proof_9",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.selectArtifact.eq_1",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.selectArtifact.eq_2",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.selectArtifact.eq_3",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.API.Render.selectArtifact.eq_4",
+      "module": "Tracker.API.Render"
+    },
+    {
+      "declaration": "Tracker.Codec.ByteReader.mk.inj",
+      "module": "Tracker.Codec.Reader"
+    },
+    {
+      "declaration": "Tracker.Codec.ByteReader.mk.injEq",
+      "module": "Tracker.Codec.Reader"
+    },
+    {
+      "declaration": "Tracker.Codec.ByteReader.mk.sizeOf_spec",
+      "module": "Tracker.Codec.Reader"
+    },
+    {
+      "declaration": "Tracker.Codec.CellMask.mk.inj",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.CellMask.mk.injEq",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.CellMask.mk.sizeOf_spec",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.ChangeKind.conversion.sizeOf_spec",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.ChangeKind.normalization.sizeOf_spec",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.ChangeKind.ofNat_ctorIdx",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.ChangeKind.omission.sizeOf_spec",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.ChangeRecord.mk.inj",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.ChangeRecord.mk.injEq",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.ChangeRecord.mk.sizeOf_spec",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.EffectCmd.mk.inj",
+      "module": "Tracker.Codec.Effects"
+    },
+    {
+      "declaration": "Tracker.Codec.EffectCmd.mk.injEq",
+      "module": "Tracker.Codec.Effects"
+    },
+    {
+      "declaration": "Tracker.Codec.EffectCmd.mk.sizeOf_spec",
+      "module": "Tracker.Codec.Effects"
+    },
+    {
+      "declaration": "Tracker.Codec.ObservableModule.mk.inj",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.ObservableModule.mk.injEq",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.ObservableModule.mk.sizeOf_spec",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.RawXmHeader.mk.inj",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.RawXmHeader.mk.injEq",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.RawXmHeader.mk.sizeOf_spec",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.XmCell.mk.inj",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.XmCell.mk.injEq",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.XmCell.mk.sizeOf_spec",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.checked_sizes._proof_1_1",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.decodeDelta16.eq_def",
+      "module": "Tracker.Codec.Delta"
+    },
+    {
+      "declaration": "Tracker.Codec.decodeDelta8.eq_def",
+      "module": "Tracker.Codec.Delta"
+    },
+    {
+      "declaration": "Tracker.Codec.encodeDelta16.eq_def",
+      "module": "Tracker.Codec.Delta"
+    },
+    {
+      "declaration": "Tracker.Codec.encodeDelta8.eq_def",
+      "module": "Tracker.Codec.Delta"
+    },
+    {
+      "declaration": "Tracker.Codec.encodeFrames.eq_1",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.encodeFrames.eq_2",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.encodeFrames.eq_def",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.encode_frames_length._proof_1_4",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.fadeout_idempotent._proof_1_1",
+      "module": "Tracker.Codec.XM"
+    },
+    {
+      "declaration": "Tracker.Codec.frames_exceed_duration_rejected._proof_1_1",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.frames_zero_rejected._proof_1_1",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqCellMask.decEq._proof_1",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqCellMask.decEq._proof_2",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqCellMask.decEq._proof_3",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqCellMask.decEq._proof_4",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqCellMask.decEq._proof_5",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqCellMask.decEq._proof_6",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqChangeKind._proof_1",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqChangeKind._proof_2",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqChangeRecord.decEq._proof_1",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqChangeRecord.decEq._proof_2",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqChangeRecord.decEq._proof_3",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqChangeRecord.decEq._proof_4",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqChangeRecord.decEq._proof_5",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqEffectCmd.decEq._proof_1",
+      "module": "Tracker.Codec.Effects"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqEffectCmd.decEq._proof_2",
+      "module": "Tracker.Codec.Effects"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqEffectCmd.decEq._proof_3",
+      "module": "Tracker.Codec.Effects"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqObservableModule.decEq._proof_1",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqObservableModule.decEq._proof_10",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqObservableModule.decEq._proof_11",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqObservableModule.decEq._proof_2",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqObservableModule.decEq._proof_3",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqObservableModule.decEq._proof_4",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqObservableModule.decEq._proof_5",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqObservableModule.decEq._proof_6",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqObservableModule.decEq._proof_7",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqObservableModule.decEq._proof_8",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqObservableModule.decEq._proof_9",
+      "module": "Tracker.Codec.Conversion"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqRawXmHeader.decEq._proof_1",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqRawXmHeader.decEq._proof_10",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqRawXmHeader.decEq._proof_2",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqRawXmHeader.decEq._proof_3",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqRawXmHeader.decEq._proof_4",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqRawXmHeader.decEq._proof_5",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqRawXmHeader.decEq._proof_6",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqRawXmHeader.decEq._proof_7",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqRawXmHeader.decEq._proof_8",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqRawXmHeader.decEq._proof_9",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqXmCell.decEq._proof_1",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqXmCell.decEq._proof_2",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqXmCell.decEq._proof_3",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqXmCell.decEq._proof_4",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqXmCell.decEq._proof_5",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.instDecidableEqXmCell.decEq._proof_6",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.memory_limit_exceeded_rejected._proof_1_1",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.pack_length_le_six._proof_1_1",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.parseXmHeader_bounds._proof_1_1",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.parseXmHeader_bounds._proof_1_2",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.parseXmHeader_bounds._proof_1_3",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.parse_excessive_channels_rejected._proof_1_1",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.parse_excessive_channels_rejected._proof_1_2",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.parse_excessive_orders_rejected._proof_1_1",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.parse_excessive_orders_rejected._proof_1_2",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.parse_instrument_bounds._proof_1_2",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.parse_pattern_bounds._proof_1_2",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.parse_zero_channels_rejected._proof_1_1",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.parse_zero_channels_rejected._proof_1_2",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.parse_zero_orders_rejected._proof_1_1",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.parse_zero_orders_rejected._proof_1_2",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Codec.read_byte_eof._proof_1_1",
+      "module": "Tracker.Codec.Reader"
+    },
+    {
+      "declaration": "Tracker.Codec.read_bytes_eof._proof_1_1",
+      "module": "Tracker.Codec.Reader"
+    },
+    {
+      "declaration": "Tracker.Codec.read_bytes_progress._proof_1_1",
+      "module": "Tracker.Codec.Reader"
+    },
+    {
+      "declaration": "Tracker.Codec.read_bytes_sequential._proof_1_3",
+      "module": "Tracker.Codec.Reader"
+    },
+    {
+      "declaration": "Tracker.Codec.read_bytes_zero._proof_1_1",
+      "module": "Tracker.Codec.Reader"
+    },
+    {
+      "declaration": "Tracker.Codec.reader_read_delta16_stream._proof_1_1",
+      "module": "Tracker.Codec.Proofs"
+    },
+    {
+      "declaration": "Tracker.Codec.reader_read_delta8_stream._proof_1_1",
+      "module": "Tracker.Codec.Proofs"
+    },
+    {
+      "declaration": "Tracker.Codec.reader_read_packed_cell._proof_1_1",
+      "module": "Tracker.Codec.Proofs"
+    },
+    {
+      "declaration": "Tracker.Codec.u16_bytes_roundtrip._proof_1_1",
+      "module": "Tracker.Codec.Delta"
+    },
+    {
+      "declaration": "Tracker.Codec.uint16_add_sub_cancel._proof_1_1",
+      "module": "Tracker.Codec.Delta"
+    },
+    {
+      "declaration": "Tracker.Codec.uint16_sub_add_cancel._proof_1_1",
+      "module": "Tracker.Codec.Delta"
+    },
+    {
+      "declaration": "Tracker.Codec.uint8_add_sub_cancel._proof_1_1",
+      "module": "Tracker.Codec.Delta"
+    },
+    {
+      "declaration": "Tracker.Codec.uint8_bounded",
+      "module": "Tracker.Codec.Effects"
+    },
+    {
+      "declaration": "Tracker.Codec.uint8_exhaustive",
+      "module": "Tracker.Codec.Effects"
+    },
+    {
+      "declaration": "Tracker.Codec.uint8_pair_bounded",
+      "module": "Tracker.Codec.Effects"
+    },
+    {
+      "declaration": "Tracker.Codec.uint8_sub_add_cancel._proof_1_1",
+      "module": "Tracker.Codec.Delta"
+    },
+    {
+      "declaration": "Tracker.Codec.val_eq_zero_of_not_bne._simp_1_1",
+      "module": "Tracker.Codec.PackedCell"
+    },
+    {
+      "declaration": "Tracker.Codec.valid_range_always_succeeds._proof_1_1",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.valid_range_always_succeeds._proof_1_2",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.valid_range_always_succeeds._proof_1_3",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.validate_frames_bounds._proof_1_2",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.validate_frames_bounds._simp_1_1",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.validate_rate_bounds._proof_1_2",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.validate_rate_bounds._simp_1_1",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.witness_storage_valid._simp_1_1",
+      "module": "Tracker.Codec.Parser"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatCommand.advanceRow.inj",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatCommand.advanceRow.injEq",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatCommand.advanceRow.sizeOf_spec",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatCommand.setBpm.inj",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatCommand.setBpm.injEq",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatCommand.setBpm.sizeOf_spec",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatCommand.setSpeed.inj",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatCommand.setSpeed.injEq",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatCommand.setSpeed.sizeOf_spec",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatCommand.tick.sizeOf_spec",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatDivergence.cubicInterpolation.sizeOf_spec",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatDivergence.modFadeoutDefault.sizeOf_spec",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatDivergence.ofNat_ctorIdx",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatDivergence.proTrackerFourChannels.sizeOf_spec",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatDivergence.shortSampleDrop.sizeOf_spec",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatDivergence.warmthSaturation.sizeOf_spec",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatState.mk.inj",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatState.mk.injEq",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.CompatState.mk.sizeOf_spec",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.MalformedCodecKind.badMagicSignature.sizeOf_spec",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.MalformedCodecKind.channelCountOutOfRange.sizeOf_spec",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.MalformedCodecKind.ofNat_ctorIdx",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.MalformedCodecKind.orderCountZero.sizeOf_spec",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.MalformedCodecKind.truncatedHeader.sizeOf_spec",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.MalformedCodecKind.unsupportedCompression.sizeOf_spec",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.StatesRelated.eq_1",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.adjustLoopLen_le",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.adjustLoopLen_le._proof_1_1",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.adjustLoopLen_le._proof_1_2",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.adjustLoopLen_sum_le",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.adjustLoopLen_sum_le._proof_1_1",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.adjustLoopLen_sum_le._proof_1_2",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.adjustLoopStart_le",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.adjustLoopStart_le._proof_1_1",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.adjustLoopStart_le._proof_1_2",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.correctModLoop_eq_rustSaturating",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.correctModLoop_in_bounds_id",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.correctModLoop_in_bounds_id._proof_1_1",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.correctModLoop_in_bounds_id._proof_1_2",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.correctModLoop_looplen_le",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.correctModLoop_looplen_le._proof_1_1",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.correctModLoop_loopstart_le",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.correctModLoop_sum_le",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.correctModLoop_threshold_zero",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.correctModLoop_threshold_zero._proof_1_1",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.delta8_step_inverse._proof_1_1",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.divergence_classification_exhaustive",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.divergence_free_exact_equivalence",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.executePrefix.eq_1",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.finite_prefix_simulation",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatCommand.decEq._proof_1",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatCommand.decEq._proof_10",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatCommand.decEq._proof_11",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatCommand.decEq._proof_12",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatCommand.decEq._proof_13",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatCommand.decEq._proof_14",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatCommand.decEq._proof_15",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatCommand.decEq._proof_16",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatCommand.decEq._proof_17",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatCommand.decEq._proof_18",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatCommand.decEq._proof_2",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatCommand.decEq._proof_3",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatCommand.decEq._proof_4",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatCommand.decEq._proof_5",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatCommand.decEq._proof_6",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatCommand.decEq._proof_7",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatCommand.decEq._proof_8",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatCommand.decEq._proof_9",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatDivergence._proof_1",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatDivergence._proof_2",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatState.decEq._proof_1",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatState.decEq._proof_2",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatState.decEq._proof_3",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatState.decEq._proof_4",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatState.decEq._proof_5",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatState.decEq._proof_6",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqCompatState.decEq._proof_7",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqMalformedCodecKind._proof_1",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.instDecidableEqMalformedCodecKind._proof_2",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.normalizeText.eq_1",
+      "module": "Tracker.Compat.Relation"
+    },
+    {
+      "declaration": "Tracker.Compat.oneToZeroBased.eq_1",
+      "module": "Tracker.Compat.Relation"
+    },
+    {
+      "declaration": "Tracker.Compat.oneToZero_zeroToOne_id._proof_1_3",
+      "module": "Tracker.Compat.Relation"
+    },
+    {
+      "declaration": "Tracker.Compat.prefix_simulation",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.rustysynth_divergence_warmth_or_cubic",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.selected_function_refinement",
+      "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.step_preserves_relation",
+      "module": "Tracker.Compat.Simulation"
+    },
+    {
+      "declaration": "Tracker.Compat.validateXmChannels.eq_1",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.validateXmOrders.eq_1",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.zeroToOneBased.eq_1",
+      "module": "Tracker.Compat.Relation"
+    },
+    {
+      "declaration": "Tracker.DSP.Interpolation.cubic.sizeOf_spec",
+      "module": "Tracker.DSP.Modes"
+    },
+    {
+      "declaration": "Tracker.DSP.Interpolation.linear.sizeOf_spec",
+      "module": "Tracker.DSP.Modes"
+    },
+    {
+      "declaration": "Tracker.DSP.Interpolation.ofNat_ctorIdx",
+      "module": "Tracker.DSP.Modes"
+    },
+    {
+      "declaration": "Tracker.DSP.Interpolation.stepped.sizeOf_spec",
+      "module": "Tracker.DSP.Modes"
+    },
+    {
+      "declaration": "Tracker.DSP.PlaybackMixerMode.amiga.sizeOf_spec",
+      "module": "Tracker.DSP.Modes"
+    },
+    {
+      "declaration": "Tracker.DSP.PlaybackMixerMode.hifi.sizeOf_spec",
+      "module": "Tracker.DSP.Modes"
+    },
+    {
+      "declaration": "Tracker.DSP.PlaybackMixerMode.ofNat_ctorIdx",
+      "module": "Tracker.DSP.Modes"
+    },
+    {
+      "declaration": "Tracker.DSP.PlaybackMixerMode.proTracker.sizeOf_spec",
+      "module": "Tracker.DSP.Modes"
+    },
+    {
+      "declaration": "Tracker.DSP.PlaybackMixerMode.rustySynth.sizeOf_spec",
+      "module": "Tracker.DSP.Modes"
+    },
+    {
+      "declaration": "Tracker.DSP.PreviewState.mk.inj",
+      "module": "Tracker.DSP.Preview"
+    },
+    {
+      "declaration": "Tracker.DSP.PreviewState.mk.injEq",
+      "module": "Tracker.DSP.Preview"
+    },
+    {
+      "declaration": "Tracker.DSP.PreviewState.mk.sizeOf_spec",
+      "module": "Tracker.DSP.Preview"
+    },
+    {
+      "declaration": "Tracker.DSP.clampPan_in_bounds._proof_1_1",
+      "module": "Tracker.DSP.Pan"
+    },
+    {
+      "declaration": "Tracker.DSP.clampPan_in_bounds._proof_1_2",
+      "module": "Tracker.DSP.Pan"
+    },
+    {
+      "declaration": "Tracker.DSP.clampPan_lower_bound._proof_1_1",
+      "module": "Tracker.DSP.Pan"
+    },
+    {
+      "declaration": "Tracker.DSP.clampPan_lower_bound._proof_1_2",
+      "module": "Tracker.DSP.Pan"
+    },
+    {
+      "declaration": "Tracker.DSP.clampPan_lower_bound._proof_1_3",
+      "module": "Tracker.DSP.Pan"
+    },
+    {
+      "declaration": "Tracker.DSP.clampPan_upper_bound._proof_1_1",
+      "module": "Tracker.DSP.Pan"
+    },
+    {
+      "declaration": "Tracker.DSP.clampPan_upper_bound._proof_1_2",
+      "module": "Tracker.DSP.Pan"
+    },
+    {
+      "declaration": "Tracker.DSP.clampPan_upper_bound._proof_1_3",
+      "module": "Tracker.DSP.Pan"
+    },
+    {
+      "declaration": "Tracker.DSP.clipI16_in_bounds._proof_1_1",
+      "module": "Tracker.DSP.PCM"
+    },
+    {
+      "declaration": "Tracker.DSP.clipI16_in_bounds._proof_1_2",
+      "module": "Tracker.DSP.PCM"
+    },
+    {
+      "declaration": "Tracker.DSP.clipI16_lower_bound._proof_1_1",
+      "module": "Tracker.DSP.PCM"
+    },
+    {
+      "declaration": "Tracker.DSP.clipI16_lower_bound._proof_1_2",
+      "module": "Tracker.DSP.PCM"
+    },
+    {
+      "declaration": "Tracker.DSP.clipI16_lower_bound._proof_1_3",
+      "module": "Tracker.DSP.PCM"
+    },
+    {
+      "declaration": "Tracker.DSP.clipI16_mono._proof_1_1",
+      "module": "Tracker.DSP.PCM"
+    },
+    {
+      "declaration": "Tracker.DSP.clipI16_mono._proof_1_2",
+      "module": "Tracker.DSP.PCM"
+    },
+    {
+      "declaration": "Tracker.DSP.clipI16_mono._proof_1_3",
+      "module": "Tracker.DSP.PCM"
+    },
+    {
+      "declaration": "Tracker.DSP.clipI16_mono._proof_1_4",
+      "module": "Tracker.DSP.PCM"
+    },
+    {
+      "declaration": "Tracker.DSP.clipI16_mono._proof_1_5",
+      "module": "Tracker.DSP.PCM"
+    },
+    {
+      "declaration": "Tracker.DSP.clipI16_mono._proof_1_6",
+      "module": "Tracker.DSP.PCM"
+    },
+    {
+      "declaration": "Tracker.DSP.clipI16_mono._proof_1_7",
+      "module": "Tracker.DSP.PCM"
+    },
+    {
+      "declaration": "Tracker.DSP.clipI16_mono._proof_1_8",
+      "module": "Tracker.DSP.PCM"
+    },
+    {
+      "declaration": "Tracker.DSP.clipI16_upper_bound._proof_1_1",
+      "module": "Tracker.DSP.PCM"
+    },
+    {
+      "declaration": "Tracker.DSP.clipI16_upper_bound._proof_1_2",
+      "module": "Tracker.DSP.PCM"
+    },
+    {
+      "declaration": "Tracker.DSP.clipI16_upper_bound._proof_1_3",
+      "module": "Tracker.DSP.PCM"
+    },
+    {
+      "declaration": "Tracker.DSP.fraction_carry_bound._proof_1_1",
+      "module": "Tracker.DSP.Numeric"
+    },
+    {
+      "declaration": "Tracker.DSP.gain_monotonicity._proof_1_1",
+      "module": "Tracker.DSP.Pan"
+    },
+    {
+      "declaration": "Tracker.DSP.gain_num_sum._proof_1_1",
+      "module": "Tracker.DSP.Pan"
+    },
+    {
+      "declaration": "Tracker.DSP.idealSat_bounds._proof_1_1",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.idealSat_bounds._proof_1_2",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.idealSat_bounds._proof_1_3",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.idealSat_in_bounds._proof_1_1",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.idealSat_in_bounds._proof_1_2",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.idealSat_odd._proof_1_1",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.idealSat_odd._proof_1_2",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.idealSat_odd._proof_1_3",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.idealSat_odd._proof_1_4",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.idealSat_odd._proof_1_5",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.idealSat_odd._proof_1_6",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.idealSat_odd._proof_1_7",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.idealSat_zero._proof_1_1",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.idealSat_zero._proof_1_2",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.idealSat_zero._proof_1_3",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.instDecidableEqInterpolation._proof_1",
+      "module": "Tracker.DSP.Modes"
+    },
+    {
+      "declaration": "Tracker.DSP.instDecidableEqInterpolation._proof_2",
+      "module": "Tracker.DSP.Modes"
+    },
+    {
+      "declaration": "Tracker.DSP.instDecidableEqPlaybackMixerMode._proof_1",
+      "module": "Tracker.DSP.Modes"
+    },
+    {
+      "declaration": "Tracker.DSP.instDecidableEqPlaybackMixerMode._proof_2",
+      "module": "Tracker.DSP.Modes"
+    },
+    {
+      "declaration": "Tracker.DSP.instDecidableEqPreviewState.decEq._proof_1",
+      "module": "Tracker.DSP.Preview"
+    },
+    {
+      "declaration": "Tracker.DSP.instDecidableEqPreviewState.decEq._proof_2",
+      "module": "Tracker.DSP.Preview"
+    },
+    {
+      "declaration": "Tracker.DSP.instDecidableEqPreviewState.decEq._proof_3",
+      "module": "Tracker.DSP.Preview"
+    },
+    {
+      "declaration": "Tracker.DSP.instDecidableEqPreviewState.decEq._proof_4",
+      "module": "Tracker.DSP.Preview"
+    },
+    {
+      "declaration": "Tracker.DSP.neutral_track_pan._proof_1_1",
+      "module": "Tracker.DSP.Pan"
+    },
+    {
+      "declaration": "Tracker.DSP.neutral_voice_envelope._proof_1_1",
+      "module": "Tracker.DSP.Pan"
+    },
+    {
+      "declaration": "Tracker.DSP.one_pole_error_step._proof_1_1",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.one_pole_preserves_interval_half._proof_1_1",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.one_pole_preserves_interval_half._proof_1_2",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.one_pole_preserves_interval_quarter._proof_1_1",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.one_pole_preserves_interval_quarter._proof_1_2",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.one_pole_preserves_interval_three_quarters._proof_1_1",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.one_pole_preserves_interval_three_quarters._proof_1_2",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.one_pole_step_one_alpha._proof_1_1",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.one_pole_step_zero_alpha._proof_1_1",
+      "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.pcm8ToI16_bounds._proof_1_1",
+      "module": "Tracker.DSP.PCM"
+    },
+    {
+      "declaration": "Tracker.DSP.pcm8ToI16_bounds._proof_1_2",
+      "module": "Tracker.DSP.PCM"
+    },
+    {
+      "declaration": "Tracker.DSP.pcm8_scale_bounds._proof_1_1",
+      "module": "Tracker.DSP.Numeric"
+    },
+    {
+      "declaration": "Tracker.DSP.pcm8_scale_bounds._proof_1_2",
+      "module": "Tracker.DSP.Numeric"
+    },
+    {
+      "declaration": "Tracker.DSP.period_to_freq_mono._proof_1_1",
+      "module": "Tracker.DSP.Numeric"
+    },
+    {
+      "declaration": "Tracker.DSP.period_to_freq_mono._proof_1_2",
+      "module": "Tracker.DSP.Numeric"
+    },
+    {
+      "declaration": "Tracker.Edit.CellEdit.clear.sizeOf_spec",
+      "module": "Tracker.Edit.Cells"
+    },
+    {
+      "declaration": "Tracker.Edit.CellEdit.effect.inj",
+      "module": "Tracker.Edit.Cells"
+    },
+    {
+      "declaration": "Tracker.Edit.CellEdit.effect.injEq",
+      "module": "Tracker.Edit.Cells"
+    },
+    {
+      "declaration": "Tracker.Edit.CellEdit.effect.sizeOf_spec",
+      "module": "Tracker.Edit.Cells"
+    },
+    {
+      "declaration": "Tracker.Edit.CellEdit.instrument.inj",
+      "module": "Tracker.Edit.Cells"
+    },
+    {
+      "declaration": "Tracker.Edit.CellEdit.instrument.injEq",
+      "module": "Tracker.Edit.Cells"
+    },
+    {
+      "declaration": "Tracker.Edit.CellEdit.instrument.sizeOf_spec",
+      "module": "Tracker.Edit.Cells"
+    },
+    {
+      "declaration": "Tracker.Edit.CellEdit.note.inj",
+      "module": "Tracker.Edit.Cells"
+    },
+    {
+      "declaration": "Tracker.Edit.CellEdit.note.injEq",
+      "module": "Tracker.Edit.Cells"
+    },
+    {
+      "declaration": "Tracker.Edit.CellEdit.note.sizeOf_spec",
+      "module": "Tracker.Edit.Cells"
+    },
+    {
+      "declaration": "Tracker.Edit.CommandHistory.canUndo.eq_1",
+      "module": "Tracker.Edit.CommandProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.CommandHistory.mk.inj",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.CommandHistory.mk.injEq",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.CommandHistory.mk.sizeOf_spec",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.CommandHistory.push.eq_1",
+      "module": "Tracker.Edit.CommandProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.CommandHistory.redo.eq_1",
+      "module": "Tracker.Edit.CommandProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.CommandHistory.undo.eq_1",
+      "module": "Tracker.Edit.CommandProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.clearCell.inj",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.clearCell.injEq",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.clearCell.sizeOf_spec",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.deleteRow.inj",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.deleteRow.injEq",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.deleteRow.sizeOf_spec",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.editInstrumentAndSample.inj",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.editInstrumentAndSample.injEq",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.editInstrumentAndSample.sizeOf_spec",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.insertRow.inj",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.insertRow.injEq",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.insertRow.sizeOf_spec",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.moveOrder.inj",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.moveOrder.injEq",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.moveOrder.sizeOf_spec",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.replaceModule.inj",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.replaceModule.injEq",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.replaceModule.sizeOf_spec",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.setEffect.inj",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.setEffect.injEq",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.setEffect.sizeOf_spec",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.setInstrument.inj",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.setInstrument.injEq",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.setInstrument.sizeOf_spec",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.setNote.inj",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.setNote.injEq",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.setNote.sizeOf_spec",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.setOrder.inj",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.setOrder.injEq",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.EditCommand.setOrder.sizeOf_spec",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.Selection.mk.inj",
+      "module": "Tracker.Edit.Cells"
+    },
+    {
+      "declaration": "Tracker.Edit.Selection.mk.injEq",
+      "module": "Tracker.Edit.Cells"
+    },
+    {
+      "declaration": "Tracker.Edit.Selection.mk.sizeOf_spec",
+      "module": "Tracker.Edit.Cells"
+    },
+    {
+      "declaration": "Tracker.Edit.Snapshot.mk.inj",
+      "module": "Tracker.Edit.Model"
+    },
+    {
+      "declaration": "Tracker.Edit.Snapshot.mk.injEq",
+      "module": "Tracker.Edit.Model"
+    },
+    {
+      "declaration": "Tracker.Edit.Snapshot.mk.sizeOf_spec",
+      "module": "Tracker.Edit.Model"
+    },
+    {
+      "declaration": "Tracker.Edit.State.mk.inj",
+      "module": "Tracker.Edit.Model"
+    },
+    {
+      "declaration": "Tracker.Edit.State.mk.injEq",
+      "module": "Tracker.Edit.Model"
+    },
+    {
+      "declaration": "Tracker.Edit.State.mk.sizeOf_spec",
+      "module": "Tracker.Edit.Model"
+    },
+    {
+      "declaration": "Tracker.Edit.attachEntry.eq_1",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.attachInstrument.eq_1",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.blankPattern.eq_1",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.buildCells.eq_1",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.captureRow.eq_1",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.clearFields.eq_1",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.commit.eq_1",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.commit_history_bound._proof_1_2",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.createInstrument.eq_1",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.createPattern.eq_1",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.createSample.eq_1",
+      "module": "Tracker.Edit.PoolProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.cropLoop.eq_1",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.crop_loop_clipped_end._proof_1_1",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.crop_loop_clipped_start._proof_1_1",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.crop_loop_relocated_bounds._proof_1_1",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.crop_loop_relocated_bounds._proof_1_2",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.crop_loss_discarded_frames._proof_1_1",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.crop_loss_discarded_frames._proof_1_2",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.crop_sample_pcm_length._proof_1_1",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.crop_sample_success._proof_1_1",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.crop_sample_success._proof_1_2",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.defaultInstrument.eq_1",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.deleteInstrument.eq_1",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.deleteNumber.eq_1",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.deleteOrder.eq_1",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.deletePattern.eq_1",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.deletePatternTarget.eq_1",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.deleteRowPattern.eq_1",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.deleteSample.eq_1",
+      "module": "Tracker.Edit.PoolProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.deleteSampleRef.eq_1",
+      "module": "Tracker.Edit.PoolProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.deleteTrack.eq_1",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.deleteTrackCell.eq_1",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.deleteTrackPattern.eq_1",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.deleteTrackPatternChecked.eq_1",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.deleteTrackWidth.eq_1",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.delete_preserves_survivors._proof_1_2",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.delete_preserves_survivors._proof_1_3",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.delete_preserves_survivors._proof_1_4",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.delete_reference_bound._proof_1_1",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.delete_reference_bound._proof_1_2",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.duplicateOrder._sparseCasesOn_1.else_eq",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.duplicateOrder.eq_1",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.editCell.eq_1",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.editCellValue.eq_1",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.editCellValue.eq_2",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.editCellValue.eq_3",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.editCellValue.eq_4",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.editRow.eq_1",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.editSampleCrop.eq_1",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.editSampleLoop.eq_1",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.editSampleReverse.eq_1",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.editSelection._sparseCasesOn_1.else_eq",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.editSelection.eq_1",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.empty_module_inbounds_cell_instruments._simp_1_1",
+      "module": "Tracker.Edit.CommandProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.empty_module_inbounds_note_map._proof_1_3",
+      "module": "Tracker.Edit.CommandProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.empty_module_inbounds_note_map._simp_1_1",
+      "module": "Tracker.Edit.CommandProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.empty_module_inbounds_note_map._simp_1_2",
+      "module": "Tracker.Edit.CommandProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.empty_module_inbounds_orders._simp_1_1",
+      "module": "Tracker.Edit.CommandProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.empty_module_inbounds_sample_slots._proof_1_3",
+      "module": "Tracker.Edit.CommandProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.empty_module_inbounds_sample_slots._simp_1_1",
+      "module": "Tracker.Edit.CommandProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.empty_module_inbounds_sample_slots._simp_1_2",
+      "module": "Tracker.Edit.CommandProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.empty_module_pattern_dimensions._simp_1_1",
+      "module": "Tracker.Edit.CommandProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.history_push_can_undo._proof_1_1",
+      "module": "Tracker.Edit.CommandProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.history_push_limit._proof_1_2",
+      "module": "Tracker.Edit.CommandProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.insertNumber.eq_1",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.insertRowPattern.eq_1",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.insertSampleIndex.eq_1",
+      "module": "Tracker.Edit.PoolProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.insertSampleRef.eq_1",
+      "module": "Tracker.Edit.PoolProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.insertTrack.eq_1",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.insertTrackCell.eq_1",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.insertTrackPattern.eq_1",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.insertTrackPatternChecked.eq_1",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.insertTrackWidth.eq_1",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.insert_preserves_resolution._proof_1_2",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.insert_preserves_resolution._proof_1_3",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.insert_reference_bound._proof_1_1",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqCommandHistory.decEq._proof_1",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqCommandHistory.decEq._proof_2",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqCommandHistory.decEq._proof_3",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqCommandHistory.decEq._proof_4",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_1",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_10",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_11",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_12",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_13",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_14",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_15",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_16",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_17",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_18",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_19",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_2",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_20",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_21",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_22",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_23",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_24",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_25",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_26",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_27",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_28",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_29",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_3",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_30",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_31",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_32",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_33",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_34",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_35",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_36",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_37",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_38",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_39",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_4",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_40",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_41",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_42",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_43",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_44",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_45",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_46",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_47",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_48",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_49",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_5",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_50",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_51",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_6",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_7",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_8",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqEditCommand.decEq._proof_9",
+      "module": "Tracker.Edit.Commands"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqSelection.decEq._proof_1",
+      "module": "Tracker.Edit.Cells"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqSelection.decEq._proof_2",
+      "module": "Tracker.Edit.Cells"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqSelection.decEq._proof_3",
+      "module": "Tracker.Edit.Cells"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqSelection.decEq._proof_4",
+      "module": "Tracker.Edit.Cells"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqSelection.decEq._proof_5",
+      "module": "Tracker.Edit.Cells"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqSnapshot.decEq._proof_1",
+      "module": "Tracker.Edit.Model"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqSnapshot.decEq._proof_2",
+      "module": "Tracker.Edit.Model"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqSnapshot.decEq._proof_3",
+      "module": "Tracker.Edit.Model"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqState.decEq._proof_1",
+      "module": "Tracker.Edit.Model"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqState.decEq._proof_2",
+      "module": "Tracker.Edit.Model"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqState.decEq._proof_3",
+      "module": "Tracker.Edit.Model"
+    },
+    {
+      "declaration": "Tracker.Edit.instDecidableEqState.decEq._proof_4",
+      "module": "Tracker.Edit.Model"
+    },
+    {
+      "declaration": "Tracker.Edit.mapSampleReferences.eq_1",
+      "module": "Tracker.Edit.PoolProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.mapSelection.eq_1",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.moveOrder.eq_1",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.normalizeNewSample.eq_1",
+      "module": "Tracker.Edit.PoolProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.order_delete_nonempty._proof_1_1",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.order_duplicate_preserves_after._proof_1_1",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.order_move_length._proof_1_1",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.order_move_length._proof_1_2",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.pattern_delete_nonempty._proof_1_1",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.pattern_delete_target_bound._proof_1_1",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.pattern_delete_target_bound._proof_1_2",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.pattern_delete_target_bound._proof_1_3",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.pattern_delete_target_survives._proof_1_2",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.pattern_delete_target_survives._proof_1_3",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.pattern_delete_target_survives._proof_1_4",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.redo.eq_1",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.remapPattern.eq_1",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.remapSelectedInstrument.eq_1",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.reverseSample.eq_1",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.reverse_loop_involution._proof_1_1",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.reverse_loop_involution._proof_1_2",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.rowBlank.eq_1",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.rowDeleteCell.eq_1",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.rowInsertCell.eq_1",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.rowRead.eq_1",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.row_delete_before._proof_1_2",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.row_delete_before._proof_1_3",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.row_delete_survivor._proof_1_2",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.row_insert_before._proof_1_2",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.row_insert_before._proof_1_3",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.row_insert_survivor._proof_1_2",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.row_insert_survivor._proof_1_3",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.row_opposite_edit_loses_inserted_tail._proof_1_2",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.row_undo_delete_coordinate._proof_1_3",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.row_undo_delete_coordinate._proof_1_4",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.row_undo_delete_coordinate._proof_1_5",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.row_undo_delete_coordinate._proof_1_6",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.row_undo_delete_coordinate._proof_1_7",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.row_undo_insert_coordinate._proof_1_3",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.row_undo_insert_coordinate._proof_1_4",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.sample_delete_preserves_resolution._proof_1_2",
+      "module": "Tracker.Edit.PoolProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.sample_delete_preserves_resolution._proof_1_3",
+      "module": "Tracker.Edit.PoolProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.sample_delete_preserves_resolution._proof_1_4",
+      "module": "Tracker.Edit.PoolProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.sample_insert_bound._proof_1_1",
+      "module": "Tracker.Edit.PoolProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.sample_insert_preserves_resolution._proof_1_2",
+      "module": "Tracker.Edit.PoolProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.sample_set_loop_success._proof_1_1",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.sample_set_loop_success._proof_1_2",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.selection_inclusive_end._proof_1_1",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.selection_inverted._proof_1_1",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.setOrder.eq_1",
+      "module": "Tracker.Edit.StructureProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.setSampleLoop.eq_1",
+      "module": "Tracker.Edit.SampleProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_delete_later_hidden._proof_1_2",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_delete_later_hidden._proof_1_3",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_delete_preserves_cell._proof_1_1",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_delete_preserves_cell._proof_1_2",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_delete_preserves_cell._proof_1_3",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_delete_preserves_cell._proof_1_4",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_delete_preserves_hidden_cell._proof_1_1",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_delete_surviving_column._proof_1_2",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_delete_surviving_column._proof_1_3",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_delete_surviving_column._proof_1_4",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_delete_surviving_column._proof_1_5",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_delete_surviving_column._proof_1_6",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_delete_surviving_column._proof_1_7",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_delete_surviving_column._proof_1_8",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_delete_width_spare._proof_1_2",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_insert_later_hidden._proof_1_2",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_insert_later_hidden._proof_1_3",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_insert_preserves_cell._proof_1_1",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_insert_preserves_cell._proof_1_2",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_insert_preserves_cell._proof_1_3",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_insert_preserves_cell._proof_1_4",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_insert_preserves_hidden_cell._proof_1_1",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_insert_surviving_column._proof_1_2",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_insert_surviving_column._proof_1_3",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_insert_surviving_column._proof_1_4",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_insert_surviving_column._proof_1_5",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_insert_surviving_column._proof_1_6",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_insert_width_spare._proof_1_2",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.track_occupied_spare_rejected._proof_1_2",
+      "module": "Tracker.Edit.TrackProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.transposeCell.eq_1",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.transpose_key_bounds._proof_1_1",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.transpose_key_high._proof_1_1",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.transpose_key_identity._proof_1_1",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.transpose_key_inverse._proof_1_1",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.transpose_key_low._proof_1_1",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.transpose_key_unclipped._proof_1_1",
+      "module": "Tracker.Edit.CellProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.undo.eq_1",
+      "module": "Tracker.Edit.Proofs"
+    },
+    {
+      "declaration": "Tracker.Edit.undoDeleteRowPattern.eq_1",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.undoInsertRowPattern.eq_1",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.undoRowDeleteCell.eq_1",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Edit.undoRowInsertCell.eq_1",
+      "module": "Tracker.Edit.RowProofs"
+    },
+    {
+      "declaration": "Tracker.Model.Cell.mk.inj",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Cell.mk.injEq",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Cell.mk.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Envelope.mk.inj",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Envelope.mk.injEq",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Envelope.mk.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Instrument.mk.inj",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Instrument.mk.injEq",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Instrument.mk.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.InstrumentObservation.mk.inj",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.InstrumentObservation.mk.injEq",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.InstrumentObservation.mk.sizeOf_spec",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.LoopKind.forward.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.LoopKind.none.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.LoopKind.ofNat_ctorIdx",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.LoopKind.pingPong.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Module.mk.inj",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Module.mk.injEq",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Module.mk.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.ModuleObservation.mk.inj",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.ModuleObservation.mk.injEq",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.ModuleObservation.mk.sizeOf_spec",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.Note.decode._proof_1",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Note.decode._proof_2",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Note.decode.eq_1",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Note.decode_encode._proof_1_6",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Note.decode_encode._proof_1_7",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Note.empty.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Note.encode.eq_1",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Note.encode.eq_2",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Note.encode.eq_3",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Note.key.inj",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Note.key.injEq",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Note.key.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Note.off.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Pattern.coordinates.eq_1",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Pattern.coordinates_index._proof_1_1",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Pattern.mk.inj",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Pattern.mk.injEq",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Pattern.mk.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.PlaybackObservation.mk.inj",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.PlaybackObservation.mk.injEq",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.PlaybackObservation.mk.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Profile.malformed.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Profile.modProTracker.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Profile.ofNat_ctorIdx",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Profile.rustySynth.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Profile.xmFT2.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Sample.mk.inj",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Sample.mk.injEq",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.Sample.mk.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.SharedText.eq_1",
+      "module": "Tracker.Proofs.Profiles"
+    },
+    {
+      "declaration": "Tracker.Model.WordProfile.native64.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.WordProfile.ofNat_ctorIdx",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.WordProfile.u16.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.WordProfile.u32.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.WordProfile.u64.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.WordProfile.u8.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.WordProfile.wasm32.sizeOf_spec",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.checkedAdd.eq_1",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.checkedMul.eq_1",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.emptyInstrument.eq_1",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.emptyModule.eq_1",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.empty_slot_bound._proof_1_1",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.empty_storage_valid._simp_1_2",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.empty_storage_valid._simp_1_3",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.empty_storage_valid._simp_1_4",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.fixedPrefix.eq_1",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.fixedPrefix.eq_2",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.fixedPrefix.eq_def",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.fixedPrefix_byte_bound._proof_1_7",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.fixedPrefix_of_fits._proof_1_4",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.fixedPrefix_of_fits._proof_1_8",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqCell.decEq._proof_1",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqCell.decEq._proof_2",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqCell.decEq._proof_3",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqCell.decEq._proof_4",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqEnvelope.decEq._proof_1",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqEnvelope.decEq._proof_2",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqEnvelope.decEq._proof_3",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqEnvelope.decEq._proof_4",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqEnvelope.decEq._proof_5",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqEnvelope.decEq._proof_6",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqEnvelope.decEq._proof_7",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqInstrument.decEq._proof_1",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqInstrument.decEq._proof_2",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqInstrument.decEq._proof_3",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqInstrument.decEq._proof_4",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqInstrument.decEq._proof_5",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqInstrument.decEq._proof_6",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqInstrument.decEq._proof_7",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqInstrument.decEq._proof_8",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqInstrumentObservation.decEq._proof_1",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqInstrumentObservation.decEq._proof_2",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqInstrumentObservation.decEq._proof_3",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqInstrumentObservation.decEq._proof_4",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqInstrumentObservation.decEq._proof_5",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqInstrumentObservation.decEq._proof_6",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqInstrumentObservation.decEq._proof_7",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqInstrumentObservation.decEq._proof_8",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqLoopKind._proof_1",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqLoopKind._proof_2",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModule.decEq._proof_1",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModule.decEq._proof_10",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModule.decEq._proof_11",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModule.decEq._proof_12",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModule.decEq._proof_13",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModule.decEq._proof_2",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModule.decEq._proof_3",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModule.decEq._proof_4",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModule.decEq._proof_5",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModule.decEq._proof_6",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModule.decEq._proof_7",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModule.decEq._proof_8",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModule.decEq._proof_9",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModuleObservation.decEq._proof_1",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModuleObservation.decEq._proof_10",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModuleObservation.decEq._proof_11",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModuleObservation.decEq._proof_12",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModuleObservation.decEq._proof_13",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModuleObservation.decEq._proof_2",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModuleObservation.decEq._proof_3",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModuleObservation.decEq._proof_4",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModuleObservation.decEq._proof_5",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModuleObservation.decEq._proof_6",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModuleObservation.decEq._proof_7",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModuleObservation.decEq._proof_8",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqModuleObservation.decEq._proof_9",
+      "module": "Tracker.Compat.Observation"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqNote.decEq._proof_1",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqNote.decEq._proof_2",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqNote.decEq._proof_3",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqNote.decEq._proof_4",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqNote.decEq._proof_5",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqNote.decEq._proof_6",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqNote.decEq._proof_7",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqNote.decEq._proof_8",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqPattern.decEq._proof_1",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqPattern.decEq._proof_2",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqPattern.decEq._proof_3",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqPattern.decEq._proof_4",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqPattern.decEq._proof_5",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqPlaybackObservation.decEq._proof_1",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqPlaybackObservation.decEq._proof_2",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqPlaybackObservation.decEq._proof_3",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqPlaybackObservation.decEq._proof_4",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqPlaybackObservation.decEq._proof_5",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqPlaybackObservation.decEq._proof_6",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqProfile._proof_1",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqProfile._proof_2",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqSample.decEq._proof_1",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqSample.decEq._proof_10",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqSample.decEq._proof_11",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqSample.decEq._proof_12",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqSample.decEq._proof_13",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqSample.decEq._proof_14",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqSample.decEq._proof_15",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqSample.decEq._proof_16",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqSample.decEq._proof_2",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqSample.decEq._proof_3",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqSample.decEq._proof_4",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqSample.decEq._proof_5",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqSample.decEq._proof_6",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqSample.decEq._proof_7",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqSample.decEq._proof_8",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqSample.decEq._proof_9",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqWordProfile._proof_1",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.instDecidableEqWordProfile._proof_2",
+      "module": "Tracker.Model.Core"
+    },
+    {
+      "declaration": "Tracker.Model.makeEmptyModule.eq_1",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.observeModule.eq_1",
+      "module": "Tracker.Compat.Relation"
+    },
+    {
+      "declaration": "Tracker.Model.playbackBody.eq_1",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.rememberInstrument.eq_1",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.resolveSample.eq_1",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.saturating_bound._proof_1_1",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.utf8Bytes.eq_1",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.utf8Bytes.eq_2",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.utf8Bytes.eq_def",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Model.zero_channels_invalid._proof_1_1",
+      "module": "Tracker.Proofs.Core"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.PlaybackChannelState.mk.inj",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.PlaybackChannelState.mk.injEq",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.PlaybackChannelState.mk.sizeOf_spec",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.applyCell_instrument",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.applyCell_instrumentIndex",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.instDecidableEqPlaybackChannelState.decEq._proof_1",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.instDecidableEqPlaybackChannelState.decEq._proof_10",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.instDecidableEqPlaybackChannelState.decEq._proof_11",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.instDecidableEqPlaybackChannelState.decEq._proof_12",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.instDecidableEqPlaybackChannelState.decEq._proof_13",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.instDecidableEqPlaybackChannelState.decEq._proof_14",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.instDecidableEqPlaybackChannelState.decEq._proof_15",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.instDecidableEqPlaybackChannelState.decEq._proof_2",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.instDecidableEqPlaybackChannelState.decEq._proof_3",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.instDecidableEqPlaybackChannelState.decEq._proof_4",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.instDecidableEqPlaybackChannelState.decEq._proof_5",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.instDecidableEqPlaybackChannelState.decEq._proof_6",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.instDecidableEqPlaybackChannelState.decEq._proof_7",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.instDecidableEqPlaybackChannelState.decEq._proof_8",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.instDecidableEqPlaybackChannelState.decEq._proof_9",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.instrument_noteMap_all",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.instrument_noteMap_length",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.noteOff.eq_1",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.noteOff_instrument",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.noteOff_instrumentIndex",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.playable_instrument_valid",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.playable_instruments_all",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.releaseKey.eq_1",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.releaseKey_instrument",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.releaseKey_instrumentIndex",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.stepInstrumentMemory.eq_1",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.stepInstrumentNumber.eq_1",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.step_memory_eq_remember",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.step_memory_nonzero",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.step_memory_note_off",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.step_memory_zero",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.triggerKey.eq_1",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.triggerKey_instrument",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Channel.triggerKey_instrumentIndex",
+      "module": "Tracker.Playback.Channel"
+    },
+    {
+      "declaration": "Tracker.Playback.Cursor.mk.inj",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.Cursor.mk.injEq",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.Cursor.mk.sizeOf_spec",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.arpeggio_offset_bound._proof_1_2",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.arpeggio_offset_bound._proof_1_3",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.arpeggio_offset_bound._proof_1_4",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.arpeggio_tick_2._proof_1_2",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.arpeggio_tick_2._proof_1_3",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.arpeggio_tick_2._proof_1_4",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.fadeout_bounds._proof_1_1",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.fadeout_decreases._proof_1_1",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.note_cut_before._proof_1_1",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.note_cut_bounds._proof_1_1",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.note_cut_bounds._proof_1_2",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.operand_memory_and_order._proof_1_1",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.pan_slide_down_bounds._proof_1_1",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.porta_down_increases._proof_1_1",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.porta_up_decreases._proof_1_1",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.sample_offset_bound._proof_1_1",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.stepMemory.eq_1",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.tone_porta_bounds._proof_1_1",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.tone_porta_bounds._proof_1_2",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.value_bounds._proof_1_1",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.vol_slide_down_bounds._proof_1_1",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.EnvelopeTransition.hold.inj",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.EnvelopeTransition.hold.injEq",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.EnvelopeTransition.hold.sizeOf_spec",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.EnvelopeTransition.loop.inj",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.EnvelopeTransition.loop.injEq",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.EnvelopeTransition.loop.sizeOf_spec",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.EnvelopeTransition.next.inj",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.EnvelopeTransition.next.injEq",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.EnvelopeTransition.next.sizeOf_spec",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.PlaybackEnvelopeState.mk.inj",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.PlaybackEnvelopeState.mk.injEq",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.PlaybackEnvelopeState.mk.sizeOf_spec",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.ValidEnvelope.loop_bounds",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.ValidEnvelope.points_len",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.ValidEnvelope.val_bounds",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.advance_preserves_a_bound._proof_1_1",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.advance_preserves_a_bound._proof_1_2",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.advance_preserves_a_bound._proof_1_3",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.advance_preserves_b_bound._proof_1_1",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.advance_preserves_b_bound._proof_1_2",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.advance_preserves_order._proof_1_1",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.advance_preserves_order._proof_1_2",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.getEnvelopeValue._sparseCasesOn_1.else_eq",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.getEnvelopeValue_bound._proof_1_3",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.getEnvelopeValue_bound._proof_1_4",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.instDecidableEqEnvelopeTransition.decEq._proof_1",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.instDecidableEqEnvelopeTransition.decEq._proof_10",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.instDecidableEqEnvelopeTransition.decEq._proof_11",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.instDecidableEqEnvelopeTransition.decEq._proof_12",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.instDecidableEqEnvelopeTransition.decEq._proof_2",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.instDecidableEqEnvelopeTransition.decEq._proof_3",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.instDecidableEqEnvelopeTransition.decEq._proof_4",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.instDecidableEqEnvelopeTransition.decEq._proof_5",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.instDecidableEqEnvelopeTransition.decEq._proof_6",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.instDecidableEqEnvelopeTransition.decEq._proof_7",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.instDecidableEqEnvelopeTransition.decEq._proof_8",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.instDecidableEqEnvelopeTransition.decEq._proof_9",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.instDecidableEqPlaybackEnvelopeState.decEq._proof_1",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.instDecidableEqPlaybackEnvelopeState.decEq._proof_2",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.instDecidableEqPlaybackEnvelopeState.decEq._proof_3",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Envelope.instDecidableEqPlaybackEnvelopeState.decEq._proof_4",
+      "module": "Tracker.Playback.Envelope"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.MixerCommand.stop.sizeOf_spec",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.MixerCommand.trigger.inj",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.MixerCommand.trigger.injEq",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.MixerCommand.trigger.sizeOf_spec",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.MixerCommand.update.inj",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.MixerCommand.update.injEq",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.MixerCommand.update.sizeOf_spec",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.TrackControl.mk.inj",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.TrackControl.mk.injEq",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.TrackControl.mk.sizeOf_spec",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.VoiceState.mk.inj",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.VoiceState.mk.injEq",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.VoiceState.mk.sizeOf_spec",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqMixerCommand.decEq._proof_1",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqMixerCommand.decEq._proof_10",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqMixerCommand.decEq._proof_11",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqMixerCommand.decEq._proof_12",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqMixerCommand.decEq._proof_13",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqMixerCommand.decEq._proof_14",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqMixerCommand.decEq._proof_15",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqMixerCommand.decEq._proof_2",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqMixerCommand.decEq._proof_3",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqMixerCommand.decEq._proof_4",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqMixerCommand.decEq._proof_5",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqMixerCommand.decEq._proof_6",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqMixerCommand.decEq._proof_7",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqMixerCommand.decEq._proof_8",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqMixerCommand.decEq._proof_9",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqTrackControl.decEq._proof_1",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqTrackControl.decEq._proof_2",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqTrackControl.decEq._proof_3",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqTrackControl.decEq._proof_4",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqTrackControl.decEq._proof_5",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqTrackControl.decEq._proof_6",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqTrackControl.decEq._proof_7",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqVoiceState.decEq._proof_1",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqVoiceState.decEq._proof_10",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqVoiceState.decEq._proof_11",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqVoiceState.decEq._proof_12",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqVoiceState.decEq._proof_13",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqVoiceState.decEq._proof_2",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqVoiceState.decEq._proof_3",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqVoiceState.decEq._proof_4",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqVoiceState.decEq._proof_5",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqVoiceState.decEq._proof_6",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqVoiceState.decEq._proof_7",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqVoiceState.decEq._proof_8",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.Mixer.instDecidableEqVoiceState.decEq._proof_9",
+      "module": "Tracker.Playback.Mixer"
+    },
+    {
+      "declaration": "Tracker.Playback.PV.channels_bound",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.PV.orders_bound",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.PV.orders_nonempty",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.PV.patterns_nonempty",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.PlaybackClock.mk.inj",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.PlaybackClock.mk.injEq",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.PlaybackClock.mk.sizeOf_spec",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.Position.mk.inj",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.Position.mk.injEq",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.Position.mk.sizeOf_spec",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.Render.StepResult.frame.inj",
+      "module": "Tracker.Playback.Render"
+    },
+    {
+      "declaration": "Tracker.Playback.Render.StepResult.frame.injEq",
+      "module": "Tracker.Playback.Render"
+    },
+    {
+      "declaration": "Tracker.Playback.Render.StepResult.frame.sizeOf_spec",
+      "module": "Tracker.Playback.Render"
+    },
+    {
+      "declaration": "Tracker.Playback.Render.StepResult.songEnd.inj",
+      "module": "Tracker.Playback.Render"
+    },
+    {
+      "declaration": "Tracker.Playback.Render.StepResult.songEnd.injEq",
+      "module": "Tracker.Playback.Render"
+    },
+    {
+      "declaration": "Tracker.Playback.Render.StepResult.songEnd.sizeOf_spec",
+      "module": "Tracker.Playback.Render"
+    },
+    {
+      "declaration": "Tracker.Playback.Render.instDecidableEqStepResult.decEq._proof_1",
+      "module": "Tracker.Playback.Render"
+    },
+    {
+      "declaration": "Tracker.Playback.Render.instDecidableEqStepResult.decEq._proof_2",
+      "module": "Tracker.Playback.Render"
+    },
+    {
+      "declaration": "Tracker.Playback.Render.instDecidableEqStepResult.decEq._proof_3",
+      "module": "Tracker.Playback.Render"
+    },
+    {
+      "declaration": "Tracker.Playback.Render.instDecidableEqStepResult.decEq._proof_4",
+      "module": "Tracker.Playback.Render"
+    },
+    {
+      "declaration": "Tracker.Playback.Render.instDecidableEqStepResult.decEq._proof_5",
+      "module": "Tracker.Playback.Render"
+    },
+    {
+      "declaration": "Tracker.Playback.Render.instDecidableEqStepResult.decEq._proof_6",
+      "module": "Tracker.Playback.Render"
+    },
+    {
+      "declaration": "Tracker.Playback.Render.instDecidableEqStepResult.decEq._proof_7",
+      "module": "Tracker.Playback.Render"
+    },
+    {
+      "declaration": "Tracker.Playback.Render.renderBounded.eq_1",
+      "module": "Tracker.Playback.Render"
+    },
+    {
+      "declaration": "Tracker.Playback.Render.renderBounded.eq_2",
+      "module": "Tracker.Playback.Render"
+    },
+    {
+      "declaration": "Tracker.Playback.Render.renderBounded.eq_def",
+      "module": "Tracker.Playback.Render"
+    },
+    {
+      "declaration": "Tracker.Playback.RowStepResult.errorOutOfRange.sizeOf_spec",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.RowStepResult.nextOrder.inj",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.RowStepResult.nextOrder.injEq",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.RowStepResult.nextOrder.sizeOf_spec",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.RowStepResult.sameOrder.inj",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.RowStepResult.sameOrder.injEq",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.RowStepResult.sameOrder.sizeOf_spec",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.RowStepResult.songEnd.sizeOf_spec",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.Sample.remEuclidNat_lt",
+      "module": "Tracker.Playback.Sample"
+    },
+    {
+      "declaration": "Tracker.Playback.Sample.remEuclidNat_self",
+      "module": "Tracker.Playback.Sample"
+    },
+    {
+      "declaration": "Tracker.Playback.TickStepResult.errorOutOfRange.sizeOf_spec",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.TickStepResult.nextOrder.inj",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.TickStepResult.nextOrder.injEq",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.TickStepResult.nextOrder.sizeOf_spec",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.TickStepResult.nextRow.inj",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.TickStepResult.nextRow.injEq",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.TickStepResult.nextRow.sizeOf_spec",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.TickStepResult.sameRow.inj",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.TickStepResult.sameRow.injEq",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.TickStepResult.sameRow.sizeOf_spec",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.TickStepResult.songEnd.sizeOf_spec",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.Timing.positive_progress_and_rounding._proof_1_1",
+      "module": "Tracker.Playback.Timing"
+    },
+    {
+      "declaration": "Tracker.Playback.Timing.positive_progress_and_rounding._proof_1_2",
+      "module": "Tracker.Playback.Timing"
+    },
+    {
+      "declaration": "Tracker.Playback.ValidTiming.bpm_bounds",
+      "module": "Tracker.Playback.Timing"
+    },
+    {
+      "declaration": "Tracker.Playback.ValidTiming.rate_bounds",
+      "module": "Tracker.Playback.Timing"
+    },
+    {
+      "declaration": "Tracker.Playback.ValidTiming.speed_bounds",
+      "module": "Tracker.Playback.Timing"
+    },
+    {
+      "declaration": "Tracker.Playback.advanceRow_error_jumpTarget",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.advanceRow_nextOrder",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.advanceRow_sameOrder",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqCursor.decEq._proof_1",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqCursor.decEq._proof_2",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqCursor.decEq._proof_3",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqCursor.decEq._proof_4",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqPlaybackClock.decEq._proof_1",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqPlaybackClock.decEq._proof_2",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqPlaybackClock.decEq._proof_3",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqPlaybackClock.decEq._proof_4",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqPosition.decEq._proof_1",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqPosition.decEq._proof_2",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqPosition.decEq._proof_3",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqRowStepResult.decEq._proof_1",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqRowStepResult.decEq._proof_10",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqRowStepResult.decEq._proof_11",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqRowStepResult.decEq._proof_12",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqRowStepResult.decEq._proof_13",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqRowStepResult.decEq._proof_14",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqRowStepResult.decEq._proof_15",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqRowStepResult.decEq._proof_16",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqRowStepResult.decEq._proof_2",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqRowStepResult.decEq._proof_3",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqRowStepResult.decEq._proof_4",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqRowStepResult.decEq._proof_5",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqRowStepResult.decEq._proof_6",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqRowStepResult.decEq._proof_7",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqRowStepResult.decEq._proof_8",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqRowStepResult.decEq._proof_9",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_1",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_10",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_11",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_12",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_13",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_14",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_15",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_16",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_17",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_18",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_19",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_2",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_20",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_21",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_22",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_23",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_24",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_25",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_26",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_3",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_4",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_5",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_6",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_7",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_8",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.instDecidableEqTickStepResult.decEq._proof_9",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.low_rate_clock_samples_ge_ten._proof_1_1",
+      "module": "Tracker.Playback.Timing"
+    },
+    {
+      "declaration": "Tracker.Playback.low_rate_clock_samples_ge_ten._proof_1_2",
+      "module": "Tracker.Playback.Timing"
+    },
+    {
+      "declaration": "Tracker.Playback.low_rate_clock_samples_ge_ten._proof_1_3",
+      "module": "Tracker.Playback.Timing"
+    },
+    {
+      "declaration": "Tracker.Playback.low_rate_clock_samples_ge_ten._proof_1_4",
+      "module": "Tracker.Playback.Timing"
+    },
+    {
+      "declaration": "Tracker.Playback.low_rate_clock_samples_ge_ten._proof_1_5",
+      "module": "Tracker.Playback.Timing"
+    },
+    {
+      "declaration": "Tracker.Playback.pv_orders_get",
+      "module": "Tracker.Playback.Cursor"
+    },
+    {
+      "declaration": "Tracker.Playback.row_frames_decomposition._proof_1_1",
+      "module": "Tracker.Playback.Timing"
+    },
+    {
+      "declaration": "Tracker.Playback.row_frames_decomposition._proof_1_2",
+      "module": "Tracker.Playback.Timing"
+    },
+    {
+      "declaration": "Tracker.Playback.row_sample_frames_pos._proof_1_1",
+      "module": "Tracker.Playback.Timing"
+    },
+    {
+      "declaration": "Tracker.Playback.samples_per_tick_pos._proof_1_1",
+      "module": "Tracker.Playback.Timing"
+    },
+    {
+      "declaration": "Tracker.Playback.samples_per_tick_remainder_bound._proof_1_1",
+      "module": "Tracker.Playback.Timing"
+    },
+    {
+      "declaration": "Tracker.Playback.samples_per_tick_remainder_bound._proof_1_2",
+      "module": "Tracker.Playback.Timing"
+    },
+    {
+      "declaration": "Tracker.Playback.tick_nanos_pos._proof_1_1",
+      "module": "Tracker.Playback.Timing"
+    },
+    {
+      "declaration": "Tracker.Playback.tick_nanos_pos._proof_1_2",
+      "module": "Tracker.Playback.Timing"
+    },
+    {
+      "declaration": "Tracker.Runtime.Device.frame_count_and_routing._proof_1_1",
+      "module": "Tracker.Runtime.Device"
+    },
+    {
+      "declaration": "Tracker.Runtime.Device.frame_count_and_routing._proof_1_2",
+      "module": "Tracker.Runtime.Device"
+    },
+    {
+      "declaration": "Tracker.Runtime.Device.physicalFrameCount.eq_1",
+      "module": "Tracker.Runtime.Device"
+    },
+    {
+      "declaration": "Tracker.Runtime.Device.routeSample.eq_1",
+      "module": "Tracker.Runtime.Device"
+    },
+    {
+      "declaration": "Tracker.Runtime.Device.surround_extra_channels_silent._proof_1_1",
+      "module": "Tracker.Runtime.Device"
+    },
+    {
+      "declaration": "Tracker.Runtime.Device.trailingSampleCount.eq_1",
+      "module": "Tracker.Runtime.Device"
+    },
+    {
+      "declaration": "Tracker.Runtime.Device.wasmFrameCounts.eq_1",
+      "module": "Tracker.Runtime.Device"
+    },
+    {
+      "declaration": "Tracker.Runtime.Owners.AudioCallbackState.mk.inj",
+      "module": "Tracker.Runtime.Owners"
+    },
+    {
+      "declaration": "Tracker.Runtime.Owners.AudioCallbackState.mk.injEq",
+      "module": "Tracker.Runtime.Owners"
+    },
+    {
+      "declaration": "Tracker.Runtime.Owners.AudioCallbackState.mk.sizeOf_spec",
+      "module": "Tracker.Runtime.Owners"
+    },
+    {
+      "declaration": "Tracker.Runtime.Owners.instDecidableEqAudioCallbackState.decEq._proof_1",
+      "module": "Tracker.Runtime.Owners"
+    },
+    {
+      "declaration": "Tracker.Runtime.Owners.instDecidableEqAudioCallbackState.decEq._proof_2",
+      "module": "Tracker.Runtime.Owners"
+    },
+    {
+      "declaration": "Tracker.Runtime.Owners.instDecidableEqAudioCallbackState.decEq._proof_3",
+      "module": "Tracker.Runtime.Owners"
+    },
+    {
+      "declaration": "Tracker.Runtime.Owners.instDecidableEqAudioCallbackState.decEq._proof_4",
+      "module": "Tracker.Runtime.Owners"
+    },
+    {
+      "declaration": "Tracker.Runtime.Owners.instDecidableEqAudioCallbackState.decEq._proof_5",
+      "module": "Tracker.Runtime.Owners"
+    },
+    {
+      "declaration": "Tracker.Runtime.Owners.instDecidableEqAudioCallbackState.decEq._proof_6",
+      "module": "Tracker.Runtime.Owners"
+    },
+    {
+      "declaration": "Tracker.Runtime.Reclaimer.ManagedItem.mk.inj",
+      "module": "Tracker.Runtime.Reclaimer"
+    },
+    {
+      "declaration": "Tracker.Runtime.Reclaimer.ManagedItem.mk.injEq",
+      "module": "Tracker.Runtime.Reclaimer"
+    },
+    {
+      "declaration": "Tracker.Runtime.Reclaimer.ManagedItem.mk.sizeOf_spec",
+      "module": "Tracker.Runtime.Reclaimer"
+    },
+    {
+      "declaration": "Tracker.Runtime.Reclaimer.ReclaimerState.mk.inj",
+      "module": "Tracker.Runtime.Reclaimer"
+    },
+    {
+      "declaration": "Tracker.Runtime.Reclaimer.ReclaimerState.mk.injEq",
+      "module": "Tracker.Runtime.Reclaimer"
+    },
+    {
+      "declaration": "Tracker.Runtime.Reclaimer.ReclaimerState.mk.sizeOf_spec",
+      "module": "Tracker.Runtime.Reclaimer"
+    },
+    {
+      "declaration": "Tracker.Runtime.Reclaimer.instDecidableEqManagedItem.decEq._proof_1",
+      "module": "Tracker.Runtime.Reclaimer"
+    },
+    {
+      "declaration": "Tracker.Runtime.Reclaimer.instDecidableEqManagedItem.decEq._proof_2",
+      "module": "Tracker.Runtime.Reclaimer"
+    },
+    {
+      "declaration": "Tracker.Runtime.Reclaimer.instDecidableEqManagedItem.decEq._proof_3",
+      "module": "Tracker.Runtime.Reclaimer"
+    },
+    {
+      "declaration": "Tracker.Runtime.Reclaimer.instDecidableEqReclaimerState.decEq._proof_1",
+      "module": "Tracker.Runtime.Reclaimer"
+    },
+    {
+      "declaration": "Tracker.Runtime.Reclaimer.instDecidableEqReclaimerState.decEq._proof_2",
+      "module": "Tracker.Runtime.Reclaimer"
+    },
+    {
+      "declaration": "Tracker.Runtime.Reclaimer.instDecidableEqReclaimerState.decEq._proof_3",
+      "module": "Tracker.Runtime.Reclaimer"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.AudioCmd.pause.sizeOf_spec",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.AudioCmd.play.sizeOf_spec",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.AudioCmd.stop.sizeOf_spec",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.AudioCmd.updateModule.inj",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.AudioCmd.updateModule.injEq",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.AudioCmd.updateModule.sizeOf_spec",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.CommandBuffer.mk.inj",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.CommandBuffer.mk.injEq",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.CommandBuffer.mk.sizeOf_spec",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.bufferStream.eq_1",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.instDecidableEqAudioCmd.decEq._proof_1",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.instDecidableEqAudioCmd.decEq._proof_10",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.instDecidableEqAudioCmd.decEq._proof_11",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.instDecidableEqAudioCmd.decEq._proof_12",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.instDecidableEqAudioCmd.decEq._proof_13",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.instDecidableEqAudioCmd.decEq._proof_14",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.instDecidableEqAudioCmd.decEq._proof_2",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.instDecidableEqAudioCmd.decEq._proof_3",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.instDecidableEqAudioCmd.decEq._proof_4",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.instDecidableEqAudioCmd.decEq._proof_5",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.instDecidableEqAudioCmd.decEq._proof_6",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.instDecidableEqAudioCmd.decEq._proof_7",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.instDecidableEqAudioCmd.decEq._proof_8",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.instDecidableEqAudioCmd.decEq._proof_9",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.instDecidableEqCommandBuffer.decEq._proof_1",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.instDecidableEqCommandBuffer.decEq._proof_2",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.instDecidableEqCommandBuffer.decEq._proof_3",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Retirement.instDecidableEqCommandBuffer.decEq._proof_4",
+      "module": "Tracker.Runtime.Retirement"
+    },
+    {
+      "declaration": "Tracker.Runtime.Shutdown.EngineTeardownState.mk.inj",
+      "module": "Tracker.Runtime.Shutdown"
+    },
+    {
+      "declaration": "Tracker.Runtime.Shutdown.EngineTeardownState.mk.injEq",
+      "module": "Tracker.Runtime.Shutdown"
+    },
+    {
+      "declaration": "Tracker.Runtime.Shutdown.EngineTeardownState.mk.sizeOf_spec",
+      "module": "Tracker.Runtime.Shutdown"
+    },
+    {
+      "declaration": "Tracker.Runtime.Shutdown.LifecyclePhase.fullyTerminated.sizeOf_spec",
+      "module": "Tracker.Runtime.Shutdown"
+    },
+    {
+      "declaration": "Tracker.Runtime.Shutdown.LifecyclePhase.ofNat_ctorIdx",
+      "module": "Tracker.Runtime.Shutdown"
+    },
+    {
+      "declaration": "Tracker.Runtime.Shutdown.LifecyclePhase.running.sizeOf_spec",
+      "module": "Tracker.Runtime.Shutdown"
+    },
+    {
+      "declaration": "Tracker.Runtime.Shutdown.LifecyclePhase.streamDropped.sizeOf_spec",
+      "module": "Tracker.Runtime.Shutdown"
+    },
+    {
+      "declaration": "Tracker.Runtime.Shutdown.LifecyclePhase.workerDrained.sizeOf_spec",
+      "module": "Tracker.Runtime.Shutdown"
+    },
+    {
+      "declaration": "Tracker.Runtime.Shutdown.instDecidableEqEngineTeardownState.decEq._proof_1",
+      "module": "Tracker.Runtime.Shutdown"
+    },
+    {
+      "declaration": "Tracker.Runtime.Shutdown.instDecidableEqEngineTeardownState.decEq._proof_2",
+      "module": "Tracker.Runtime.Shutdown"
+    },
+    {
+      "declaration": "Tracker.Runtime.Shutdown.instDecidableEqEngineTeardownState.decEq._proof_3",
+      "module": "Tracker.Runtime.Shutdown"
+    },
+    {
+      "declaration": "Tracker.Runtime.Shutdown.instDecidableEqEngineTeardownState.decEq._proof_4",
+      "module": "Tracker.Runtime.Shutdown"
+    },
+    {
+      "declaration": "Tracker.Runtime.Shutdown.instDecidableEqLifecyclePhase._proof_1",
+      "module": "Tracker.Runtime.Shutdown"
+    },
+    {
+      "declaration": "Tracker.Runtime.Shutdown.instDecidableEqLifecyclePhase._proof_2",
+      "module": "Tracker.Runtime.Shutdown"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.ControllerLimits.h_chan",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.ControllerLimits.h_inst",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.ControllerLimits.h_pat",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.ControllerLimits.h_row",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.ControllerLimits.h_samp",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.ControllerLimits.mk.inj",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.ControllerLimits.mk.injEq",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.ControllerLimits.mk.sizeOf_spec",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.ControllerSelection.mk.inj",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.ControllerSelection.mk.injEq",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.ControllerSelection.mk.sizeOf_spec",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.clamp_channel_bound._proof_1_1",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.clamp_pattern_bound._proof_1_1",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.clamp_row_bound._proof_1_1",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.instDecidableEqControllerSelection.decEq._proof_1",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.instDecidableEqControllerSelection.decEq._proof_2",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.instDecidableEqControllerSelection.decEq._proof_3",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.instDecidableEqControllerSelection.decEq._proof_4",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.instDecidableEqControllerSelection.decEq._proof_5",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.instDecidableEqControllerSelection.decEq._proof_6",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.navigateRowDown.eq_1",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.navigateRowUp.eq_1",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.navigate_row_up_bound._proof_1_2",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.navigate_row_up_bound._proof_1_3",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.selection_bounds._proof_1_1",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.selection_bounds._proof_1_2",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.selection_bounds._proof_1_3",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.selection_bounds._proof_1_4",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Controller.selection_bounds._proof_1_5",
+      "module": "Tracker.UI.Controller"
+    },
+    {
+      "declaration": "Tracker.UI.Frontend.EngineState.mk.inj",
+      "module": "Tracker.UI.Frontend"
+    },
+    {
+      "declaration": "Tracker.UI.Frontend.EngineState.mk.injEq",
+      "module": "Tracker.UI.Frontend"
+    },
+    {
+      "declaration": "Tracker.UI.Frontend.EngineState.mk.sizeOf_spec",
+      "module": "Tracker.UI.Frontend"
+    },
+    {
+      "declaration": "Tracker.UI.Frontend.instDecidableEqEngineState.decEq._proof_1",
+      "module": "Tracker.UI.Frontend"
+    },
+    {
+      "declaration": "Tracker.UI.Frontend.instDecidableEqEngineState.decEq._proof_2",
+      "module": "Tracker.UI.Frontend"
+    },
+    {
+      "declaration": "Tracker.UI.Frontend.instDecidableEqEngineState.decEq._proof_3",
+      "module": "Tracker.UI.Frontend"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.EngineTransport.mk.inj",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.EngineTransport.mk.injEq",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.EngineTransport.mk.sizeOf_spec",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.TransportCmd.load.sizeOf_spec",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.TransportCmd.ofNat_ctorIdx",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.TransportCmd.pause.sizeOf_spec",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.TransportCmd.play.sizeOf_spec",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.TransportCmd.reload.sizeOf_spec",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.TransportCmd.stop.sizeOf_spec",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.TransportState.ofNat_ctorIdx",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.TransportState.paused.sizeOf_spec",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.TransportState.playing.sizeOf_spec",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.TransportState.stopped.sizeOf_spec",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.instDecidableEqEngineTransport.decEq._proof_1",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.instDecidableEqEngineTransport.decEq._proof_2",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.instDecidableEqEngineTransport.decEq._proof_3",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.instDecidableEqTransportCmd._proof_1",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.instDecidableEqTransportCmd._proof_2",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.instDecidableEqTransportState._proof_1",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.instDecidableEqTransportState._proof_2",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.obsolete_generation_rejected._proof_1_1",
+      "module": "Tracker.UI.Transport"
+    },
+    {
+      "declaration": "Tracker.UI.Transport.obsolete_generation_rejected._simp_1_2",
+      "module": "Tracker.UI.Transport"
+    }
+  ]
+}

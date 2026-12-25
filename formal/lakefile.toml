@@ -1,0 +1,6 @@
+name = "trackerFormal"
+version = "0.1.0"
+defaultTargets = ["Tracker"]
+
+[[lean_lib]]
+name = "Tracker"

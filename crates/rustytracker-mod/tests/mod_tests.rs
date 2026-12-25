@@ -491,3 +491,40 @@ fn test_mod_writer_roundtrip() {
         }
     }
 }
+
+fn mod_with_unplayed_pattern(stored_patterns: usize) -> Vec<u8> {
+    let payload: Vec<u8> = (1..=8).collect();
+    create_mock_mod(
+        Some(b"M.K."),
+        1,
+        &[0, 1],
+        &vec![vec![0; 4 * 64 * 4]; stored_patterns],
+        &[4],
+        &[],
+        &[],
+        &[payload],
+    )
+}
+
+#[test]
+fn unplayed_order_entries_count_towards_stored_patterns() {
+    let module = parse_mod_module(&mod_with_unplayed_pattern(2)).unwrap();
+
+    assert_eq!(module.orders, vec![0]);
+    assert_eq!(module.patterns.len(), 2);
+    assert_eq!(
+        module.samples[0].data,
+        SampleData::pcm8((1..=8).collect::<Vec<i8>>())
+    );
+}
+
+#[test]
+fn stale_order_entries_without_stored_patterns_are_ignored() {
+    let module = parse_mod_module(&mod_with_unplayed_pattern(1)).unwrap();
+
+    assert_eq!(module.patterns.len(), 1);
+    assert_eq!(
+        module.samples[0].data,
+        SampleData::pcm8((1..=8).collect::<Vec<i8>>())
+    );
+}
