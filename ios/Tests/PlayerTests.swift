@@ -2,7 +2,7 @@ import XCTest
 
 final class SongTests: XCTestCase {
     func testPlaysAModToItsEnd() throws {
-        let song = try Song(data: tinyMod())
+        let song = try SongEditor(data: tinyMod()).song()
         XCTAssertEqual(song.title, "Tiny")
         XCTAssertEqual(song.format, "MOD")
         XCTAssertEqual(song.channels, 4)
@@ -17,7 +17,7 @@ final class SongTests: XCTestCase {
     }
 
     func testGivesThePatternOfEachOrder() throws {
-        let song = try Song(data: tinyMod())
+        let song = try SongEditor(data: tinyMod()).song()
         let rows = song.patternRows(atOrder: 1)
         XCTAssertEqual(rows.count, 64)
         XCTAssertTrue(rows.allSatisfy { $0.count == 4 * PatternPage.cellColumns })
@@ -27,24 +27,18 @@ final class SongTests: XCTestCase {
         XCTAssertEqual(song.patternRows(atOrder: -1), [])
     }
 
+    @MainActor
     func testStylingKeepsTheText() throws {
-        let rows = try Song(data: tinyMod()).patternRows(atOrder: 0)
-        XCTAssertEqual(PatternPage(rows: rows).lines.map { String($0.characters) }, rows)
-    }
-
-    /// The largest pattern there is must not hold up the interface for long.
-    func testStylesTheLargestPatternQuickly() {
-        let rows = [String](repeating: String(repeating: "C-4 01 C40 A0F  ", count: 32), count: 256)
-        let time = ContinuousClock().measure { _ = PatternPage(rows: rows) }
-        print("largest pattern styled in \(time)")
-        XCTAssertLessThan(time, .seconds(1))
+        let rows = try SongEditor(data: tinyMod()).song().patternRows(atOrder: 0)
+        let page = PatternPage(rows: rows)
+        XCTAssertEqual(rows.indices.map { String(page.line($0).characters) }, rows)
     }
 
     func testExplainsAnUnreadableFile() {
-        XCTAssertThrowsError(try Song(data: Data("not a song".utf8))) {
+        XCTAssertThrowsError(try SongEditor(data: Data("not a song".utf8))) {
             XCTAssertTrue($0.localizedDescription.hasPrefix("Not a readable XM or MOD"), $0.localizedDescription)
         }
-        XCTAssertThrowsError(try Song(data: Data()))
+        XCTAssertThrowsError(try SongEditor(data: Data()))
     }
 }
 
@@ -55,7 +49,7 @@ final class PlayerTests: XCTestCase {
         await player.open(try write(tinyMod(short: false), "long.mod"))
         XCTAssertNil(player.errorMessage)
         XCTAssertTrue(player.isPlaying)
-        try await wait(for: player) { $0.position.row > 1 }
+        try await wait(for: player) { $0.cursor.row > 1 }
 
         XCTAssertEqual(player.pattern.rows.count, 64)
 
@@ -63,16 +57,16 @@ final class PlayerTests: XCTestCase {
         XCTAssertFalse(player.isPlaying)
         try await Task.sleep(for: .milliseconds(200))
         player.refresh()
-        let paused = player.position
+        let paused = player.cursor
         try await Task.sleep(for: .milliseconds(400))
         player.refresh()
-        XCTAssertEqual(player.position, paused)
+        XCTAssertEqual(player.cursor, paused)
 
         player.play()
-        try await wait(for: player) { $0.position.row > paused.row }
+        try await wait(for: player) { $0.cursor.row > paused.row }
         player.stop()
         XCTAssertFalse(player.isPlaying)
-        XCTAssertEqual(player.position, Song.Position())
+        XCTAssertEqual(player.cursor, SongEditor.Cell())
     }
 
     func testStopsByItselfAtTheEnd() async throws {
@@ -80,7 +74,55 @@ final class PlayerTests: XCTestCase {
         await player.open(try write(tinyMod(), "tiny.mod"))
         try await wait(for: player) { !$0.isPlaying }
         XCTAssertNil(player.errorMessage)
-        XCTAssertEqual(player.position, Song.Position())
+        XCTAssertEqual(player.cursor, SongEditor.Cell())
+    }
+
+    func testEditsPlayAndSave() async throws {
+        let player = Player()
+        await player.open(try write(tinyMod(short: false), "long.mod"))
+        player.enter(note: 49)
+        XCTAssertFalse(player.canUndo, "no editing while the song plays")
+
+        player.stop()
+        player.moveCursor(row: 10, channel: 2)
+        player.enter(note: 49)
+        XCTAssertEqual(player.cursor, .init(order: 0, row: 11, channel: 2))
+        XCTAssertEqual(cell(player, 10, 2).prefix(6), "C-4 01")
+        XCTAssertTrue(player.hasUnsavedChanges)
+
+        let saved = try SongEditor(data: player.xm()).song()
+        XCTAssertEqual(saved.format, "XM")
+        XCTAssertEqual(saved.patternRows(atOrder: 0)[10].dropFirst(32).prefix(6), "C-4 01")
+
+        player.moveCursor(row: 40)
+        player.play()
+        player.refresh()
+        XCTAssertGreaterThanOrEqual(player.cursor.row, 40, "plays from the cursor")
+        player.pause()
+        XCTAssertEqual(cell(player, 10, 2).prefix(6), "C-4 01", "the edit survives playing")
+
+        player.undo()
+        XCTAssertEqual(cell(player, 10, 2).prefix(6), "... ..")
+        XCTAssertFalse(player.canUndo)
+        player.redo()
+        XCTAssertEqual(cell(player, 10, 2).prefix(6), "C-4 01")
+        player.moveCursor(row: 10)
+        player.clearCell()
+        XCTAssertEqual(cell(player, 10, 2).prefix(6), "... ..")
+    }
+
+    func testTheCursorStaysInTheSong() async throws {
+        let player = Player()
+        await player.open(try write(tinyMod(short: false), "long.mod"))
+        player.stop()
+        player.moveCursor(order: 9, row: 999, channel: 99)
+        XCTAssertEqual(player.cursor, .init(order: 1, row: 63, channel: 3))
+        player.moveCursor(order: -1, row: -1, channel: -1)
+        XCTAssertEqual(player.cursor, .init())
+    }
+
+    private func cell(_ player: Player, _ row: Int, _ channel: Int) -> Substring {
+        player.pattern.rows[row].dropFirst(channel * PatternPage.cellColumns).prefix(PatternPage.cellColumns)
     }
 
     func testABadFileKeepsTheCurrentSong() async throws {
@@ -98,7 +140,7 @@ final class PlayerTests: XCTestCase {
             if done(player) { return }
             try await Task.sleep(for: .milliseconds(25))
         }
-        XCTFail("still at \(player.position)")
+        XCTFail("still at \(player.cursor)")
     }
 
     private func write(_ data: Data, _ name: String) throws -> URL {

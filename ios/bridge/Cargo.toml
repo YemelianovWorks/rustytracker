@@ -15,6 +15,7 @@ crate-type = ["staticlib", "rlib"]
 
 [dependencies]
 rustytracker-core = { path = "../../crates/rustytracker-core" }
+rustytracker-edit = { path = "../../crates/rustytracker-edit" }
 rustytracker-play = { path = "../../crates/rustytracker-play" }
 rustytracker-xm = { path = "../../crates/rustytracker-xm" }
 rustytracker-mod = { path = "../../crates/rustytracker-mod" }

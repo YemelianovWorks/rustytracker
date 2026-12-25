@@ -7,10 +7,18 @@ name = "rustytracker-core"
 version = "0.1.0"
 
 [[package]]
+name = "rustytracker-edit"
+version = "0.1.0"
+dependencies = [
+ "rustytracker-core",
+]
+
+[[package]]
 name = "rustytracker-ios"
 version = "0.1.0"
 dependencies = [
  "rustytracker-core",
+ "rustytracker-edit",
  "rustytracker-mod",
  "rustytracker-play",
  "rustytracker-xm",
