@@ -21,6 +21,27 @@ jobs:
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace --no-fail-fast
       - run: git diff --check
+  web-player:
+    name: Browser player build and transport tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RUSTUP_TOOLCHAIN: 1.88.0
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - run: rustup toolchain install 1.88.0 --profile minimal --target wasm32-unknown-unknown
+      - name: Install the wasm-bindgen version the build script asks for
+        run: |
+          version="$(sed -n 's/^WASM_BINDGEN_VERSION="\(.*\)"$/\1/p' scripts/build_wasm_web.sh)"
+          cargo install --locked wasm-bindgen-cli --version "$version"
+      - run: ./scripts/build_wasm_web.sh
+      - run: npm test
+        working-directory: web
   formal-proofs:
     name: Lean proofs and negative audit gates
     runs-on: ubuntu-24.04

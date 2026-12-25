@@ -60,4 +60,5 @@ mobile browsers are untested.
 
 `npm test` in `web/` (Node.js 24, no dependencies) runs the page's transport and the real
 processor and engine against a stand-in for the audio graph. It needs the package from
-`./scripts/build_wasm_web.sh`. CI does not run it yet.
+`./scripts/build_wasm_web.sh`. CI runs both.
+The browser checks above are not automated.
