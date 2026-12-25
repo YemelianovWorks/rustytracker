@@ -220,6 +220,12 @@ cursor stands on a note, instrument, volume or effect, and the panel below enter
 just that. Mark, copy, paste and transpose blocks, insert and delete rows, change
 the order of patterns, mute channels, and enter notes into the song while it plays.
 Pinch the pattern to resize it, and save as XM.
+
+Instruments have a screen of their own: load a sound file or record one, select part
+of the wave to crop, cut, fade, reverse or loop, and draw volume and panning
+envelopes. Not there yet: `.xi` files, giving keys to several samples, and
+auto-vibrato, which the engine does not play either.
+
 Unsaved changes are kept if iOS closes the app. Songs come from Files, from the few
 in the app ([sources](ios/SONGS.md)), from the [Modland](https://ftp.modland.com/)
 archive, or start empty with a small set of computed instruments.

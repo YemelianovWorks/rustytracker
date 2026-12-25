@@ -42,7 +42,7 @@ private struct InstrumentGrid: View {
     }
 }
 
-private struct Piano: View {
+struct Piano: View {
     let octave: Int
     let octaves: Int
     let enter: (UInt8) -> Void

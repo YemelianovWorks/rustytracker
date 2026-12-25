@@ -7,6 +7,7 @@ struct TrackerView: View {
     let song: Song
     let openSongs: () -> Void
     let openSettings: () -> Void
+    let openInstrument: () -> Void
     let save: () -> Void
 
     @State private var octave = 4
@@ -126,6 +127,7 @@ struct TrackerView: View {
         .buttonStyle(.plain)
         .accessibilityLabel("Instrument")
         .accessibilityValue(player.instrumentLabel(player.instrument))
+        Button("Edit instrument", systemImage: "waveform", action: openInstrument)
         NumberControl(name: "Oct", spokenName: "Octave", value: $octave, range: 0...7)
         NumberControl(name: "Add", spokenName: "Rows to move after a note", value: $player.step, range: 0...16)
     }

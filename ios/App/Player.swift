@@ -14,6 +14,8 @@ final class Player {
     private(set) var canRedo = false
     private(set) var hasUnsavedChanges = false
     private(set) var instruments: [String] = []
+    /// Counts the edits, so that views read the editor again after each.
+    private var edits = 0
     private(set) var fileName = ""
     var instrument = 1
     /// The part of the selected cell the cursor stands on.
@@ -85,8 +87,7 @@ final class Player {
 
     private func show(_ editor: SongEditor, _ song: Song, named name: String) {
         self.editor = editor
-        preview?.stop()
-        preview = NotePreview(voice: editor.previewVoice())
+        dropPreview()
         fileName = name
         instruments = editor.instruments
         instrument = 1
@@ -212,11 +213,44 @@ final class Player {
 
     /// Sounds a note for as long as its key is held.
     func press(note: UInt8) {
+        guard let editor else { return }
+        if preview == nil { preview = NotePreview(voice: editor.previewVoice()) }
         // The note is still entered if it cannot be heard, for example during a call.
         try? preview?.press(note: note, instrument: instrument)
     }
 
     func letGo() { preview?.letGo() }
+
+    /// Silences the held note. The next one is made with the instruments as they are then.
+    private func dropPreview() {
+        preview?.stop()
+        preview = nil
+    }
+
+    // MARK: Instruments
+
+    /// Looks something up about the picked instrument. The editor is not observed, the count is.
+    func read<Value>(_ body: (SongEditor, Int) -> Value) -> Value? {
+        _ = edits
+        return editor.map { body($0, instrument - 1) }
+    }
+
+    /// Changes the picked instrument.
+    func editInstrument(_ change: (SongEditor, Int) -> Bool) {
+        edit(changesInstruments: true) { change($0, instrument - 1) }
+    }
+
+    func addInstrument() {
+        let count = instruments.count
+        edit(changesInstruments: true) { $0.addInstrument() }
+        if instruments.count > count { instrument = instruments.count }
+    }
+
+    /// Stops everything that sounds, before the microphone is used.
+    func silence() {
+        pause()
+        dropPreview()
+    }
 
     /// Writes a note and moves on. While the song plays, the note goes where the
     /// song is.
@@ -338,8 +372,8 @@ final class Player {
     var tempo: SongEditor.Tempo { editor?.tempo ?? .init(bpm: 125, speed: 6) }
     func set(title: String, tempo: SongEditor.Tempo) { edit { $0.set(title: title, tempo: tempo) } }
 
-    func undo() { edit { $0.undo() } }
-    func redo() { edit { $0.redo() } }
+    func undo() { edit(changesInstruments: true) { $0.undo() } }
+    func redo() { edit(changesInstruments: true) { $0.redo() } }
 
     /// The song as an XM file.
     func xm() throws -> Data { try editor?.xm() ?? Data() }
@@ -388,12 +422,20 @@ final class Player {
         }
     }
 
-    private func edit(_ change: (SongEditor) -> Bool) {
+    private func edit(changesInstruments: Bool = false, _ change: (SongEditor) -> Bool) {
         guard let editor, change(editor) else { return }
+        edits += 1
         hasUnsavedChanges = true
         keepDraftSoon()
         canUndo = editor.canUndo
         canRedo = editor.canRedo
+        if changesInstruments {
+            instruments = editor.instruments
+            instrument = min(instrument, max(instruments.count, 1))
+            // It plays the instruments as they were.
+            dropPreview()
+        }
+        let wasPlaying = isPlaying
         if isPlaying, let song, song.update(from: editor) {
             showPattern()
             return
@@ -404,6 +446,7 @@ final class Player {
             showPattern()
             // The position or row may be gone.
             moveCursor()
+            if wasPlaying { play() }
         } catch {
             errorMessage = error.localizedDescription
         }

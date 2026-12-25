@@ -36,6 +36,7 @@ final class OpenSongTests: XCTestCase {
             return XCTFail("ui-test-song is not in the app's folder")
         }
         file.tap()
+        answer([app.buttons["Discard and open"]], patience: 3)
 
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 20), "the song did not start")
         let row = app.staticTexts["row"]
@@ -110,7 +111,7 @@ final class OpenSongTests: XCTestCase {
         let app = XCUIApplication()
         app.launchEnvironment["RUSTYTRACKER_MUTED"] = "1"
         app.launch()
-        app.buttons["New song"].tap()
+        startNewSong(app)
         XCTAssertTrue(app.staticTexts["title"].waitForExistence(timeout: 10))
         app.buttons["C-4"].tap()
         app.buttons["Change positions"].tap()
@@ -143,12 +144,7 @@ final class OpenSongTests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait }
         app.launch()
-        // A song may be left from another test.
-        app.buttons["Songs"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Open from Files"].waitForExistence(timeout: 10))
-        sleep(1) // rows still move while the sheet slides in
-        app.collectionViews.buttons["New song"].tap()
-        answer([app.buttons["Discard and open"]], patience: 3)
+        startNewSong(app)
         attach("landscape-opening")
         XCTAssertTrue(app.staticTexts["title"].waitForExistence(timeout: 10))
         attach("landscape-start")
@@ -184,6 +180,75 @@ final class OpenSongTests: XCTestCase {
         app.buttons["Hide keyboard"].tap()
         attach("landscape-pattern")
         XCTAssertFalse(app.alerts.firstMatch.exists)
+    }
+
+    /// Changes a sample, draws an envelope and adds an instrument. Loading and
+    /// recording need the system's file picker and microphone and are left out.
+    @MainActor
+    func testEditsAnInstrument() throws {
+        let app = XCUIApplication()
+        app.launchEnvironment["RUSTYTRACKER_MUTED"] = "1"
+        app.launch()
+        startNewSong(app)
+        app.buttons["Edit instrument"].tap()
+
+        let caption = app.staticTexts["sample"]
+        XCTAssertTrue(caption.waitForExistence(timeout: 10))
+        XCTAssertTrue(caption.label.contains("64 frames"), caption.label)
+        attach("instrument")
+        let wave = app.otherElements["Waveform"]
+        func drag(_ element: XCUIElement, _ from: CGVector, _ to: CGVector) {
+            element.coordinate(withNormalizedOffset: from).press(forDuration: 0.1, thenDragTo: element.coordinate(withNormalizedOffset: to))
+        }
+        drag(wave, CGVector(dx: 0.25, dy: 0.5), CGVector(dx: 0.75, dy: 0.5))
+        XCTAssertTrue((wave.value as? String ?? "").hasPrefix("Selected"), "\(wave.value ?? "")")
+        attach("instrument-selection")
+        app.buttons["Change sample"].tap()
+        app.buttons["Keep only this"].tap()
+        XCTAssertFalse(caption.label.contains("64 frames"), caption.label)
+        app.buttons["Undo"].firstMatch.tap()
+        XCTAssertTrue(caption.wait(for: \.label, toEqual: "64 frames Square lead", timeout: 5), caption.label)
+        app.buttons["More Semitones"].tap()
+
+        app.buttons["Volume"].tap()
+        let graph = app.otherElements["Envelope"]
+        for place in [CGVector(dx: 0.1, dy: 0.1), CGVector(dx: 0.4, dy: 0.5), CGVector(dx: 0.8, dy: 0.9)] {
+            graph.coordinate(withNormalizedOffset: place).tap()
+        }
+        XCTAssertEqual(graph.value as? String, "3 points")
+        app.buttons["Sustain"].tap()
+        XCTAssertTrue(app.buttons["Sustain"].isSelected)
+        // The piano of the pattern screen lies underneath, but not that high.
+        for _ in 0..<3 { app.buttons["Octave up"].tap() }
+        app.buttons["C-7"].tap()
+        attach("instrument-envelope")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(app.buttons["Sustain"].waitForExistence(timeout: 5))
+        sleep(1)
+        attach("instrument-envelope-landscape")
+        app.buttons["Sample"].tap()
+        for control in ["Load a sound", "Record", "Loop", "Done", "Octave down"] { XCTAssertTrue(app.buttons[control].isHittable, control) }
+        attach("instrument-landscape")
+        XCUIDevice.shared.orientation = .portrait
+
+        app.buttons["Change instruments"].tap()
+        app.buttons["New instrument"].tap()
+        XCTAssertTrue(caption.wait(for: \.label, toEqual: "No sample yet. Load a sound or record one.", timeout: 5), caption.label)
+        attach("instrument-new")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts["details"].waitForExistence(timeout: 5))
+        XCTAssertTrue((app.buttons["Instrument"].value as? String ?? "").hasPrefix("0A"))
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+    }
+
+    /// Starts a new song, also when another test left one with changes.
+    @MainActor
+    private func startNewSong(_ app: XCUIApplication) {
+        app.buttons["Songs"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Open from Files"].waitForExistence(timeout: 10))
+        sleep(1) // rows still move while the sheet slides in
+        app.collectionViews.buttons["New song"].tap()
+        answer([app.buttons["Discard and open"]], patience: 3)
     }
 
     /// Taps whichever button turns up until it is gone, because a tap is lost

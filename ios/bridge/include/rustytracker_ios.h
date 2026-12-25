@@ -91,8 +91,8 @@ void rt_editor_free(RtEditor *_Nullable editor);
 RtSong *_Nullable rt_editor_song(const RtEditor *_Nonnull editor, uint16_t order, uint16_t row,
                                  char *_Nullable error, size_t error_capacity);
 
-/// Plays the song on with the cells as they are in the editor now. Returns false
-/// and changes nothing if more was edited than cells. Safe to call while another
+/// Plays the song on with the cells and samples as they are in the editor now.
+/// Returns false and changes nothing if more was edited than those. Safe to call while another
 /// thread renders, but not while one reads rows.
 bool rt_song_update(const RtSong *_Nonnull song, const RtEditor *_Nonnull editor);
 
@@ -169,6 +169,87 @@ bool rt_editor_can_redo(const RtEditor *_Nonnull editor);
 size_t rt_editor_instrument_count(const RtEditor *_Nonnull editor);
 void rt_editor_instrument_name(const RtEditor *_Nonnull editor, size_t index,
                                char *_Nonnull name, size_t capacity);
+
+/// Instruments and their sample slots count from 0. The edits return false if
+/// nothing changed. A new instrument has no sample; the last one cannot be deleted.
+bool rt_editor_add_instrument(RtEditor *_Nonnull editor);
+/// Notes of the instrument stay without one, and later numbers move down.
+bool rt_editor_delete_instrument(RtEditor *_Nonnull editor, size_t index);
+bool rt_editor_rename_instrument(RtEditor *_Nonnull editor, size_t index, const char *_Nonnull name);
+
+#define RT_SAMPLE_SLOTS 16
+
+/// Positions and lengths in frames.
+typedef struct {
+    /// 0 if there is no sample.
+    uint32_t length;
+    uint32_t loop_start;
+    uint32_t loop_length;
+    /// 0 none, 1 forward, 2 back and forth.
+    uint8_t loop_kind;
+    /// Up to 64.
+    uint8_t volume;
+    /// 128 is the middle.
+    uint8_t panning;
+    /// In 128ths of a semitone.
+    int8_t finetune;
+    int8_t relative_note;
+} RtSample;
+
+RtSample rt_editor_sample(const RtEditor *_Nonnull editor, size_t instrument, size_t slot);
+void rt_editor_sample_name(const RtEditor *_Nonnull editor, size_t instrument, size_t slot,
+                           char *_Nonnull name, size_t capacity);
+/// The lowest and highest value, from -1 to 1, in each of `columns` equal parts
+/// of the frames from `first` up to `last`.
+void rt_editor_sample_peaks(const RtEditor *_Nonnull editor, size_t instrument, size_t slot,
+                            uint32_t first, uint32_t last, float *_Nonnull peaks, size_t columns);
+/// Sets everything but the length.
+bool rt_editor_set_sample(RtEditor *_Nonnull editor, size_t instrument, size_t slot, RtSample settings);
+
+#define RT_SAMPLE_CROP 0
+#define RT_SAMPLE_CUT 1
+#define RT_SAMPLE_REVERSE 2
+#define RT_SAMPLE_NORMALIZE 3
+#define RT_SAMPLE_FADE_IN 4
+#define RT_SAMPLE_FADE_OUT 5
+#define RT_SAMPLE_SILENCE 6
+
+/// Changes the frames from `first` up to `last`.
+bool rt_editor_change_sample(RtEditor *_Nonnull editor, size_t instrument, size_t slot,
+                             uint8_t change, uint32_t first, uint32_t last);
+/// Puts a mono sample into a slot, tuned to play as recorded at C-4.
+bool rt_editor_load_sample(RtEditor *_Nonnull editor, size_t instrument, size_t slot,
+                           const int16_t *_Nonnull frames, size_t length, uint32_t sample_rate,
+                           const char *_Nonnull name);
+
+#define RT_ENVELOPE_POINTS 12
+#define RT_ENVELOPE_ON 1
+#define RT_ENVELOPE_SUSTAIN 2
+#define RT_ENVELOPE_LOOP 4
+
+typedef struct {
+    uint16_t tick;
+    /// Up to 64.
+    uint16_t value;
+} RtEnvelopePoint;
+
+/// Points in order of time. The numbers of points count from 0.
+typedef struct {
+    RtEnvelopePoint points[RT_ENVELOPE_POINTS];
+    uint8_t count;
+    uint8_t sustain;
+    uint8_t loop_start;
+    uint8_t loop_end;
+    uint8_t flags;
+} RtEnvelope;
+
+RtEnvelope rt_editor_envelope(const RtEditor *_Nonnull editor, size_t instrument, bool panning);
+bool rt_editor_set_envelope(RtEditor *_Nonnull editor, size_t instrument, bool panning, RtEnvelope envelope);
+#define RT_FADEOUT_AT_ONCE 32767
+
+/// How fast a note fades after its key is let go. Trackers offer up to 4095.
+uint16_t rt_editor_fadeout(const RtEditor *_Nonnull editor, size_t instrument);
+bool rt_editor_set_fadeout(RtEditor *_Nonnull editor, size_t instrument, uint16_t fadeout);
 
 /// The song as an XM file, to be freed with rt_bytes_free, or NULL and a reason.
 uint8_t *_Nullable rt_editor_write_xm(const RtEditor *_Nonnull editor, size_t *_Nonnull length,

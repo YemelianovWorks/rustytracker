@@ -61,8 +61,8 @@ final class Song: @unchecked Sendable {
         }
     }
 
-    /// Plays on with the cells as they are in `editor` now. False if more than
-    /// cells was edited, which takes a new song.
+    /// Plays on with the cells and samples as they are in `editor` now. False if
+    /// more than those was edited, which takes a new song.
     func update(from editor: SongEditor) -> Bool { rt_song_update(handle, editor.handle) }
 
     /// Silences channels, one bit each.
@@ -117,9 +117,11 @@ final class SongEditor: @unchecked Sendable {
     static let notes = UInt8(RT_FIRST_NOTE)...UInt8(RT_LAST_NOTE)
 
     /// Names by instrument number; the first belongs to number 1.
-    let instruments: [String]
+    var instruments: [String] {
+        (0..<rt_editor_instrument_count(handle)).map { index in Self.text { rt_editor_instrument_name(handle, index, $0, $1) } }
+    }
 
-    fileprivate let handle: OpaquePointer
+    let handle: OpaquePointer
 
     /// A new song with a few instruments and one empty pattern.
     convenience init() { self.init(handle: rt_editor_new()) }
@@ -131,13 +133,15 @@ final class SongEditor: @unchecked Sendable {
         self.init(handle: handle)
     }
 
-    private init(handle: OpaquePointer) {
-        self.handle = handle
-        instruments = (0..<rt_editor_instrument_count(handle)).map { index in
-            var name = [CChar](repeating: 0, count: 64)
-            rt_editor_instrument_name(handle, index, &name, name.count)
-            return name.withUnsafeBufferPointer { String(cString: $0.baseAddress!) }.trimmingCharacters(in: .whitespaces)
-        }
+    private init(handle: OpaquePointer) { self.handle = handle }
+
+    /// Reads a name from the engine.
+    static func text(_ write: (UnsafeMutablePointer<CChar>, Int) -> Void) -> String {
+        var text = [CChar](repeating: 0, count: 64)
+        return text.withUnsafeMutableBufferPointer { buffer in
+            write(buffer.baseAddress!, buffer.count)
+            return String(cString: buffer.baseAddress!)
+        }.trimmingCharacters(in: .whitespaces)
     }
 
     deinit { rt_editor_free(handle) }

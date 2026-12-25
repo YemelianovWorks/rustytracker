@@ -23,6 +23,7 @@ targets:
       properties:
         CFBundleDisplayName: RustyTracker
         UILaunchScreen: {}
+        NSMicrophoneUsageDescription: Records samples for your instruments.
         # Songs can be put into the app's own folder in Files.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
@@ -60,7 +61,7 @@ targets:
     sources:
       - Tests
       - path: App
-        excludes: [RustyTrackerApp.swift, PlayerView.swift, TrackerView.swift, InputPanel.swift, EffectPanel.swift, LibraryView.swift, SongSettings.swift, Songs, Info.plist]
+        excludes: [RustyTrackerApp.swift, PlayerView.swift, TrackerView.swift, InputPanel.swift, EffectPanel.swift, InstrumentView.swift, SampleEditor.swift, EnvelopeEditor.swift, LibraryView.swift, SongSettings.swift, Songs, Info.plist]
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
