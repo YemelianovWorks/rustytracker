@@ -25,6 +25,11 @@ pub enum XmParseError {
         pattern_count: u16,
         maximum: usize,
     },
+    TooManyRows {
+        pattern_index: usize,
+        row_count: u16,
+        maximum: u16,
+    },
     TooManyInstruments {
         instrument_count: u16,
         maximum: usize,
@@ -115,6 +120,11 @@ pub enum XmWriteError {
     TooManyPatterns {
         requested: usize,
         maximum: usize,
+    },
+    TooManyRows {
+        pattern_index: usize,
+        row_count: u16,
+        maximum: u16,
     },
     TooManyInstruments {
         requested: usize,

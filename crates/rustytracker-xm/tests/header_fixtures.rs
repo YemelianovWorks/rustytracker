@@ -525,6 +525,34 @@ fn pattern_headers_advance_by_declared_header_length() {
 }
 
 #[test]
+fn limits_pattern_rows_to_the_xm_maximum() {
+    for (rows, accepted) in [(256_u16, true), (257, false), (u16::MAX, false)] {
+        let mut bytes = synthetic_xm_header_bytes();
+        bytes[XM_TEST_PATTERNS_FIELD_OFFSET..XM_TEST_PATTERNS_FIELD_OFFSET + 2]
+            .copy_from_slice(&1_u16.to_le_bytes());
+        bytes.extend_from_slice(&9_u32.to_le_bytes());
+        bytes.push(0);
+        bytes.extend_from_slice(&rows.to_le_bytes());
+        bytes.extend_from_slice(&0_u16.to_le_bytes());
+
+        let header = parse_xm_header(&bytes).unwrap();
+        let result = parse_xm_pattern_headers(&bytes, &header);
+        if accepted {
+            assert_eq!(result.unwrap()[0].row_count, rows);
+        } else {
+            assert_eq!(
+                result.unwrap_err(),
+                XmParseError::TooManyRows {
+                    pattern_index: 0,
+                    row_count: rows,
+                    maximum: 256,
+                }
+            );
+        }
+    }
+}
+
+#[test]
 fn rejects_pattern_headers_smaller_than_required_fields() {
     let mut bytes = synthetic_xm_header_bytes();
     bytes[XM_TEST_PATTERNS_FIELD_OFFSET..XM_TEST_PATTERNS_FIELD_OFFSET + 2]

@@ -162,6 +162,14 @@ fn validate_xm_pattern_shape(
         });
     }
 
+    if pattern.rows() > XM_MAX_PATTERN_ROWS {
+        return Err(XmWriteError::TooManyRows {
+            pattern_index,
+            row_count: pattern.rows(),
+            maximum: XM_MAX_PATTERN_ROWS,
+        });
+    }
+
     for row in 0..pattern.rows() {
         for channel in channel_count..pattern.channels() {
             let cell = pattern

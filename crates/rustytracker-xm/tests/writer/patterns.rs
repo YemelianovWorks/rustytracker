@@ -131,3 +131,20 @@ fn writes_simple_unpacked_pattern_cells() {
     assert_eq!(cell.instrument, XM_WRITER_TEST_INSTRUMENT);
     assert_eq!(cell.effects, PatternCell::default().effects);
 }
+
+#[test]
+fn limits_pattern_rows_to_the_xm_maximum() {
+    let mut module = Module::empty_with_channels(XM_WRITER_TEST_CHANNELS).unwrap();
+    module.patterns = vec![Pattern::new(256, XM_WRITER_TEST_CHANNELS, 2)];
+    assert!(write_xm_patterns(&module).is_ok());
+
+    module.patterns = vec![Pattern::new(257, XM_WRITER_TEST_CHANNELS, 2)];
+    assert_eq!(
+        write_xm_patterns(&module).unwrap_err(),
+        XmWriteError::TooManyRows {
+            pattern_index: 0,
+            row_count: 257,
+            maximum: 256,
+        }
+    );
+}

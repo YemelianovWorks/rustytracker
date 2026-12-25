@@ -80,6 +80,9 @@ pub(crate) const XM_1_02_PATTERN_DATA_LEN_OFFSET: usize = 6;
 pub(crate) const XM_1_02_ROW_COUNT_BASE: u16 = 1;
 pub(crate) const XM_PATTERN_ROWS_OFFSET: usize = 5;
 pub(crate) const XM_PATTERN_DATA_LEN_OFFSET: usize = 7;
+/// FastTracker II limit. Patterns are allocated from the header alone, so a tiny
+/// file could otherwise claim gigabytes.
+pub(crate) const XM_MAX_PATTERN_ROWS: u16 = 256;
 pub(crate) const XM_CELL_FIELD_COUNT: usize = 5;
 pub(crate) const XM_CELL_PACKED_FLAG: u8 = 0x80;
 pub(crate) const XM_NOTE_FIELD_INDEX: usize = 0;

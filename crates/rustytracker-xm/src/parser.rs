@@ -154,6 +154,14 @@ pub fn parse_xm_pattern_headers(
             )
         };
 
+        if row_count > XM_MAX_PATTERN_ROWS {
+            return Err(XmParseError::TooManyRows {
+                pattern_index,
+                row_count,
+                maximum: XM_MAX_PATTERN_ROWS,
+            });
+        }
+
         let packed_data_offset = declared_header_end;
         let next_offset = packed_data_offset + packed_data_len as usize;
         if next_offset > bytes.len() {
