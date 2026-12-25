@@ -6,6 +6,7 @@ final class OpenSongTests: XCTestCase {
     @MainActor
     func testOpensASongFromFilesAndPlaysIt() throws {
         let app = XCUIApplication()
+        app.launchEnvironment["RUSTYTRACKER_MUTED"] = "1"
         app.launch()
         app.buttons["Open song"].firstMatch.tap()
 
@@ -55,6 +56,21 @@ final class OpenSongTests: XCTestCase {
         app.buttons["Redo"].tap()
         XCTAssertTrue(app.staticTexts["details"].label.contains("Edited"))
         attach("edited")
+
+        // Give the cell below a volume and an effect.
+        app.buttons["Volume"].tap()
+        app.sliders["Volume"].adjust(toNormalizedSliderPosition: 0.5)
+        let volume = /C[1-3][0-9A-F]/ // the slider is not placed exactly
+        XCTAssertNotNil((pattern.value as? String ?? "").firstMatch(of: volume), "the volume was not set")
+        attach("volume")
+        app.buttons["Effect"].tap()
+        app.buttons["effect"].tap()
+        app.buttons["A Volume slide"].firstMatch.tap()
+        app.buttons["digit-0"].tap()
+        app.buttons["digit-4"].tap()
+        attach("effect")
+        let cells = pattern.value as? String ?? ""
+        XCTAssertNotNil(cells.firstMatch(of: /C[1-3][0-9A-F] A04/), cells)
 
         // iOS closes the app: the change is still there, and the song waits.
         sleep(2)

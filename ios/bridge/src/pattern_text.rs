@@ -1,21 +1,13 @@
 //! Pattern rows as fixed-width tracker text.
 
-use rustytracker_core::{
-    EffectCommand, Note, Pattern, PatternCell, INTERNAL_EFFECT_EXTENDED_BASE,
-    INTERNAL_EFFECT_EXTENDED_MAX, INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE,
-    INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX, INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN,
-    INTERNAL_EFFECT_NONZERO_ARPEGGIO, NOTES_PER_OCTAVE,
-};
+use crate::effects::{RtEffect, UNKNOWN};
+use rustytracker_core::{EffectCommand, Note, Pattern, PatternCell, NOTES_PER_OCTAVE};
 
 /// Matches `RT_CELL_COLUMNS` in the C header.
 const CELL_COLUMNS: usize = 16;
 const NOTE_NAMES: [&str; NOTES_PER_OCTAVE as usize] = [
     "C-", "C#", "D-", "D#", "E-", "F-", "F#", "G-", "G#", "A-", "A#", "B-",
 ];
-const EFFECT_VOLUME: u8 = 0x0c;
-const EFFECT_GLOBAL_VOLUME: u8 = 0x10;
-/// The last effect XM can name: X, the 34th digit of base 36.
-const EFFECT_LAST_LETTER: u8 = 0x21;
 const LETTER_RADIX: u32 = 36;
 
 pub fn row(pattern: &Pattern, row: u16) -> Option<String> {
@@ -51,27 +43,17 @@ fn note(note: Note) -> String {
     }
 }
 
-/// The effect as XM writes it: the engine stores E, X, arpeggio and volumes
-/// in forms of its own.
+/// The effect as XM writes it.
 fn effect(command: EffectCommand) -> String {
-    let EffectCommand { effect, operand } = command;
-    match effect {
-        0 if operand == 0 => "...".to_owned(),
-        INTERNAL_EFFECT_NONZERO_ARPEGGIO => format!("0{operand:02X}"),
-        EFFECT_VOLUME | EFFECT_GLOBAL_VOLUME => {
-            let volume = u16::from(operand) * 64 / 255;
-            format!("{}{volume:02X}", letter(effect))
-        }
-        INTERNAL_EFFECT_EXTENDED_BASE..=INTERNAL_EFFECT_EXTENDED_MAX => {
-            let kind = effect - INTERNAL_EFFECT_EXTENDED_BASE;
-            format!("E{kind:X}{:X}", operand & 0x0f)
-        }
-        INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN..=INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX => {
-            let kind = effect - INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE;
-            format!("X{kind:X}{:X}", operand & 0x0f)
-        }
-        0..=EFFECT_LAST_LETTER => format!("{}{operand:02X}", letter(effect)),
-        _ => "???".to_owned(),
+    match RtEffect::from(command) {
+        RtEffect {
+            number: 0,
+            operand: 0,
+        } => "...".to_owned(),
+        RtEffect {
+            number: UNKNOWN, ..
+        } => "???".to_owned(),
+        RtEffect { number, operand } => format!("{}{operand:02X}", letter(number)),
     }
 }
 

@@ -1,11 +1,19 @@
 //! Editing for the iOS app. The editor owns the song being changed; playback
 //! gets copies of it, so an edit never touches what the audio thread reads.
 
+use crate::effects::{RtEffect, UNKNOWN, VOLUME};
 use crate::{play_up_to, read_module, song, start, write_text, RtSong};
 use rustytracker_core::validation::validate_module_for_export;
 use rustytracker_core::{Module, Note, FIRST_XM_NOTE_VALUE, MAX_XM_NOTES, NOTE_OFF_VALUE};
 use rustytracker_edit::ModuleEditor;
 use std::ffi::c_char;
+
+/// Matches `RT_VOLUME_COLUMN` in the C header.
+const VOLUME_COLUMN: u8 = 0;
+const NO_EFFECT: RtEffect = RtEffect {
+    number: 0,
+    operand: 0,
+};
 
 pub struct RtEditor(ModuleEditor);
 
@@ -39,6 +47,29 @@ impl RtEditor {
                 .set_note_with_instrument(pattern, cell.channel, cell.row, note, instrument)
                 .is_ok()
         })
+    }
+
+    fn effect(&self, cell: RtCell, column: u8) -> Option<RtEffect> {
+        let pattern = &self.module().patterns[self.pattern(cell.order)?];
+        let cell = pattern.cell(cell.channel, cell.row).ok()?;
+        cell.effects
+            .get(usize::from(column))
+            .map(|effect| RtEffect::from(*effect))
+    }
+
+    fn set_effect(&mut self, cell: RtCell, column: u8, effect: RtEffect) -> bool {
+        // XM keeps a volume and an effect; other things in the volume column
+        // could be lost when the song is saved.
+        let fits = column != VOLUME_COLUMN || effect.number == VOLUME || effect == NO_EFFECT;
+        if !fits || self.effect(cell, column) == Some(effect) {
+            return false;
+        }
+        let (Some(pattern), Some(command)) = (self.pattern(cell.order), effect.to_engine()) else {
+            return false;
+        };
+        self.0
+            .set_effect(pattern, cell.channel, cell.row, column, command)
+            .is_ok()
     }
 
     fn xm(&self) -> Result<Vec<u8>, String> {
@@ -130,6 +161,32 @@ pub unsafe extern "C" fn rt_editor_clear_cell(editor: *mut RtEditor, cell: RtCel
     editor
         .pattern(cell.order)
         .is_some_and(|pattern| editor.0.clear_cell(pattern, cell.channel, cell.row).is_ok())
+}
+
+/// # Safety
+/// `editor` must be a live editor.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_effect(
+    editor: *const RtEditor,
+    cell: RtCell,
+    column: u8,
+) -> RtEffect {
+    (*editor).effect(cell, column).unwrap_or(RtEffect {
+        number: UNKNOWN,
+        operand: 0,
+    })
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_set_effect(
+    editor: *mut RtEditor,
+    cell: RtCell,
+    column: u8,
+    effect: RtEffect,
+) -> bool {
+    (*editor).set_effect(cell, column, effect)
 }
 
 /// # Safety
@@ -294,6 +351,40 @@ mod tests {
             assert!(editor.cell(CELL).starts_with("=== .."));
             assert!(rt_editor_clear_cell(editor.0, CELL));
             assert_eq!(editor.cell(CELL), empty);
+        }
+    }
+
+    #[test]
+    fn volumes_and_effects_are_saved() {
+        let editor = Editor::open(&tiny_mod());
+        let set = |column, number, operand| unsafe {
+            rt_editor_set_effect(editor.0, CELL, column, RtEffect { number, operand })
+        };
+        assert!(set(0, VOLUME, 0x20));
+        assert!(set(1, 0x0a, 0x04));
+        assert_eq!(&editor.cell(CELL)[7..], "C20 A04");
+        assert_eq!(
+            unsafe { rt_editor_effect(editor.0, CELL, 1) },
+            RtEffect {
+                number: 0x0a,
+                operand: 0x04
+            }
+        );
+        assert_eq!(&Editor::open(&editor.xm()).cell(CELL)[7..], "C20 A04");
+
+        assert!(!set(1, 0x0a, 0x04), "nothing changes");
+        assert!(!set(0, 0x0a, 0x04), "not a volume");
+        assert!(!set(2, VOLUME, 0x20), "no such column");
+        assert!(!set(1, UNKNOWN, 0));
+        assert!(set(1, 0, 0x37));
+        assert!(set(0, 0, 0));
+        assert_eq!(&Editor::open(&editor.xm()).cell(CELL)[7..], "... 037");
+        unsafe {
+            assert!(rt_editor_undo(editor.0));
+            assert_eq!(&editor.cell(CELL)[7..], "C20 037");
+            let missing = RtCell { order: 9, ..CELL };
+            assert_eq!(rt_editor_effect(editor.0, missing, 0).number, UNKNOWN);
+            assert!(!rt_editor_set_effect(editor.0, missing, 0, NO_EFFECT));
         }
     }
 

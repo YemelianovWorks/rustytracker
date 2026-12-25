@@ -86,6 +86,25 @@ RtSong *_Nullable rt_editor_song(const RtEditor *_Nonnull editor, uint16_t order
 /// The edits return false and change nothing if the cell or note does not exist.
 bool rt_editor_set_note(RtEditor *_Nonnull editor, RtCell cell, uint8_t note, uint8_t instrument);
 bool rt_editor_clear_cell(RtEditor *_Nonnull editor, RtCell cell);
+
+/// An effect by its XM number: 0-9, then A = 10 up to X = 33. Number 0 with
+/// operand 0 is no effect. Volumes go up to 0x40.
+typedef struct {
+    uint8_t number;
+    uint8_t operand;
+} RtEffect;
+
+#define RT_VOLUME_COLUMN 0
+#define RT_EFFECT_COLUMN 1
+#define RT_EFFECT_VOLUME 12
+/// Stands for no such cell, or an effect XM does not have.
+#define RT_EFFECT_UNKNOWN 255
+
+RtEffect rt_editor_effect(const RtEditor *_Nonnull editor, RtCell cell, uint8_t column);
+/// The volume column takes only RT_EFFECT_VOLUME or no effect. Returns false
+/// if nothing changed.
+bool rt_editor_set_effect(RtEditor *_Nonnull editor, RtCell cell, uint8_t column, RtEffect effect);
+
 bool rt_editor_undo(RtEditor *_Nonnull editor);
 bool rt_editor_redo(RtEditor *_Nonnull editor);
 bool rt_editor_can_undo(const RtEditor *_Nonnull editor);

@@ -5,6 +5,7 @@
 //! position is published through an atomic.
 
 mod editor;
+mod effects;
 mod pattern_text;
 mod preview;
 

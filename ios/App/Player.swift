@@ -87,6 +87,7 @@ final class Player {
             try AVAudioSession.sharedInstance().setCategory(.playback)
             try AVAudioSession.sharedInstance().setActive(true)
             if node == nil { connect(song) }
+            Sound.apply(to: engine)
             try engine.start()
             isPlaying = true
         } catch {
@@ -165,6 +166,19 @@ final class Player {
     func clearCell() {
         edit { $0.clear(cursor) }
         moveCursor(row: cursor.row + 1)
+    }
+
+    /// The selected cell's volume and effect.
+    var volume: Int? { selected?.volume(at: cursor) }
+    var effect: SongEditor.Effect? { selected?.effect(at: cursor) }
+
+    func set(volume: Int?) { edit { $0.set(volume: volume, at: cursor) } }
+    func set(effect: SongEditor.Effect?) { edit { $0.set(effect: effect, at: cursor) } }
+
+    /// The editor is not observed, but every edit makes a new pattern page.
+    private var selected: SongEditor? {
+        _ = pattern
+        return editor
     }
 
     func undo() { edit { $0.undo() } }

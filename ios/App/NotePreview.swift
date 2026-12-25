@@ -29,6 +29,7 @@ final class NotePreview {
         if !engine.isRunning {
             try AVAudioSession.sharedInstance().setCategory(.playback)
             try AVAudioSession.sharedInstance().setActive(true)
+            Sound.apply(to: engine)
             try engine.start()
         }
         voice.play(note: note, instrument: instrument)

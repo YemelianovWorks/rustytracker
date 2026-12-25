@@ -1,0 +1,96 @@
+import SwiftUI
+
+/// Sets the volume of the selected cell.
+struct VolumeEditor: View {
+    let player: Player
+    /// Where the slider is while it is dragged; the cell is written at the end.
+    @State private var dragged: Double?
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack {
+                Text(player.volume.map { "Volume \($0) of \(SongEditor.maxVolume)" } ?? "No volume")
+                Spacer()
+                Button("Clear") { player.set(volume: nil) }.disabled(player.volume == nil)
+            }
+            .monospacedDigit()
+            Slider(value: Binding(get: { dragged ?? Double(player.volume ?? SongEditor.maxVolume) }, set: { dragged = $0 }),
+                   in: 0...Double(SongEditor.maxVolume), step: 1) { isDragging in
+                if !isDragging {
+                    // A slider let go where it was still sets a missing volume.
+                    player.set(volume: dragged.map { Int($0) } ?? player.volume ?? SongEditor.maxVolume)
+                    dragged = nil
+                }
+            }
+            .accessibilityLabel("Volume")
+        }
+    }
+}
+
+/// Sets the effect of the selected cell: its kind from a menu, its two hex
+/// digits from a keypad.
+struct EffectEditor: View {
+    let player: Player
+    /// Kept from cell to cell, so one effect can be entered many times.
+    @State private var number: UInt8 = 0x0a
+
+    /// The effects the engine plays, by XM number.
+    private static let names: [(number: UInt8, name: String)] = [
+        (0x00, "Arpeggio"), (0x01, "Slide up"), (0x02, "Slide down"), (0x03, "Slide to note"),
+        (0x04, "Vibrato"), (0x06, "Vibrato and volume slide"), (0x07, "Tremolo"), (0x08, "Panning"),
+        (0x09, "Sample offset"), (0x0a, "Volume slide"), (0x0b, "Jump to position"), (0x0c, "Volume"),
+        (0x0d, "Pattern break"), (0x0e, "Extended"), (0x0f, "Speed or tempo"), (0x10, "Global volume"),
+        (0x11, "Global volume slide"), (0x19, "Panning slide"), (0x1d, "Tremor"),
+    ]
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack {
+                Menu {
+                    Picker("Effect", selection: Binding(get: { number }, set: choose)) {
+                        ForEach(Self.names, id: \.number) { Text(Self.label($0.number)).tag($0.number) }
+                    }
+                } label: {
+                    Label(Self.label(number), systemImage: "waveform").lineLimit(1)
+                }
+                .accessibilityIdentifier("effect")
+                Spacer()
+                Text(player.effect.map { "\(Self.letter($0.number))\(String(format: "%02X", $0.operand))" } ?? "...")
+                    .monospaced()
+                Button("Clear") { player.set(effect: nil) }.disabled(player.effect == nil)
+            }
+            Grid(horizontalSpacing: 6, verticalSpacing: 6) {
+                ForEach(0..<2, id: \.self) { row in
+                    GridRow {
+                        ForEach(0..<8, id: \.self) { column in key(UInt8(row * 8 + column)) }
+                    }
+                }
+            }
+        }
+        .onChange(of: player.effect, initial: true) { if let effect = player.effect { number = effect.number } }
+    }
+
+    private func key(_ digit: UInt8) -> some View {
+        Button {
+            // Digits come in from the right: 0, then 4, makes 04.
+            player.set(effect: .init(number: number, operand: (player.effect?.operand ?? 0) << 4 | digit))
+        } label: {
+            Text(String(digit, radix: 16, uppercase: true))
+                .font(.body.monospaced())
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(.quaternary, in: .rect(cornerRadius: 6))
+        }
+        .accessibilityIdentifier("digit-\(digit)")
+    }
+
+    private func choose(_ new: UInt8) {
+        number = new
+        if let effect = player.effect { player.set(effect: .init(number: new, operand: effect.operand)) }
+    }
+
+    private static func letter(_ number: UInt8) -> String { String(number, radix: 36, uppercase: true) }
+
+    private static func label(_ number: UInt8) -> String {
+        "\(letter(number)) \(names.first { $0.number == number }?.name ?? "")"
+    }
+}
