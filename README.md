@@ -217,8 +217,7 @@ Open `http://localhost:8080/web/` and load an XM or MOD file.
 
 A SwiftUI player on the Rust engine: open an XM or MOD file, play, pause, stop.
 It needs Xcode, `xcodegen` and the `aarch64-apple-ios-sim` Rust target, and has
-only been run in a simulator so far. The file picker test also needs Developer
-Mode on the Mac (`sudo DevToolsSecurity -enable`).
+only been run in a simulator so far.
 
 ```sh
 rustup target add aarch64-apple-ios-sim

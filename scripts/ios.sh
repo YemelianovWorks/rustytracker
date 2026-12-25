@@ -34,10 +34,19 @@ run() {
     -destination "id=$DEVICE" -derivedDataPath "$DERIVED" -parallel-testing-enabled NO -quiet
 }
 
+# Xcode 27 beta starts test processes suspended and may never resume them. This
+# resumes ours, in this simulator only.
+resume_launches() {
+  while sleep 1; do
+    ps -Ao pid=,stat=,command= |
+      awk -v device="$DEVICE" '$2 ~ /^T/ && index($0, device) && /RustyTracker(UITests-Runner)?\.app\// { print $1 }' |
+      while read -r pid; do kill -CONT "$pid" 2>/dev/null || true; done
+  done
+}
+
 run build-for-testing
 
-# The unit tests start without Xcode's launcher, which leaves test processes
-# suspended while Developer Mode is off on the Mac.
+# The unit tests start without Xcode's launcher; see resume_launches.
 PRODUCTS="$DERIVED/Build/Products/Debug-iphonesimulator"
 PLATFORM="$(xcode-select -p)/Platforms/iPhoneSimulator.platform/Developer"
 SIMCTL_CHILD_DYLD_FRAMEWORK_PATH="$PLATFORM/Library/Frameworks" \
@@ -45,15 +54,14 @@ SIMCTL_CHILD_DYLD_LIBRARY_PATH="$PLATFORM/usr/lib" \
   xcrun simctl spawn "$DEVICE" "$PLATFORM/Library/Xcode/Agents/xctest" "$PRODUCTS/RustyTrackerTests.xctest"
 
 if [ -n "$SONG" ]; then
-  if DevToolsSecurity -status 2>&1 | grep -q disabled; then
-    echo "The file picker test needs Developer Mode: sudo DevToolsSecurity -enable" >&2
-    exit 1
-  fi
   xcrun simctl install "$DEVICE" "$PRODUCTS/RustyTracker.app"
   DOCUMENTS="$(xcrun simctl get_app_container "$DEVICE" "$APP_ID" data)/Documents"
   mkdir -p "$DOCUMENTS"
   cp "$SONG" "$DOCUMENTS/ui-test-song.${SONG##*.}"
   rm -rf "$DERIVED/ui.xcresult"
+  resume_launches &
+  RESUMER=$!
+  trap 'kill "$RESUMER" 2>/dev/null || true' EXIT
   run test-without-building -only-testing:RustyTrackerUITests -resultBundlePath "$DERIVED/ui.xcresult"
 fi
 echo "iOS tests passed"
