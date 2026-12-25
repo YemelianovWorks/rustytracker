@@ -125,12 +125,18 @@ fn target_format_attachment_and_effect_representability_are_checked() {
         module.patterns[0].cell(0, 0).unwrap().effects[0].operand,
         64
     );
-    let invalid = request(
+    let lossy = request(
         json!({"method":"module.apply_patch","params":{"module_bytes_b64":bytes,"output_format":"mod","patch":[
             {"op":"set_effect","pattern":0,"channel":0,"row":0,"slot":1,"effect":255,"operand":255}
         ]}}),
     );
-    assert_eq!(invalid["ok"], false);
+    assert_eq!(lossy["ok"], true, "{lossy}");
+    assert!(lossy["result"]["conversion"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|c| c["kind"] == "omission"
+            && c["before"] == json!({"slot":1,"effect":255,"operand":255})));
 }
 
 #[test]
@@ -198,11 +204,11 @@ fn write_methods_report_what_the_target_format_loses() {
         assert_eq!(result["ok"], true, "{result}");
         let changes = result["result"]["conversion"].as_array().unwrap();
         for expected in [
-            json!({"kind":"omission","field":"cells.note","before":1,"after":0,"count":2,
+            json!({"kind":"omission","field":"cells.note","before":1,"after":null,"count":2,
                 "first":{"pattern":0,"row":0,"channel":0}}),
             json!({"kind":"omission","field":"cells.effect",
                 "before":{"slot":0,"effect":25,"operand":stored.operand},
-                "after":{"slot":0,"effect":0,"operand":0},"count":1,
+                "after":null,"count":1,
                 "first":{"pattern":0,"row":1,"channel":0}}),
         ] {
             assert!(changes.contains(&expected), "{method}: {changes:?}");
@@ -210,4 +216,28 @@ fn write_methods_report_what_the_target_format_loses() {
     }
     let same = request(json!({"method":"module.write_xm","params":{"module_bytes_b64":bytes}}));
     assert_eq!(same["result"]["conversion"], json!([]));
+}
+
+#[test]
+fn mod_export_moves_effects_without_reporting_a_loss() {
+    let result = request(
+        json!({"method":"module.new","params":{"output_format":"mod","patch":[
+            {"op":"set_effect","pattern":0,"channel":0,"row":0,"slot":1,"effect":15,"operand":6},
+            {"op":"set_effect","pattern":0,"channel":0,"row":1,"slot":0,"effect":10,"operand":4},
+            {"op":"set_effect","pattern":0,"channel":0,"row":1,"slot":1,"effect":15,"operand":125}
+        ]}}),
+    );
+    assert_eq!(result["ok"], true, "{result}");
+    let cells: Vec<_> = result["result"]["conversion"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|c| c["field"] == "cells.effect")
+        .collect();
+    assert_eq!(
+        cells,
+        [&json!({"kind":"omission","field":"cells.effect",
+            "before":{"slot":0,"effect":10,"operand":4},"after":null,"count":1,
+            "first":{"pattern":0,"row":1,"channel":0}})]
+    );
 }

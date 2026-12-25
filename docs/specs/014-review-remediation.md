@@ -115,7 +115,9 @@ count changes alone are not evidence of lost composition data.
 `module.write`, `module.write_xm` and `module.write_mod` return the same array.
 Changed notes, instruments and effects are listed by value with a count and the
 first position. The MOD writer leaves unrepresentable notes and effects empty
-instead of truncating them into different ones.
+instead of truncating them into different ones. When a cell uses both effect
+slots, it keeps the effect column if MOD can store it, otherwise the volume
+column; the other effect is reported as an omission.
 
 Acceptance: cover XM and MOD, sample names and PCM, instrument references,
 frequency-table conversion, and supported/unsupported format features.

@@ -73,12 +73,6 @@ pub enum ModWriteError {
         required_rows: u16,
         required_channels: u16,
     },
-    UnsupportedExtraEffect {
-        pattern_index: usize,
-        row: u16,
-        channel: u16,
-        effect_slot: usize,
-    },
     UnsupportedInstrument {
         pattern_index: usize,
         row: u16,
@@ -127,15 +121,6 @@ impl fmt::Display for ModWriteError {
             } => write!(
                 f,
                 "Pattern {pattern_index} has shape {rows}x{channels}, but MOD export requires {required_rows}x{required_channels}"
-            ),
-            Self::UnsupportedExtraEffect {
-                pattern_index,
-                row,
-                channel,
-                effect_slot,
-            } => write!(
-                f,
-                "Pattern {pattern_index} row {row} channel {channel} has non-empty extra effect slot {effect_slot}, which MOD cannot represent"
             ),
             Self::UnsupportedInstrument {
                 pattern_index,

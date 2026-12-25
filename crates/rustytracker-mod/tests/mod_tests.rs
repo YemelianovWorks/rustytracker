@@ -204,25 +204,35 @@ fn mod_writer_rejects_patterns_that_do_not_match_mod_shape() {
 }
 
 #[test]
-fn mod_writer_rejects_extra_effect_slots_that_mod_cannot_store() {
-    let mut module = Module::empty();
-    module.header.channel_count = 4;
-    let mut cell = PatternCell::default();
-    cell.effects[1] = EffectCommand {
-        effect: 0x0f,
-        operand: 0x7d,
-    };
-    module.patterns[0].set_cell(0, 0, cell).unwrap();
+fn mod_writer_keeps_the_last_effect_it_can_store() {
+    // Slot 0 holds the XM volume column, slot 1 the effect column.
+    let cases = [
+        ((0x00, 0x00), (0x0f, 0x7d), (0x0f, 0x7d), 0),
+        ((0x0f, 0x06), (0x00, 0x00), (0x0f, 0x06), 0),
+        ((0x0a, 0x04), (0x0f, 0x7d), (0x0f, 0x7d), 1),
+        ((0x0a, 0x04), (0x10, 0x40), (0x0a, 0x04), 1),
+        ((0x19, 0x04), (0x10, 0x40), (0x00, 0x00), 1),
+    ];
+    for (first, second, stored, lossy_cells) in cases {
+        let effect = |(effect, operand)| EffectCommand { effect, operand };
+        let mut module = Module::empty();
+        module.header.channel_count = 4;
+        let cell = PatternCell {
+            effects: vec![effect(first), effect(second)],
+            ..PatternCell::default()
+        };
+        module.patterns[0].set_cell(0, 0, cell).unwrap();
 
-    assert_eq!(
-        write_mod_module(&module).unwrap_err(),
-        ModWriteError::UnsupportedExtraEffect {
-            pattern_index: 0,
-            row: 0,
-            channel: 0,
-            effect_slot: 1,
-        }
-    );
+        let parsed = parse_mod_module(&write_mod_module(&module).unwrap()).unwrap();
+        let written = &parsed.patterns[0].cell(0, 0).unwrap().effects;
+        assert_eq!(written[0], effect(stored), "{first:?} {second:?}");
+        assert_eq!(written[1], EffectCommand::default());
+        assert_eq!(
+            rustytracker_mod::count_unsupported_mod_cells(&module),
+            lossy_cells,
+            "{first:?} {second:?}"
+        );
+    }
 }
 
 #[test]

@@ -564,20 +564,7 @@ pub fn write_mod_module(module: &Module) -> Result<Vec<u8>, ModWriteError> {
                 }
                 let ins_num = cell.instrument;
 
-                for (effect_slot, effect) in cell.effects.iter().enumerate().skip(1) {
-                    if *effect != EffectCommand::default() {
-                        return Err(ModWriteError::UnsupportedExtraEffect {
-                            pattern_index: p,
-                            row: r,
-                            channel: c,
-                            effect_slot,
-                        });
-                    }
-                }
-
-                let primary_effect = cell.effects.first().copied().unwrap_or_default();
-                let (effect, operand) =
-                    effect_to_mod(primary_effect.effect, primary_effect.operand);
+                let (effect, operand) = mod_effect_for_cell(cell);
 
                 let b1 = (ins_num & 0x10) | (((note_period >> 8) & 0x0f) as u8);
                 let b2 = (note_period & 0xff) as u8;
@@ -682,8 +669,19 @@ fn effect_to_mod(effect: u8, operand: u8) -> (u8, u8) {
     }
 }
 
-/// Number of cells whose note or primary effect `write_mod_module` leaves empty
-/// because MOD cannot store it.
+/// MOD cells hold one effect. Like MilkyTracker, prefer the effect column (the
+/// last slot) over the volume column, but skip effects MOD cannot store.
+fn mod_effect_for_cell(cell: &PatternCell) -> (u8, u8) {
+    cell.effects
+        .iter()
+        .rev()
+        .map(|effect| effect_to_mod(effect.effect, effect.operand))
+        .find(|stored| *stored != (0, 0))
+        .unwrap_or_default()
+}
+
+/// Number of cells with a note or effect that `write_mod_module` drops because
+/// MOD cannot store it.
 pub fn count_unsupported_mod_cells(module: &Module) -> usize {
     let pattern_count = pattern_count_for_orders(&module.orders);
     let mut count = 0;
@@ -693,11 +691,15 @@ pub fn count_unsupported_mod_cells(module: &Module) -> usize {
                 let Ok(cell) = pattern.cell(channel, row) else {
                     continue;
                 };
-                let effect = cell.effects.first().copied().unwrap_or_default();
                 let note_lost =
                     cell.note != Note::Empty && note_to_amiga_period(cell.note.raw()) == 0;
-                let effect_lost = effect != EffectCommand::default()
-                    && effect_to_mod(effect.effect, effect.operand) == (0, 0);
+                let used_slots = cell
+                    .effects
+                    .iter()
+                    .filter(|effect| **effect != EffectCommand::default())
+                    .count();
+                let stored_slots = usize::from(mod_effect_for_cell(cell) != (0, 0));
+                let effect_lost = used_slots > stored_slots;
                 count += usize::from(note_lost || effect_lost);
             }
         }
