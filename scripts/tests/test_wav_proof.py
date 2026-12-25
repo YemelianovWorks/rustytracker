@@ -144,5 +144,18 @@ class WavProofTests(unittest.TestCase):
         self.assertFalse(report.exists())
 
 
+class PatchComparisonTests(unittest.TestCase):
+    PATCH = "diff --git a/x b/x\nindex 1234567..89abcde 100644\n--- a/x\n+++ b/x\n@@ -1 +1 @@\n-old\n+new\n"
+
+    def test_blob_id_length_is_ignored(self) -> None:
+        longer = self.PATCH.replace("1234567..89abcde", "12345678..89abcdef")
+        self.assertEqual(proof.patch_content(self.PATCH), proof.patch_content(longer))
+
+    def test_content_change_is_detected(self) -> None:
+        for old, new in (("+new", "+other"), ("+new", "+index new"), ("b/x\n@@", "b/y\n@@")):
+            changed = self.PATCH.replace(old, new)
+            self.assertNotEqual(proof.patch_content(self.PATCH), proof.patch_content(changed))
+
+
 if __name__ == "__main__":
     unittest.main()

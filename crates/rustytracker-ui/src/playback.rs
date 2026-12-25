@@ -800,7 +800,9 @@ mod tests {
             }
             if channels == 6 {
                 assert!(output[..6000]
-                    .chunks_exact(6)
+                    .as_chunks::<6>()
+                    .0
+                    .iter()
                     .all(|f| f[2..].iter().all(|v| *v == 0.0)));
             }
         }

@@ -24,7 +24,7 @@ def main() -> int:
             proof.run(["git", "checkout", "--detach", proof.extraction.AENEAS], checkout)
             proof.run(["git", "apply", str(root / proof.PATCH)], checkout)
         backend = checkout / "backends/lean"
-        proof.require(proof.run(["git", "diff", "--binary", "HEAD"], checkout) == (root / proof.PATCH).read_text(),
+        proof.require(proof.backend_matches_patch(root, checkout),
                       "existing backend differs; refusing to overwrite local edits")
         proof.run(["elan", "toolchain", "install", proof.LEAN], root)
         proof.run(["lake", "update"], backend)

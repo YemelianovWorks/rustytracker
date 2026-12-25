@@ -77,6 +77,16 @@ def run(argv: list[str], cwd: Path) -> str:
     return result.stdout
 
 
+def patch_content(patch: str) -> list[str]:
+    """Drop blob-id lines: Git picks their abbreviation length per clone."""
+    return [line for line in patch.splitlines(keepends=True) if not line.startswith("index ")]
+
+
+def backend_matches_patch(root: Path, checkout: Path) -> bool:
+    diff = run(["git", "diff", "--binary", "HEAD"], checkout)
+    return patch_content(diff) == patch_content((root / PATCH).read_text())
+
+
 def inputs(root: Path) -> dict[str, str]:
     package = root / "formal/extraction"
     files = {p.relative_to(root).as_posix() for p in package.rglob("*.lean")
@@ -121,7 +131,7 @@ def validate_backend(root: Path) -> Path:
     backend = checkout / "backends/lean"
     require(run(["git", "rev-parse", "HEAD"], checkout).strip() == extraction.AENEAS,
             "wrong Aeneas backend revision")
-    require(run(["git", "diff", "--binary", "HEAD"], checkout) == (root / PATCH).read_text(),
+    require(backend_matches_patch(root, checkout),
             "changed Aeneas backend source")
     require(not run(["git", "ls-files", "--others", "--exclude-standard"], checkout).strip(),
             "untracked Aeneas backend source")

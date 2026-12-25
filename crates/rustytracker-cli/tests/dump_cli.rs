@@ -541,7 +541,9 @@ fn read_wav_left_channel(path: &Path) -> Vec<i16> {
     assert_eq!(&bytes[36..40], b"data");
     let data_size = u32::from_le_bytes(bytes[40..44].try_into().unwrap()) as usize;
     let data = &bytes[44..44 + data_size];
-    data.chunks_exact(4)
+    data.as_chunks::<4>()
+        .0
+        .iter()
         .map(|frame| i16::from_le_bytes([frame[0], frame[1]]))
         .collect()
 }

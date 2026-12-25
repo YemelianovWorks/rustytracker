@@ -40,8 +40,8 @@
     "formal/extraction/lake-manifest.json": "c9a205784d4288c6e816a371c1fd4fbd853a53f3edeabaecc976b835048cb1d7",
     "formal/extraction/lakefile.toml": "eb947138c6326ee277b78d562f29019ae3c7adac90b41c271199d0f1359890e1",
     "formal/extraction/lean-toolchain": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
-    "scripts/check_wav_proof.py": "4b91be8ceff7ad7889e965c8127f9950b1c928559ac699ea0d123b6f0c75a22a",
-    "scripts/prepare_wav_backend.py": "974c02b30095b74ac3f9ae164eb3664a16abd8da786cff332509427b1d9037f2"
+    "scripts/check_wav_proof.py": "410f952ea74d82b70d1caebc4239c45b5ce4c0379c409d986c488a86ea5549cb",
+    "scripts/prepare_wav_backend.py": "64591e1d716b965fcc36db26f29017cd718862a11895d1e87343baae55829409"
   },
   "published": {
     "TrackerWav.wav_byte_len_observation": "63bece31eee85c1f3b4d185750fde116d140d27393c9f660c74fda86daf0537d",

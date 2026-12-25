@@ -283,10 +283,10 @@ impl OutputFormat {
     }
 }
 
-impl TryFrom<&str> for OutputFormat {
-    type Error = String;
+impl std::str::FromStr for OutputFormat {
+    type Err = String;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         match value.to_ascii_lowercase().as_str() {
             "xm" => Ok(Self::Xm),
             "mod" => Ok(Self::Mod),
@@ -1041,9 +1041,13 @@ fn parse_output_format(
     source_format: Option<&str>,
 ) -> Result<OutputFormat, (String, String)> {
     if let Some(format) = requested {
-        OutputFormat::try_from(format).map_err(|error| ("invalid_request".to_string(), error))
+        format
+            .parse::<OutputFormat>()
+            .map_err(|error| ("invalid_request".to_string(), error))
     } else if let Some(source_format) = source_format {
-        OutputFormat::try_from(source_format).or(Ok(OutputFormat::Xm))
+        source_format
+            .parse::<OutputFormat>()
+            .or(Ok(OutputFormat::Xm))
     } else {
         Ok(OutputFormat::Xm)
     }
@@ -1285,8 +1289,10 @@ fn parse_pcm16_frames(data_b64: &str) -> Result<SampleData, (String, String)> {
     }
 
     let values = bytes
-        .chunks_exact(2)
-        .map(|chunk| i16::from_le_bytes([chunk[0], chunk[1]]))
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|chunk| i16::from_le_bytes(*chunk))
         .collect();
     Ok(SampleData::pcm16(values))
 }

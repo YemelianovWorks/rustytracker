@@ -789,9 +789,11 @@ fn decode_delta8(bytes: &[u8]) -> Vec<i8> {
 fn decode_delta16(bytes: &[u8]) -> Vec<i16> {
     let mut accumulator = 0_i16;
     bytes
-        .chunks_exact(BYTES_PER_16_BIT_SAMPLE)
+        .as_chunks::<BYTES_PER_16_BIT_SAMPLE>()
+        .0
+        .iter()
         .map(|chunk| {
-            let delta = i16::from_le_bytes([chunk[0], chunk[BYTE_1_OFFSET]]);
+            let delta = i16::from_le_bytes(*chunk);
             accumulator = accumulator.wrapping_add(delta);
             accumulator
         })
