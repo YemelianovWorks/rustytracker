@@ -1,6 +1,6 @@
 pub use rustytracker_core::{
     EffectCommand, Envelope, EnvelopePoint, FrequencyTable, Module, Note, Pattern, PatternCell,
-    SampleData, SampleLoopKind, DEFAULT_EFFECT_SLOTS,
+    SampleData, SampleLoopKind, Vibrato, DEFAULT_EFFECT_SLOTS,
 };
 pub use rustytracker_play::{
     ChannelSampleFrame, PlaybackChannelState, PlaybackClock, PlaybackCursor, PlaybackEnvelopeState,

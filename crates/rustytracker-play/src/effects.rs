@@ -425,6 +425,7 @@ impl PlaybackChannelState {
 
         let mut volume_envelope_val = PLAYBACK_ENVELOPE_DEFAULT_VOLUME;
         let mut panning_envelope_val = PLAYBACK_ENVELOPE_DEFAULT_PANNING;
+        let mut period_offset = 0;
 
         if self.active {
             if let Some(ins_idx) = self.envelope_instrument_index {
@@ -448,12 +449,14 @@ impl PlaybackChannelState {
                         .advance(&ins.volume_envelope, self.keyon);
                     self.panning_envelope_state
                         .advance(&ins.panning_envelope, self.keyon);
+                    period_offset = self.auto_vibrato_state.advance(&ins.vibrato);
                 }
             }
         }
 
         self.volume_envelope_val = volume_envelope_val;
         self.panning_envelope_val = panning_envelope_val;
+        self.period_offset = period_offset;
     }
 
     fn slide_volume(&mut self, operand: u8) {

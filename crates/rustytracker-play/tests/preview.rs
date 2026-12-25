@@ -1,4 +1,4 @@
-use rustytracker_core::{FrequencyTable, Module, SampleData};
+use rustytracker_core::{Envelope, EnvelopePoint, FrequencyTable, Module, SampleData, Vibrato};
 use rustytracker_play::{PlaybackMixerMode, PlaybackSettings, PreviewVoice};
 
 const PREVIEW_TEST_INSTRUMENT: u8 = 1;
@@ -245,4 +245,51 @@ fn rustysynth_cubic_differs_from_hifi_linear_on_a_curved_sample() {
         render(PlaybackMixerMode::RustySynth),
         "RustySynth cubic should differ from HiFi linear on a curved sample"
     );
+}
+
+fn preview_frames(module: &Module, frames: usize) -> Vec<(i32, i32)> {
+    let mut voice = PreviewVoice::new();
+    voice
+        .note_on(
+            module,
+            PREVIEW_TEST_INSTRUMENT,
+            PREVIEW_TEST_NOTE,
+            PlaybackSettings::default(),
+        )
+        .unwrap();
+    (0..frames)
+        .map(|_| {
+            voice
+                .render_stereo_frame(module, PREVIEW_TEST_SAMPLE_RATE)
+                .unwrap()
+        })
+        .collect()
+}
+
+#[test]
+fn preview_plays_the_vibrato_and_envelope_of_the_instrument() {
+    let wave = (0..30_000).map(|i| (i % 100) * 100).collect();
+    let plain = module_with_preview_sample(SampleData::pcm16(wave));
+    let sound = preview_frames(&plain, 4_000);
+
+    let mut vibrating = plain.clone();
+    vibrating.instruments[0].vibrato = Vibrato {
+        waveform: 1,
+        sweep: 0,
+        depth: 16,
+        rate: 64,
+    };
+    assert_ne!(preview_frames(&vibrating, 4_000), sound);
+
+    let mut fading = plain.clone();
+    let point = |frame, value| EnvelopePoint { frame, value };
+    fading.instruments[0].volume_envelope = Envelope {
+        points: vec![point(0, 256), point(2, 0)],
+        point_count: 2,
+        flags: 1,
+        ..Envelope::default()
+    };
+    let faded = preview_frames(&fading, 4_000);
+    assert_eq!(faded[..800], sound[..800]);
+    assert!(faded[2_700..].iter().all(|frame| *frame == (0, 0)));
 }

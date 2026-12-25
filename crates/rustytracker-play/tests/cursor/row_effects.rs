@@ -381,3 +381,54 @@ fn a_silenced_note_comes_back_with_a_volume_or_instrument() {
         assert_eq!(starts(&states), [0]);
     }
 }
+
+const SQUARE_VIBRATO: Vibrato = Vibrato {
+    waveform: 1,
+    sweep: 0,
+    depth: 16,
+    rate: 64,
+};
+
+#[test]
+fn instrument_vibrato_moves_the_heard_pitch_only() {
+    let mut module = song(
+        false,
+        &[(0, note_fx(KEY, 1, 0, 0)), (1, note_fx(KEY, 1, 0, 0))],
+    );
+    module.instruments[0].vibrato = SQUARE_VIBRATO;
+    let states = play(&module, 12);
+    let offsets: Vec<_> = states.iter().map(|state| state.period_offset).collect();
+    // Two ticks down, two up; the next note starts over.
+    let row = [2_040, 2_040, -2_040, -2_040, 2_040, 2_040];
+    assert_eq!(offsets, [row, row].concat());
+    assert!(states.iter().all(|state| state.period == PERIOD));
+}
+
+#[test]
+fn a_note_without_an_instrument_keeps_the_vibrato_going() {
+    let mut module = song(
+        false,
+        &[(0, note_fx(KEY, 1, 0, 0)), (1, note_fx(KEY, 0, 0, 0))],
+    );
+    module.instruments[0].vibrato = SQUARE_VIBRATO;
+    let states = play(&module, 8);
+    assert_eq!(states[6].period_offset, -2_040);
+}
+
+#[test]
+fn instrument_vibrato_changes_the_sound() {
+    let plain = {
+        let mut module = song(false, &[(0, note_fx(KEY, 1, 0, 0))]);
+        module.samples[0].data = SampleData::pcm8((0..400).map(|i| (i % 100) as i8).collect());
+        module
+    };
+    let mut vibrating = plain.clone();
+    vibrating.instruments[0].vibrato = SQUARE_VIBRATO;
+    let render = |module: &Module| {
+        let mut playback = PlaybackState::start(module).unwrap();
+        playback
+            .render_raw_stereo_pcm(module, 44_100, 4_000)
+            .unwrap()
+    };
+    assert_ne!(render(&plain), render(&vibrating));
+}
