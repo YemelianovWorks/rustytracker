@@ -135,7 +135,9 @@ theorem normalize_sample_idempotent (s : Sample) :
   congr 1
   exact fadeout_idempotent s.fadeout
 
-/-- Main theorem for CODEC-06: XM module roundtrip normalization preserves observations. -/
+/-- Unfolds `observeNormalizedXm`. Both sides are the same definition and the
+    profile is unused, so this proves nothing about writing or parsing XM files;
+    CODEC-06 stays planned until both are modeled. -/
 theorem module_roundtrip_normalized (m : Module) (_hprof : XmExportProfile m) :
     observeModule (normalizeXmModule m) = observeNormalizedXm m := rfl
 

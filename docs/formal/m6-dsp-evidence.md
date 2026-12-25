@@ -3,6 +3,9 @@
 This documents Milestone 6: DSP Mathematics & Machine Arithmetic covering all 7 theorem families (`DSP-01` through `DSP-07`), extending the verified tracker stack from [docs/formal/m5-playback-evidence.md](docs/formal/m5-playback-evidence.md).
 The declarations in [formal/Tracker/DSP/Proofs.lean](formal/Tracker/DSP/Proofs.lean) remain `model_only`; production correspondence is verified against [crates/rustytracker-play/src/mixer.rs](crates/rustytracker-play/src/mixer.rs), [crates/rustytracker-play/src/sample.rs](crates/rustytracker-play/src/sample.rs), [crates/rustytracker-play/src/warmth.rs](crates/rustytracker-play/src/warmth.rs), [crates/rustytracker-play/src/preview.rs](crates/rustytracker-play/src/preview.rs), [crates/rustytracker-play/src/mode.rs](crates/rustytracker-play/src/mode.rs), [crates/rustytracker-play/src/state.rs](crates/rustytracker-play/src/state.rs), and [crates/rustytracker-play/src/wav.rs](crates/rustytracker-play/src/wav.rs).
 
+> **Audit, 2026-12-25:** `DSP-05` is planned; see the [headline audit](headline-audit.md).
+> The counts and claims below predate it.
+
 ## DSP Foundations and Mathematical Invariants
 
 The formal DSP model captures discrete pan laws, integer clipping, interpolation contracts, filter stability, fixed-point fraction stepping, audition isolation, and mixer profile dispatch:

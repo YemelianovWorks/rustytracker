@@ -656,3 +656,8 @@ the whole point table as active.
 Later the same day `CODEC-07` returned to planned: its headline theorem compares a definition with itself, and its model keeps patterns, tempo and panning that the production MOD exporter changes or drops. Its 23
 theorems move to the auxiliary inventory: 714 published + 1282 support = 1996,
 with 56 of 59 families proved in the model.
+
+A reading of all 59 headline claims then returned eight more families to planned:
+`CODEC-06`, `CODEC-11`, `DSP-05`, `API-01`, `RT-05`, `UI-03`, `MILKY-01` and
+`MILKY-03`. Current totals: 48 of 59 families proved in the model, 639 published +
+1357 support = 1996. See [docs/formal/headline-audit.md](docs/formal/headline-audit.md).

@@ -154,7 +154,15 @@
       "module": "Tracker.API.Persistence"
     },
     {
+      "declaration": "Tracker.API.Persistence.attached_meaningful_sample_satisfies",
+      "module": "Tracker.API.Persistence"
+    },
+    {
       "declaration": "Tracker.API.Persistence.deleteCreated.eq_1",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.deleted_instrument_orphans_sample",
       "module": "Tracker.API.Persistence"
     },
     {
@@ -194,6 +202,14 @@
       "module": "Tracker.API.Persistence"
     },
     {
+      "declaration": "Tracker.API.Persistence.interim_deleted_sample_empty",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.interim_filter_removes_created",
+      "module": "Tracker.API.Persistence"
+    },
+    {
       "declaration": "Tracker.API.Persistence.interim_filter_removes_created._simp_1_1",
       "module": "Tracker.API.Persistence"
     },
@@ -202,11 +218,31 @@
       "module": "Tracker.API.Persistence"
     },
     {
+      "declaration": "Tracker.API.Persistence.mod_attachment_inst_bound",
+      "module": "Tracker.API.Persistence"
+    },
+    {
       "declaration": "Tracker.API.Persistence.mod_attachment_inst_bound._simp_1_2",
       "module": "Tracker.API.Persistence"
     },
     {
+      "declaration": "Tracker.API.Persistence.mod_attachment_slot_zero_only",
+      "module": "Tracker.API.Persistence"
+    },
+    {
       "declaration": "Tracker.API.Persistence.mod_attachment_slot_zero_only._simp_1_2",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.response_matches_bytes",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.response_matches_parsed_dump",
+      "module": "Tracker.API.Persistence"
+    },
+    {
+      "declaration": "Tracker.API.Persistence.unattached_meaningful_sample_fails",
       "module": "Tracker.API.Persistence"
     },
     {
@@ -542,8 +578,20 @@
       "module": "Tracker.Codec.WAV"
     },
     {
+      "declaration": "Tracker.Codec.encode_frame_length",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.encode_frames_length",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
       "declaration": "Tracker.Codec.encode_frames_length._proof_1_4",
       "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.fadeout_idempotent",
+      "module": "Tracker.Codec.XM"
     },
     {
       "declaration": "Tracker.Codec.fadeout_idempotent._proof_1_1",
@@ -730,12 +778,80 @@
       "module": "Tracker.Codec.PackedCell"
     },
     {
+      "declaration": "Tracker.Codec.memory_limit_exceeded_rejected",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
       "declaration": "Tracker.Codec.memory_limit_exceeded_rejected._proof_1_1",
       "module": "Tracker.Codec.WAV"
     },
     {
+      "declaration": "Tracker.Codec.memory_render_success_payload_exact",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.module_roundtrip_normalized",
+      "module": "Tracker.Codec.XM"
+    },
+    {
       "declaration": "Tracker.Codec.module_roundtrip_projected",
       "module": "Tracker.Codec.MOD"
+    },
+    {
+      "declaration": "Tracker.Codec.normalize_cell_preserves_effect_length",
+      "module": "Tracker.Codec.XM"
+    },
+    {
+      "declaration": "Tracker.Codec.normalize_cell_preserves_note_instrument",
+      "module": "Tracker.Codec.XM"
+    },
+    {
+      "declaration": "Tracker.Codec.normalize_instrument_idempotent",
+      "module": "Tracker.Codec.XM"
+    },
+    {
+      "declaration": "Tracker.Codec.normalize_pattern_preserves_cell_count",
+      "module": "Tracker.Codec.XM"
+    },
+    {
+      "declaration": "Tracker.Codec.normalize_pattern_preserves_dimensions",
+      "module": "Tracker.Codec.XM"
+    },
+    {
+      "declaration": "Tracker.Codec.normalize_sample_idempotent",
+      "module": "Tracker.Codec.XM"
+    },
+    {
+      "declaration": "Tracker.Codec.normalize_xm_preserves_active",
+      "module": "Tracker.Codec.XM"
+    },
+    {
+      "declaration": "Tracker.Codec.normalize_xm_preserves_instrument_count",
+      "module": "Tracker.Codec.XM"
+    },
+    {
+      "declaration": "Tracker.Codec.normalize_xm_preserves_orders",
+      "module": "Tracker.Codec.XM"
+    },
+    {
+      "declaration": "Tracker.Codec.normalize_xm_preserves_pattern_count",
+      "module": "Tracker.Codec.XM"
+    },
+    {
+      "declaration": "Tracker.Codec.normalize_xm_preserves_pcm",
+      "module": "Tracker.Codec.XM"
+    },
+    {
+      "declaration": "Tracker.Codec.normalize_xm_preserves_sample_lengths",
+      "module": "Tracker.Codec.XM"
+    },
+    {
+      "declaration": "Tracker.Codec.normalize_xm_preserves_timing",
+      "module": "Tracker.Codec.XM"
+    },
+    {
+      "declaration": "Tracker.Codec.normalize_xm_preserves_title",
+      "module": "Tracker.Codec.XM"
     },
     {
       "declaration": "Tracker.Codec.pack_length_le_six._proof_1_1",
@@ -914,6 +1030,14 @@
       "module": "Tracker.Codec.Proofs"
     },
     {
+      "declaration": "Tracker.Codec.stream_memory_equivalent",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.stream_render_success_payload_exact",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
       "declaration": "Tracker.Codec.u16_bytes_roundtrip._proof_1_1",
       "module": "Tracker.Codec.Delta"
     },
@@ -975,6 +1099,14 @@
     },
     {
       "declaration": "Tracker.Codec.validate_rate_bounds._simp_1_1",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.wav_header_length",
+      "module": "Tracker.Codec.WAV"
+    },
+    {
+      "declaration": "Tracker.Codec.wav_total_render_length",
       "module": "Tracker.Codec.WAV"
     },
     {
@@ -1122,6 +1254,10 @@
       "module": "Tracker.Compat.CppRefinement"
     },
     {
+      "declaration": "Tracker.Compat.codec_projection_agreement",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
       "declaration": "Tracker.Compat.correctModLoop_eq_rustSaturating",
       "module": "Tracker.Compat.CppRefinement"
     },
@@ -1160,6 +1296,10 @@
     {
       "declaration": "Tracker.Compat.correctModLoop_threshold_zero._proof_1_1",
       "module": "Tracker.Compat.CppRefinement"
+    },
+    {
+      "declaration": "Tracker.Compat.delta8_step_inverse",
+      "module": "Tracker.Compat.Codecs"
     },
     {
       "declaration": "Tracker.Compat.delta8_step_inverse._proof_1_1",
@@ -1298,11 +1438,83 @@
       "module": "Tracker.Compat.Codecs"
     },
     {
+      "declaration": "Tracker.Compat.malformed_classification_exhaustive",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.mod_channel_count_four",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.mod_period_excess_rejected",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.mod_period_middle_valid",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.mod_period_zero_valid",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.mod_samples_count_thirty_one",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
       "declaration": "Tracker.Compat.normalizeText.eq_1",
       "module": "Tracker.Compat.Relation"
     },
     {
+      "declaration": "Tracker.Compat.normalizeText_idempotent",
+      "module": "Tracker.Compat.Relation"
+    },
+    {
+      "declaration": "Tracker.Compat.normalizeText_sharedText",
+      "module": "Tracker.Compat.Relation"
+    },
+    {
+      "declaration": "Tracker.Compat.observation_relation",
+      "module": "Tracker.Compat.Relation"
+    },
+    {
+      "declaration": "Tracker.Compat.observeModule_active",
+      "module": "Tracker.Compat.Relation"
+    },
+    {
+      "declaration": "Tracker.Compat.observeModule_bpm",
+      "module": "Tracker.Compat.Relation"
+    },
+    {
+      "declaration": "Tracker.Compat.observeModule_instruments_len",
+      "module": "Tracker.Compat.Relation"
+    },
+    {
+      "declaration": "Tracker.Compat.observeModule_orders",
+      "module": "Tracker.Compat.Relation"
+    },
+    {
+      "declaration": "Tracker.Compat.observeModule_patterns",
+      "module": "Tracker.Compat.Relation"
+    },
+    {
+      "declaration": "Tracker.Compat.observeModule_pool",
+      "module": "Tracker.Compat.Relation"
+    },
+    {
+      "declaration": "Tracker.Compat.observeModule_speed",
+      "module": "Tracker.Compat.Relation"
+    },
+    {
+      "declaration": "Tracker.Compat.observeModule_title",
+      "module": "Tracker.Compat.Relation"
+    },
+    {
       "declaration": "Tracker.Compat.oneToZeroBased.eq_1",
+      "module": "Tracker.Compat.Relation"
+    },
+    {
+      "declaration": "Tracker.Compat.oneToZero_zeroToOne_id",
       "module": "Tracker.Compat.Relation"
     },
     {
@@ -1334,7 +1546,27 @@
       "module": "Tracker.Compat.Codecs"
     },
     {
+      "declaration": "Tracker.Compat.xm_channels_valid_bounds",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.xm_excess_channels_rejected",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.xm_orders_valid_bounds",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
+      "declaration": "Tracker.Compat.xm_zero_channels_rejected",
+      "module": "Tracker.Compat.Codecs"
+    },
+    {
       "declaration": "Tracker.Compat.zeroToOneBased.eq_1",
+      "module": "Tracker.Compat.Relation"
+    },
+    {
+      "declaration": "Tracker.Compat.zeroToOne_oneToZero_id",
       "module": "Tracker.Compat.Relation"
     },
     {
@@ -1482,7 +1714,19 @@
       "module": "Tracker.DSP.PCM"
     },
     {
+      "declaration": "Tracker.DSP.fraction_carry_bound",
+      "module": "Tracker.DSP.Numeric"
+    },
+    {
       "declaration": "Tracker.DSP.fraction_carry_bound._proof_1_1",
+      "module": "Tracker.DSP.Numeric"
+    },
+    {
+      "declaration": "Tracker.DSP.fraction_decomposition",
+      "module": "Tracker.DSP.Numeric"
+    },
+    {
+      "declaration": "Tracker.DSP.fraction_remainder_bound",
       "module": "Tracker.DSP.Numeric"
     },
     {
@@ -1552,6 +1796,10 @@
     {
       "declaration": "Tracker.DSP.idealSat_zero._proof_1_3",
       "module": "Tracker.DSP.Warmth"
+    },
+    {
+      "declaration": "Tracker.DSP.implementation_refinement",
+      "module": "Tracker.DSP.Numeric"
     },
     {
       "declaration": "Tracker.DSP.instDecidableEqInterpolation._proof_1",
@@ -1638,6 +1886,10 @@
       "module": "Tracker.DSP.PCM"
     },
     {
+      "declaration": "Tracker.DSP.pcm8_scale_bounds",
+      "module": "Tracker.DSP.Numeric"
+    },
+    {
       "declaration": "Tracker.DSP.pcm8_scale_bounds._proof_1_1",
       "module": "Tracker.DSP.Numeric"
     },
@@ -1646,11 +1898,23 @@
       "module": "Tracker.DSP.Numeric"
     },
     {
+      "declaration": "Tracker.DSP.pcm8_scale_zero",
+      "module": "Tracker.DSP.Numeric"
+    },
+    {
+      "declaration": "Tracker.DSP.period_to_freq_mono",
+      "module": "Tracker.DSP.Numeric"
+    },
+    {
       "declaration": "Tracker.DSP.period_to_freq_mono._proof_1_1",
       "module": "Tracker.DSP.Numeric"
     },
     {
       "declaration": "Tracker.DSP.period_to_freq_mono._proof_1_2",
+      "module": "Tracker.DSP.Numeric"
+    },
+    {
+      "declaration": "Tracker.DSP.period_zero_freq",
       "module": "Tracker.DSP.Numeric"
     },
     {
@@ -4902,6 +5166,22 @@
       "module": "Tracker.Runtime.Shutdown"
     },
     {
+      "declaration": "Tracker.Runtime.Shutdown.no_callback_after_worker_release",
+      "module": "Tracker.Runtime.Shutdown"
+    },
+    {
+      "declaration": "Tracker.Runtime.Shutdown.stream_drop_halts_callback",
+      "module": "Tracker.Runtime.Shutdown"
+    },
+    {
+      "declaration": "Tracker.Runtime.Shutdown.teardown_sequence_callback_inactive",
+      "module": "Tracker.Runtime.Shutdown"
+    },
+    {
+      "declaration": "Tracker.Runtime.Shutdown.worker_drain_callback_inactive",
+      "module": "Tracker.Runtime.Shutdown"
+    },
+    {
       "declaration": "Tracker.UI.Controller.ControllerLimits.h_chan",
       "module": "Tracker.UI.Controller"
     },
@@ -5039,6 +5319,26 @@
     },
     {
       "declaration": "Tracker.UI.Frontend.instDecidableEqEngineState.decEq._proof_3",
+      "module": "Tracker.UI.Frontend"
+    },
+    {
+      "declaration": "Tracker.UI.Frontend.native_wasm_progression_identical",
+      "module": "Tracker.UI.Frontend"
+    },
+    {
+      "declaration": "Tracker.UI.Frontend.offline_native_progression_identical",
+      "module": "Tracker.UI.Frontend"
+    },
+    {
+      "declaration": "Tracker.UI.Frontend.offline_native_raw_output_identical",
+      "module": "Tracker.UI.Frontend"
+    },
+    {
+      "declaration": "Tracker.UI.Frontend.shared_engine_observations",
+      "module": "Tracker.UI.Frontend"
+    },
+    {
+      "declaration": "Tracker.UI.Frontend.wasm_output_relation",
       "module": "Tracker.UI.Frontend"
     },
     {

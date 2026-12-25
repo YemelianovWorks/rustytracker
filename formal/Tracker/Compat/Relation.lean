@@ -53,9 +53,9 @@ theorem observeModule_instruments_len (m : Module) :
 theorem observeModule_pool (m : Module) :
     (observeModule m).pool = m.samples := rfl
 
-/-- Headline theorem for MILKY-01: Declared Rust/Milky model representations map to
-    a shared observation with explicit zero/one-based IDs, pools, effects, channels,
-    names, and format normalization. -/
+/-- Properties of index conversion, text normalization and `observeModule`. Only
+    one module representation is modeled, so no Rust/MilkyTracker relation is
+    stated; MILKY-01 stays planned. -/
 theorem observation_relation (i : Nat) (hi : 0 < i) (s : List Char) (m : Module) :
     oneToZeroBased (zeroToOneBased i) = i ∧
     zeroToOneBased (oneToZeroBased i) = i ∧

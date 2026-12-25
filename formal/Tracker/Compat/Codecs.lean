@@ -95,9 +95,8 @@ theorem malformed_classification_exhaustive (k : MalformedCodecKind) :
     isDocumentedMalformed k = true := by
   cases k <;> rfl
 
-/-- Headline theorem for MILKY-03: Rust and Milky codec models agree on supported
-    byte/semantic projections and classify documented malformed-input differences;
-    executable adapters supply separate conformance evidence. -/
+/-- Collects range checks and constants. No two codec models are compared, so
+    this does not show that Rust and MilkyTracker agree; MILKY-03 stays planned. -/
 theorem codec_projection_agreement (ch ord : Nat) (hch : validateXmChannels ch = true)
     (hord : validateXmOrders ord = true) (k : MalformedCodecKind) (prev y : Int) :
     1 ≤ ch ∧ ch ≤ 32 ∧

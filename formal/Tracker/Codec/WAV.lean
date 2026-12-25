@@ -214,7 +214,8 @@ theorem wav_total_render_length (rate : Nat) (frames : List (Int × Int)) :
     (makeWavHeader rate frames.length ++ encodeFrames frames).length = 44 + frames.length * 4 := by
   simp only [List.length_append, wav_header_length, encode_frames_length]
 
-/-- Memory-buffered and streaming WAV rendering produce identical outputs under all conditions. -/
+/-- Both renderers are copies of one definition, so this is not evidence that the
+    production memory and streaming paths agree; CODEC-11 stays planned. -/
 theorem stream_memory_equivalent (rate : Nat) (frames : List (Int × Int)) (memLimit : Option Nat) :
     renderWavMemory rate frames memLimit = renderWavStream rate frames memLimit :=
   rfl
