@@ -215,9 +215,11 @@ Open `http://localhost:8080/web/` and load an XM or MOD file.
 
 ## iPhone and iPad Prototype
 
-A SwiftUI app on the Rust engine: open an XM or MOD file, play it and watch the
-pattern follow. While paused, pick a cell, hear and enter notes with the on-screen
-piano, set volumes and effects, add and remove positions, undo, and save as XM.
+A SwiftUI tracker on the Rust engine, laid out for a phone held either way. The
+cursor stands on a note, instrument, volume or effect, and the panel below enters
+just that. Mark, copy, paste and transpose blocks, insert and delete rows, change
+the order of patterns, mute channels, and enter notes into the song while it plays.
+Pinch the pattern to resize it, and save as XM.
 Unsaved changes are kept if iOS closes the app. Songs come from Files, from the few
 in the app ([sources](ios/SONGS.md)), from the [Modland](https://ftp.modland.com/)
 archive, or start empty with a small set of computed instruments.

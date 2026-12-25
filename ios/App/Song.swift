@@ -23,6 +23,8 @@ final class Song: @unchecked Sendable {
     let format: String
     let channels: Int
     let orders: Int
+    /// The number of the pattern played at each position.
+    let orderPatterns: [Int]
 
     private let handle: OpaquePointer
 
@@ -34,6 +36,7 @@ final class Song: @unchecked Sendable {
         format = info.is_mod != 0 ? "MOD" : "XM"
         channels = Int(info.channels)
         orders = Int(info.orders)
+        orderPatterns = (0..<info.orders).map { Int(rt_song_order_pattern(handle, $0)) }
     }
 
     deinit { rt_song_free(handle) }
@@ -58,6 +61,13 @@ final class Song: @unchecked Sendable {
         }
     }
 
+    /// Plays on with the cells as they are in `editor` now. False if more than
+    /// cells was edited, which takes a new song.
+    func update(from editor: SongEditor) -> Bool { rt_song_update(handle, editor.handle) }
+
+    /// Silences channels, one bit each.
+    func set(muted: UInt32) { rt_song_set_muted(handle, muted) }
+
     func render(sampleRate: UInt32, left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>, frames: Int) {
         rt_song_render(handle, sampleRate, left, right, frames)
     }
@@ -81,6 +91,13 @@ final class SongEditor: @unchecked Sendable {
         var channel = 0
     }
 
+    /// A rectangle of cells in one pattern.
+    struct Block: Equatable {
+        var order: Int
+        var rows: ClosedRange<Int>
+        var channels: ClosedRange<Int>
+    }
+
     /// An effect by its XM number: 0-9, then A = 10 up to X = 33.
     struct Effect: Equatable {
         var number: UInt8
@@ -102,7 +119,7 @@ final class SongEditor: @unchecked Sendable {
     /// Names by instrument number; the first belongs to number 1.
     let instruments: [String]
 
-    private let handle: OpaquePointer
+    fileprivate let handle: OpaquePointer
 
     /// A new song with a few instruments and one empty pattern.
     convenience init() { self.init(handle: rt_editor_new()) }
@@ -160,6 +177,19 @@ final class SongEditor: @unchecked Sendable {
         rt_editor_set_effect(handle, cell.engineCell, column, RtEffect(number: effect?.number ?? 0, operand: effect?.operand ?? 0))
     }
 
+    func set(instrument: Int, at cell: Cell) -> Bool { rt_editor_set_instrument(handle, cell.engineCell, UInt8(clamping: instrument)) }
+
+    func copy(_ block: Block) -> Bool { rt_editor_copy(handle, block.engineBlock) }
+    func paste(at cell: Cell) -> Bool { rt_editor_paste(handle, cell.engineCell) }
+    func clear(_ block: Block) -> Bool { rt_editor_clear_block(handle, block.engineBlock) }
+    func transpose(_ block: Block, by semitones: Int) -> Bool { rt_editor_transpose(handle, block.engineBlock, Int8(clamping: semitones)) }
+    func insertRow(at cell: Cell) -> Bool { rt_editor_insert_row(handle, cell.engineCell.order, cell.engineCell.row) }
+    func deleteRow(at cell: Cell) -> Bool { rt_editor_delete_row(handle, cell.engineCell.order, cell.engineCell.row) }
+    func play(pattern: Int, at order: Int) -> Bool {
+        guard let pattern = UInt8(exactly: pattern) else { return false }
+        return rt_editor_set_order_pattern(handle, UInt16(clamping: order), pattern)
+    }
+
     /// Adds a position after `order`, with an empty pattern or a copy.
     func addPattern(after order: Int, copying: Bool) -> Bool { rt_editor_add_pattern(handle, UInt16(clamping: order), copying) }
     func repeatPattern(at order: Int) -> Bool { rt_editor_repeat_order(handle, UInt16(clamping: order)) }
@@ -208,5 +238,12 @@ final class PreviewVoice: @unchecked Sendable {
 private extension SongEditor.Cell {
     var engineCell: RtCell {
         RtCell(order: UInt16(clamping: order), row: UInt16(clamping: row), channel: UInt16(clamping: channel))
+    }
+}
+
+private extension SongEditor.Block {
+    var engineBlock: RtBlock {
+        RtBlock(order: UInt16(clamping: order), first_row: UInt16(clamping: rows.lowerBound), last_row: UInt16(clamping: rows.upperBound),
+                first_channel: UInt16(clamping: channels.lowerBound), last_channel: UInt16(clamping: channels.upperBound))
     }
 }

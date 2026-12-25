@@ -60,7 +60,7 @@ targets:
     sources:
       - Tests
       - path: App
-        excludes: [RustyTrackerApp.swift, PlayerView.swift, EditPanel.swift, EffectPanel.swift, LibraryView.swift, SongSettings.swift, Songs, Info.plist]
+        excludes: [RustyTrackerApp.swift, PlayerView.swift, TrackerView.swift, InputPanel.swift, EffectPanel.swift, LibraryView.swift, SongSettings.swift, Songs, Info.plist]
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

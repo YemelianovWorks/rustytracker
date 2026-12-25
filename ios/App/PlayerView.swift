@@ -13,31 +13,23 @@ struct PlayerView: View {
     @State private var nextSong: NextSong?
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if let song = player.song {
-                    nowPlaying(song)
-                } else {
-                    ContentUnavailableView {
-                        Label("No song open", systemImage: "music.note")
-                    } description: {
-                        Text("Start a new one, or play one from the app, Files or the online library.")
-                    } actions: {
-                        Button("New song") { open(.new) }.buttonStyle(.borderedProminent)
-                        Button("Songs") { choosingSong = true }
-                    }
-                }
-            }
-            .navigationTitle("RustyTracker")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                if player.song != nil {
-                    Button("Songs", systemImage: "music.note.list") { choosingSong = true }
-                    Button("Song settings", systemImage: "slider.horizontal.3") { player.pause(); changingSettings = true }
-                    Button("Save as XM", systemImage: "square.and.arrow.down") { save() }
+        Group {
+            if let song = player.song {
+                TrackerView(player: player, song: song, openSongs: { choosingSong = true },
+                            openSettings: { player.pause(); changingSettings = true }, save: save)
+            } else {
+                ContentUnavailableView {
+                    Label("No song open", systemImage: "music.note")
+                } description: {
+                    Text("Start a new one, or play one from the app, Files or the online library.")
+                } actions: {
+                    Button("New song") { open(.new) }.buttonStyle(.borderedProminent)
+                    Button("Songs") { choosingSong = true }
                 }
             }
         }
+        .preferredColorScheme(.dark)
+        .tint(Theme.instrument)
         // Another dialog may only follow once the sheet is gone.
         .sheet(isPresented: $choosingSong, onDismiss: {
             switch choice {
@@ -115,64 +107,6 @@ struct PlayerView: View {
 
     private var showingError: Binding<Bool> {
         Binding(get: { player.errorMessage != nil }, set: { if !$0 { player.errorMessage = nil } })
-    }
-
-    private func nowPlaying(_ song: Song) -> some View {
-        VStack(spacing: 16) {
-            VStack(spacing: 4) {
-                Text(song.title.isEmpty ? "Untitled" : song.title)
-                    .font(.title.bold())
-                    .multilineTextAlignment(.center)
-                    .accessibilityIdentifier("title")
-                Text("\(song.format) · \(song.channels) channels\(player.hasUnsavedChanges ? " · Edited" : "")")
-                    .accessibilityIdentifier("details")
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.horizontal)
-            PatternView(page: player.pattern, channels: song.channels, cursor: player.cursor, isEditable: !player.isPlaying) {
-                player.moveCursor(row: $0, channel: $1)
-            }
-            VStack(spacing: 8) {
-                ProgressView(value: Double(player.cursor.order), total: Double(max(song.orders, 1)))
-                HStack {
-                    if !player.isPlaying {
-                        Button("Previous position", systemImage: "chevron.left") { player.moveCursor(order: player.cursor.order - 1, row: 0) }
-                            .disabled(player.cursor.order == 0)
-                    }
-                    Text("Position \(player.cursor.order + 1) of \(song.orders)")
-                        .accessibilityIdentifier("position")
-                    if !player.isPlaying {
-                        Button("Next position", systemImage: "chevron.right") { player.moveCursor(order: player.cursor.order + 1, row: 0) }
-                            .disabled(player.cursor.order + 1 >= song.orders)
-                        Menu {
-                            Button("Add empty pattern", systemImage: "plus") { player.addPattern(copying: false) }
-                            Button("Add copy of pattern", systemImage: "plus.square.on.square") { player.addPattern(copying: true) }
-                            Button("Repeat pattern", systemImage: "repeat") { player.repeatPattern() }
-                            Button("Remove position", systemImage: "trash", role: .destructive) { player.removePosition() }
-                                .disabled(song.orders == 1)
-                        } label: {
-                            Label("Change positions", systemImage: "ellipsis.circle")
-                        }
-                    }
-                    Spacer()
-                    Text("Row \(player.cursor.row)").accessibilityIdentifier("row")
-                }
-                .labelStyle(.iconOnly)
-                .font(.body.monospacedDigit())
-            }
-            .frame(maxWidth: 560)
-            .padding(.horizontal)
-            if !player.isPlaying { EditPanel(player: player) }
-            HStack(spacing: 40) {
-                Button("Stop", systemImage: "stop.fill") { player.stop() }
-                Button(player.isPlaying ? "Pause" : "Play", systemImage: player.isPlaying ? "pause.fill" : "play.fill") {
-                    if player.isPlaying { player.pause() } else { player.play() }
-                }
-            }
-            .labelStyle(.iconOnly)
-            .font(.system(size: 36))
-        }
-        .padding(.vertical)
     }
 }
 

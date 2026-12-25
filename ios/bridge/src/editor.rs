@@ -6,10 +6,10 @@ use crate::new_song::new_song;
 use crate::{play_up_to, read_module, song, start, write_text, RtSong};
 use rustytracker_core::validation::validate_module_for_export;
 use rustytracker_core::{
-    Module, ModuleTitle, Note, Pattern, FIRST_XM_NOTE_VALUE, MAX_ACTIVE_ORDERS, MAX_PATTERNS,
-    MAX_XM_NOTES, NOTE_OFF_VALUE,
+    EffectCommand, Module, ModuleTitle, Note, Pattern, PatternCell, FIRST_XM_NOTE_VALUE,
+    MAX_ACTIVE_ORDERS, MAX_PATTERNS, MAX_XM_NOTES, NOTE_OFF_VALUE,
 };
-use rustytracker_edit::ModuleEditor;
+use rustytracker_edit::{ModuleEditor, Selection};
 use std::ffi::{c_char, CStr};
 
 /// Matches `RT_VOLUME_COLUMN` in the C header.
@@ -32,7 +32,30 @@ pub struct RtTempo {
     pub speed: u16,
 }
 
-pub struct RtEditor(ModuleEditor);
+/// The editor, and the rows of cells last copied.
+pub struct RtEditor(ModuleEditor, Vec<Vec<PatternCell>>);
+
+/// A rectangle of cells, with its last row and channel included.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RtBlock {
+    pub order: u16,
+    pub first_row: u16,
+    pub last_row: u16,
+    pub first_channel: u16,
+    pub last_channel: u16,
+}
+
+impl From<RtBlock> for Selection {
+    fn from(block: RtBlock) -> Self {
+        Self {
+            start_channel: block.first_channel,
+            end_channel: block.last_channel,
+            start_row: block.first_row,
+            end_row: block.last_row,
+        }
+    }
+}
 
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -87,6 +110,58 @@ impl RtEditor {
         self.0
             .set_effect(pattern, cell.channel, cell.row, column, command)
             .is_ok()
+    }
+
+    /// The pattern a block lies in, if all of the block does.
+    fn block_pattern(&self, block: RtBlock) -> Option<usize> {
+        let index = self.pattern(block.order)?;
+        let pattern = &self.module().patterns[index];
+        let fits = block.first_row <= block.last_row
+            && block.last_row < pattern.rows()
+            && block.first_channel <= block.last_channel
+            && block.last_channel < pattern.channels();
+        fits.then_some(index)
+    }
+
+    fn copy(&mut self, block: RtBlock) -> bool {
+        let Some(index) = self.block_pattern(block) else {
+            return false;
+        };
+        let pattern = &self.module().patterns[index];
+        let copied = (block.first_row..=block.last_row)
+            .map(|row| {
+                (block.first_channel..=block.last_channel)
+                    .filter_map(|channel| pattern.cell(channel, row).ok().cloned())
+                    .collect()
+            })
+            .collect();
+        self.1 = copied;
+        true
+    }
+
+    /// Writes the copied cells with their top left corner at `cell`. What does
+    /// not fit in the pattern is left out.
+    fn paste(&mut self, cell: RtCell) -> bool {
+        let Some(index) = self.pattern(cell.order) else {
+            return false;
+        };
+        let mut module = self.module().clone();
+        let pattern = &mut module.patterns[index];
+        let slots = usize::from(pattern.effect_slots());
+        for (row, cells) in (cell.row..pattern.rows()).zip(&self.1) {
+            for (channel, copied) in (cell.channel..pattern.channels()).zip(cells) {
+                let mut copied = copied.clone();
+                copied.effects.resize(slots, EffectCommand::default());
+                if pattern.set_cell(channel, row, copied).is_err() {
+                    return false;
+                }
+            }
+        }
+        if module.patterns[index] == self.module().patterns[index] {
+            return false;
+        }
+        self.0.replace_module_with_undo(module);
+        true
     }
 
     /// Plays another pattern after `order`: an empty one of the same length, or
@@ -150,7 +225,7 @@ pub unsafe extern "C" fn rt_editor_open(
         std::slice::from_raw_parts(bytes, length)
     };
     match read_module(bytes) {
-        Ok(module) => Box::into_raw(Box::new(RtEditor(ModuleEditor::new(module)))),
+        Ok(module) => Box::into_raw(Box::new(RtEditor(ModuleEditor::new(module), Vec::new()))),
         Err(message) => {
             write_text(&message, error, error_capacity);
             std::ptr::null_mut()
@@ -161,7 +236,10 @@ pub unsafe extern "C" fn rt_editor_open(
 /// A new song with a few instruments and one empty pattern.
 #[no_mangle]
 pub extern "C" fn rt_editor_new() -> *mut RtEditor {
-    Box::into_raw(Box::new(RtEditor(ModuleEditor::new(new_song()))))
+    Box::into_raw(Box::new(RtEditor(
+        ModuleEditor::new(new_song()),
+        Vec::new(),
+    )))
 }
 
 /// # Safety
@@ -270,6 +348,102 @@ pub unsafe extern "C" fn rt_editor_clear_cell(editor: *mut RtEditor, cell: RtCel
     editor
         .pattern(cell.order)
         .is_some_and(|pattern| editor.0.clear_cell(pattern, cell.channel, cell.row).is_ok())
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_set_instrument(
+    editor: *mut RtEditor,
+    cell: RtCell,
+    instrument: u8,
+) -> bool {
+    let editor = &mut *editor;
+    editor.pattern(cell.order).is_some_and(|pattern| {
+        let editor = &mut editor.0;
+        editor
+            .set_instrument(pattern, cell.channel, cell.row, instrument)
+            .is_ok()
+    })
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_copy(editor: *mut RtEditor, block: RtBlock) -> bool {
+    (*editor).copy(block)
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_paste(editor: *mut RtEditor, cell: RtCell) -> bool {
+    (*editor).paste(cell)
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_clear_block(editor: *mut RtEditor, block: RtBlock) -> bool {
+    let editor = &mut *editor;
+    editor.block_pattern(block).is_some_and(|pattern| {
+        let editor = &mut editor.0;
+        editor
+            .clear_selection(pattern, block.into(), true, true, true)
+            .is_ok()
+    })
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_transpose(
+    editor: *mut RtEditor,
+    block: RtBlock,
+    semitones: i8,
+) -> bool {
+    let editor = &mut *editor;
+    editor.block_pattern(block).is_some_and(|pattern| {
+        let editor = &mut editor.0;
+        editor
+            .transpose_selection(pattern, block.into(), semitones)
+            .is_ok()
+    })
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_insert_row(editor: *mut RtEditor, order: u16, row: u16) -> bool {
+    let editor = &mut *editor;
+    editor
+        .pattern(order)
+        .is_some_and(|pattern| editor.0.insert_row(pattern, row).is_ok())
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_delete_row(editor: *mut RtEditor, order: u16, row: u16) -> bool {
+    let editor = &mut *editor;
+    editor
+        .pattern(order)
+        .is_some_and(|pattern| editor.0.delete_row(pattern, row).is_ok())
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_set_order_pattern(
+    editor: *mut RtEditor,
+    order: u16,
+    pattern: u8,
+) -> bool {
+    let editor = &mut (*editor).0;
+    usize::from(pattern) < editor.module().patterns.len()
+        && editor
+            .set_order_pattern(usize::from(order), pattern)
+            .is_ok()
 }
 
 /// # Safety
@@ -581,6 +755,72 @@ mod tests {
             assert!(!rt_editor_add_pattern(editor.0, 0, false));
             assert_eq!(orders(&editor).len(), MAX_ACTIVE_ORDERS);
             assert_eq!(orders(&Editor::open(&editor.xm())), orders(&editor));
+        }
+    }
+
+    #[test]
+    fn blocks_are_copied_moved_and_transposed() {
+        let editor = Editor(rt_editor_new());
+        let at = |row, channel| RtCell {
+            order: 0,
+            row,
+            channel,
+        };
+        let block = RtBlock {
+            order: 0,
+            first_row: 0,
+            last_row: 1,
+            first_channel: 0,
+            last_channel: 1,
+        };
+        unsafe {
+            assert!(!rt_editor_paste(editor.0, at(0, 0)), "nothing copied");
+            assert!(rt_editor_set_note(editor.0, at(0, 0), 49, 1));
+            assert!(rt_editor_set_note(editor.0, at(1, 1), 52, 2));
+            assert!(rt_editor_set_instrument(editor.0, at(1, 1), 3));
+            assert!(rt_editor_copy(editor.0, block));
+            assert!(rt_editor_paste(editor.0, at(8, 2)));
+            assert!(editor.cell(at(8, 2)).starts_with("C-4 01"));
+            assert!(editor.cell(at(9, 3)).starts_with("D#4 03"));
+            // Only the corner fits.
+            assert!(rt_editor_paste(editor.0, at(63, 7)));
+            assert!(editor.cell(at(63, 7)).starts_with("C-4 01"));
+
+            assert!(rt_editor_transpose(editor.0, block, 12));
+            assert!(editor.cell(at(1, 1)).starts_with("D#5 03"));
+            assert!(rt_editor_clear_block(editor.0, block));
+            assert!(editor.cell(at(0, 0)).starts_with("... .."));
+            assert!(rt_editor_undo(editor.0));
+            assert!(editor.cell(at(0, 0)).starts_with("C-5 01"));
+
+            assert!(rt_editor_insert_row(editor.0, 0, 0));
+            assert!(editor.cell(at(1, 0)).starts_with("C-5 01"));
+            assert!(rt_editor_delete_row(editor.0, 0, 0));
+            assert!(editor.cell(at(0, 0)).starts_with("C-5 01"));
+
+            for wrong in [
+                RtBlock { order: 9, ..block },
+                RtBlock {
+                    last_row: 64,
+                    ..block
+                },
+                RtBlock {
+                    last_channel: 8,
+                    ..block
+                },
+                RtBlock {
+                    first_row: 2,
+                    ..block
+                },
+            ] {
+                assert!(!rt_editor_copy(editor.0, wrong), "{wrong:?}");
+                assert!(!rt_editor_clear_block(editor.0, wrong), "{wrong:?}");
+                assert!(!rt_editor_transpose(editor.0, wrong, 1), "{wrong:?}");
+            }
+            assert!(rt_editor_add_pattern(editor.0, 0, false));
+            assert!(rt_editor_set_order_pattern(editor.0, 1, 0));
+            assert!(!rt_editor_set_order_pattern(editor.0, 1, 2));
+            assert_eq!(orders(&editor), [0, 0]);
         }
     }
 
