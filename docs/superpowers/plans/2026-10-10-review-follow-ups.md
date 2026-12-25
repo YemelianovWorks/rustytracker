@@ -51,7 +51,7 @@ allocations or exercise every command/effect path.
   repeated rendering/tick costs, then command setup and large final drops.
   Extend reusable scratch storage or worker retirement only where the evidence
   identifies a cost; document lifetime and full-queue behavior first.
-- [ ] Check command-submission saturation as well as retirement saturation.
+- [x] Check command-submission saturation as well as retirement saturation.
   Reproduce any discarded important command before defining a retry/coalescing
   policy; preserve command order and bound callback work.
 - [x] For each production change, add a failing regression before the fix.
@@ -127,10 +127,20 @@ Remaining releases in the callback, kept deliberately:
 Shutdown is not part of the callback: the engine drops the stream, and with it
 the callback state, before it stops the reclaimer.
 
-**Open: command queue saturation.** With 256 commands waiting, `stop` is dropped
-without notice (reproduced by the report). This needs the callback to stall or
-the device to stop while the user keeps editing. No retry or coalescing policy
-is defined yet.
+**Command queue saturation, fixed 2026-12-25.** With 256 commands waiting, the
+next one, including `stop`, was dropped without notice. This needs the callback
+to stall while the user keeps editing. Commands that do not fit now stay on the
+UI side, in `crates/rustytracker-ui/src/playback/queue.rs`:
+
+- Only the latest transport, playback, module, controls and preview are kept, so
+  the backlog cannot grow. It turns into at most seven commands.
+- They are sent together once there is room for all seven, in an order that ends
+  old playback and preview before the module changes. This order can differ from
+  the order of the calls; a randomized test checks that a stalled callback still
+  reaches the same state and sound as one that read every command.
+- Every later command and every UI frame retries. While something waits, the UI
+  asks for another frame within 50 ms.
+- A dead stream has no reader, so its commands are discarded as before.
 
 ## Phase 2 — Measure structural undo costs (H02)
 

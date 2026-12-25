@@ -9,6 +9,9 @@ use rustytracker_play::{
     MixerTrackControl, PlaybackMixerMode, PlaybackSettings, PlaybackState, PreviewVoice,
 };
 
+mod queue;
+use queue::{CommandQueue, QUEUE_CAPACITY};
+
 const PCM16_MIN: i32 = -32_768;
 const PCM16_MAX: i32 = 32_767;
 const PCM16_NORMALIZATION: f32 = 32_768.0;
@@ -169,7 +172,7 @@ struct AudioThreadState {
 }
 
 pub(crate) struct AudioPlaybackEngine {
-    pub(crate) producer: Mutex<rtrb::Producer<AudioCommand>>,
+    queue: Mutex<CommandQueue>,
     pub(crate) status: Arc<AudioStatus>,
     _stream: Option<cpal::Stream>,
     reclaimer: Option<crate::reclaimer::ModuleReclaimer>,
@@ -194,7 +197,7 @@ impl AudioPlaybackEngine {
                 let status = Arc::new(AudioStatus::new());
                 status.device_error.store(true, Ordering::Relaxed);
                 return Self {
-                    producer: Mutex::new(producer),
+                    queue: Mutex::new(CommandQueue::new(producer)),
                     status,
                     _stream: None,
                     reclaimer: None,
@@ -210,7 +213,7 @@ impl AudioPlaybackEngine {
                 let status = Arc::new(AudioStatus::new());
                 status.device_error.store(true, Ordering::Relaxed);
                 return Self {
-                    producer: Mutex::new(producer),
+                    queue: Mutex::new(CommandQueue::new(producer)),
                     status,
                     _stream: None,
                     reclaimer: None,
@@ -219,7 +222,7 @@ impl AudioPlaybackEngine {
         };
 
         let sample_rate = config.sample_rate().0;
-        let (producer, consumer) = rtrb::RingBuffer::new(256);
+        let (producer, consumer) = rtrb::RingBuffer::new(QUEUE_CAPACITY);
         let status = Arc::new(AudioStatus::new());
 
         let (reclaimer, retired) = crate::reclaimer::ModuleReclaimer::new();
@@ -313,19 +316,28 @@ impl AudioPlaybackEngine {
         };
 
         Self {
-            producer: Mutex::new(producer),
+            queue: Mutex::new(CommandQueue::new(producer)),
             status,
             _stream: stream,
             reclaimer: Some(reclaimer),
         }
     }
 
+    fn send(&self, command: AudioCommand) {
+        if let Ok(mut queue) = self.queue.lock() {
+            queue.send(command);
+        }
+    }
+
+    /// Retries commands that found the queue full. Returns whether some still
+    /// wait for the callback, so the caller knows to try again.
+    pub(crate) fn has_waiting_commands(&self) -> bool {
+        self.queue.lock().is_ok_and(|mut queue| !queue.flush())
+    }
+
     pub(crate) fn update_module(&self, module: Module) {
-        if let Ok(mut prod) = self.producer.lock() {
-            if let Some(reclaimer) = &self.reclaimer {
-                let owner = reclaimer.register(module);
-                let _ = prod.push(AudioCommand::UpdateModule(owner));
-            }
+        if let Some(reclaimer) = &self.reclaimer {
+            self.send(AudioCommand::UpdateModule(reclaimer.register(module)));
         }
     }
 
@@ -339,49 +351,35 @@ impl AudioPlaybackEngine {
     }
 
     pub(crate) fn play(&self) {
-        if let Ok(mut prod) = self.producer.lock() {
-            let _ = prod.push(AudioCommand::Play);
-        }
+        self.send(AudioCommand::Play);
     }
 
     pub(crate) fn pause(&self) {
-        if let Ok(mut prod) = self.producer.lock() {
-            let _ = prod.push(AudioCommand::Pause);
-        }
+        self.send(AudioCommand::Pause);
     }
 
     pub(crate) fn stop(&self) {
-        if let Ok(mut prod) = self.producer.lock() {
-            let _ = prod.push(AudioCommand::Stop);
-        }
+        self.send(AudioCommand::Stop);
     }
 
     pub(crate) fn set_playback(&self, playback: Option<PlaybackState>) {
-        if let Ok(mut prod) = self.producer.lock() {
-            let _ = prod.push(AudioCommand::SetPlayback(playback));
-        }
+        self.send(AudioCommand::SetPlayback(playback));
     }
 
     pub(crate) fn set_track_controls(&self, controls: Vec<MixerTrackControl>) {
-        if let Ok(mut prod) = self.producer.lock() {
-            let _ = prod.push(AudioCommand::SetTrackControls(controls));
-        }
+        self.send(AudioCommand::SetTrackControls(controls));
     }
 
     pub(crate) fn preview_note_on(&self, instrument: u8, note: u8, mixer_mode: PlaybackMixerMode) {
-        if let Ok(mut prod) = self.producer.lock() {
-            let _ = prod.push(AudioCommand::PreviewNoteOn {
-                instrument,
-                note,
-                mixer_mode,
-            });
-        }
+        self.send(AudioCommand::PreviewNoteOn {
+            instrument,
+            note,
+            mixer_mode,
+        });
     }
 
     pub(crate) fn preview_note_off(&self) {
-        if let Ok(mut prod) = self.producer.lock() {
-            let _ = prod.push(AudioCommand::PreviewNoteOff);
-        }
+        self.send(AudioCommand::PreviewNoteOff);
     }
 
     pub(crate) fn is_playing(&self) -> bool {
@@ -849,7 +847,7 @@ mod tests {
         let (producer, mut queued) = rtrb::RingBuffer::new(8);
         let status = Arc::new(AudioStatus::new());
         let engine = AudioPlaybackEngine {
-            producer: Mutex::new(producer),
+            queue: Mutex::new(CommandQueue::new(producer)),
             status: status.clone(),
             _stream: None,
             reclaimer: Some(worker),
