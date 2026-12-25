@@ -5,9 +5,12 @@ struct PlayerView: View {
     @Bindable var player: Player
     @Environment(\.scenePhase) private var scenePhase
     @State private var choosingFile = false
+    @State private var choosingSong = false
+    @State private var choice: LibraryView.Choice?
+    @State private var changingSettings = false
     @State private var fileToSave: SongFile?
     /// A song waiting for the user to give up unsaved changes.
-    @State private var nextSong: URL?
+    @State private var nextSong: NextSong?
 
     var body: some View {
         NavigationStack {
@@ -18,9 +21,10 @@ struct PlayerView: View {
                     ContentUnavailableView {
                         Label("No song open", systemImage: "music.note")
                     } description: {
-                        Text("Open an XM or MOD file to play it.")
+                        Text("Start a new one, or play one from the app, Files or the online library.")
                     } actions: {
-                        Button("Open song") { choosingFile = true }.buttonStyle(.borderedProminent)
+                        Button("New song") { open(.new) }.buttonStyle(.borderedProminent)
+                        Button("Songs") { choosingSong = true }
                     }
                 }
             }
@@ -28,20 +32,35 @@ struct PlayerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if player.song != nil {
-                    Button("Open song", systemImage: "folder") { choosingFile = true }
+                    Button("Songs", systemImage: "music.note.list") { choosingSong = true }
+                    Button("Song settings", systemImage: "slider.horizontal.3") { player.pause(); changingSettings = true }
                     Button("Save as XM", systemImage: "square.and.arrow.down") { save() }
                 }
             }
+        }
+        // Another dialog may only follow once the sheet is gone.
+        .sheet(isPresented: $choosingSong, onDismiss: {
+            switch choice {
+            case .song(let song): open(song)
+            case .files: choosingFile = true
+            case nil: break
+            }
+            choice = nil
+        }) {
+            LibraryView(choice: $choice)
+        }
+        .sheet(isPresented: $changingSettings) {
+            SongSettings(player: player, title: player.song?.title ?? "", tempo: player.tempo)
         }
         // XM and MOD have no system file type, so any file can be picked and
         // the engine says whether it is a song.
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.data]) { result in
             switch result {
-            case .success(let url): open(url)
+            case .success(let url): open(.file(url))
             case .failure(let error): player.errorMessage = error.localizedDescription
             }
         }
-        .onOpenURL { open($0) }
+        .onOpenURL { open(.file($0)) }
         .onChange(of: scenePhase) { if scenePhase != .active { player.keepDraft() } }
         .fileExporter(isPresented: isSaving, document: fileToSave, contentType: .xmSong, defaultFilename: player.fileName) { result in
             switch result {
@@ -49,8 +68,8 @@ struct PlayerView: View {
             case .failure(let error): player.errorMessage = error.localizedDescription
             }
         }
-        .confirmationDialog("Discard your changes?", isPresented: isAskingToDiscard, titleVisibility: .visible, presenting: nextSong) { url in
-            Button("Discard and open", role: .destructive) { Task { await player.open(url) } }
+        .confirmationDialog("Discard your changes?", isPresented: isAskingToDiscard, titleVisibility: .visible, presenting: nextSong) { song in
+            Button("Discard and open", role: .destructive) { show(song) }
         } message: { _ in
             Text("This song has changes that are not saved.")
         }
@@ -67,8 +86,15 @@ struct PlayerView: View {
         }
     }
 
-    private func open(_ url: URL) {
-        if player.hasUnsavedChanges { nextSong = url } else { Task { await player.open(url) } }
+    private func open(_ song: NextSong) {
+        if player.hasUnsavedChanges { nextSong = song } else { show(song) }
+    }
+
+    private func show(_ song: NextSong) {
+        switch song {
+        case .new: player.startNewSong()
+        case .file(let url): Task { await player.open(url) }
+        }
     }
 
     private func save() {
@@ -118,6 +144,15 @@ struct PlayerView: View {
                     if !player.isPlaying {
                         Button("Next position", systemImage: "chevron.right") { player.moveCursor(order: player.cursor.order + 1, row: 0) }
                             .disabled(player.cursor.order + 1 >= song.orders)
+                        Menu {
+                            Button("Add empty pattern", systemImage: "plus") { player.addPattern(copying: false) }
+                            Button("Add copy of pattern", systemImage: "plus.square.on.square") { player.addPattern(copying: true) }
+                            Button("Repeat pattern", systemImage: "repeat") { player.repeatPattern() }
+                            Button("Remove position", systemImage: "trash", role: .destructive) { player.removePosition() }
+                                .disabled(song.orders == 1)
+                        } label: {
+                            Label("Change positions", systemImage: "ellipsis.circle")
+                        }
                     }
                     Spacer()
                     Text("Row \(player.cursor.row)").accessibilityIdentifier("row")

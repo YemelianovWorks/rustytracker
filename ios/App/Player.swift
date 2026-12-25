@@ -56,18 +56,30 @@ final class Player {
                 return (editor, try editor.song())
             }.value
             discardDraft()
-            show(editor, song, from: url)
+            show(editor, song, named: url.deletingPathExtension().lastPathComponent)
             play()
         } catch {
             errorMessage = "\(url.lastPathComponent): \(error.localizedDescription)"
         }
     }
 
-    private func show(_ editor: SongEditor, _ song: Song, from url: URL) {
+    /// Starts an empty song.
+    func startNewSong() {
+        do {
+            let editor = SongEditor()
+            let song = try editor.song()
+            discardDraft()
+            show(editor, song, named: "New song")
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func show(_ editor: SongEditor, _ song: Song, named name: String) {
         self.editor = editor
         preview?.stop()
         preview = NotePreview(voice: editor.previewVoice())
-        fileName = url.deletingPathExtension().lastPathComponent
+        fileName = name
         instruments = editor.instruments
         instrument = 1
         hasUnsavedChanges = false
@@ -181,6 +193,18 @@ final class Player {
         return editor
     }
 
+    /// Adds a position after this one, with an empty pattern or a copy, and goes there.
+    func addPattern(copying: Bool) {
+        edit { $0.addPattern(after: cursor.order, copying: copying) }
+        moveCursor(order: cursor.order + 1, row: 0)
+    }
+
+    func repeatPattern() { edit { $0.repeatPattern(at: cursor.order) } }
+    func removePosition() { edit { $0.removePosition(cursor.order) } }
+
+    var tempo: SongEditor.Tempo { editor?.tempo ?? .init(bpm: 125, speed: 6) }
+    func set(title: String, tempo: SongEditor.Tempo) { edit { $0.set(title: title, tempo: tempo) } }
+
     func undo() { edit { $0.undo() } }
     func redo() { edit { $0.redo() } }
 
@@ -224,7 +248,7 @@ final class Player {
         guard let url = draft?.file else { return }
         do {
             let editor = try SongEditor(data: Data(contentsOf: url))
-            show(editor, try editor.song(), from: url)
+            show(editor, try editor.song(), named: url.deletingPathExtension().lastPathComponent)
             hasUnsavedChanges = true
         } catch {
             errorMessage = "Your last changes could not be read: \(error.localizedDescription)"
@@ -241,6 +265,8 @@ final class Player {
             use(try editor.song())
             songIsStale = true
             showPattern()
+            // The position or row may be gone.
+            moveCursor()
         } catch {
             errorMessage = error.localizedDescription
         }

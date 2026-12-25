@@ -1,0 +1,127 @@
+import Foundation
+
+/// A song in the Modland archive.
+struct OnlineSong: Hashable, Identifiable, Sendable {
+    /// Below `pub/modules`, such as "Protracker/Jester/elysium.mod".
+    let path: String
+    let size: Int
+
+    var id: String { path }
+    var title: String { (path as NSString).lastPathComponent }
+    /// Everything between the format and the file: artists and collections.
+    var artist: String { path.split(separator: "/").dropFirst().dropLast().joined(separator: ", ") }
+    var url: URL { Modland.base.appending(path: "pub/modules/\(path)") }
+}
+
+/// Modland, a public archive of tracker music. It publishes a list of all its
+/// files, so searching happens on the device.
+struct Modland: Sendable {
+    static let base = URL(string: "https://ftp.modland.com/")!
+
+    /// Famous songs that use hardly any effects the engine lacks.
+    static let classics = [
+        "Protracker/Jester/elysium.mod", "Protracker/Jester/stardust memories.mod",
+        "Fasttracker 2/Radix/unreal superhero.xm", "Fasttracker 2/Jugi/dope.xm",
+        "Fasttracker 2/Elwood/deadlock.xm", "Protracker/Purple Motion/sundance.mod",
+        "Protracker/Romeo Knight/boesendorfer p.s.s.mod", "Protracker/Firefox/coop-Tip/the final hyperbase.mod",
+        "Protracker/Lizardking/trans atlantic.mod", "Protracker/Lizardking/elimination.mod",
+        "Protracker/Dr. Awesome/12th warrior.mod", "Protracker/Allister Brimble/toy story.mod",
+        "Fasttracker 2/Dubmood/elimination keygen 1.xm",
+    ].map { OnlineSong(path: $0, size: 0) }
+
+    private static let formats = [("Protracker/", ".mod"), ("Fasttracker 2/", ".xm")]
+    private static let keptFor: TimeInterval = 30 * 24 * 3600
+
+    /// Where the list and the downloads are kept.
+    let folder: URL
+
+    static let standard = Modland(folder: .cachesDirectory.appending(path: "Modland"))
+
+    private var list: URL { folder.appending(path: "songs.txt") }
+
+    /// The songs the app can open. Downloads the list once a month, and falls
+    /// back on the old one without a connection.
+    func songs() async throws -> [OnlineSong] {
+        let saved = try? Data(contentsOf: list)
+        let age = (try? list.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate).map { -$0.timeIntervalSinceNow }
+        if let saved, let age, age < Self.keptFor { return Self.parse(saved) }
+        do {
+            let zip = try await download(Self.base.appending(path: "allmods.zip"))
+            let songs = Self.parse(try Self.unzipFirstFile(zip))
+            guard !songs.isEmpty else { throw SongError(reason: "Modland's song list could not be read.") }
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try Data(songs.map { "\($0.size)\t\($0.path)" }.joined(separator: "\n").utf8).write(to: list, options: .atomic)
+            return songs
+        } catch {
+            guard let saved else { throw error }
+            return Self.parse(saved)
+        }
+    }
+
+    /// The song as a file, downloaded unless it was before.
+    func file(for song: OnlineSong) async throws -> URL {
+        let file = folder.appending(path: song.path)
+        if FileManager.default.fileExists(atPath: file.path) { return file }
+        let data = try await download(song.url)
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try data.write(to: file, options: .atomic)
+        return file
+    }
+
+    private func download(_ url: URL) async throws -> Data {
+        let (data, response) = try await URLSession.shared.data(from: url)
+        guard let status = (response as? HTTPURLResponse)?.statusCode, status == 200 else {
+            throw SongError(reason: "Modland does not have this file right now.")
+        }
+        return data
+    }
+
+    /// Songs with every word of `text` in their artist or title.
+    static func search(_ songs: [OnlineSong], for text: String, limit: Int = 200) -> [OnlineSong] {
+        let words = text.split(separator: " ")
+        guard !words.isEmpty else { return [] }
+        var found: [OnlineSong] = []
+        for song in songs where words.allSatisfy({ song.path.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }) {
+            found.append(song)
+            if found.count == limit || Task.isCancelled { break }
+        }
+        return found
+    }
+
+    /// Reads lines of "size, tab, path", keeping the formats the app opens.
+    static func parse(_ list: Data) -> [OnlineSong] {
+        list.split(whereSeparator: { $0 == UInt8(ascii: "\n") || $0 == UInt8(ascii: "\r") }).compactMap { line in
+            guard let tab = line.firstIndex(of: UInt8(ascii: "\t")),
+                  let path = String(bytes: line[line.index(after: tab)...], encoding: .utf8),
+                  formats.contains(where: { path.hasPrefix($0.0) && path.hasSuffix($0.1) }),
+                  !path.split(separator: "/").contains(".."),
+                  let size = Int(String(decoding: line[..<tab], as: UTF8.self))
+            else { return nil }
+            return OnlineSong(path: path, size: size)
+        }
+    }
+
+    /// The first file of a ZIP archive, which must be stored or deflated.
+    static func unzipFirstFile(_ zip: Data) throws -> Data {
+        let bytes = [UInt8](zip)
+        func number(_ at: Int, _ count: Int) -> Int? {
+            guard at >= 0, at + count <= bytes.count else { return nil }
+            return (0..<count).reduce(0) { $0 | Int(bytes[at + $1]) << (8 * $1) }
+        }
+        let broken = SongError(reason: "Modland's song list could not be read.")
+        // The end record points at the directory, whose first entry points at the file.
+        let end = stride(from: bytes.count - 22, through: max(0, bytes.count - 22 - 0xffff), by: -1).first { number($0, 4) == 0x0605_4b50 }
+        guard let end, let entry = number(end + 16, 4), number(entry, 4) == 0x0201_4b50,
+              let method = number(entry + 10, 2), let packed = number(entry + 20, 4), let header = number(entry + 42, 4),
+              number(header, 4) == 0x0403_4b50, let name = number(header + 26, 2), let extra = number(header + 28, 2)
+        else { throw broken }
+        let start = header + 30 + name + extra
+        guard start + packed <= bytes.count else { throw broken }
+        let content = Data(bytes[start..<start + packed])
+        switch method {
+        case 0: return content
+        case 8: return try (content as NSData).decompressed(using: .zlib) as Data
+        default: throw broken
+        }
+    }
+}

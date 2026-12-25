@@ -76,7 +76,7 @@ struct EditPanel: View {
 
     private var octavePicker: some View {
         HStack(spacing: 8) {
-            Text("Octave \(octave)").monospacedDigit()
+            Text("Oct \(octave)").monospacedDigit().accessibilityLabel("Octave \(octave)")
             Stepper("Octave", value: $octave, in: 0...7).labelsHidden()
         }
         .fixedSize()

@@ -6,6 +6,7 @@
 
 mod editor;
 mod effects;
+mod new_song;
 mod pattern_text;
 mod preview;
 

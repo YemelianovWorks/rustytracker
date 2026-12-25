@@ -217,15 +217,19 @@ Open `http://localhost:8080/web/` and load an XM or MOD file.
 
 A SwiftUI app on the Rust engine: open an XM or MOD file, play it and watch the
 pattern follow. While paused, pick a cell, hear and enter notes with the on-screen
-piano, erase, undo, and save as XM. Unsaved changes are kept if iOS closes the app.
-It needs Xcode, `xcodegen` and the `aarch64-apple-ios-sim` Rust target, and has
-only been run in a simulator so far.
+piano, set volumes and effects, add and remove positions, undo, and save as XM.
+Unsaved changes are kept if iOS closes the app. Songs come from Files, from the few
+in the app ([sources](ios/SONGS.md)), from the [Modland](https://ftp.modland.com/)
+archive, or start empty with a small set of computed instruments.
+It needs Xcode, `xcodegen` and the `aarch64-apple-ios-sim` Rust target, and tests
+run muted in a simulator.
 
 ```sh
 rustup target add aarch64-apple-ios-sim
 ./scripts/ios.sh generate                 # then open ios/RustyTracker.xcodeproj
 ./scripts/ios.sh test                     # unit tests in the first iPad simulator
 ./scripts/ios.sh test path/to/song.xm     # and open, edit and save it in the app
+DEVELOPMENT_TEAM=… ./scripts/ios.sh install   # put it on a paired iPhone or iPad
 ```
 
 ## Test Policy

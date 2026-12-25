@@ -8,7 +8,8 @@ final class OpenSongTests: XCTestCase {
         let app = XCUIApplication()
         app.launchEnvironment["RUSTYTRACKER_MUTED"] = "1"
         app.launch()
-        app.buttons["Open song"].firstMatch.tap()
+        app.buttons["Songs"].firstMatch.tap()
+        app.buttons["Open from Files"].tap()
 
         // The picker opens on the last folder used, or on Recents.
         let file = app.cells.matching(NSPredicate(format: "label CONTAINS 'ui-test-song'")).firstMatch
@@ -90,10 +91,50 @@ final class OpenSongTests: XCTestCase {
         // The system asks before replacing the file, from a process of its own.
         let hosts = [app] + ["com.apple.DocumentManagerUICore.Service", "com.apple.springboard"].map(XCUIApplication.init(bundleIdentifier:))
         let replace = hosts.map { $0.buttons["Replace"].firstMatch }
+        answer(replace)
+        let saved = expectation(for: NSPredicate(format: "NOT label CONTAINS 'Edited'"), evaluatedWith: details)
+        wait(for: [saved], timeout: 20)
+        attach("saved")
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+    }
+
+    /// Also opens a song that comes with the app, and gives up changes.
+    @MainActor
+    func testStartsANewSong() throws {
+        let app = XCUIApplication()
+        app.launchEnvironment["RUSTYTRACKER_MUTED"] = "1"
+        app.launch()
+        app.buttons["New song"].tap()
+        XCTAssertTrue(app.staticTexts["title"].waitForExistence(timeout: 10))
+        app.buttons["C-4"].tap()
+        app.buttons["Change positions"].tap()
+        app.buttons["Add copy of pattern"].tap()
+        XCTAssertTrue(app.staticTexts["position"].wait(for: \.label, toEqual: "Position 2 of 2", timeout: 10))
+        XCTAssertTrue((app.otherElements["pattern"].value as? String ?? "").hasPrefix("C-4 01"))
+        app.buttons["Song settings"].tap()
+        let title = app.textFields["Title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        attach("settings")
+        app.buttons["Done"].tap()
+        attach("new")
+
+        app.buttons["Songs"].firstMatch.tap()
+        attach("songs")
+        app.buttons["October Chip"].tap()
+        answer([app.buttons["Discard and open"]])
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 20), "the song did not start")
+        app.buttons["Stop"].tap()
+        attach("included")
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+    }
+
+    /// Taps whichever button turns up until it is gone, because a tap is lost
+    /// while a question is still sliding in.
+    @MainActor
+    private func answer(_ buttons: [XCUIElement]) {
         var asked = false
         for _ in 0..<15 {
-            // A tap is lost while the question is still sliding in, so repeat it.
-            if let button = replace.first(where: { $0.exists && $0.isHittable }) {
+            if let button = buttons.first(where: { $0.exists && $0.isHittable }) {
                 asked = true
                 button.tap()
             } else if asked {
@@ -101,10 +142,6 @@ final class OpenSongTests: XCTestCase {
             }
             sleep(1)
         }
-        let saved = expectation(for: NSPredicate(format: "NOT label CONTAINS 'Edited'"), evaluatedWith: details)
-        wait(for: [saved], timeout: 20)
-        attach("saved")
-        XCTAssertFalse(app.alerts.firstMatch.exists)
     }
 
     @MainActor
