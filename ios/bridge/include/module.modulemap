@@ -1,0 +1,4 @@
+module RustyTrackerBridge {
+    header "rustytracker_ios.h"
+    export *
+}

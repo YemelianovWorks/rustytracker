@@ -233,13 +233,14 @@ Acceptance:
 
 Goal: Create a native iOS SwiftUI client powered by the Rust core engine and a persistent database.
 
-Status: Proposed.
+Status: Player prototype in `ios/`, run in the simulator only. It opens files
+in place; the library, background audio and lock-screen controls are not started.
 
 Tasks:
 
-- [ ] Add UniFFI bridge crate to generate Swift bindings for `rustytracker-core` and `rustytracker-play`.
+- [x] Add a bridge crate for Swift (`ios/bridge`, a C interface; see the note in spec 013).
 - [ ] Configure database schema using GRDB.swift or SwiftData to catalog imported modules, playlists, and history.
-- [ ] Create real-time audio thread implementation using `AVAudioSourceNode` feeding from Rust's playback engine.
+- [x] Create real-time audio thread implementation using `AVAudioSourceNode` feeding from Rust's playback engine.
 - [ ] Implement iOS file document picker integration to copy modules from files/iCloud into sandbox.
 - [ ] Wire up background audio task handling with `AVAudioSession` and `MPRemoteCommandCenter`.
 

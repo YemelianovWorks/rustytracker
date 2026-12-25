@@ -20,6 +20,12 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace --no-fail-fast
+      - name: iOS bridge (a workspace of its own)
+        working-directory: ios/bridge
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
       - run: git diff --check
   web-player:
     name: Browser player build and transport tests

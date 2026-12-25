@@ -2,6 +2,21 @@
 
 This document outlines the database design, integration strategy, and audio routing required to bring RustyTracker's core playback engine and module manager to iOS.
 
+
+> [!NOTE]
+> **What the prototype in `ios/` does differently.** It uses a small C interface
+> (`ios/bridge`) instead of UniFFI. The audio callback hands Core Audio's own
+> buffers to Rust, so nothing is copied or allocated per callback; the UniFFI
+> sketch in sections 4 and 5 passes arrays, which allocates on the audio thread.
+> The song position is read through an atomic. The bridge is a Cargo workspace of
+> its own, so the root `Cargo.toml` and `Cargo.lock` that the proof manifest
+> covers stay unchanged.
+>
+> **Licence before any release.** The repository contains two things taken from
+> MilkyTracker's GPL-3 tree: the desktop font `J-FLUX.8X8` and the default
+> palette colours from `TrackerConfig.cpp`. Both are in `rustytracker-ui` only;
+> the iOS app must not use them.
+
 ---
 
 ## 1. Context and Goals
