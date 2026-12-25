@@ -1,12 +1,12 @@
 use rustytracker_core::{Module, Note};
 
 use crate::channel::PlaybackChannelState;
-use crate::cursor::PLAYBACK_FIRST_ORDER_INDEX;
+use crate::cursor::{row_cells, PLAYBACK_FIRST_ORDER_INDEX};
 use crate::effects::{
     EFFECT_GLOBAL_VOLUME, EFFECT_GLOBAL_VOLUME_SLIDE, EFFECT_MEMORY_REUSE_OPERAND,
 };
 use crate::error::PlaybackResult;
-use crate::{PlaybackClock, PlaybackPosition, PlaybackRowState, TickAdvance};
+use crate::{PlaybackClock, PlaybackPosition, TickAdvance};
 use crate::{
     EFFECT_PATTERN_BREAK, EFFECT_POSITION_JUMP, EFFECT_SET_SPEED_BPM, SPEED_BPM_THRESHOLD,
 };
@@ -70,11 +70,8 @@ pub struct Sequencer {
 impl Sequencer {
     pub fn start_with_config(module: &Module) -> PlaybackResult<Self> {
         let clock = PlaybackClock::start(module)?;
-        let row_state = clock.row_state(module)?;
-        let channels = row_state
-            .channels
-            .iter()
-            .map(|channel| PlaybackChannelState::empty(channel.channel))
+        let channels = row_cells(module, clock.position(module)?)?
+            .map(|(channel, _)| PlaybackChannelState::empty(channel))
             .collect();
         let mut seq = Self {
             clock,
@@ -83,16 +80,14 @@ impl Sequencer {
             global_volume: module.header.main_volume.min(u16::from(u8::MAX)) as u8,
             global_volume_slide_memory: EFFECT_MEMORY_REUSE_OPERAND,
         };
-        seq.apply_row_state(module, &row_state)?;
+        seq.trigger_current_row(module)?;
         Ok(seq)
     }
 
-    pub fn advance_tick(
-        &mut self,
-        module: &Module,
-    ) -> PlaybackResult<(TickAdvance, Vec<SequencerCommand>)> {
+    /// Advances one tick; `commands` then describes its effect on the mixer.
+    pub fn advance_tick(&mut self, module: &Module) -> PlaybackResult<TickAdvance> {
         if self.song_ended {
-            return Ok((TickAdvance::SongEnd, Vec::new()));
+            return Ok(TickAdvance::SongEnd);
         }
 
         // Reset transient flags
@@ -116,45 +111,49 @@ impl Sequencer {
             }
         }
 
-        // Generate commands
-        let mut commands = Vec::new();
-        for channel in &self.channels {
-            if channel.stopped {
-                commands.push(SequencerCommand::Stop {
-                    channel: channel.channel,
-                });
-            } else if let Some(offset) = channel.triggered {
-                if let (Some(sample_index), Some(instrument_index)) =
-                    (channel.sample_index, channel.instrument_index)
-                {
-                    commands.push(SequencerCommand::Trigger {
-                        channel: channel.channel,
-                        sample_index,
-                        instrument_index,
-                        note: channel.note,
-                        instrument: channel.instrument,
-                        volume: self.scaled_channel_volume(channel.volume),
-                        panning: channel.panning,
-                        period: channel.period,
-                        offset,
-                    });
-                }
-            } else if channel.active {
-                commands.push(SequencerCommand::Update {
-                    channel: channel.channel,
-                    sample_index: channel.sample_index,
-                    volume: self.scaled_channel_volume(channel.volume),
-                    panning: channel.panning,
-                    period: channel.period,
-                    volume_envelope_val: channel.volume_envelope_val,
-                    panning_envelope_val: channel.panning_envelope_val,
-                    fadeout_volume: channel.fadeout_volume,
-                    keyon: channel.keyon,
-                });
-            }
-        }
+        Ok(advance)
+    }
 
-        Ok((advance, commands))
+    /// Mixer commands of the current tick. Yielding them one by one keeps the
+    /// audio callback from allocating a list on every tick.
+    pub fn commands(&self) -> impl Iterator<Item = SequencerCommand> + '_ {
+        self.channels
+            .iter()
+            .filter_map(|channel| self.channel_command(channel))
+    }
+
+    fn channel_command(&self, channel: &PlaybackChannelState) -> Option<SequencerCommand> {
+        if channel.stopped {
+            Some(SequencerCommand::Stop {
+                channel: channel.channel,
+            })
+        } else if let Some(offset) = channel.triggered {
+            Some(SequencerCommand::Trigger {
+                channel: channel.channel,
+                sample_index: channel.sample_index?,
+                instrument_index: channel.instrument_index?,
+                note: channel.note,
+                instrument: channel.instrument,
+                volume: self.scaled_channel_volume(channel.volume),
+                panning: channel.panning,
+                period: channel.period,
+                offset,
+            })
+        } else if channel.active {
+            Some(SequencerCommand::Update {
+                channel: channel.channel,
+                sample_index: channel.sample_index,
+                volume: self.scaled_channel_volume(channel.volume),
+                panning: channel.panning,
+                period: channel.period,
+                volume_envelope_val: channel.volume_envelope_val,
+                panning_envelope_val: channel.panning_envelope_val,
+                fadeout_volume: channel.fadeout_volume,
+                keyon: channel.keyon,
+            })
+        } else {
+            None
+        }
     }
 
     pub fn generate_initial_commands(&self) -> Vec<SequencerCommand> {
@@ -186,20 +185,12 @@ impl Sequencer {
     }
 
     fn trigger_current_row(&mut self, module: &Module) -> PlaybackResult<()> {
-        let row_state = self.clock.row_state(module)?;
-        self.apply_row_state(module, &row_state)
-    }
-
-    fn apply_row_state(
-        &mut self,
-        module: &Module,
-        row_state: &PlaybackRowState,
-    ) -> PlaybackResult<()> {
+        let cells = row_cells(module, self.clock.position(module)?)?;
         let mut requested_order = None;
         let mut requested_row = None;
 
-        for channel in &row_state.channels {
-            for effect in &channel.cell.effects {
+        for (_, cell) in cells.clone() {
+            for effect in &cell.effects {
                 if effect.effect == EFFECT_SET_SPEED_BPM {
                     if effect.operand == 0 {
                         self.song_ended = true;
@@ -233,9 +224,9 @@ impl Sequencer {
             });
         }
 
-        for channel in &row_state.channels {
-            let ch_state = &mut self.channels[usize::from(channel.channel)];
-            ch_state.apply_cell(module, &channel.cell)?;
+        for (channel, cell) in cells {
+            let ch_state = &mut self.channels[usize::from(channel)];
+            ch_state.apply_cell(module, cell)?;
             ch_state.process_tick_effects(module, 0);
         }
         self.process_global_effects(0);

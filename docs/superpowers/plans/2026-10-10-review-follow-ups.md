@@ -39,25 +39,25 @@ replaces `PlaybackState` and control vectors, and initializes preview state.
 The previous timing sample covered module replacements only; it did not count
 allocations or exercise every command/effect path.
 
-- [ ] Add an opt-in release measurement harness that counts allocations and
+- [x] Add an opt-in release measurement harness that counts allocations and
   deallocations on the callback thread, excluding setup, registration, and
   instrumentation storage. Record sample rate, device stride, buffer size,
   workload, build, and measurement method.
-- [ ] Measure steady playback, tick/row transitions, note/effect-heavy patterns,
+- [x] Measure steady playback, tick/row transitions, note/effect-heavy patterns,
   preview on/off, play/pause/stop, playback replacement, control replacement,
   module replacement, queue pressure, and shutdown. Include small and large
   modules and report p50/p99/max durations and allocation counts per operation.
-- [ ] Trace measured callback allocations/final drops to their owners. Prioritize
+- [x] Trace measured callback allocations/final drops to their owners. Prioritize
   repeated rendering/tick costs, then command setup and large final drops.
   Extend reusable scratch storage or worker retirement only where the evidence
   identifies a cost; document lifetime and full-queue behavior first.
 - [ ] Check command-submission saturation as well as retirement saturation.
   Reproduce any discarded important command before defining a retry/coalescing
   policy; preserve command order and bound callback work.
-- [ ] For each production change, add a failing regression before the fix.
+- [x] For each production change, add a failing regression before the fix.
   Verify state/PCM equality, retirement on the intended thread, queue pressure,
   and stream-before-worker shutdown. Keep the existing F13 ownership tests.
-- [ ] Re-run the harness and save before/after results beside the completion
+- [x] Re-run the harness and save before/after results beside the completion
   evidence in this plan. Record any remaining callback allocations by operation
   and explain their disposition; do not claim allocation-free playback or a
   deadline guarantee without evidence.
@@ -72,6 +72,65 @@ device/scheduler behavior.
 **Focused checks:** `cargo test -p rustytracker-ui -p rustytracker-play` and
 `cargo test -p rustytracker-cli --test regression`. Run the release measurement
 explicitly; it remains opt-in rather than a flaky timing gate.
+
+### H01 results — 2026-12-25
+
+Run the report with:
+
+```sh
+CARGO_PROFILE_RELEASE_DEBUG=1 cargo test --release -p rustytracker-ui \
+  callback_allocation_report -- --ignored --nocapture --test-threads=1
+```
+
+The harness is `crates/rustytracker-ui/src/playback/allocations.rs`. A counting
+global allocator in the test binary counts heap calls made inside `write_audio`
+only. Setup: release build, Apple silicon macOS, 48 kHz, stereo `f32`, 128
+frames per callback (deadline 128 / 48000 = 2667 us), 20,000 callbacks per
+rendering workload. No audio device is involved.
+
+Heap calls per callback, worst case (allocations / releases):
+
+| Operation | Before | After |
+| --- | --- | --- |
+| Playing, 4 channels | 10 / 10 | 0 / 0 |
+| Playing, 32 channels with effects | 69 / 69 | 0 / 0 |
+| Preview on | 2 / 2 | 0 / 0 |
+| Play, pause, module replacement | 0 / 0 besides rendering | 0 / 0 |
+| Track controls | 1 / 2 besides rendering | 0 / 1 |
+| Replace playback, 4 / 32 channels | 1 / 40, 1 / 292 | 0 / 39, 0 / 291 |
+| Stop, 4 / 32 channels | 0 / 39, 0 / 291 | 0 / 39, 0 / 291 |
+
+Before the change 13% of playing callbacks, those that crossed a tick, used the
+heap. The sources were the per-tick mixer command list, a copy of every row's
+cells, `active_effects` replacement, the preview cell and the control list.
+
+Durations did not change measurably: p50 is about 6 us for 4 channels and 35 to
+55 us for 32 channels, before and after. The quiet baseline run had a maximum of
+108 us. Later runs shared the machine with heavy unrelated work and both
+versions then showed outliers up to 140 ms, so these samples say nothing about
+scheduling on a real device. The benefit is that rendering no longer depends on
+the allocator, not that it is faster.
+
+PCM is byte-identical before and after for four bundled songs rendered in full
+and the first minute of the looping `slumberjack.xm`, in all four mixer modes.
+
+Remaining releases in the callback, kept deliberately:
+
+- Stop, playback replacement and the end of a song release the old
+  `PlaybackState`. They follow a user action or happen once per song and took
+  about 2 us at 32 channels. Moving them to the reclaimer needs a policy for a
+  full retirement queue first.
+- Replacing track controls releases the previous list.
+- A song with more than two effect slots per cell allocates once per channel
+  when the first such row plays.
+
+Shutdown is not part of the callback: the engine drops the stream, and with it
+the callback state, before it stops the reclaimer.
+
+**Open: command queue saturation.** With 256 commands waiting, `stop` is dropped
+without notice (reproduced by the report). This needs the callback to stall or
+the device to stop while the user keeps editing. No retry or coalescing policy
+is defined yet.
 
 ## Phase 2 — Measure structural undo costs (H02)
 

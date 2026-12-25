@@ -264,7 +264,7 @@ impl PlaybackChannelState {
     }
 
     pub(crate) fn apply_cell(&mut self, module: &Module, cell: &PatternCell) -> PlaybackResult<()> {
-        self.active_effects = cell.effects.clone();
+        self.active_effects.clone_from(&cell.effects);
         self.ensure_effect_memory_slots();
         for effect in &cell.effects {
             if effect.effect == EFFECT_GLISSANDO_CONTROL {

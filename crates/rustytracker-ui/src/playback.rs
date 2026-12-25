@@ -608,6 +608,9 @@ fn track_activity_mask_to_index(mask: u32) -> Option<u16> {
 }
 
 #[cfg(test)]
+mod allocations;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use rustytracker_core::{FrequencyTable, Module, SampleData};

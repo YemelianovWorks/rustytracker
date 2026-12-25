@@ -25,7 +25,8 @@ Original review remediation **F01–F14 is complete at HEAD**. Its acceptance
 evidence and separate empirical follow-ups are in the
 [docs/superpowers/plans/2026-10-10-review-remediation.md](docs/superpowers/plans/2026-10-10-review-remediation.md) and
 [docs/superpowers/plans/2026-10-10-review-follow-ups.md](docs/superpowers/plans/2026-10-10-review-follow-ups.md).
-H01–H04 remain planned; proof work does not complete those measurements.
+H01 is measured and rendering no longer uses the heap in the callback; its command
+queue saturation item is open. H02–H04 remain planned.
 
 Formal verification: **48 of 59 families have proved model leaves; 11 are planned**: `CODEC-06`, `CODEC-07`, `CODEC-11`, `DSP-05`, `API-01`, `RT-05`, `UI-03` and `MILKY-01`–`MILKY-04`. Their theorems hold but do not establish the catalog claim, mostly because a definition is compared with itself. Reasons per family, and four kept families with a narrower meaning, are in [docs/formal/headline-audit.md](docs/formal/headline-audit.md). The authoritative scope is
 [docs/superpowers/plans/2026-10-10-lean4-verification.md](docs/superpowers/plans/2026-10-10-lean4-verification.md),

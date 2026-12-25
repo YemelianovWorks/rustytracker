@@ -293,18 +293,15 @@ impl Mixer {
     }
 
     pub fn set_track_controls(&mut self, controls: &[MixerTrackControl]) {
-        self.track_controls = if controls.len() >= self.voices.len() {
-            controls[..self.voices.len()].to_vec()
-        } else {
-            controls
-                .iter()
-                .copied()
-                .chain(
-                    std::iter::repeat_with(MixerTrackControl::default)
-                        .take(self.voices.len() - controls.len()),
-                )
-                .collect()
-        };
+        // Updated in place because this runs in the audio callback.
+        let controls = controls.iter().copied();
+        for (current, control) in self
+            .track_controls
+            .iter_mut()
+            .zip(controls.chain(std::iter::repeat(MixerTrackControl::default())))
+        {
+            *current = control;
+        }
 
         for (idx, control) in self.track_controls.iter().enumerate() {
             if !control.armed || control.stopped {
