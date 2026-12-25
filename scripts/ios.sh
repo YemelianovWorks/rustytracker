@@ -5,6 +5,8 @@
 #   scripts/ios.sh test [song]       run the tests; with an XM file, also open,
 #                                    edit and save it through the real file
 #                                    pickers
+#   scripts/ios.sh install [device]  put the app on a paired iPhone or iPad;
+#                                    DEVELOPMENT_TEAM is the signing team's ID
 #
 # IOS_SIMULATOR picks the simulator by name or UDID; the default is the first
 # available iPad.
@@ -19,7 +21,16 @@ command -v xcodegen >/dev/null || { echo "xcodegen is required: brew install xco
 case "${1:-}" in
   generate) exit 0 ;;
   test) ;;
-  *) sed -n '2,10p' "$0" >&2; exit 2 ;;
+  install)
+    : "${DEVELOPMENT_TEAM:?set it to the team ID shown in Xcode under Settings, Accounts}"
+    PHONE="${2:-$(xcrun devicectl list devices 2>/dev/null | grep physical | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}' | head -1)}"
+    [ -n "$PHONE" ] || { echo "no paired iPhone or iPad" >&2; exit 1; }
+    xcodebuild build -project "$ROOT/ios/RustyTracker.xcodeproj" -scheme RustyTracker -configuration Release \
+      -destination "generic/platform=iOS" -derivedDataPath "$DERIVED" -quiet \
+      -allowProvisioningUpdates DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" CODE_SIGN_STYLE=Automatic
+    xcrun devicectl device install app --device "$PHONE" "$DERIVED/Build/Products/Release-iphoneos/RustyTracker.app"
+    exit 0 ;;
+  *) sed -n '2,12p' "$0" >&2; exit 2 ;;
 esac
 
 SONG="${2:-}"

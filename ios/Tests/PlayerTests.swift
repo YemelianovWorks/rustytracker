@@ -1,3 +1,4 @@
+import AVFAudio
 import XCTest
 
 final class SongTests: XCTestCase {
@@ -44,6 +45,40 @@ final class SongTests: XCTestCase {
 
 @MainActor
 final class PlayerTests: XCTestCase {
+    override class func setUp() { setenv(Sound.mutedKey, "1", 1) }
+
+    func testTestsAreSilent() {
+        let engine = AVAudioEngine()
+        Sound.apply(to: engine)
+        XCTAssertEqual(engine.mainMixerNode.outputVolume, 0)
+    }
+
+    func testEditsVolumesAndEffects() async throws {
+        let player = Player()
+        await player.open(try write(tinyMod(short: false), "long.mod"))
+        player.stop()
+        player.moveCursor(row: 10, channel: 2)
+        XCTAssertNil(player.volume)
+        XCTAssertNil(player.effect)
+
+        player.set(volume: 0x20)
+        player.set(effect: .init(number: 0x0a, operand: 0x04))
+        XCTAssertEqual(player.volume, 0x20)
+        XCTAssertEqual(player.effect, .init(number: 0x0a, operand: 0x04))
+        XCTAssertEqual(cell(player, 10, 2).prefix(14), "... .. C20 A04")
+        XCTAssertEqual(player.cursor.row, 10, "an effect takes several taps")
+
+        let saved = try SongEditor(data: player.xm())
+        XCTAssertEqual(saved.volume(at: player.cursor), 0x20)
+        XCTAssertEqual(saved.effect(at: player.cursor), player.effect)
+
+        player.set(volume: nil)
+        player.set(effect: nil)
+        XCTAssertEqual(cell(player, 10, 2).prefix(14), "... .. ... ...")
+        player.undo()
+        XCTAssertEqual(player.effect, .init(number: 0x0a, operand: 0x04))
+    }
+
     func testPlaysPausesAndStopsThroughTheAudioEngine() async throws {
         let player = Player()
         await player.open(try write(tinyMod(short: false), "long.mod"))
@@ -109,6 +144,38 @@ final class PlayerTests: XCTestCase {
         player.moveCursor(row: 10)
         player.clearCell()
         XCTAssertEqual(cell(player, 10, 2).prefix(6), "... ..")
+    }
+
+    func testStartsANewSong() async throws {
+        let player = Player()
+        player.startNewSong()
+        XCTAssertEqual(player.song?.title, "New song")
+        XCTAssertEqual(player.song?.channels, 8)
+        XCTAssertFalse(player.instruments.isEmpty)
+        XCTAssertFalse(player.isPlaying)
+        XCTAssertFalse(player.hasUnsavedChanges)
+
+        player.enter(note: 49)
+        player.addPattern(copying: true)
+        XCTAssertEqual(player.cursor, .init(order: 1, row: 0, channel: 0))
+        XCTAssertEqual(cell(player, 0, 0).prefix(6), "C-4 01")
+        player.addPattern(copying: false)
+        XCTAssertEqual(player.cursor.order, 2)
+        XCTAssertEqual(cell(player, 0, 0).prefix(6), "... ..")
+        player.repeatPattern()
+        XCTAssertEqual(player.song?.orders, 4)
+        player.removePosition()
+        player.removePosition()
+        XCTAssertEqual(player.cursor.order, 1, "stays in the song")
+
+        player.set(title: "My tune", tempo: .init(bpm: 140, speed: 5))
+        let saved = try SongEditor(data: player.xm())
+        XCTAssertEqual(try saved.song().title, "My tune")
+        XCTAssertEqual(saved.tempo, .init(bpm: 140, speed: 5))
+
+        player.play()
+        try await wait(for: player) { $0.cursor.row > 1 }
+        XCTAssertNil(player.errorMessage)
     }
 
     func testTheCursorStaysInTheSong() async throws {

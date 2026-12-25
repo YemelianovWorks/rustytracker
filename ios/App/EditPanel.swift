@@ -1,24 +1,49 @@
 import SwiftUI
 
-/// Tools for the selected cell: undo, instrument, octave, erase and a piano.
+/// Tools for the selected cell: undo, erase, and a piano or controls for its
+/// volume or effect.
 struct EditPanel: View {
     @Bindable var player: Player
     @State private var octave = 4
+    @State private var column = Column.notes
     @Environment(\.horizontalSizeClass) private var sizeClass
+
+    private enum Column: String, CaseIterable { case notes = "Notes", volume = "Volume", effect = "Effect" }
 
     private var octaves: Int { sizeClass == .compact ? 1 : 2 }
 
     var body: some View {
         VStack(spacing: 12) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 20) { history; instrument; octavePicker; erasers }
-                VStack(spacing: 12) {
-                    HStack(spacing: 20) { history; Spacer(); erasers }
-                    HStack(spacing: 20) { instrument; Spacer(); octavePicker }
+            HStack(spacing: 20) {
+                history
+                Picker("Column", selection: $column) {
+                    ForEach(Column.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .frame(maxWidth: 320)
+                Spacer(minLength: 0)
+                Button("Erase", systemImage: "delete.left") { player.clearCell() }
+                    .labelStyle(.iconOnly)
+                    .font(.title3)
+            }
+            // One height for all three, so the pattern does not jump.
+            Group {
+                switch column {
+                case .notes:
+                    VStack(spacing: 12) {
+                        HStack(spacing: 20) {
+                            instrument
+                            Spacer()
+                            Button("Note off") { player.enter(note: SongEditor.noteOff) }.fixedSize()
+                            octavePicker
+                        }
+                        Piano(octave: octave, octaves: octaves, enter: player.enter, press: player.press, letGo: player.letGo)
+                    }
+                case .volume: VolumeEditor(player: player).frame(maxWidth: 560)
+                case .effect: EffectEditor(player: player).frame(maxWidth: 560)
                 }
             }
-            Piano(octave: octave, octaves: octaves, enter: player.enter, press: player.press, letGo: player.letGo)
-                .frame(height: 120)
+            .frame(height: 160)
         }
         .padding(.horizontal)
     }
@@ -51,19 +76,10 @@ struct EditPanel: View {
 
     private var octavePicker: some View {
         HStack(spacing: 8) {
-            Text("Octave \(octave)").monospacedDigit()
+            Text("Oct \(octave)").monospacedDigit().accessibilityLabel("Octave \(octave)")
             Stepper("Octave", value: $octave, in: 0...7).labelsHidden()
         }
         .fixedSize()
-    }
-
-    private var erasers: some View {
-        HStack(spacing: 20) {
-            Button("Note off") { player.enter(note: SongEditor.noteOff) }
-            Button("Erase", systemImage: "delete.left") { player.clearCell() }
-                .labelStyle(.iconOnly)
-                .font(.title3)
-        }
     }
 }
 

@@ -81,6 +81,21 @@ final class SongEditor: @unchecked Sendable {
         var channel = 0
     }
 
+    /// An effect by its XM number: 0-9, then A = 10 up to X = 33.
+    struct Effect: Equatable {
+        var number: UInt8
+        var operand: UInt8
+    }
+
+    struct Tempo: Equatable {
+        var bpm: Int
+        /// Ticks per row.
+        var speed: Int
+    }
+
+    static let bpms = 32...255
+    static let speeds = 1...31
+    static let maxVolume = 0x40
     static let noteOff = UInt8(RT_NOTE_OFF)
     static let notes = UInt8(RT_FIRST_NOTE)...UInt8(RT_LAST_NOTE)
 
@@ -89,10 +104,17 @@ final class SongEditor: @unchecked Sendable {
 
     private let handle: OpaquePointer
 
-    init(data: Data) throws {
+    /// A new song with a few instruments and one empty pattern.
+    convenience init() { self.init(handle: rt_editor_new()) }
+
+    convenience init(data: Data) throws {
         let handle = try data.withUnsafeBytes { bytes in
             try withReason { rt_editor_open(bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, $0, $1) }
         }
+        self.init(handle: handle)
+    }
+
+    private init(handle: OpaquePointer) {
         self.handle = handle
         instruments = (0..<rt_editor_instrument_count(handle)).map { index in
             var name = [CChar](repeating: 0, count: 64)
@@ -115,6 +137,42 @@ final class SongEditor: @unchecked Sendable {
     }
 
     func clear(_ cell: Cell) -> Bool { rt_editor_clear_cell(handle, cell.engineCell) }
+
+    func volume(at cell: Cell) -> Int? { effect(at: cell, UInt8(RT_VOLUME_COLUMN), of: UInt8(RT_EFFECT_VOLUME)).map { Int($0.operand) } }
+    func effect(at cell: Cell) -> Effect? { effect(at: cell, UInt8(RT_EFFECT_COLUMN)) }
+
+    /// `nil` clears the volume.
+    func set(volume: Int?, at cell: Cell) -> Bool {
+        let effect = volume.map { Effect(number: UInt8(RT_EFFECT_VOLUME), operand: UInt8(clamping: $0)) }
+        return set(effect, at: cell, UInt8(RT_VOLUME_COLUMN))
+    }
+
+    func set(effect: Effect?, at cell: Cell) -> Bool { set(effect, at: cell, UInt8(RT_EFFECT_COLUMN)) }
+
+    private func effect(at cell: Cell, _ column: UInt8, of number: UInt8? = nil) -> Effect? {
+        let effect = rt_editor_effect(handle, cell.engineCell, column)
+        guard effect.number != RT_EFFECT_UNKNOWN, effect.number != 0 || effect.operand != 0,
+              number == nil || number == effect.number else { return nil }
+        return Effect(number: effect.number, operand: effect.operand)
+    }
+
+    private func set(_ effect: Effect?, at cell: Cell, _ column: UInt8) -> Bool {
+        rt_editor_set_effect(handle, cell.engineCell, column, RtEffect(number: effect?.number ?? 0, operand: effect?.operand ?? 0))
+    }
+
+    /// Adds a position after `order`, with an empty pattern or a copy.
+    func addPattern(after order: Int, copying: Bool) -> Bool { rt_editor_add_pattern(handle, UInt16(clamping: order), copying) }
+    func repeatPattern(at order: Int) -> Bool { rt_editor_repeat_order(handle, UInt16(clamping: order)) }
+    func removePosition(_ order: Int) -> Bool { rt_editor_remove_order(handle, UInt16(clamping: order)) }
+
+    var tempo: Tempo {
+        let tempo = rt_editor_tempo(handle)
+        return Tempo(bpm: Int(tempo.bpm), speed: Int(tempo.speed))
+    }
+
+    func set(title: String, tempo: Tempo) -> Bool {
+        rt_editor_set_header(handle, title, RtTempo(bpm: UInt16(clamping: tempo.bpm), speed: UInt16(clamping: tempo.speed)))
+    }
 
     var canUndo: Bool { rt_editor_can_undo(handle) }
     var canRedo: Bool { rt_editor_can_redo(handle) }

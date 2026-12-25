@@ -1,11 +1,36 @@
 //! Editing for the iOS app. The editor owns the song being changed; playback
 //! gets copies of it, so an edit never touches what the audio thread reads.
 
+use crate::effects::{RtEffect, UNKNOWN, VOLUME};
+use crate::new_song::new_song;
 use crate::{play_up_to, read_module, song, start, write_text, RtSong};
 use rustytracker_core::validation::validate_module_for_export;
-use rustytracker_core::{Module, Note, FIRST_XM_NOTE_VALUE, MAX_XM_NOTES, NOTE_OFF_VALUE};
+use rustytracker_core::{
+    Module, ModuleTitle, Note, Pattern, FIRST_XM_NOTE_VALUE, MAX_ACTIVE_ORDERS, MAX_PATTERNS,
+    MAX_XM_NOTES, NOTE_OFF_VALUE,
+};
 use rustytracker_edit::ModuleEditor;
-use std::ffi::c_char;
+use std::ffi::{c_char, CStr};
+
+/// Matches `RT_VOLUME_COLUMN` in the C header.
+const VOLUME_COLUMN: u8 = 0;
+const NO_EFFECT: RtEffect = RtEffect {
+    number: 0,
+    operand: 0,
+};
+
+/// What effect F can set: more is a tempo, less a speed.
+const MIN_BPM: u16 = 32;
+const MAX_BPM: u16 = 255;
+const MAX_SPEED: u16 = 31;
+
+/// Beats per minute, and ticks per row.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RtTempo {
+    pub bpm: u16,
+    pub speed: u16,
+}
 
 pub struct RtEditor(ModuleEditor);
 
@@ -41,6 +66,65 @@ impl RtEditor {
         })
     }
 
+    fn effect(&self, cell: RtCell, column: u8) -> Option<RtEffect> {
+        let pattern = &self.module().patterns[self.pattern(cell.order)?];
+        let cell = pattern.cell(cell.channel, cell.row).ok()?;
+        cell.effects
+            .get(usize::from(column))
+            .map(|effect| RtEffect::from(*effect))
+    }
+
+    fn set_effect(&mut self, cell: RtCell, column: u8, effect: RtEffect) -> bool {
+        // XM keeps a volume and an effect; other things in the volume column
+        // could be lost when the song is saved.
+        let fits = column != VOLUME_COLUMN || effect.number == VOLUME || effect == NO_EFFECT;
+        if !fits || self.effect(cell, column) == Some(effect) {
+            return false;
+        }
+        let (Some(pattern), Some(command)) = (self.pattern(cell.order), effect.to_engine()) else {
+            return false;
+        };
+        self.0
+            .set_effect(pattern, cell.channel, cell.row, column, command)
+            .is_ok()
+    }
+
+    /// Plays another pattern after `order`: an empty one of the same length, or
+    /// a copy.
+    fn add_pattern(&mut self, order: u16, copy: bool) -> bool {
+        let mut module = self.module().clone();
+        let Some(old) = self.pattern(order) else {
+            return false;
+        };
+        let new = module.patterns.len();
+        if new >= MAX_PATTERNS || module.orders.len() >= MAX_ACTIVE_ORDERS {
+            return false;
+        }
+        let old = &module.patterns[old];
+        let pattern = if copy {
+            old.clone()
+        } else {
+            Pattern::new(old.rows(), old.channels(), old.effect_slots())
+        };
+        module.patterns.push(pattern);
+        module.orders.insert(usize::from(order) + 1, new as u8);
+        self.0.replace_module_with_undo(module);
+        true
+    }
+
+    fn set_header(&mut self, title: &str, tempo: RtTempo) -> bool {
+        if !(MIN_BPM..=MAX_BPM).contains(&tempo.bpm) || !(1..=MAX_SPEED).contains(&tempo.speed) {
+            return false;
+        }
+        let mut module = self.module().clone();
+        module.header.title = ModuleTitle::new(title);
+        module.header.bpm = tempo.bpm;
+        module.header.tick_speed = tempo.speed;
+        let changed = module.header != self.module().header;
+        self.0.replace_module_with_undo(module);
+        changed
+    }
+
     fn xm(&self) -> Result<Vec<u8>, String> {
         let checked = validate_module_for_export(self.0.module(), "xm");
         if !checked.is_valid() {
@@ -72,6 +156,62 @@ pub unsafe extern "C" fn rt_editor_open(
             std::ptr::null_mut()
         }
     }
+}
+
+/// A new song with a few instruments and one empty pattern.
+#[no_mangle]
+pub extern "C" fn rt_editor_new() -> *mut RtEditor {
+    Box::into_raw(Box::new(RtEditor(ModuleEditor::new(new_song()))))
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_add_pattern(
+    editor: *mut RtEditor,
+    order: u16,
+    copy: bool,
+) -> bool {
+    (*editor).add_pattern(order, copy)
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_repeat_order(editor: *mut RtEditor, order: u16) -> bool {
+    let editor = &mut (*editor).0;
+    editor.insert_duplicate_order(usize::from(order)).is_ok()
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_remove_order(editor: *mut RtEditor, order: u16) -> bool {
+    let editor = &mut (*editor).0;
+    editor.module().orders.len() > 1 && editor.delete_order(usize::from(order)).is_ok()
+}
+
+/// # Safety
+/// `editor` must be a live editor.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_tempo(editor: *const RtEditor) -> RtTempo {
+    let header = &(*editor).module().header;
+    RtTempo {
+        bpm: header.bpm,
+        speed: header.tick_speed,
+    }
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using, and `title` must
+/// end with a NUL.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_set_header(
+    editor: *mut RtEditor,
+    title: *const c_char,
+    tempo: RtTempo,
+) -> bool {
+    (*editor).set_header(&CStr::from_ptr(title).to_string_lossy(), tempo)
 }
 
 /// # Safety
@@ -130,6 +270,32 @@ pub unsafe extern "C" fn rt_editor_clear_cell(editor: *mut RtEditor, cell: RtCel
     editor
         .pattern(cell.order)
         .is_some_and(|pattern| editor.0.clear_cell(pattern, cell.channel, cell.row).is_ok())
+}
+
+/// # Safety
+/// `editor` must be a live editor.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_effect(
+    editor: *const RtEditor,
+    cell: RtCell,
+    column: u8,
+) -> RtEffect {
+    (*editor).effect(cell, column).unwrap_or(RtEffect {
+        number: UNKNOWN,
+        operand: 0,
+    })
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_set_effect(
+    editor: *mut RtEditor,
+    cell: RtCell,
+    column: u8,
+    effect: RtEffect,
+) -> bool {
+    (*editor).set_effect(cell, column, effect)
 }
 
 /// # Safety
@@ -243,7 +409,7 @@ mod tests {
         }
 
         fn cell(&self, cell: RtCell) -> String {
-            let mut text = [0 as c_char; 100];
+            let mut text = [0 as c_char; 200];
             unsafe {
                 let song = rt_editor_song(self.0, 0, 0, null_mut(), 0);
                 rt_song_row_text(song, cell.order, cell.row, text.as_mut_ptr(), text.len());
@@ -294,6 +460,145 @@ mod tests {
             assert!(editor.cell(CELL).starts_with("=== .."));
             assert!(rt_editor_clear_cell(editor.0, CELL));
             assert_eq!(editor.cell(CELL), empty);
+        }
+    }
+
+    #[test]
+    fn volumes_and_effects_are_saved() {
+        let editor = Editor::open(&tiny_mod());
+        let set = |column, number, operand| unsafe {
+            rt_editor_set_effect(editor.0, CELL, column, RtEffect { number, operand })
+        };
+        assert!(set(0, VOLUME, 0x20));
+        assert!(set(1, 0x0a, 0x04));
+        assert_eq!(&editor.cell(CELL)[7..], "C20 A04");
+        assert_eq!(
+            unsafe { rt_editor_effect(editor.0, CELL, 1) },
+            RtEffect {
+                number: 0x0a,
+                operand: 0x04
+            }
+        );
+        assert_eq!(&Editor::open(&editor.xm()).cell(CELL)[7..], "C20 A04");
+
+        assert!(!set(1, 0x0a, 0x04), "nothing changes");
+        assert!(!set(0, 0x0a, 0x04), "not a volume");
+        assert!(!set(2, VOLUME, 0x20), "no such column");
+        assert!(!set(1, UNKNOWN, 0));
+        assert!(set(1, 0, 0x37));
+        assert!(set(0, 0, 0));
+        assert_eq!(&Editor::open(&editor.xm()).cell(CELL)[7..], "... 037");
+        unsafe {
+            assert!(rt_editor_undo(editor.0));
+            assert_eq!(&editor.cell(CELL)[7..], "C20 037");
+            let missing = RtCell { order: 9, ..CELL };
+            assert_eq!(rt_editor_effect(editor.0, missing, 0).number, UNKNOWN);
+            assert!(!rt_editor_set_effect(editor.0, missing, 0, NO_EFFECT));
+        }
+    }
+
+    fn orders(editor: &Editor) -> Vec<u8> {
+        unsafe { (*editor.0).module().orders.clone() }
+    }
+
+    #[test]
+    fn a_new_song_plays_and_is_saved() {
+        let editor = Editor(rt_editor_new());
+        let count = unsafe { rt_editor_instrument_count(editor.0) };
+        for instrument in 1..=count {
+            let cell = RtCell {
+                order: 0,
+                row: instrument as u16 * 4,
+                channel: 0,
+            };
+            assert!(unsafe { rt_editor_set_note(editor.0, cell, 49, instrument as u8) });
+        }
+        let saved = Editor::open(&editor.xm());
+        unsafe {
+            assert_eq!(rt_editor_instrument_count(saved.0), count);
+            assert_eq!((*saved.0).module().header.title.as_str(), "New song");
+            for instrument in 1..=count {
+                let is_loop = instrument <= 6;
+                for editor in [&editor, &saved] {
+                    let preview = crate::preview::rt_preview_new(editor.0);
+                    crate::preview::rt_preview_note(preview, instrument as u8, 49);
+                    let peak = || {
+                        let (mut left, mut right) = ([0.0f32; 24_000], [0.0f32; 24_000]);
+                        let (l, r) = (left.as_mut_ptr(), right.as_mut_ptr());
+                        crate::preview::rt_preview_render(preview, 48_000, l, r, left.len());
+                        left.iter()
+                            .fold(0.0f32, |peak, frame| peak.max(frame.abs()))
+                    };
+                    assert!((0.02..1.0).contains(&peak()), "instrument {instrument}");
+                    assert_eq!(peak() > 0.0, is_loop, "instrument {instrument}");
+                    crate::preview::rt_preview_free(preview);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn new_songs_are_in_tune() {
+        let editor = Editor(rt_editor_new());
+        unsafe {
+            let preview = crate::preview::rt_preview_new(editor.0);
+            crate::preview::rt_preview_note(preview, 5, 49);
+            let (mut left, mut right) = (vec![0.0f32; 48_000], vec![0.0f32; 48_000]);
+            let (l, r) = (left.as_mut_ptr(), right.as_mut_ptr());
+            crate::preview::rt_preview_render(preview, 48_000, l, r, left.len());
+            crate::preview::rt_preview_free(preview);
+            let periods = left.windows(2).filter(|w| w[0] < 0.0 && w[1] >= 0.0);
+            assert!((260..=263).contains(&periods.count()), "middle C");
+        }
+    }
+
+    #[test]
+    fn positions_can_be_added_and_removed() {
+        let editor = Editor(rt_editor_new());
+        let cell = RtCell {
+            order: 0,
+            row: 0,
+            channel: 0,
+        };
+        unsafe {
+            assert!(!rt_editor_remove_order(editor.0, 0), "the only position");
+            assert!(rt_editor_set_note(editor.0, cell, 49, 1));
+            assert!(rt_editor_add_pattern(editor.0, 0, false));
+            assert!(rt_editor_add_pattern(editor.0, 0, true));
+            assert!(rt_editor_repeat_order(editor.0, 0));
+            assert_eq!(orders(&editor), [0, 0, 2, 1]);
+            assert!(editor.cell(RtCell { order: 2, ..cell }).starts_with("C-4"));
+            assert!(editor.cell(RtCell { order: 3, ..cell }).starts_with("..."));
+            assert_eq!(orders(&Editor::open(&editor.xm())), [0, 0, 2, 1]);
+            assert!(rt_editor_remove_order(editor.0, 1));
+            assert!(!rt_editor_remove_order(editor.0, 3));
+            assert!(!rt_editor_add_pattern(editor.0, 3, false));
+            assert!(rt_editor_undo(editor.0) && rt_editor_undo(editor.0));
+            assert_eq!(orders(&editor), [0, 2, 1]);
+            assert!(rt_editor_undo(editor.0) && rt_editor_undo(editor.0));
+            assert_eq!(orders(&editor), [0]);
+            while rt_editor_repeat_order(editor.0, 0) {}
+            assert!(!rt_editor_add_pattern(editor.0, 0, false));
+            assert_eq!(orders(&editor).len(), MAX_ACTIVE_ORDERS);
+            assert_eq!(orders(&Editor::open(&editor.xm())), orders(&editor));
+        }
+    }
+
+    #[test]
+    fn title_and_tempo_can_be_set() {
+        let editor = Editor(rt_editor_new());
+        let set = |title: &CStr, bpm, speed| unsafe {
+            rt_editor_set_header(editor.0, title.as_ptr(), RtTempo { bpm, speed })
+        };
+        assert!(set(c"My tune", 140, 5));
+        assert!(!set(c"My tune", 140, 5), "nothing changes");
+        for (bpm, speed) in [(31, 6), (256, 6), (125, 0), (125, 32)] {
+            assert!(!set(c"My tune", bpm, speed));
+        }
+        let saved = Editor::open(&editor.xm());
+        unsafe {
+            assert_eq!(rt_editor_tempo(saved.0), RtTempo { bpm: 140, speed: 5 });
+            assert_eq!((*saved.0).module().header.title.as_str(), "My tune");
         }
     }
 

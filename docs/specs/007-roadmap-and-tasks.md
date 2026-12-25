@@ -233,8 +233,8 @@ Acceptance:
 
 Goal: Create a native iOS SwiftUI client powered by the Rust core engine and a persistent database.
 
-Status: Prototype in `ios/` with playback, a pattern view and basic note
-editing, run in the simulator only. It opens files
+Status: Prototype in `ios/` with playback, pattern editing, new songs and an
+online library, tested in the simulator and installed on one iPhone. It opens files
 in place; the library, background audio and lock-screen controls are not started.
 
 Tasks:
