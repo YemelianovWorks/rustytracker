@@ -241,3 +241,40 @@ fn mod_export_moves_effects_without_reporting_a_loss() {
             "first":{"pattern":0,"row":1,"channel":0}})]
     );
 }
+
+#[test]
+fn short_patterns_play_without_a_gap_after_mod_export() {
+    use rustytracker_core::{EffectCommand, Module, Pattern};
+    use rustytracker_play::{PlaybackState, TickAdvance};
+
+    // Two 32-row patterns; the second marks its first row with a speed change.
+    let mut module = Module::empty_with_channels(4).unwrap();
+    module.orders = vec![0, 1];
+    module.patterns = vec![Pattern::new(32, 4, 2); 2];
+    let mut cell = module.patterns[1].cell(0, 0).unwrap().clone();
+    cell.effects[0] = EffectCommand {
+        effect: 0x0f,
+        operand: 3,
+    };
+    module.patterns[1].set_cell(0, 0, cell).unwrap();
+    let source = STANDARD.encode(rustytracker_xm::write_xm_module(&module).unwrap());
+
+    let result = request(json!({"method":"module.write_mod","params":{"module_bytes_b64":source}}));
+    assert_eq!(result["ok"], true, "{result}");
+    let changes = result["result"]["conversion"].as_array().unwrap();
+    assert!(
+        changes.contains(&json!({"kind":"conversion","field":"cells.effect",
+        "before":null,"after":{"slot":0,"effect":13,"operand":0},"count":2,
+        "first":{"pattern":0,"row":31,"channel":0}}))
+    );
+    let bytes = result["result"]["module_bytes_b64"].as_str().unwrap();
+    let exported = rustytracker_mod::parse_mod_module(&STANDARD.decode(bytes).unwrap()).unwrap();
+
+    let ticks_to_next_order = |module: &Module| {
+        let mut playback = PlaybackState::start(module).unwrap();
+        (1..10_000)
+            .find(|_| playback.advance_tick(module).unwrap() == TickAdvance::NextOrder)
+            .unwrap()
+    };
+    assert_eq!(ticks_to_next_order(&exported), ticks_to_next_order(&module));
+}

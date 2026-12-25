@@ -66,6 +66,10 @@ pub enum ModWriteError {
     MissingPattern {
         pattern_index: usize,
     },
+    NoRoomForPatternBreak {
+        pattern_index: usize,
+        rows: u16,
+    },
     InvalidPatternShape {
         pattern_index: usize,
         rows: u16,
@@ -112,6 +116,13 @@ impl fmt::Display for ModWriteError {
             Self::MissingPattern { pattern_index } => {
                 write!(f, "Order list references missing pattern {pattern_index}")
             }
+            Self::NoRoomForPatternBreak {
+                pattern_index,
+                rows,
+            } => write!(
+                f,
+                "Pattern {pattern_index} has {rows} rows, and its last row has no free cell for the pattern break MOD export needs"
+            ),
             Self::InvalidPatternShape {
                 pattern_index,
                 rows,

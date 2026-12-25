@@ -44,6 +44,10 @@ const MOD_EMPTY_LOOP_LENGTH_WORDS: u16 = 1;
 const MOD_SAMPLE_8_BIT_FLAGS: u8 = 1;
 const MOD_MAX_PERIOD: u16 = 0x0fff;
 const MOD_MAX_EFFECT: u8 = 0x0f;
+const MOD_EFFECT_POSITION_JUMP: u8 = 0x0b;
+const MOD_EFFECT_PATTERN_BREAK: u8 = 0x0d;
+const MOD_EFFECT_EXTENDED: u8 = 0x0e;
+const MOD_EXTENDED_PATTERN_LOOP: u8 = 0x06;
 
 /// Parses a MOD file byte buffer into a core `Module`.
 pub fn parse_mod_module(bytes: &[u8]) -> Result<Module, ModParseError> {
@@ -534,7 +538,9 @@ pub fn write_mod_module(module: &Module) -> Result<Vec<u8>, ModWriteError> {
             .get(p)
             .ok_or(ModWriteError::MissingPattern { pattern_index: p })?;
 
-        if pattern.rows() != MOD_PATTERN_ROWS || pattern.channels() < module.header.channel_count {
+        if !(1..=MOD_PATTERN_ROWS).contains(&pattern.rows())
+            || pattern.channels() < module.header.channel_count
+        {
             return Err(ModWriteError::InvalidPatternShape {
                 pattern_index: p,
                 rows: pattern.rows(),
@@ -544,7 +550,9 @@ pub fn write_mod_module(module: &Module) -> Result<Vec<u8>, ModWriteError> {
             });
         }
 
-        for r in 0..MOD_PATTERN_ROWS {
+        let break_channel = break_channel_for_short_pattern(module, p, pattern)?;
+
+        for r in 0..pattern.rows() {
             for c in 0..module.header.channel_count {
                 let cell = pattern
                     .cell(c, r)
@@ -564,7 +572,11 @@ pub fn write_mod_module(module: &Module) -> Result<Vec<u8>, ModWriteError> {
                 }
                 let ins_num = cell.instrument;
 
-                let (effect, operand) = mod_effect_for_cell(cell);
+                let (effect, operand) = if r + 1 == pattern.rows() && break_channel == Some(c) {
+                    (MOD_EFFECT_PATTERN_BREAK, 0)
+                } else {
+                    mod_effect_for_cell(cell)
+                };
 
                 let b1 = (ins_num & 0x10) | (((note_period >> 8) & 0x0f) as u8);
                 let b2 = (note_period & 0xff) as u8;
@@ -577,6 +589,9 @@ pub fn write_mod_module(module: &Module) -> Result<Vec<u8>, ModWriteError> {
                 bytes.push(b4);
             }
         }
+        let missing_rows = usize::from(MOD_PATTERN_ROWS - pattern.rows());
+        let row_bytes = usize::from(module.header.channel_count) * MOD_CELL_BYTES;
+        bytes.resize(bytes.len() + missing_rows * row_bytes, 0);
     }
 
     // 7. Sample Data (signed 8-bit PCM)
@@ -585,6 +600,45 @@ pub fn write_mod_module(module: &Module) -> Result<Vec<u8>, ModWriteError> {
     }
 
     Ok(bytes)
+}
+
+/// MOD patterns always have 64 rows. Shorter ones are padded, so their last real
+/// row needs a pattern break to skip the padding. Returns the channel that gets
+/// it, or `None` when the pattern needs none.
+fn break_channel_for_short_pattern(
+    module: &Module,
+    pattern_index: usize,
+    pattern: &Pattern,
+) -> Result<Option<u16>, ModWriteError> {
+    let rows = pattern.rows();
+    if rows == MOD_PATTERN_ROWS {
+        return Ok(None);
+    }
+
+    let mut free_channel = None;
+    let mut has_loop = false;
+    for channel in 0..module.header.channel_count {
+        let cell = pattern
+            .cell(channel, rows - 1)
+            .expect("writer validated pattern shape before walking cells");
+        match mod_effect_for_cell(cell) {
+            (MOD_EFFECT_POSITION_JUMP | MOD_EFFECT_PATTERN_BREAK, _) => return Ok(None),
+            (MOD_EFFECT_EXTENDED, operand) if operand >> 4 == MOD_EXTENDED_PATTERN_LOOP => {
+                has_loop = true;
+            }
+            (0, 0) if free_channel.is_none() => free_channel = Some(channel),
+            _ => {}
+        }
+    }
+
+    // A break would cut a pattern loop short.
+    if has_loop || free_channel.is_none() {
+        return Err(ModWriteError::NoRoomForPatternBreak {
+            pattern_index,
+            rows,
+        });
+    }
+    Ok(free_channel)
 }
 
 fn mod_instrument_sample(
