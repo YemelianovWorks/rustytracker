@@ -428,7 +428,7 @@ fn handle_new_module_request(id: Option<String>, params: &ApiParams) -> ApiRespo
     };
     module.header.is_mod = matches!(output_format, OutputFormat::Mod);
 
-    let mut editor = ModuleEditor::new(module);
+    let mut editor = ModuleEditor::without_history(module);
     if let Err(error) = apply_patch_batch(&mut editor, &params.patch, output_format) {
         return ApiResponse::err(id, "module.new", &error.0, error.1);
     }
@@ -640,7 +640,7 @@ fn dispatch_method(
         ApiMethod::ModuleApplyPatch => {
             let output_format =
                 parse_output_format(params.output_format.as_deref(), Some(source_format))?;
-            let mut editor = ModuleEditor::new(module);
+            let mut editor = ModuleEditor::without_history(module);
             apply_patch_batch(&mut editor, &params.patch, output_format)?;
             module = editor.into_module();
             let (bytes, dump, conversion) = serialize_and_reload(&module, output_format)?;

@@ -158,11 +158,11 @@ UI side, in `crates/rustytracker-ui/src/playback/queue.rs`:
   reduce redundant structural copies, or provide an internal undo-free API
   batch path. Do not add a protocol option merely because the API does not
   expose undo.
-- [ ] If optimizing, preserve one-command structural undo/redo for desktop
+- [x] If optimizing, preserve one-command structural undo/redo for desktop
   callers, the 64-command limit, shared PCM, edit atomicity, instrument/sample
   identity, and byte-based API response contracts. Ensure failed batches return
   no successful module result. Add meaningful regressions for any changed path.
-- [ ] Re-run the profile and record the measured improvement or the evidence
+- [x] Re-run the profile and record the measured improvement or the evidence
   supporting retention of the existing implementation.
 
 **Acceptance:** The decision is reproducible and backed by workload dimensions,
@@ -207,7 +207,7 @@ reversing a sample create new PCM and were not measured.
 
 One undo or redo took 0.03, 0.6 to 0.8 and 3 to 6 ms.
 
-One `module.apply_patch` batch of instrument insertions and deletions. The empty
+Before the change below, one `module.apply_patch` batch of instrument insertions and deletions. The empty
 batch is the cost of loading, writing and reloading alone:
 
 | Commands | Small | Typical | Large |
@@ -228,7 +228,21 @@ is the part that grows with the number of commands, and the copies made for it.
 Keep the desktop history as it is for now. If structural editing reaches the
 desktop app, first drop the redundant half: the new module of one command is the
 old module of the next, so a command can keep one snapshot and swap it on undo
-and redo. Not implemented yet, neither of the two.
+and redo. That part is not implemented.
+
+**Implemented 2026-12-25.** `module.new` and `module.apply_patch` use
+`ModuleEditor::without_history`. The same batches afterwards:
+
+| Commands | Small | Typical | Large |
+| --- | --- | --- | --- |
+| 0 | 2.2 ms, 2.5 MB peak | 14.5 ms, 16 MB | 42 ms, 44 MB |
+| 16 | 2.7 ms, 2.5 MB | 28 ms, 16 MB | 111 ms, 44 MB |
+| 64 | 4.4 ms, 2.5 MB | 71 ms, 16 MB | 319 ms, 44 MB |
+
+Peak memory no longer depends on the number of commands. The large empty batch
+also ran faster although its code did not change, so part of the difference in
+time is machine load. Regressions compare 20 edits, including rejected ones,
+with and without history, and bound the peak of a 64-command batch.
 
 ## Phase 3 — Expand interactive and physical validation (H03)
 

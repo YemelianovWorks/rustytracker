@@ -177,34 +177,54 @@ fn measure_editor(label: &str, source: &Module) {
     }
 }
 
+/// Runs a batch of instrument insertions and deletions and returns its peak heap use.
+fn batch_peak(module_b64: &str, count: usize) -> usize {
+    let patch: Vec<Value> = (0..count)
+        .map(|step| match step % 2 {
+            0 => json!({"op": "create_instrument", "index": 1}),
+            _ => json!({"op": "delete_instrument", "index": 1}),
+        })
+        .collect();
+    let request = json!({
+        "method": "module.apply_patch",
+        "params": {"module_bytes_b64": module_b64, "patch": patch}
+    })
+    .to_string();
+    let base = LIVE.load(Relaxed);
+    PEAK.store(base, Relaxed);
+    let response = run_cli(vec!["api".into(), "--request-json".into(), request]).unwrap();
+    let peak = PEAK.load(Relaxed) - base;
+    assert!(response.contains("\"ok\": true"), "{}", &response[..300]);
+    peak
+}
+
+#[test]
+fn api_batches_do_not_keep_a_module_copy_per_command() {
+    let source = module(8, 32, 4, 100);
+    let live = LIVE.load(Relaxed);
+    let copy = source.clone();
+    let copy_bytes = LIVE.load(Relaxed) - live;
+    drop(copy);
+    let bytes = STANDARD.encode(write_xm_module(&source).unwrap());
+    let (short, long) = (batch_peak(&bytes, 2), batch_peak(&bytes, 64));
+    assert!(
+        long < short + copy_bytes,
+        "2 commands peak at {short} bytes, 64 at {long}, one module copy is {copy_bytes}"
+    );
+}
+
 /// An empty batch still loads, writes and reloads the module, so the difference
 /// to it is what the edits themselves cost.
 fn measure_api(label: &str, source: &Module) {
     let bytes = STANDARD.encode(write_xm_module(source).unwrap());
     println!("\n{label}: API batch, {:.2} MB of base64", mb(bytes.len()));
     for count in [0, 1, 16, 64] {
-        let patch: Vec<Value> = (0..count)
-            .map(|step| match step % 2 {
-                0 => json!({"op": "create_instrument", "index": 1}),
-                _ => json!({"op": "delete_instrument", "index": 1}),
-            })
-            .collect();
-        let request = json!({
-            "method": "module.apply_patch",
-            "params": {"module_bytes_b64": bytes, "patch": patch}
-        })
-        .to_string();
         let mut times = Vec::new();
         let mut peak = 0;
         for _ in 0..3 {
-            let base = LIVE.load(Relaxed);
-            PEAK.store(base, Relaxed);
             let start = Instant::now();
-            let response =
-                run_cli(vec!["api".into(), "--request-json".into(), request.clone()]).unwrap();
+            peak = batch_peak(&bytes, count);
             times.push(start.elapsed().as_secs_f64() * 1e3);
-            peak = PEAK.load(Relaxed) - base;
-            assert!(response.contains("\"ok\": true"), "{}", &response[..300]);
         }
         times.sort_by(f64::total_cmp);
         println!(
