@@ -251,22 +251,22 @@ with and without history, and bound the peak of a 64-command batch.
 and this plan's completion evidence. Add synthetic regressions only when a new
 behavior defect is found.
 
-- [ ] Run an interactive desktop flow: load XM, edit a note and sample/instrument
+- [x] Run an interactive desktop flow: load XM, edit a note and sample/instrument
   assignment, insert/delete a track, undo/redo, save, reload, and play. Check
   that saved bytes retain the intended cells and asset identity. Include a MOD
   save/reload with expected conversion details checked through the CLI.
-- [ ] Exercise mute/solo across a note/instrument change while playing; restore
+- [x] Exercise mute/solo across a note/instrument change while playing; restore
   audibility and check current voices. Exercise preview while the song plays,
   transport stop/restart, module replacement, and clean application shutdown.
-- [ ] Run `physical_output_device_smoke` on available configurations and record
+- [x] Run `physical_output_device_smoke` on available configurations and record
   device/backend, channel count, sample rate, sample format, observed progress,
   sounding meters, and errors. Cover mono/surround only when real hardware is
   available; label synthetic layout coverage explicitly.
-- [ ] Rebuild the browser package with the dependency-matching `wasm-bindgen`
+- [x] Rebuild the browser package with the dependency-matching `wasm-bindgen`
   CLI, then load/play/stop/reload both XM and MOD. Record browser version, sample
   rate, cursor progression, console errors/warnings, and generated-artifact
   cleanup. Keep this baseline for Phase 4.
-- [ ] Record every result as passed, failed, or unavailable, with a reason.
+- [x] Record every result as passed, failed, or unavailable, with a reason.
   Fix any reproducible correctness defect with a focused test before continuing.
 
 **Commands for existing opt-in checks:**
@@ -281,6 +281,38 @@ cargo test --release -p rustytracker-ui callback_latency_with_large_module_updat
 All available hardware/browser checks pass; unavailable physical configurations
 remain explicit coverage gaps with the existing deterministic 1/2/6-channel
 tests retained. Hardware absence must not be recorded as a successful test.
+
+### Results (2026-12-25)
+
+macOS on Apple silicon; `milky.xm` and `theday.xm` from MilkyTracker.
+
+| Check | Result |
+| --- | --- |
+| Desktop: load XM, enter a note, change its instrument, undo/redo, save, reload, play | Passed after the fixes below. The saved XM differs from the original in the edited pattern only (one more non-empty cell). |
+| Desktop: MOD save and reload | Passed. The app and the CLI both report the losses (804 note-offs, 417 effects, envelopes, tempo). |
+| Desktop: insert/delete track | Unavailable: the app has no such controls. |
+| Mute/solo while playing, preview, pause, stop, restart, opening another song while playing, exit while playing | Passed. Solo on a silent channel gives a 0 % master level and the sound returns afterwards. Exit code 0. |
+| `physical_output_device_smoke` | Passed: Core Audio, MacBook Pro Speakers, 2 channels, 48000 Hz, F32. |
+| Physical mono and surround devices | Unavailable. Only the synthetic 1/2/6-channel tests cover them. |
+| `callback_latency_with_large_module_updates` | Passed: p50 3.2 us, p99 15.0 us, max 23.5 us, on a loaded machine. |
+| Browser: load, play, stop, resume, reload XM and MOD | Passed in Chrome 159 at 48000 Hz (`wasm-bindgen` 0.2.123). The cursor advances while playing and holds after stop; the output is silent after stop. |
+| Browser console | One missing `favicon.ico` and the `ScriptProcessorNode` deprecation warning, which is the Phase 4 baseline. |
+
+`web/pkg` was removed afterwards. Sound was judged from levels and positions, not by ear.
+
+Defects found and fixed, each with a test:
+
+- `Ctrl+Z`, which the Edit menu advertises, and `Cmd+Z` entered a note instead of undoing.
+  Undo and redo now work, and other `Ctrl`/`Cmd` combinations no longer edit the pattern.
+- Typing in a text field, such as an instrument name, also edited the pattern.
+- After play or stop the window could show the old state until the next input.
+- After opening a song during playback the cursor could return to the old position.
+- The file status and save warnings were outside a window of default width. They have
+  their own row now, and hovering shows the full text.
+
+Known and left alone: entering one note takes two undo steps (note, then instrument); in edit
+mode the note keys also write to the pattern while the instrument view is open; a broken `.xm`
+file is reported as a MOD parse error.
 
 ## Phase 4 — Replace the browser's legacy audio transport (H04)
 

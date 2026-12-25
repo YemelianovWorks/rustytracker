@@ -42,7 +42,31 @@ impl RustyTrackerApp {
             .data(|data| data.get_temp::<FieldEntryState>(field_entry_state_id()))
             .unwrap_or_default();
 
+        // The keys belong to the text field, for example an instrument name.
+        if text_field_has_focus(ctx) {
+            if !self.pressed_keys.is_empty() {
+                self.pressed_keys.clear();
+                self.audio_engine.preview_note_off();
+            }
+            return;
+        }
+
         ctx.input(|input| {
+            let shortcut = input.modifiers.command || input.modifiers.ctrl;
+            if shortcut {
+                let undo = input.key_pressed(Key::Z) && !input.modifiers.shift;
+                let redo = input.key_pressed(Key::Y)
+                    || (input.key_pressed(Key::Z) && input.modifiers.shift);
+                if undo {
+                    self.undo_edit();
+                } else if redo {
+                    self.redo_edit();
+                }
+                if undo || redo {
+                    field_entry_state.reset();
+                }
+            }
+
             // 1. Navigation Keys (always active)
             if input.key_pressed(Key::ArrowDown) {
                 if input.modifiers.alt {
@@ -113,7 +137,7 @@ impl RustyTrackerApp {
                 self.octave = octave;
                 field_entry_state.reset();
             }
-            if !input.modifiers.command && !input.modifiers.ctrl {
+            if !shortcut {
                 if input.key_pressed(Key::Minus) {
                     self.octave = self.octave.saturating_sub(1);
                     field_entry_state.reset();
@@ -138,7 +162,8 @@ impl RustyTrackerApp {
 
             let mut newly_pressed_notes = Vec::new();
             for key in NOTE_KEYS {
-                if input.key_pressed(key)
+                if !shortcut
+                    && input.key_pressed(key)
                     && !self.pressed_keys.contains(&key)
                     && self.should_preview_note_key(key)
                 {
@@ -174,7 +199,7 @@ impl RustyTrackerApp {
             }
 
             // Edit operations (requires edit mode)
-            if self.edit_mode {
+            if self.edit_mode && !shortcut {
                 // Delete cell with Delete / Backspace
                 if input.key_pressed(Key::Delete) || input.key_pressed(Key::Backspace) {
                     if self.clear_active_field() {
@@ -217,6 +242,16 @@ impl RustyTrackerApp {
         });
 
         ctx.data_mut(|data| data.insert_temp(field_entry_state_id(), field_entry_state));
+    }
+
+    pub(crate) fn undo_edit(&mut self) {
+        self.editor.undo();
+        self.commit_edit_to_audio();
+    }
+
+    pub(crate) fn redo_edit(&mut self) {
+        self.editor.redo();
+        self.commit_edit_to_audio();
     }
 
     pub(crate) fn get_active_pattern_index(&self) -> usize {
@@ -475,6 +510,12 @@ impl RustyTrackerApp {
     }
 }
 
+fn text_field_has_focus(ctx: &egui::Context) -> bool {
+    // Other widgets can hold focus too, and must not swallow the tracker keys.
+    ctx.memory(|memory| memory.focused())
+        .is_some_and(|id| egui::TextEdit::load_state(ctx, id).is_some())
+}
+
 const NOTE_KEYS: [Key; 29] = [
     Key::Z,
     Key::S,
@@ -619,6 +660,97 @@ mod tests {
             .cell(app.active_channel, app.active_row)
             .unwrap()
             .clone()
+    }
+
+    fn press(app: &mut RustyTrackerApp, ctx: &egui::Context, key: Key, modifiers: egui::Modifiers) {
+        for pressed in [true, false] {
+            let input = egui::RawInput {
+                modifiers,
+                events: vec![egui::Event::Key {
+                    key,
+                    physical_key: None,
+                    pressed,
+                    repeat: false,
+                    modifiers,
+                }],
+                ..Default::default()
+            };
+            let _ = ctx.run(input, |ctx| app.handle_keyboard_input(ctx));
+        }
+    }
+
+    #[test]
+    fn undo_and_redo_shortcuts_do_not_enter_notes() {
+        let ctx = egui::Context::default();
+        let mut app = RustyTrackerApp::new(&ctx);
+        app.edit_mode = true;
+        let empty = app.editor.module().clone();
+        press(&mut app, &ctx, Key::Z, egui::Modifiers::NONE);
+        let with_note = app.editor.module().clone();
+        assert_ne!(with_note, empty);
+
+        for (modifiers, redo_key, redo_modifiers) in [
+            (egui::Modifiers::CTRL, Key::Y, egui::Modifiers::CTRL),
+            (
+                egui::Modifiers::COMMAND,
+                Key::Z,
+                egui::Modifiers::COMMAND | egui::Modifiers::SHIFT,
+            ),
+        ] {
+            // Entering a note also sets the instrument, which is a second command.
+            press(&mut app, &ctx, Key::Z, modifiers);
+            press(&mut app, &ctx, Key::Z, modifiers);
+            assert_eq!(app.editor.module(), &empty);
+            press(&mut app, &ctx, redo_key, redo_modifiers);
+            press(&mut app, &ctx, redo_key, redo_modifiers);
+            assert_eq!(app.editor.module(), &with_note);
+        }
+    }
+
+    #[test]
+    fn unassigned_shortcuts_leave_the_pattern_alone() {
+        let ctx = egui::Context::default();
+        let mut app = RustyTrackerApp::new(&ctx);
+        app.edit_mode = true;
+        let before = app.editor.module().clone();
+        for field in [ActiveField::Note, ActiveField::Instrument] {
+            app.active_field = field;
+            for key in [Key::S, Key::B, Key::Num1, Key::Num2] {
+                press(&mut app, &ctx, key, egui::Modifiers::CTRL);
+            }
+        }
+        assert_eq!(app.editor.module(), &before);
+    }
+
+    #[test]
+    fn typing_in_a_text_field_does_not_edit_the_pattern() {
+        let ctx = egui::Context::default();
+        let mut app = RustyTrackerApp::new(&ctx);
+        app.edit_mode = true;
+        let before = app.editor.module().clone();
+        let mut name = String::new();
+        for key in [Key::Z, Key::Space, Key::Delete, Key::ArrowDown] {
+            let input = egui::RawInput {
+                events: vec![egui::Event::Key {
+                    key,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers: egui::Modifiers::NONE,
+                }],
+                ..Default::default()
+            };
+            let _ = ctx.run(input, |ctx| {
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    ui.text_edit_singleline(&mut name).request_focus();
+                });
+                app.handle_keyboard_input(ctx);
+            });
+        }
+        assert_eq!(app.editor.module(), &before);
+        assert_eq!(app.active_row, 0);
+        assert!(app.edit_mode);
+        assert!(app.pressed_keys.is_empty());
     }
 
     #[test]
