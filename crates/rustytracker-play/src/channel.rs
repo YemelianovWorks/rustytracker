@@ -1,3 +1,4 @@
+use crate::auto_vibrato::AutoVibratoState;
 use crate::effects::{
     EFFECT_FINETUNE, EFFECT_GLISSANDO_CONTROL, EFFECT_KEY_OFF, EFFECT_MEMORY_REUSE_OPERAND,
     EFFECT_NOTE_DELAY, EFFECT_SAMPLE_OFFSET, EFFECT_SAMPLE_OFFSET_FRAME_SCALE,
@@ -237,6 +238,9 @@ pub struct PlaybackChannelState {
     pub panning_envelope_state: PlaybackEnvelopeState,
     pub volume_envelope_val: u16,
     pub panning_envelope_val: u16,
+    pub auto_vibrato_state: AutoVibratoState,
+    /// What the instrument's vibrato adds to `period`, in 256ths.
+    pub period_offset: i32,
     pub triggered: Option<Option<usize>>,
     /// An effect played the sample again, so its envelopes may be anywhere.
     pub retriggered: bool,
@@ -306,6 +310,8 @@ impl PlaybackChannelState {
             panning_envelope_state: PlaybackEnvelopeState::new(),
             volume_envelope_val: PLAYBACK_ENVELOPE_DEFAULT_VOLUME,
             panning_envelope_val: PLAYBACK_ENVELOPE_DEFAULT_PANNING,
+            auto_vibrato_state: AutoVibratoState::default(),
+            period_offset: 0,
             triggered: None,
             retriggered: false,
             stopped: false,
@@ -455,6 +461,7 @@ impl PlaybackChannelState {
         self.panning_envelope_state.reset();
         self.volume_envelope_val = PLAYBACK_ENVELOPE_DEFAULT_VOLUME;
         self.panning_envelope_val = PLAYBACK_ENVELOPE_DEFAULT_PANNING;
+        self.auto_vibrato_state = AutoVibratoState::default();
     }
 
     /// Plays the last key's sample from the start at the current pitch and volume.

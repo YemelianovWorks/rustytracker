@@ -33,6 +33,8 @@ pub enum SequencerCommand {
         volume: u8,
         panning: u8,
         period: u32,
+        /// Added to `period`, in 256ths.
+        period_offset: i32,
         volume_envelope_val: u16,
         panning_envelope_val: u16,
         fadeout_volume: u32,
@@ -41,6 +43,24 @@ pub enum SequencerCommand {
     Stop {
         channel: u16,
     },
+}
+
+impl SequencerCommand {
+    /// Brings a voice up to date with its channel, at a volume of its own.
+    pub(crate) fn update(channel: &PlaybackChannelState, volume: u8) -> Self {
+        Self::Update {
+            channel: channel.channel,
+            sample_index: channel.sample_index,
+            volume,
+            panning: channel.panning,
+            period: channel.period,
+            period_offset: channel.period_offset,
+            volume_envelope_val: channel.volume_envelope_val,
+            panning_envelope_val: channel.panning_envelope_val,
+            fadeout_volume: channel.fadeout_volume,
+            keyon: channel.keyon,
+        }
+    }
 }
 
 /// Order targets past the end of the song go to the restart position. Files can
@@ -155,17 +175,7 @@ impl Sequencer {
     }
 
     fn update_command(&self, channel: &PlaybackChannelState) -> SequencerCommand {
-        SequencerCommand::Update {
-            channel: channel.channel,
-            sample_index: channel.sample_index,
-            volume: self.scaled_channel_volume(channel.volume),
-            panning: channel.panning,
-            period: channel.period,
-            volume_envelope_val: channel.volume_envelope_val,
-            panning_envelope_val: channel.panning_envelope_val,
-            fadeout_volume: channel.fadeout_volume,
-            keyon: channel.keyon,
-        }
+        SequencerCommand::update(channel, self.scaled_channel_volume(channel.volume))
     }
 
     fn channel_command(&self, channel: &PlaybackChannelState) -> Option<SequencerCommand> {

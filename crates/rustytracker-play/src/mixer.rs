@@ -1,5 +1,6 @@
 use rustytracker_core::{Module, Sample, SampleLoopKind, SAMPLE_DEFAULT_PANNING};
 
+use crate::auto_vibrato::PERIOD_OFFSET_SCALE;
 use crate::channel::{
     ChannelSampleFrame, PlaybackChannelState, PLAYBACK_EMPTY_VOLUME, PLAYBACK_SAMPLE_FRAME_STEP,
     PLAYBACK_SAMPLE_START_FRAME,
@@ -44,6 +45,8 @@ pub struct MixerVoice {
     pub volume: u8,
     pub panning: u8,
     pub period: u32,
+    /// Added to `period`, in 256ths.
+    pub period_offset: i32,
     pub volume_envelope_val: u16,
     pub panning_envelope_val: u16,
     pub fadeout_volume: u32,
@@ -62,6 +65,7 @@ impl MixerVoice {
             volume: PLAYBACK_EMPTY_VOLUME,
             panning: SAMPLE_DEFAULT_PANNING,
             period: 0,
+            period_offset: 0,
             volume_envelope_val: 256,
             panning_envelope_val: 128,
             fadeout_volume: 65536,
@@ -191,7 +195,8 @@ impl MixerVoice {
             return Ok(None);
         }
 
-        let frequency = period_to_frequency(self.period, module.header.frequency_table, mixer_mode);
+        let period = f64::from(self.period) + f64::from(self.period_offset) / PERIOD_OFFSET_SCALE;
+        let frequency = period_to_frequency(period, module.header.frequency_table, mixer_mode);
         let step = frequency / sample_rate as f64;
 
         let sample_val = get_sample_value(
@@ -385,6 +390,7 @@ impl Mixer {
                     voice.volume = volume;
                     voice.panning = panning;
                     voice.period = period;
+                    voice.period_offset = 0;
                     voice.volume_envelope_val = 256;
                     voice.panning_envelope_val = 128;
                     voice.fadeout_volume = 65536;
@@ -404,6 +410,7 @@ impl Mixer {
                     volume,
                     panning,
                     period,
+                    period_offset,
                     volume_envelope_val,
                     panning_envelope_val,
                     fadeout_volume,
@@ -422,6 +429,7 @@ impl Mixer {
                     voice.volume = volume;
                     voice.panning = panning;
                     voice.period = period;
+                    voice.period_offset = period_offset;
                     voice.volume_envelope_val = volume_envelope_val;
                     voice.panning_envelope_val = panning_envelope_val;
                     voice.fadeout_volume = fadeout_volume;

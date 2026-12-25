@@ -1,3 +1,4 @@
+mod auto_vibrato;
 mod channel;
 mod cursor;
 mod effects;
@@ -18,6 +19,7 @@ pub use wav::{
     WAV_MAX_SAMPLE_RATE,
 };
 
+pub use auto_vibrato::AutoVibratoState;
 pub use channel::{
     ChannelSampleFrame, PlaybackChannelState, PlaybackSampleValue, PLAYBACK_EMPTY_VOLUME,
     PLAYBACK_INSTRUMENT_NUMBER_BASE, PLAYBACK_PCM8_TO_I16_SHIFT, PLAYBACK_SAMPLE_FRAME_STEP,

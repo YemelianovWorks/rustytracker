@@ -7,23 +7,23 @@ const AMIGA_PAL_CLOCK_HZ: f64 = 14_187_580.0;
 const AMIGA_NTSC_CLOCK_HZ: f64 = 14_317_056.0;
 
 pub(crate) fn period_to_frequency(
-    period: u32,
+    period: f64,
     table: FrequencyTable,
     mixer_mode: PlaybackMixerMode,
 ) -> f64 {
-    if period == 0 {
+    if period <= 0.0 {
         return 0.0;
     }
 
     match table {
-        FrequencyTable::Linear => 8363.0 * f64::powf(2.0, (4608.0 - period as f64) / 768.0),
+        FrequencyTable::Linear => 8363.0 * f64::powf(2.0, (4608.0 - period) / 768.0),
         FrequencyTable::Amiga => {
             let base = if mixer_mode.uses_pal_clock() {
                 AMIGA_PAL_CLOCK_HZ
             } else {
                 AMIGA_NTSC_CLOCK_HZ
             };
-            base / period as f64
+            base / period
         }
     }
 }
