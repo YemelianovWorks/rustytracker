@@ -18,7 +18,7 @@ struct OnlineSong: Hashable, Identifiable, Sendable {
 struct Modland: Sendable {
     static let base = URL(string: "https://ftp.modland.com/")!
 
-    /// Famous songs that use hardly any effects the engine lacks.
+    /// Famous songs, shown before anything is searched for.
     static let classics = [
         "Protracker/Jester/elysium.mod", "Protracker/Jester/stardust memories.mod",
         "Fasttracker 2/Radix/unreal superhero.xm", "Fasttracker 2/Jugi/dope.xm",

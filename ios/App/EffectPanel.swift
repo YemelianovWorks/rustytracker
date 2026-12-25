@@ -34,13 +34,15 @@ struct EffectEditor: View {
     /// Kept from cell to cell, so one effect can be entered many times.
     @State private var number: UInt8 = 0x0a
 
-    /// The effects the engine plays, by XM number.
+    /// The effects the engine plays, by XM number. X is left out: its first digit
+    /// must be 1 or 2, which the keypad cannot enter digit by digit.
     private static let names: [(number: UInt8, name: String)] = [
         (0x00, "Arpeggio"), (0x01, "Slide up"), (0x02, "Slide down"), (0x03, "Slide to note"),
-        (0x04, "Vibrato"), (0x06, "Vibrato and volume slide"), (0x07, "Tremolo"), (0x08, "Panning"),
+        (0x04, "Vibrato"), (0x05, "Slide to note and volume slide"), (0x06, "Vibrato and volume slide"), (0x07, "Tremolo"), (0x08, "Panning"),
         (0x09, "Sample offset"), (0x0a, "Volume slide"), (0x0b, "Jump to position"), (0x0c, "Volume"),
         (0x0d, "Pattern break"), (0x0e, "Extended"), (0x0f, "Speed or tempo"), (0x10, "Global volume"),
-        (0x11, "Global volume slide"), (0x19, "Panning slide"), (0x1d, "Tremor"),
+        (0x11, "Global volume slide"), (0x14, "Key off"), (0x15, "Envelope position"),
+        (0x19, "Panning slide"), (0x1b, "Retrigger with volume"), (0x1d, "Tremor"),
     ]
 
     var body: some View {

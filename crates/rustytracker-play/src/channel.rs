@@ -1,6 +1,7 @@
 use crate::effects::{
-    EFFECT_GLISSANDO_CONTROL, EFFECT_MEMORY_REUSE_OPERAND, EFFECT_SAMPLE_OFFSET,
-    EFFECT_SAMPLE_OFFSET_FRAME_SCALE, EFFECT_TONE_PORTAMENTO, EFFECT_TREMOLO_CONTROL,
+    EFFECT_FINETUNE, EFFECT_GLISSANDO_CONTROL, EFFECT_KEY_OFF, EFFECT_MEMORY_REUSE_OPERAND,
+    EFFECT_NOTE_DELAY, EFFECT_SAMPLE_OFFSET, EFFECT_SAMPLE_OFFSET_FRAME_SCALE,
+    EFFECT_TONE_PORTAMENTO, EFFECT_TONE_PORTAMENTO_VOLSLIDE, EFFECT_TREMOLO_CONTROL,
     EFFECT_VIBRATO_CONTROL, PLAYBACK_EMPTY_PERIOD,
 };
 use crate::envelope::{
@@ -202,6 +203,27 @@ pub struct PlaybackChannelState {
     pub tremor_memory: u8,
     pub tremor_tick: u16,
     pub sample_offset_memory: u8,
+    pub fine_portamento_up_memory: u8,
+    pub fine_portamento_down_memory: u8,
+    pub extra_fine_portamento_up_memory: u8,
+    pub extra_fine_portamento_down_memory: u8,
+    pub multi_retrig_memory: u8,
+    pub multi_retrig_counter: i16,
+    pub retrig_counter: i16,
+    /// The last key played or slid to, kept after a note off.
+    pub key: Option<u8>,
+    /// The key a note delay without a note plays: the last one not slid to.
+    pub last_played_key: Option<u8>,
+    /// Finetune the last played key got from `E5x`; later slides keep it.
+    pub finetune_override: Option<i8>,
+    /// The current cell holds a note or a note off.
+    pub cell_has_note: bool,
+    /// The current cell started late because of a note delay.
+    pub cell_is_delayed: bool,
+    /// Tick on which the current row's cell starts, while it is still waiting.
+    pub note_delay: Option<u16>,
+    pub pattern_loop_start: u16,
+    pub pattern_loop_count: u8,
     pub sample_backward: bool,
     pub keyon: bool,
     pub fadeout_volume: u32,
@@ -210,6 +232,8 @@ pub struct PlaybackChannelState {
     pub volume_envelope_val: u16,
     pub panning_envelope_val: u16,
     pub triggered: Option<Option<usize>>,
+    /// An effect played the sample again, so its envelopes may be anywhere.
+    pub retriggered: bool,
     pub stopped: bool,
 }
 
@@ -251,6 +275,21 @@ impl PlaybackChannelState {
             tremor_memory: EFFECT_MEMORY_REUSE_OPERAND,
             tremor_tick: 0,
             sample_offset_memory: EFFECT_MEMORY_REUSE_OPERAND,
+            fine_portamento_up_memory: EFFECT_MEMORY_REUSE_OPERAND,
+            fine_portamento_down_memory: EFFECT_MEMORY_REUSE_OPERAND,
+            extra_fine_portamento_up_memory: EFFECT_MEMORY_REUSE_OPERAND,
+            extra_fine_portamento_down_memory: EFFECT_MEMORY_REUSE_OPERAND,
+            multi_retrig_memory: EFFECT_MEMORY_REUSE_OPERAND,
+            multi_retrig_counter: 0,
+            retrig_counter: 0,
+            key: None,
+            last_played_key: None,
+            finetune_override: None,
+            cell_has_note: false,
+            cell_is_delayed: false,
+            note_delay: None,
+            pattern_loop_start: 0,
+            pattern_loop_count: 0,
             sample_backward: false,
             keyon: true,
             fadeout_volume: PLAYBACK_DEFAULT_FADEOUT_VOLUME,
@@ -259,8 +298,15 @@ impl PlaybackChannelState {
             volume_envelope_val: PLAYBACK_ENVELOPE_DEFAULT_VOLUME,
             panning_envelope_val: PLAYBACK_ENVELOPE_DEFAULT_PANNING,
             triggered: None,
+            retriggered: false,
             stopped: false,
         }
+    }
+
+    /// Leaves the cell for a later tick; until then the channel plays on.
+    pub(crate) fn delay_cell(&mut self, tick: u16) {
+        self.active_effects.fill(EffectCommand::default());
+        self.note_delay = Some(tick);
     }
 
     pub(crate) fn apply_cell(&mut self, module: &Module, cell: &PatternCell) -> PlaybackResult<()> {
@@ -275,23 +321,49 @@ impl PlaybackChannelState {
                 self.tremolo_waveform.fill(effect.operand);
             }
         }
-        let tone_porta = cell
+        let has_effect = |id: u8| cell.effects.iter().any(|effect| effect.effect == id);
+        self.note_delay = None;
+        self.cell_has_note = cell.note != Note::Empty;
+        self.cell_is_delayed = note_delay_ticks(cell) > 0;
+        let ft2_delay = self.cell_is_delayed && !module.header.is_mod;
+        // In FT2 a delayed note is played instead of being slid to.
+        let tone_porta = !ft2_delay
+            && (has_effect(EFFECT_TONE_PORTAMENTO) || has_effect(EFFECT_TONE_PORTAMENTO_VOLSLIDE));
+
+        let keys_off_now = cell
             .effects
             .iter()
-            .any(|eff| eff.effect == EFFECT_TONE_PORTAMENTO);
+            .any(|effect| effect.effect == EFFECT_KEY_OFF && effect.operand == 0);
+        let replayed_key = self
+            .last_played_key
+            .filter(|_| ft2_delay && cell.note == Note::Empty);
+        let note = if keys_off_now {
+            Note::Off
+        } else {
+            replayed_key.map_or(cell.note, Note::Key)
+        };
 
-        if cell.instrument != DEFAULT_INSTRUMENT_NUMBER && cell.note != Note::Off {
+        if cell.instrument != DEFAULT_INSTRUMENT_NUMBER && note != Note::Off {
             let instrument_exists = self.set_instrument(module, cell.instrument);
             // Like MilkyTracker, FT2 songs only cut the voice on a newly played
             // note, while ProTracker songs always do.
-            let plays_note = matches!(cell.note, Note::Key(_)) && !tone_porta;
+            let plays_note = matches!(note, Note::Key(_)) && !tone_porta;
             if !instrument_exists && (module.header.is_mod || plays_note) {
                 self.instrument = DEFAULT_INSTRUMENT_NUMBER;
                 self.instrument_index = None;
                 self.stop_sample();
                 return Ok(());
             }
+            if instrument_exists && !tone_porta {
+                self.multi_retrig_counter = 0;
+            }
         }
+
+        let finetune = cell
+            .effects
+            .iter()
+            .rfind(|effect| effect.effect == EFFECT_FINETUNE)
+            .map(|effect| finetune_for_operand(effect.operand, module.header.is_mod));
 
         let mut offset_to_apply = None;
         for effect in &cell.effects {
@@ -306,7 +378,7 @@ impl PlaybackChannelState {
             }
         }
 
-        match cell.note {
+        match note {
             Note::Empty => {
                 if module.header.is_mod
                     && cell.instrument != DEFAULT_INSTRUMENT_NUMBER
@@ -346,40 +418,87 @@ impl PlaybackChannelState {
                         }
                     }
                 }
-                Ok(())
             }
             Note::Off => {
                 if !tone_porta {
-                    let volume_envelope_enabled = if let Some(ins_idx) = self.instrument_index {
-                        if ins_idx < module.instruments.len() {
-                            envelope_is_active(&module.instruments[ins_idx].volume_envelope)
-                        } else {
-                            false
-                        }
-                    } else {
-                        false
-                    };
-
-                    if volume_envelope_enabled {
-                        self.keyon = false;
-                        self.note = Note::Off;
-                    } else {
-                        self.release();
-                    }
+                    self.key_off(module);
                 }
-                Ok(())
             }
             Note::Key(note) => {
                 if tone_porta {
                     if let Some(target) = self.calculate_note_period(module, note)? {
                         self.target_period = target;
+                        self.last_played_key = self.key;
+                        self.key = Some(note);
                     }
-                    Ok(())
                 } else {
-                    self.trigger_key(module, note, offset_to_apply)
+                    let (volume, panning) = (self.base_volume, self.panning);
+                    self.trigger_key(module, note, offset_to_apply, finetune)?;
+                    if replayed_key.is_some() && cell.instrument == DEFAULT_INSTRUMENT_NUMBER {
+                        self.base_volume = volume;
+                        self.volume = volume;
+                        self.panning = panning;
+                    }
                 }
             }
         }
+
+        if has_effect(EFFECT_NOTE_DELAY) {
+            self.restart_envelopes();
+        }
+        Ok(())
+    }
+
+    /// Releases the note. Without a volume envelope to fade it, the sound ends.
+    pub(crate) fn key_off(&mut self, module: &Module) {
+        let has_volume_envelope = self
+            .instrument_index
+            .and_then(|index| module.instruments.get(index))
+            .is_some_and(|instrument| envelope_is_active(&instrument.volume_envelope));
+
+        if has_volume_envelope {
+            self.keyon = false;
+            self.note = Note::Off;
+        } else {
+            self.base_volume = PLAYBACK_EMPTY_VOLUME;
+            self.release();
+        }
+    }
+
+    pub(crate) fn restart_envelopes(&mut self) {
+        self.keyon = true;
+        self.fadeout_volume = PLAYBACK_DEFAULT_FADEOUT_VOLUME;
+        self.volume_envelope_state.reset();
+        self.panning_envelope_state.reset();
+        self.volume_envelope_val = PLAYBACK_ENVELOPE_DEFAULT_VOLUME;
+        self.panning_envelope_val = PLAYBACK_ENVELOPE_DEFAULT_PANNING;
+    }
+
+    /// Plays the last key's sample from the start at the current pitch and volume.
+    pub(crate) fn retrigger_sample(&mut self, module: &Module) {
+        let Some(key) = self.key else {
+            return;
+        };
+        let sample_index = self
+            .instrument_index
+            .and_then(|index| module.instruments.get(index))
+            .zip(note_sample_map_index(key))
+            .and_then(|(instrument, index)| instrument.note_sample_map.get(index).copied())
+            .flatten()
+            .filter(|index| *index < module.samples.len());
+        if sample_index.is_none() {
+            return;
+        }
+
+        self.note = Note::Key(key);
+        self.active = true;
+        self.sample_index = sample_index;
+        self.sample_frame = PLAYBACK_EMPTY_SAMPLE_FRAME;
+        self.sample_frame_fraction = PLAYBACK_EMPTY_SAMPLE_FRACTION;
+        self.sample_backward = false;
+        self.triggered = Some(None);
+        self.retriggered = true;
+        self.stopped = false;
     }
 
     fn calculate_note_period(&self, module: &Module, note: u8) -> PlaybackResult<Option<u32>> {
@@ -404,9 +523,10 @@ impl PlaybackChannelState {
             });
         };
 
-        Ok(Some(sample_period_for_note(
+        Ok(Some(period_for_note(
             note,
-            sample,
+            sample.relative_note,
+            self.finetune_override.unwrap_or(sample.finetune),
             module.header.frequency_table,
         )))
     }
@@ -429,8 +549,12 @@ impl PlaybackChannelState {
         module: &Module,
         note: u8,
         start_offset: Option<usize>,
+        finetune: Option<i8>,
     ) -> PlaybackResult<()> {
         self.note = Note::Key(note);
+        self.key = Some(note);
+        self.last_played_key = Some(note);
+        self.finetune_override = finetune;
         for slot in 0..self.vibrato_pos.len() {
             if slot < self.vibrato_waveform.len() && self.vibrato_waveform[slot] < 4 {
                 self.vibrato_pos[slot] = EFFECT_MEMORY_REUSE_OPERAND;
@@ -441,12 +565,7 @@ impl PlaybackChannelState {
         }
         self.tremor_tick = 0;
         self.sample_backward = false;
-        self.keyon = true;
-        self.fadeout_volume = PLAYBACK_DEFAULT_FADEOUT_VOLUME;
-        self.volume_envelope_state.reset();
-        self.panning_envelope_state.reset();
-        self.volume_envelope_val = PLAYBACK_ENVELOPE_DEFAULT_VOLUME;
-        self.panning_envelope_val = PLAYBACK_ENVELOPE_DEFAULT_PANNING;
+        self.restart_envelopes();
         self.triggered = Some(start_offset);
         self.stopped = false;
 
@@ -484,7 +603,12 @@ impl PlaybackChannelState {
         self.panning =
             panning_for_triggered_sample(module.header.frequency_table, self.channel, sample);
 
-        let period = sample_period_for_note(note, sample, module.header.frequency_table);
+        let period = period_for_note(
+            note,
+            sample.relative_note,
+            finetune.unwrap_or(sample.finetune),
+            module.header.frequency_table,
+        );
         self.base_period = period;
         self.period = period;
 
@@ -530,18 +654,40 @@ fn note_sample_map_index(note: u8) -> Option<usize> {
     note.checked_sub(FIRST_XM_NOTE_VALUE).map(usize::from)
 }
 
+/// Tick on which the cell starts; 0 without a note delay.
+pub(crate) fn note_delay_ticks(cell: &PatternCell) -> u16 {
+    cell.effects
+        .iter()
+        .rfind(|effect| effect.effect == EFFECT_NOTE_DELAY)
+        .map_or(0, |effect| u16::from(effect.operand))
+}
+
+/// Finetune set by `E5x`. ProTracker reads the nibble as signed, FT2 counts up from -128.
+fn finetune_for_operand(operand: u8, is_mod: bool) -> i8 {
+    let nibble = if is_mod {
+        operand
+    } else {
+        operand.wrapping_sub(8)
+    } & 0x0f;
+    (nibble << 4) as i8
+}
+
 pub(crate) fn sample_period_for_note(note: u8, sample: &Sample, table: FrequencyTable) -> u32 {
+    period_for_note(note, sample.relative_note, sample.finetune, table)
+}
+
+fn period_for_note(note: u8, relative_note: i8, finetune: i8, table: FrequencyTable) -> u32 {
     match table {
-        FrequencyTable::Linear => linear_period_for_note(note, sample),
-        FrequencyTable::Amiga => amiga_log_period_for_note(note, sample),
+        FrequencyTable::Linear => linear_period_for_note(note, relative_note, finetune),
+        FrequencyTable::Amiga => amiga_log_period_for_note(note, relative_note, finetune),
     }
 }
 
-fn linear_period_for_note(note: u8, sample: &Sample) -> u32 {
-    let note_val = i32::from(note) + i32::from(sample.relative_note);
+fn linear_period_for_note(note: u8, relative_note: i8, finetune: i8) -> u32 {
+    let note_val = i32::from(note) + i32::from(relative_note);
     let period = XM_LINEAR_PERIOD_BASE
         - ((note_val - 1) << XM_LINEAR_PERIOD_NOTE_SHIFT)
-        - (i32::from(sample.finetune) / XM_LINEAR_FINETUNE_DIVISOR);
+        - (i32::from(finetune) / XM_LINEAR_FINETUNE_DIVISOR);
     period.max(0) as u32
 }
 
@@ -556,11 +702,11 @@ fn panning_for_triggered_sample(table: FrequencyTable, channel: u16, sample: &Sa
     }
 }
 
-fn amiga_log_period_for_note(note: u8, sample: &Sample) -> u32 {
+fn amiga_log_period_for_note(note: u8, relative_note: i8, finetune: i8) -> u32 {
     let note_val =
-        (i32::from(note) + i32::from(sample.relative_note)).clamp(AMIGA_NOTE_MIN, AMIGA_NOTE_MAX);
-    let finetune = (i32::from(sample.finetune) + AMIGA_FINETUNE_CENTER)
-        .clamp(AMIGA_FINETUNE_MIN, AMIGA_FINETUNE_MAX);
+        (i32::from(note) + i32::from(relative_note)).clamp(AMIGA_NOTE_MIN, AMIGA_NOTE_MAX);
+    let finetune =
+        (i32::from(finetune) + AMIGA_FINETUNE_CENTER).clamp(AMIGA_FINETUNE_MIN, AMIGA_FINETUNE_MAX);
     let octave = (note_val - 1) / 12;
     let semitone = ((note_val - 1) % 12) << 3;
     let table_index = ((finetune >> AMIGA_FINETUNE_TABLE_SHIFT) + semitone) as usize;
