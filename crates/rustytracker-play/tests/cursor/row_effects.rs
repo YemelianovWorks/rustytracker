@@ -432,3 +432,118 @@ fn instrument_vibrato_changes_the_sound() {
     };
     assert_ne!(render(&plain), render(&vibrating));
 }
+
+/// Semitones above the note on each tick of the first row.
+fn arpeggio(is_mod: bool, speed: u16) -> Vec<u32> {
+    let mut module = song(is_mod, &[(0, note_fx(KEY, 1, 0x20, 0x37))]);
+    module.header.tick_speed = speed;
+    play(&module, usize::from(speed))
+        .iter()
+        .map(|state| (PERIOD - state.period) / 64)
+        .collect()
+}
+
+#[test]
+fn ft2_counts_the_arpeggio_from_the_end_of_the_row() {
+    assert_eq!(arpeggio(false, 3), [0, 7, 3]);
+    assert_eq!(arpeggio(false, 4), [0, 0, 7, 3]);
+    assert_eq!(arpeggio(false, 6), [0, 7, 3, 0, 7, 3]);
+    // Past 16 ticks FT2 reads behind its table.
+    assert_eq!(arpeggio(false, 19)[..6], [0, 7, 7, 0, 0, 7]);
+    assert_eq!(arpeggio(true, 6), [0, 3, 7, 0, 3, 7]);
+}
+
+#[test]
+fn arpeggio_follows_the_amiga_periods_and_stops_at_the_highest_ft2_note() {
+    let mut module = song(true, &[(0, note_fx(KEY, 1, 0x20, 0xc0))]);
+    module.header.frequency_table = FrequencyTable::Amiga;
+    let states = play(&module, 2);
+    // An octave up halves the period.
+    assert_eq!(states[1].period, states[0].period / 2);
+
+    let high = song(false, &[(0, note_fx(95, 1, 0x20, 0x77))]);
+    let states = play(&high, 2);
+    assert_eq!(states[0].period - states[1].period, 2 * 64);
+}
+
+#[test]
+fn an_instrument_number_restarts_the_vibrato_and_a_note_does_not() {
+    let module = song(
+        false,
+        &[
+            (0, note_fx(KEY, 1, 0x04, 0x44)),
+            (1, note_fx(KEY, 0, 0x04, 0)),
+            (
+                2,
+                PatternCell {
+                    instrument: 1,
+                    ..fx(0x04, 0)
+                },
+            ),
+        ],
+    );
+    let states = play(&module, 13);
+    assert_eq!(states[6].period - PERIOD, ((VIB_TAB[20] * 4) >> 5) as u32);
+    assert_eq!(states[12].period, PERIOD);
+}
+
+fn volume_vibrato(operand: u8) -> PatternCell {
+    PatternCell {
+        effects: vec![
+            EffectCommand {
+                effect: 0x04,
+                operand,
+            },
+            EffectCommand::default(),
+        ],
+        ..PatternCell::default()
+    }
+}
+
+#[test]
+fn volume_column_vibrato_shares_its_speed_and_leaves_the_pitch_where_it_was() {
+    let module = song(
+        false,
+        &[
+            (0, note_fx(KEY, 1, 0x04, 0x41)),
+            (1, volume_vibrato(0x08)),
+            (3, fx(0x42, 1)),
+        ],
+    );
+    let states = play(&module, 19);
+    let left_at = states[11].period;
+    assert_ne!(left_at, PERIOD);
+    assert!(states[12..18].iter().all(|state| state.period == left_at));
+    assert_eq!(states[18].period, PERIOD + 1);
+}
+
+/// `song` as a file of four channels, like the MODs of ProTracker.
+fn four_channel_song(is_mod: bool, cells: &[(u16, PatternCell)]) -> Module {
+    let narrow = song(is_mod, cells);
+    let mut module = Module::empty_with_channels(4).unwrap();
+    module.header.is_mod = is_mod;
+    module.header.tick_speed = SPEED;
+    module.orders = vec![0];
+    module.samples = narrow.samples;
+    module.instruments = narrow.instruments;
+    let mut pattern = Pattern::new(8, 4, 2);
+    for (row, cell) in cells {
+        pattern.set_cell(0, *row, cell.clone()).unwrap();
+    }
+    module.patterns = vec![pattern];
+    module
+}
+
+#[test]
+fn slides_stop_at_the_ends_of_the_scale() {
+    let slide = |is_mod, effect| {
+        let mut cells = vec![(0, note_fx(KEY, 1, effect, 0xff))];
+        cells.extend((1..8).map(|row| (row, fx(effect, 0xff))));
+        let mut module = four_channel_song(is_mod, &cells);
+        module.header.frequency_table = FrequencyTable::Amiga;
+        play(&module, 40).last().unwrap().base_period
+    };
+    assert_eq!(slide(true, 0x01), 113 * 4);
+    assert_eq!(slide(true, 0x02), 856 * 4);
+    assert_eq!(slide(false, 0x01), 50);
+}

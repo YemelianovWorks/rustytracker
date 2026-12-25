@@ -3962,6 +3962,10 @@
       "module": "Tracker.Playback.Cursor"
     },
     {
+      "declaration": "Tracker.Playback.Effects.arpeggioOffset.eq_1",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
       "declaration": "Tracker.Playback.Effects.arpeggio_offset_bound._proof_1_2",
       "module": "Tracker.Playback.Effects"
     },
@@ -3991,6 +3995,10 @@
     },
     {
       "declaration": "Tracker.Playback.Effects.fadeout_decreases._proof_1_1",
+      "module": "Tracker.Playback.Effects"
+    },
+    {
+      "declaration": "Tracker.Playback.Effects.ft2ArpeggioStep.eq_1",
       "module": "Tracker.Playback.Effects"
     },
     {

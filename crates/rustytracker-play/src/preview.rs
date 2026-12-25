@@ -105,6 +105,8 @@ impl PreviewVoice {
                 tick,
                 starts_cell: tick == 0,
                 repeats_row: false,
+                speed: 1,
+                is_last: false,
             },
         );
         let command = SequencerCommand::update(channel, channel.volume);

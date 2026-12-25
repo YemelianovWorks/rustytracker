@@ -8,7 +8,7 @@ compiler_commit = "5045d0056413266e57c625dcd7c365b10e377c52"
 lake_manifest_sha256 = "3bbae7c5a836b54bf4f7a8e19dcbef86dc2d902648ace26fe5300ae719c9aa66"
 allowed_axioms = ["propext", "Quot.sound", "Classical.choice"]
 
-auxiliary_inventory = { path = "formal/auxiliary-theorems.json", sha256 = "95995bde5b871616a337770db85f5138dae284d9c1fc0254f1561561ecb215b8" }
+auxiliary_inventory = { path = "formal/auxiliary-theorems.json", sha256 = "15559fa980e56bdf0a5b1a047aedbb98fd460412abef672160905f90d10008d7" }
 
 [reference]
 revision = "e3ceb05105e8c5bdc907d6451245bf5a1926b1f9"
@@ -7344,7 +7344,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Channel.lean", sha256 = "3c90cd86ec0de07ce4efa8622b2b3a7fa0a313e2a5a7ff88ec396a43063307dd" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/channel.rs", sha256 = "07254e73929e2c8b6bddc830ecb5e932bd64f0d509d78a49801545d2ac137070" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Channel.lean", sha256 = "3c90cd86ec0de07ce4efa8622b2b3a7fa0a313e2a5a7ff88ec396a43063307dd" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/channel.rs", sha256 = "eeb7a311c7b064978f895a3bcb29846df0f68074ca046b83097da0a83b342d34" }]
 
 [[proofs]]
 id = "PLAY-03"
@@ -7361,7 +7361,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Channel.lean", sha256 = "3c90cd86ec0de07ce4efa8622b2b3a7fa0a313e2a5a7ff88ec396a43063307dd" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/channel.rs", sha256 = "07254e73929e2c8b6bddc830ecb5e932bd64f0d509d78a49801545d2ac137070" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Channel.lean", sha256 = "3c90cd86ec0de07ce4efa8622b2b3a7fa0a313e2a5a7ff88ec396a43063307dd" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/channel.rs", sha256 = "eeb7a311c7b064978f895a3bcb29846df0f68074ca046b83097da0a83b342d34" }]
 
 [[proofs]]
 id = "PLAY-03"
@@ -7378,7 +7378,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Channel.lean", sha256 = "3c90cd86ec0de07ce4efa8622b2b3a7fa0a313e2a5a7ff88ec396a43063307dd" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/channel.rs", sha256 = "07254e73929e2c8b6bddc830ecb5e932bd64f0d509d78a49801545d2ac137070" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Channel.lean", sha256 = "3c90cd86ec0de07ce4efa8622b2b3a7fa0a313e2a5a7ff88ec396a43063307dd" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/channel.rs", sha256 = "eeb7a311c7b064978f895a3bcb29846df0f68074ca046b83097da0a83b342d34" }]
 
 [[proofs]]
 id = "PLAY-03"
@@ -7395,7 +7395,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Channel.lean", sha256 = "3c90cd86ec0de07ce4efa8622b2b3a7fa0a313e2a5a7ff88ec396a43063307dd" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/channel.rs", sha256 = "07254e73929e2c8b6bddc830ecb5e932bd64f0d509d78a49801545d2ac137070" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Channel.lean", sha256 = "3c90cd86ec0de07ce4efa8622b2b3a7fa0a313e2a5a7ff88ec396a43063307dd" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/channel.rs", sha256 = "eeb7a311c7b064978f895a3bcb29846df0f68074ca046b83097da0a83b342d34" }]
 
 [[proofs]]
 id = "PLAY-03"
@@ -7412,7 +7412,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Channel.lean", sha256 = "3c90cd86ec0de07ce4efa8622b2b3a7fa0a313e2a5a7ff88ec396a43063307dd" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/channel.rs", sha256 = "07254e73929e2c8b6bddc830ecb5e932bd64f0d509d78a49801545d2ac137070" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Channel.lean", sha256 = "3c90cd86ec0de07ce4efa8622b2b3a7fa0a313e2a5a7ff88ec396a43063307dd" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/channel.rs", sha256 = "eeb7a311c7b064978f895a3bcb29846df0f68074ca046b83097da0a83b342d34" }]
 
 [[proofs]]
 id = "PLAY-03"
@@ -7429,7 +7429,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Channel.lean", sha256 = "3c90cd86ec0de07ce4efa8622b2b3a7fa0a313e2a5a7ff88ec396a43063307dd" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/channel.rs", sha256 = "07254e73929e2c8b6bddc830ecb5e932bd64f0d509d78a49801545d2ac137070" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Channel.lean", sha256 = "3c90cd86ec0de07ce4efa8622b2b3a7fa0a313e2a5a7ff88ec396a43063307dd" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/channel.rs", sha256 = "eeb7a311c7b064978f895a3bcb29846df0f68074ca046b83097da0a83b342d34" }]
 
 [[proofs]]
 id = "PLAY-03"
@@ -7446,7 +7446,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Channel.lean", sha256 = "3c90cd86ec0de07ce4efa8622b2b3a7fa0a313e2a5a7ff88ec396a43063307dd" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/channel.rs", sha256 = "07254e73929e2c8b6bddc830ecb5e932bd64f0d509d78a49801545d2ac137070" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Channel.lean", sha256 = "3c90cd86ec0de07ce4efa8622b2b3a7fa0a313e2a5a7ff88ec396a43063307dd" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/channel.rs", sha256 = "eeb7a311c7b064978f895a3bcb29846df0f68074ca046b83097da0a83b342d34" }]
 
 [[proofs]]
 id = "PLAY-03"
@@ -7463,7 +7463,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Channel.lean", sha256 = "3c90cd86ec0de07ce4efa8622b2b3a7fa0a313e2a5a7ff88ec396a43063307dd" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/channel.rs", sha256 = "07254e73929e2c8b6bddc830ecb5e932bd64f0d509d78a49801545d2ac137070" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Channel.lean", sha256 = "3c90cd86ec0de07ce4efa8622b2b3a7fa0a313e2a5a7ff88ec396a43063307dd" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/channel.rs", sha256 = "eeb7a311c7b064978f895a3bcb29846df0f68074ca046b83097da0a83b342d34" }]
 
 [[proofs]]
 id = "PLAY-04"
@@ -7480,7 +7480,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-04"
@@ -7497,7 +7497,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-04"
@@ -7514,7 +7514,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-04"
@@ -7531,7 +7531,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-04"
@@ -7548,7 +7548,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-04"
@@ -7565,7 +7565,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-04"
@@ -7582,7 +7582,24 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
+
+[[proofs]]
+id = "PLAY-04"
+declaration = "Tracker.Playback.Effects.ft2_arpeggio_row_start"
+module = "Tracker.Playback.Effects"
+status = "proved"
+binding = "model_only"
+profile = "effects-operand-memory-order"
+preconditions = ["Supported tracker effects with 8-bit operands and declared memory slot indices."]
+assumptions = ["Discrete playback engine arithmetic model with finite production conformance."]
+dependencies = ["CORE-01", "PLAY-01", "PLAY-03"]
+targets = [{ origin = "repo", path = "crates/rustytracker-play/src/effects.rs", symbol = "process_tick_effects" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", symbol = "ensure_effect_memory_slots" }]
+toolchain = "leanprover/lean4:v4.34.1"
+build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
+extraction = { tool = "none" }
+evidence = ["docs/formal/m5-playback-evidence.md"]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-04"
@@ -7599,7 +7616,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-04"
@@ -7616,7 +7633,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-04"
@@ -7633,7 +7650,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-04"
@@ -7650,7 +7667,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-05"
@@ -7667,7 +7684,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-05"
@@ -7684,7 +7701,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-05"
@@ -7701,7 +7718,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-05"
@@ -7718,7 +7735,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-05"
@@ -7735,7 +7752,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-05"
@@ -7752,7 +7769,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-05"
@@ -7769,7 +7786,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-05"
@@ -7786,7 +7803,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-05"
@@ -7803,7 +7820,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-05"
@@ -7820,7 +7837,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-05"
@@ -7837,7 +7854,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-05"
@@ -7854,7 +7871,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-05"
@@ -7871,7 +7888,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-05"
@@ -7888,7 +7905,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-05"
@@ -7905,7 +7922,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent playback sequencer and timing model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m5-playback-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "90697ad77e4fca92d02631b2b1a8ae5ca684c04ac84d78fdcd73c04203ef4eb9" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "e42b506b566a0cb3c39b0a0c6aecbbd9190e76bedeab1f5f5121931f5689841a" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Playback/Effects.lean", sha256 = "d389f092dafb47254e1a1a0eb6d9e86dfb1ae6cab670dfa7cfd6f776cc293466" }, { origin = "repo", path = "formal/Tracker/Playback/Proofs.lean", sha256 = "ec2794c32fe5a4ac52f782a54730408120b364ea940f1f2d2b83b829caf9d5f2" }, { origin = "repo", path = "crates/rustytracker-play/src/effects.rs", sha256 = "c0f0cc0f2560d3d9bc55ea6a22ca6aa5f6a7024088567e11f980fe93285b2f62" }]
 
 [[proofs]]
 id = "PLAY-06"
@@ -9419,7 +9436,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "6334ccfb26575318b2c8839ef97560a72b8b2c0b44b272ef1519597f0f2669f2" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "10dd55612df30372b63d37ccf27015e6377208ea6be884503d9bc4cb25595747" }]
+sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "6334ccfb26575318b2c8839ef97560a72b8b2c0b44b272ef1519597f0f2669f2" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "b9c4383b696c8f42903ced33e042092be84a9e2cddc31a73993dbb346c734bb1" }]
 
 [[proofs]]
 id = "DSP-06"
@@ -9436,7 +9453,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "6334ccfb26575318b2c8839ef97560a72b8b2c0b44b272ef1519597f0f2669f2" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "10dd55612df30372b63d37ccf27015e6377208ea6be884503d9bc4cb25595747" }]
+sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "6334ccfb26575318b2c8839ef97560a72b8b2c0b44b272ef1519597f0f2669f2" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "b9c4383b696c8f42903ced33e042092be84a9e2cddc31a73993dbb346c734bb1" }]
 
 [[proofs]]
 id = "DSP-06"
@@ -9453,7 +9470,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "6334ccfb26575318b2c8839ef97560a72b8b2c0b44b272ef1519597f0f2669f2" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "10dd55612df30372b63d37ccf27015e6377208ea6be884503d9bc4cb25595747" }]
+sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "6334ccfb26575318b2c8839ef97560a72b8b2c0b44b272ef1519597f0f2669f2" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "b9c4383b696c8f42903ced33e042092be84a9e2cddc31a73993dbb346c734bb1" }]
 
 [[proofs]]
 id = "DSP-06"
@@ -9470,7 +9487,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "6334ccfb26575318b2c8839ef97560a72b8b2c0b44b272ef1519597f0f2669f2" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "10dd55612df30372b63d37ccf27015e6377208ea6be884503d9bc4cb25595747" }]
+sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "6334ccfb26575318b2c8839ef97560a72b8b2c0b44b272ef1519597f0f2669f2" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "b9c4383b696c8f42903ced33e042092be84a9e2cddc31a73993dbb346c734bb1" }]
 
 [[proofs]]
 id = "DSP-06"
@@ -9487,7 +9504,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "6334ccfb26575318b2c8839ef97560a72b8b2c0b44b272ef1519597f0f2669f2" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "10dd55612df30372b63d37ccf27015e6377208ea6be884503d9bc4cb25595747" }]
+sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "6334ccfb26575318b2c8839ef97560a72b8b2c0b44b272ef1519597f0f2669f2" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "b9c4383b696c8f42903ced33e042092be84a9e2cddc31a73993dbb346c734bb1" }]
 
 [[proofs]]
 id = "DSP-06"
@@ -9504,7 +9521,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent DSP and machine arithmetic model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m6-dsp-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "6334ccfb26575318b2c8839ef97560a72b8b2c0b44b272ef1519597f0f2669f2" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "10dd55612df30372b63d37ccf27015e6377208ea6be884503d9bc4cb25595747" }]
+sources = [{ origin = "repo", path = "formal/Tracker/DSP/Preview.lean", sha256 = "6334ccfb26575318b2c8839ef97560a72b8b2c0b44b272ef1519597f0f2669f2" }, { origin = "repo", path = "formal/Tracker/DSP/Proofs.lean", sha256 = "277c19c7561390e2ef1b01e6fb117151690abc098e56e58f7b4169283cc50708" }, { origin = "repo", path = "crates/rustytracker-play/src/preview.rs", sha256 = "b9c4383b696c8f42903ced33e042092be84a9e2cddc31a73993dbb346c734bb1" }]
 
 [[proofs]]
 id = "DSP-07"
