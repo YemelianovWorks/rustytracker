@@ -329,6 +329,15 @@ impl AudioPlaybackEngine {
         }
     }
 
+    /// Switch to another song. The callback can run between any two commands, and
+    /// playback state built for the old song must never see the new one.
+    pub(crate) fn replace_song(&self, module: Module, controls: Vec<MixerTrackControl>) {
+        self.stop();
+        self.preview_note_off();
+        self.update_module(module);
+        self.set_track_controls(controls);
+    }
+
     pub(crate) fn play(&self) {
         if let Ok(mut prod) = self.producer.lock() {
             let _ = prod.push(AudioCommand::Play);
@@ -810,6 +819,53 @@ mod tests {
         assert_eq!(progress[0], progress[1]);
         assert_eq!(progress[1], progress[2]);
     }
+    #[test]
+    fn replacing_a_song_is_safe_when_the_callback_runs_between_commands() {
+        let mut old = module_with_preview_sample();
+        for row in 0..64 {
+            let mut cell = old.patterns[0].cell(0, row).unwrap().clone();
+            cell.note = rustytracker_core::Note::Key(49);
+            cell.instrument = 1;
+            old.patterns[0].set_cell(0, row, cell).unwrap();
+        }
+        // More channels than the old playback state has.
+        let new = Module::empty_with_channels(8).unwrap();
+
+        let (worker, retired) = crate::reclaimer::ModuleReclaimer::new();
+        let mut local_state = AudioThreadState {
+            playback: Some(PlaybackState::start(&old).unwrap()),
+            module: Some(worker.register(old)),
+            transport: PlaybackTransportState::Playing,
+            track_controls: Vec::new(),
+            sample_rate: 44_100,
+            device_channels: 2,
+            preview: PreviewVoice::new(),
+            retired,
+            pending: None,
+        };
+        let (producer, mut queued) = rtrb::RingBuffer::new(8);
+        let status = Arc::new(AudioStatus::new());
+        let engine = AudioPlaybackEngine {
+            producer: Mutex::new(producer),
+            status: status.clone(),
+            _stream: None,
+            reclaimer: Some(worker),
+        };
+        engine.replace_song(new, Vec::new());
+
+        let (mut commands, mut consumer) = rtrb::RingBuffer::new(1);
+        let mut output = vec![0.0_f32; 44_100];
+        while let Ok(command) = queued.pop() {
+            commands.push(command).unwrap();
+            write_audio(&mut output, &mut consumer, &status, &mut local_state);
+        }
+        assert_eq!(status.snapshot().transport, PlaybackTransportState::Stopped);
+        assert!(local_state.playback.is_none());
+        assert_eq!(local_state.module.as_ref().unwrap().header.channel_count, 8);
+        // The reclaimer waits for the callback state, so release that first.
+        drop(local_state);
+    }
+
     #[test]
     fn retirement_backpressure_defers_updates_and_preserves_order() {
         let module = module_with_preview_sample();

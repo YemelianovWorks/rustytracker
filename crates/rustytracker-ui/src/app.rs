@@ -213,10 +213,7 @@ impl RustyTrackerApp {
                 self.active_track = None;
                 self.track_controls = Self::track_controls_for_channel_count(channel_count);
                 self.audio_engine
-                    .update_module(self.editor.module().clone());
-                self.audio_engine
-                    .set_track_controls(self.track_controls.clone());
-                self.audio_engine.stop();
+                    .replace_song(self.editor.module().clone(), self.track_controls.clone());
                 self.last_file_operation = Some(io::FileOperationStatus::success(
                     io::FileOperation::LoadModule,
                     path,
