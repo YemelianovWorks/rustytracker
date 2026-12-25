@@ -652,3 +652,7 @@ past the song length, so sample data was read from the wrong offset.
 `PLAY-01` and `PLAY-06` were proved while the first two defects existed: the
 cursor model starts after the failing lookup, and the envelope model treated
 the whole point table as active.
+
+Later the same day `CODEC-07` returned to planned: its headline theorem compares a definition with itself, and its model keeps patterns, tempo and panning that the production MOD exporter changes or drops. Its 23
+theorems move to the auxiliary inventory: 714 published + 1282 support = 1996,
+with 56 of 59 families proved in the model.

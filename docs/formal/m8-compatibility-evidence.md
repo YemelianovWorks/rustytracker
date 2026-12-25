@@ -74,16 +74,16 @@ Milestone 8 formalizes cross-implementation observation relations, discrete simu
 
 ## Whole-System Verification Summary
 
-- **Total Families Proved**: 57 of the 59 families in the Theorem Catalog.
+- **Total Families Proved**: 56 of the 59 families in the Theorem Catalog.
   - Core Stack: `CORE-01` through `CORE-06` (6 families)
   - Editor Stack: `EDIT-01` through `EDIT-10` (10 families)
-  - Codec Stack: `CODEC-01` through `CODEC-11` (11 families)
+  - Codec Stack: `CODEC-01` through `CODEC-11` except `CODEC-07` (10 families)
   - Playback Stack: `PLAY-01` through `PLAY-09` (9 families)
   - DSP & Arithmetic: `DSP-01` through `DSP-07` (7 families)
   - Application & Runtime: `API-01` through `API-04` (4 families), `RT-01` through `RT-05` (5 families), `UI-01` through `UI-03` (3 families)
   - Compatibility & Equivalence: `MILKY-01`, `MILKY-03` (2 families)
-- **Planned Families Remaining**: `MILKY-02`, `MILKY-04`.
-- **Published Declarations**: 737 declarations in [formal/coverage.toml](formal/coverage.toml).
-- **Auxiliary Declarations**: 1259 declarations in [formal/auxiliary-theorems.json](formal/auxiliary-theorems.json).
+- **Planned Families Remaining**: `CODEC-07`, `MILKY-02`, `MILKY-04`.
+- **Published Declarations**: 714 declarations in [formal/coverage.toml](formal/coverage.toml).
+- **Auxiliary Declarations**: 1282 declarations in [formal/auxiliary-theorems.json](formal/auxiliary-theorems.json).
 - **Total Audited Declarations**: 1996 declarations in proof root.
 - **Axioms**: Strictly standard Lean 4 kernel axioms (`propext`, `Quot.sound`, `Classical.choice`). Zero custom axioms, zero `sorry`, zero `native_decide`.
