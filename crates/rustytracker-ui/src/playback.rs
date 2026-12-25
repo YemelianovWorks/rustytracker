@@ -329,10 +329,14 @@ impl AudioPlaybackEngine {
         }
     }
 
-    /// Retries commands that found the queue full. Returns whether some still
-    /// wait for the callback, so the caller knows to try again.
+    /// Retries commands that found the queue full. Returns whether the callback
+    /// still has commands to take, so the caller knows to look again.
     pub(crate) fn has_waiting_commands(&self) -> bool {
-        self.queue.lock().is_ok_and(|mut queue| !queue.flush())
+        let device_error = self.device_error();
+        self.queue.lock().is_ok_and(|mut queue| {
+            // A failed device takes nothing, so only commands without room matter.
+            !queue.flush() || (!device_error && !queue.is_drained())
+        })
     }
 
     pub(crate) fn update_module(&self, module: Module) {

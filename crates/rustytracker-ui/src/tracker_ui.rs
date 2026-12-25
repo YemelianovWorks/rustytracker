@@ -423,14 +423,19 @@ pub fn show_toolbar_button(
     response
 }
 
-pub fn show_status_label(ui: &mut Ui, resources: &TrackerUiResources, text: &str, accent: Color32) {
+pub fn show_status_label(
+    ui: &mut Ui,
+    resources: &TrackerUiResources,
+    text: &str,
+    accent: Color32,
+) -> egui::Response {
     let theme = resources.theme();
     let metrics = resources.metrics();
     let desired_size = egui::vec2(
         status_label_width(text, metrics),
         toolbar_control_height(metrics),
     );
-    let (rect, _response) = ui.allocate_exact_size(desired_size, Sense::hover());
+    let (rect, response) = ui.allocate_exact_size(desired_size, Sense::hover());
 
     if ui.is_rect_visible(rect) {
         ui.painter()
@@ -453,6 +458,7 @@ pub fn show_status_label(ui: &mut Ui, resources: &TrackerUiResources, text: &str
             resources,
         );
     }
+    response
 }
 
 pub fn show_toolbar_separator(ui: &mut Ui, resources: &TrackerUiResources) {

@@ -124,6 +124,13 @@ impl CommandQueue {
         }
         true
     }
+
+    /// Whether the callback has taken every command sent so far.
+    pub(super) fn is_drained(&self) -> bool {
+        self.producer.is_abandoned()
+            || (self.backlog.is_empty()
+                && self.producer.slots() == self.producer.buffer().capacity())
+    }
 }
 
 #[cfg(test)]
@@ -179,6 +186,27 @@ mod tests {
             write_audio(&mut output, consumer, &self.status, &mut self.state);
             output
         }
+    }
+
+    #[test]
+    fn the_queue_is_drained_once_the_callback_took_everything() {
+        let (producer, mut consumer) = rtrb::RingBuffer::new(BACKLOG_COMMANDS);
+        let mut queue = CommandQueue::new(producer);
+        assert!(queue.is_drained());
+        for _ in 0..=BACKLOG_COMMANDS {
+            queue.send(AudioCommand::Play);
+        }
+        assert!(!queue.is_drained());
+        Callback::new().run(&mut consumer, 1);
+        assert!(!queue.is_drained(), "one command is still in the backlog");
+        assert!(queue.flush());
+        assert!(!queue.is_drained());
+        Callback::new().run(&mut consumer, 1);
+        assert!(queue.is_drained());
+
+        queue.send(AudioCommand::Play);
+        drop(consumer);
+        assert!(queue.is_drained(), "nothing will ever take it");
     }
 
     fn command(kind: usize, step: usize) -> AudioCommand {

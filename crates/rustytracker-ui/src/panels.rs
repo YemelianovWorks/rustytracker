@@ -71,16 +71,14 @@ impl RustyTrackerApp {
                     .add_enabled(can_undo, egui::Button::new("Undo (Ctrl+Z)"))
                     .clicked()
                 {
-                    self.editor.undo();
-                    self.commit_edit_to_audio();
+                    self.undo_edit();
                     ui.close_menu();
                 }
                 if ui
                     .add_enabled(can_redo, egui::Button::new("Redo (Ctrl+Y)"))
                     .clicked()
                 {
-                    self.editor.redo();
-                    self.commit_edit_to_audio();
+                    self.redo_edit();
                     ui.close_menu();
                 }
             });
@@ -129,6 +127,7 @@ impl RustyTrackerApp {
             .clicked()
             {
                 let cloned_module = self.editor.module().clone();
+                self.awaiting_stop = false;
                 self.sync_track_controls_to_audio();
                 self.audio_engine.play();
                 self.audio_engine.update_module(cloned_module.clone());
@@ -152,6 +151,7 @@ impl RustyTrackerApp {
             .clicked()
             {
                 self.audio_engine.stop();
+                self.awaiting_stop = true;
                 self.audio_engine.preview_note_off();
                 self.active_row = 0;
                 self.active_order_index = 0;
@@ -313,9 +313,10 @@ impl RustyTrackerApp {
                 self.audio_engine.preview_note_off();
                 self.view_mode = ViewMode::InstrumentEditor;
             }
+        });
 
-            tracker_ui::show_toolbar_separator(ui, &self.tracker_resources);
-
+        // A second row: next to the buttons these ran off a window of default width.
+        ui.horizontal(|ui| {
             let module = self.editor.module();
             let song_title = if module.header.title.as_str().is_empty() {
                 "UNTITLED"
@@ -349,7 +350,8 @@ impl RustyTrackerApp {
                         &self.tracker_resources,
                         &status_text,
                         status_color,
-                    );
+                    )
+                    .on_hover_text(file_operation_details(status));
                 }
                 None => {
                     tracker_ui::show_status_label(
@@ -1212,6 +1214,12 @@ fn file_operation_status_text_and_color(
         );
         (text, theme.pattern_instrument)
     }
+}
+
+fn file_operation_details(status: &io::FileOperationStatus) -> String {
+    let mut lines = vec![status.path.display().to_string(), status.message.clone()];
+    lines.extend(status.details.iter().cloned());
+    lines.join("\n")
 }
 
 fn normalize_envelope_for_editor(envelope: &mut Envelope, default_value: u16) {
