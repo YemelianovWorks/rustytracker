@@ -59,6 +59,7 @@ targets:
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
     settings:
       base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         "LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]": $(SRCROOT)/../target/ios/aarch64-apple-ios-sim/release
         "LIBRARY_SEARCH_PATHS[sdk=iphoneos*]": $(SRCROOT)/../target/ios/aarch64-apple-ios/release
         OTHER_LDFLAGS: -lrustytracker_ios
@@ -88,7 +89,7 @@ targets:
       - Tests
       - Shared
       - path: App
-        excludes: [RustyTrackerApp.swift, PlayerView.swift, TrackerView.swift, InputPanel.swift, EffectPanel.swift, InstrumentView.swift, SampleEditor.swift, EnvelopeEditor.swift, VibratoEditor.swift, KeyMapEditor.swift, LibraryView.swift, RadioView.swift, SongSettings.swift, ExportView.swift, SampleToolViews.swift, SongToolViews.swift, ScopesView.swift, Songs, Info.plist]
+        excludes: [RustyTrackerApp.swift, PlayerView.swift, TrackerView.swift, InputPanel.swift, EffectPanel.swift, InstrumentView.swift, SampleEditor.swift, EnvelopeEditor.swift, VibratoEditor.swift, KeyMapEditor.swift, LibraryView.swift, RadioView.swift, SongSettings.swift, ExportView.swift, SampleToolViews.swift, SongToolViews.swift, ScopesView.swift, Songs, Assets.xcassets, Info.plist]
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
