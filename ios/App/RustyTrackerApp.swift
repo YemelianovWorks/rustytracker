@@ -4,6 +4,7 @@ import SwiftUI
 struct RustyTrackerApp: App {
     @State private var player: Player
     @State private var radio: Radio
+    @State private var downloads = RadioDownloads()
 
     init() {
         let player = Player(draft: .standard)
@@ -12,6 +13,6 @@ struct RustyTrackerApp: App {
     }
 
     var body: some Scene {
-        WindowGroup { PlayerView(player: player, radio: radio) }
+        WindowGroup { PlayerView(player: player, radio: radio).environment(downloads) }
     }
 }
