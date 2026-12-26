@@ -7,6 +7,7 @@ mod error;
 mod model;
 mod parser;
 mod writer;
+mod xi;
 
 use rustytracker_core::INTERNAL_EFFECT_EXTENDED_BASE;
 
@@ -21,6 +22,7 @@ pub use parser::{
     parse_xm_pattern_headers,
 };
 pub use writer::{write_xm_header, write_xm_instruments, write_xm_module, write_xm_patterns};
+pub use xi::{parse_xi_instrument, write_xi_instrument};
 
 pub const XM_HEADER_SIGNATURE_LENGTH: usize = 17;
 pub const XM_HEADER_SIGNATURE: &[u8; XM_HEADER_SIGNATURE_LENGTH] = b"Extended Module: ";

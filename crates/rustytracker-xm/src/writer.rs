@@ -230,7 +230,7 @@ fn zero_sample_instrument_has_extension_metadata(instrument: &Instrument) -> boo
         || instrument.volume_fadeout != SAMPLE_DEFAULT_VOLUME_FADEOUT
 }
 
-fn write_xm_instrument(
+pub(crate) fn write_xm_instrument(
     bytes: &mut Vec<u8>,
     module: &Module,
     instrument_index: usize,
@@ -297,7 +297,7 @@ fn write_xm_instrument(
     Ok(())
 }
 
-fn write_xm_instrument_extension(
+pub(crate) fn write_xm_instrument_extension(
     bytes: &mut [u8],
     extension_offset: usize,
     instrument: &Instrument,

@@ -251,6 +251,36 @@ bool rt_editor_set_envelope(RtEditor *_Nonnull editor, size_t instrument, bool p
 uint16_t rt_editor_fadeout(const RtEditor *_Nonnull editor, size_t instrument);
 bool rt_editor_set_fadeout(RtEditor *_Nonnull editor, size_t instrument, uint16_t fadeout);
 
+#define RT_VIBRATO_SINE 0
+#define RT_VIBRATO_SQUARE 1
+#define RT_VIBRATO_RAMP_DOWN 2
+#define RT_VIBRATO_RAMP_UP 3
+
+/// The vibrato an instrument puts on all of its notes. Songs made elsewhere can
+/// hold any numbers.
+typedef struct {
+    uint8_t waveform;
+    /// Ticks until the vibrato is at its full depth.
+    uint8_t sweep;
+    /// Up to 127. Trackers offer up to 15, a little under a quarter of a semitone.
+    uint8_t depth;
+    /// In 256ths of a wave per tick. Trackers offer up to 63.
+    uint8_t rate;
+} RtVibrato;
+
+RtVibrato rt_editor_vibrato(const RtEditor *_Nonnull editor, size_t instrument);
+bool rt_editor_set_vibrato(RtEditor *_Nonnull editor, size_t instrument, RtVibrato vibrato);
+
+/// Puts the instrument of an XI file in place of another. False and a reason if
+/// the file cannot be read, or just false if nothing changed.
+bool rt_editor_load_instrument(RtEditor *_Nonnull editor, size_t instrument,
+                               const uint8_t *_Nullable bytes, size_t length,
+                               char *_Nullable error, size_t error_capacity);
+/// The instrument as an XI file, to be freed with rt_bytes_free, or NULL and a reason.
+uint8_t *_Nullable rt_editor_write_instrument(const RtEditor *_Nonnull editor, size_t instrument,
+                                              size_t *_Nonnull length,
+                                              char *_Nullable error, size_t error_capacity);
+
 /// The song as an XM file, to be freed with rt_bytes_free, or NULL and a reason.
 uint8_t *_Nullable rt_editor_write_xm(const RtEditor *_Nonnull editor, size_t *_Nonnull length,
                                       char *_Nullable error, size_t error_capacity);

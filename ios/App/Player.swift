@@ -246,6 +246,22 @@ final class Player {
         if instruments.count > count { instrument = instruments.count }
     }
 
+    /// Puts the instrument of an XI file in place of the picked one.
+    func loadInstrument(_ url: URL) throws {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let data = try Data(contentsOf: url)
+        var problem: Error?
+        editInstrument { editor, instrument in
+            do { return try editor.load(xi: data, into: instrument) } catch { problem = error }
+            return false
+        }
+        if let problem { throw problem }
+    }
+
+    /// The picked instrument as an XI file.
+    func xi() throws -> Data { try editor?.xi(of: instrument - 1) ?? Data() }
+
     /// Stops everything that sounds, before the microphone is used.
     func silence() {
         pause()

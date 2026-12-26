@@ -1,3 +1,4 @@
+import Foundation
 import RustyTrackerBridge
 
 /// The parts of an instrument. Instruments and sample slots count from 0 here.
@@ -33,6 +34,34 @@ extension SongEditor {
         var sustain: Int?
         /// The first and last point that repeat.
         var loop: ClosedRange<Int>?
+    }
+
+    /// Moves the pitch of every note up and down.
+    struct Vibrato: Equatable {
+        enum Shape: UInt8 { case sine, square, rampDown, rampUp }
+
+        /// `nil` in songs with a number that stands for no shape.
+        var shape: Shape? = .sine
+        var depth = 0
+        /// In 256ths of a wave per tick.
+        var speed = 0
+        /// Ticks until it is at its full depth.
+        var sweep = 0
+
+        var isOn: Bool { shape != nil && depth > 0 && speed > 0 }
+
+        /// How far the pitch is above that of the note, up to `depth`.
+        func bend(atTick tick: Double) -> Double {
+            guard isOn, let shape else { return 0 }
+            let phase = (tick * Double(speed) / 256).truncatingRemainder(dividingBy: 1)
+            let level = switch shape {
+            case .sine: sin(phase * 2 * .pi)
+            case .square: phase < 0.5 ? -1.0 : 1.0
+            case .rampDown: phase < 0.5 ? -2 * phase : 2 - 2 * phase
+            case .rampUp: phase < 0.5 ? 2 * phase : 2 * phase - 2
+            }
+            return level * Double(depth) * (sweep > 0 ? min(tick / Double(sweep), 1) : 1)
+        }
     }
 
     enum EnvelopeKind: Hashable { case volume, panning }
@@ -106,6 +135,36 @@ extension SongEditor {
         new.loop_end = UInt8(clamping: envelope.loop?.upperBound ?? 0)
         new.flags = UInt8((envelope.isOn ? RT_ENVELOPE_ON : 0) | (envelope.sustain == nil ? 0 : RT_ENVELOPE_SUSTAIN) | (envelope.loop == nil ? 0 : RT_ENVELOPE_LOOP))
         return rt_editor_set_envelope(handle, instrument, kind == .panning, new)
+    }
+
+    func vibrato(of instrument: Int) -> Vibrato {
+        let vibrato = rt_editor_vibrato(handle, instrument)
+        return Vibrato(shape: .init(rawValue: vibrato.waveform), depth: Int(vibrato.depth), speed: Int(vibrato.rate), sweep: Int(vibrato.sweep))
+    }
+
+    func set(_ vibrato: Vibrato, of instrument: Int) -> Bool {
+        rt_editor_set_vibrato(handle, instrument, RtVibrato(
+            waveform: (vibrato.shape ?? .sine).rawValue, sweep: UInt8(clamping: vibrato.sweep),
+            depth: UInt8(clamping: vibrato.depth), rate: UInt8(clamping: vibrato.speed)))
+    }
+
+    /// Puts the instrument of an XI file in place of another. False if they are the same.
+    func load(xi: Data, into instrument: Int) throws -> Bool {
+        var reason = [CChar](repeating: 0, count: 256)
+        let changed = xi.withUnsafeBytes { bytes in
+            rt_editor_load_instrument(handle, instrument, bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, &reason, reason.count)
+        }
+        if !changed, reason[0] != 0 {
+            throw SongError(reason: reason.withUnsafeBufferPointer { String(cString: $0.baseAddress!) })
+        }
+        return changed
+    }
+
+    func xi(of instrument: Int) throws -> Data {
+        var length = 0
+        let bytes = try withReason { rt_editor_write_instrument(handle, instrument, &length, $0, $1) }
+        defer { rt_bytes_free(bytes, length) }
+        return Data(bytes: bytes, count: length)
     }
 
     func fadeout(of instrument: Int) -> Int { Int(rt_editor_fadeout(handle, instrument)) }

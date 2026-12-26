@@ -64,6 +64,53 @@ final class InstrumentTests: XCTestCase {
         XCTAssertEqual(saved.fadeout(of: new), 300)
     }
 
+    func testAnInstrumentFileBringsEverythingAlong() throws {
+        let editor = SongEditor(), other = SongEditor()
+        let vibrato = SongEditor.Vibrato(shape: .rampUp, depth: 15, speed: 63, sweep: 255)
+        XCTAssertTrue(editor.set(vibrato, of: 2))
+        XCTAssertFalse(editor.set(vibrato, of: 2))
+        let file = try editor.xi(of: 2)
+        XCTAssertTrue(file.starts(with: Data("Extended Instrument: ".utf8)))
+        XCTAssertTrue(try other.load(xi: file, into: 0))
+        XCTAssertFalse(try other.load(xi: file, into: 0), "already there")
+        XCTAssertEqual(other.vibrato(of: 0), vibrato)
+        XCTAssertEqual(other.instruments[0], editor.instruments[2])
+        XCTAssertEqual(other.sample(0, of: 0), editor.sample(0, of: 2))
+        XCTAssertEqual(try SongEditor(data: other.xm()).vibrato(of: 0), vibrato)
+        XCTAssertThrowsError(try other.load(xi: editor.xm(), into: 0)) { XCTAssertEqual($0.localizedDescription, "This is not an XI instrument.") }
+        XCTAssertThrowsError(try other.load(xi: Data(), into: 0))
+        XCTAssertThrowsError(try editor.xi(of: 99))
+    }
+
+    @MainActor
+    func testAFileReplacesThePickedInstrument() throws {
+        let player = Player()
+        player.startNewSong()
+        player.instrument = 3
+        let name = player.instruments[2], url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).xi")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try player.xi().write(to: url)
+        player.instrument = 1
+        try player.loadInstrument(url)
+        XCTAssertEqual(player.instruments[0], name)
+        player.undo()
+        XCTAssertNotEqual(player.instruments[0], name)
+        try Data("nothing".utf8).write(to: url)
+        XCTAssertThrowsError(try player.loadInstrument(url))
+        XCTAssertFalse(player.canUndo)
+    }
+
+    func testTheVibratoCurveStartsAsTheEngineDoes() {
+        var vibrato = SongEditor.Vibrato(depth: 8, speed: 64)
+        XCTAssertEqual(vibrato.bend(atTick: 1), 8, accuracy: 0.001)
+        vibrato.sweep = 2
+        XCTAssertEqual(vibrato.bend(atTick: 1), 4, accuracy: 0.001)
+        vibrato = .init(shape: .rampDown, depth: 8, speed: 64)
+        XCTAssertEqual(vibrato.bend(atTick: 1), -4, accuracy: 0.001)
+        XCTAssertEqual(vibrato.bend(atTick: 3), 4, accuracy: 0.001)
+        XCTAssertEqual(SongEditor.Vibrato(shape: nil, depth: 8, speed: 64).bend(atTick: 1), 0)
+    }
+
     func testEnvelopePointsStayInOrder() {
         var envelope = Envelope(points: [.init(tick: 0, value: 64), .init(tick: 20, value: 10), .init(tick: 50, value: 0)], isOn: true, sustain: 1, loop: 1...2)
         envelope.move(1, to: .init(tick: 90, value: 99))
