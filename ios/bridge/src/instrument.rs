@@ -1,12 +1,14 @@
 //! Editing instruments: their samples, envelopes and fadeout. Every change is
 //! one step in the editor's undo history.
 
+use crate::song_tools::change_all;
 use crate::{write_text, RtEditor};
 use rustytracker_core::{
     Envelope, EnvelopePoint, Instrument, InstrumentName, Module, Sample, SampleData,
     SampleLoopKind, SampleName, Vibrato,
 };
 use rustytracker_xm::{parse_xi_instrument, write_xi_instrument, XmParseError};
+use std::collections::BTreeMap;
 use std::ffi::{c_char, CStr};
 use std::ops::Range;
 
@@ -338,6 +340,54 @@ impl RtEditor {
         })
     }
 
+    /// Adds a copy of an instrument, with samples of its own, after the last one.
+    fn duplicate(&mut self, index: usize) -> bool {
+        self.change(|module| {
+            if module.instruments.len() >= MAX_INSTRUMENTS {
+                return false;
+            }
+            let Some(mut copy) = module.instruments.get(index).cloned() else {
+                return false;
+            };
+            let mut places = BTreeMap::new();
+            let slots = copy.sample_slots.iter_mut();
+            for slot in slots.chain(&mut copy.note_sample_map) {
+                *slot = slot.and_then(|old| {
+                    if let Some(new) = places.get(&old) {
+                        return Some(*new);
+                    }
+                    let sample = module.samples.get(old)?.clone();
+                    module.samples.push(sample);
+                    places.insert(old, module.samples.len() - 1);
+                    Some(module.samples.len() - 1)
+                });
+            }
+            module.instruments.push(copy);
+            true
+        })
+    }
+
+    /// Swaps the numbers of two instruments, in the cells too, so the song
+    /// sounds as before.
+    fn swap_instruments(&mut self, first: usize, second: usize) -> bool {
+        self.change(|module| {
+            let count = module.instruments.len();
+            if first >= count || second >= count || first == second {
+                return false;
+            }
+            module.instruments.swap(first, second);
+            let (first, second) = (first as u8 + 1, second as u8 + 1);
+            change_all(module, |cell| {
+                if cell.instrument == first {
+                    cell.instrument = second;
+                } else if cell.instrument == second {
+                    cell.instrument = first;
+                }
+            });
+            true
+        })
+    }
+
     /// Puts the instrument of an XI file in place of another.
     fn load_instrument(&mut self, index: usize, bytes: &[u8]) -> Result<bool, String> {
         let (mut new, samples) = parse_xi_instrument(bytes).map_err(|error| match error {
@@ -454,6 +504,27 @@ pub unsafe extern "C" fn rt_editor_add_instrument(editor: *mut RtEditor) -> bool
         }
         has_room
     })
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_duplicate_instrument(
+    editor: *mut RtEditor,
+    index: usize,
+) -> bool {
+    (*editor).duplicate(index)
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_swap_instruments(
+    editor: *mut RtEditor,
+    first: usize,
+    second: usize,
+) -> bool {
+    (*editor).swap_instruments(first, second)
 }
 
 /// # Safety
@@ -860,6 +931,38 @@ mod tests {
     impl Drop for Editor {
         fn drop(&mut self) {
             unsafe { rt_editor_free(self.0) };
+        }
+    }
+
+    #[test]
+    fn instruments_are_copied_and_swapped() {
+        let editor = Editor::new();
+        let cell = RtCell {
+            order: 0,
+            row: 0,
+            channel: 0,
+        };
+        unsafe {
+            let count = rt_editor_instrument_count(editor.0);
+            assert!(rt_editor_set_note(editor.0, cell, 49, 1));
+            assert!(!rt_editor_duplicate_instrument(editor.0, count));
+            assert!(rt_editor_duplicate_instrument(editor.0, 0));
+            assert_eq!(editor.frames(count), editor.frames(0));
+            let old = editor.frames(0);
+            assert!(editor.change(count, SILENCE, 0..8));
+            assert_ne!(editor.frames(count), old);
+            assert_eq!(editor.frames(0), old, "has samples of its own");
+            assert_eq!(editor.saved().frames(count), editor.frames(count));
+
+            let silenced = editor.frames(count);
+            assert!(!rt_editor_swap_instruments(editor.0, 0, 0));
+            assert!(!rt_editor_swap_instruments(editor.0, 0, count + 1));
+            assert!(rt_editor_swap_instruments(editor.0, 0, count));
+            assert_eq!(editor.frames(0), silenced);
+            assert_eq!(editor.frames(count), old);
+            let pattern = &(*editor.0).module().patterns[0];
+            let number = usize::from(pattern.cell(0, 0).unwrap().instrument);
+            assert_eq!(number, count + 1, "the note sounds as before");
         }
     }
 

@@ -7,8 +7,8 @@ use crate::sample_tools::Clip;
 use crate::{play_up_to, read_module, song, start, write_text, RtSong};
 use rustytracker_core::validation::validate_module_for_export;
 use rustytracker_core::{
-    EffectCommand, Module, ModuleTitle, Note, Pattern, PatternCell, FIRST_XM_NOTE_VALUE,
-    MAX_ACTIVE_ORDERS, MAX_PATTERNS, MAX_XM_NOTES, NOTE_OFF_VALUE,
+    EffectCommand, FrequencyTable, Module, ModuleTitle, Note, Pattern, PatternCell,
+    FIRST_XM_NOTE_VALUE, MAX_ACTIVE_ORDERS, MAX_PATTERNS, MAX_XM_NOTES, NOTE_OFF_VALUE,
 };
 use rustytracker_edit::{ModuleEditor, Selection};
 use rustytracker_play::{PlaybackSettings, PlaybackState};
@@ -233,7 +233,7 @@ impl RtEditor {
         }
     }
 
-    fn set_header(&mut self, title: &str, tempo: RtTempo, restart: u16) -> bool {
+    fn set_header(&mut self, title: &str, tempo: RtTempo, restart: u16, linear: bool) -> bool {
         if usize::from(restart) >= self.module().orders.len() {
             return false;
         }
@@ -244,6 +244,11 @@ impl RtEditor {
         module.header.title = ModuleTitle::new(title);
         module.header.bpm = tempo.bpm;
         module.header.tick_speed = tempo.speed;
+        module.header.frequency_table = if linear {
+            FrequencyTable::Linear
+        } else {
+            FrequencyTable::Amiga
+        };
         // An invalid position in the file means the same as 0, so leave it.
         if restart != self.restart() {
             module.header.restart_position = restart;
@@ -347,8 +352,17 @@ pub unsafe extern "C" fn rt_editor_set_header(
     title: *const c_char,
     tempo: RtTempo,
     restart: u16,
+    linear: bool,
 ) -> bool {
-    (*editor).set_header(&CStr::from_ptr(title).to_string_lossy(), tempo, restart)
+    let title = CStr::from_ptr(title).to_string_lossy();
+    (*editor).set_header(&title, tempo, restart, linear)
+}
+
+/// # Safety
+/// `editor` must be a live editor.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_is_linear(editor: *const RtEditor) -> bool {
+    (*editor).module().header.frequency_table == FrequencyTable::Linear
 }
 
 /// # Safety
@@ -919,7 +933,7 @@ mod tests {
     fn title_and_tempo_can_be_set() {
         let editor = Editor(rt_editor_new());
         let set = |title: &CStr, bpm, speed| unsafe {
-            rt_editor_set_header(editor.0, title.as_ptr(), RtTempo { bpm, speed }, 0)
+            rt_editor_set_header(editor.0, title.as_ptr(), RtTempo { bpm, speed }, 0, true)
         };
         assert!(set(c"My tune", 140, 5));
         assert!(!set(c"My tune", 140, 5), "nothing changes");
@@ -930,6 +944,11 @@ mod tests {
         unsafe {
             assert_eq!(rt_editor_tempo(saved.0), RtTempo { bpm: 140, speed: 5 });
             assert_eq!((*saved.0).module().header.title.as_str(), "My tune");
+            assert!(rt_editor_is_linear(saved.0));
+            let tempo = rt_editor_tempo(editor.0);
+            let title = c"My tune".as_ptr();
+            assert!(rt_editor_set_header(editor.0, title, tempo, 0, false));
+            assert!(!rt_editor_is_linear(Editor::open(&editor.xm()).0));
         }
     }
 
@@ -938,7 +957,7 @@ mod tests {
         let editor = Editor(rt_editor_new());
         let tempo = unsafe { rt_editor_tempo(editor.0) };
         let set = |restart| unsafe {
-            rt_editor_set_header(editor.0, c"New song".as_ptr(), tempo, restart)
+            rt_editor_set_header(editor.0, c"New song".as_ptr(), tempo, restart, true)
         };
         unsafe {
             assert!(rt_editor_repeat_order(editor.0, 0));

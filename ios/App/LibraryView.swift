@@ -19,6 +19,7 @@ struct LibraryView: View {
                     Button("New song", systemImage: "plus") { choose(.new) }
                     Button("Open from Files", systemImage: "folder") { choice = .files; dismiss() }
                     NavigationLink { OnlineView(open: choose) } label: { Label("Online library", systemImage: "globe") }
+                    NavigationLink { RadioView(open: choose) } label: { Label("Radio", systemImage: "radio") }
                 }
                 Section {
                     ForEach(Self.included, id: \.self) { url in
@@ -132,4 +133,5 @@ private struct OnlineView: View {
 enum NextSong: Equatable {
     case new
     case file(URL)
+    case radio(Station)
 }

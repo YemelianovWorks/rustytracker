@@ -14,6 +14,7 @@ struct TrackerView: View {
 
     @State private var octave = 4
     @State private var showsInput = true
+    @AppStorage("showsScopes") private var showsScopes = true
 
     var body: some View {
         GeometryReader { area in
@@ -26,6 +27,10 @@ struct TrackerView: View {
                     HStack(spacing: 0) { files; title }.frame(height: 44)
                     HStack(spacing: 0) { transport; status }.frame(height: 40)
                     OrderList(player: player, axis: .horizontal).frame(height: 36)
+                }
+                // A phone on its side has no height to spare.
+                if showsScopes, !isShort {
+                    ScopesView(player: player, song: song).frame(height: ScopesView.height(channels: song.channels))
                 }
                 HStack(spacing: 0) {
                     if isWide { OrderList(player: player, axis: .vertical).frame(width: 74) }

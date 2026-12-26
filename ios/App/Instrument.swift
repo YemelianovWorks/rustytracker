@@ -131,6 +131,10 @@ extension SongEditor {
     static let fadeoutAtOnce = Int(RT_FADEOUT_AT_ONCE)
 
     func addInstrument() -> Bool { rt_editor_add_instrument(handle) }
+    /// Adds a copy after the last instrument.
+    func duplicateInstrument(_ index: Int) -> Bool { rt_editor_duplicate_instrument(handle, index) }
+    /// Swaps two numbers in the list and in the cells, so the song sounds the same.
+    func swapInstruments(_ first: Int, _ second: Int) -> Bool { rt_editor_swap_instruments(handle, first, second) }
     func deleteInstrument(_ index: Int) -> Bool { rt_editor_delete_instrument(handle, index) }
     func renameInstrument(_ index: Int, to name: String) -> Bool { rt_editor_rename_instrument(handle, index, name) }
 

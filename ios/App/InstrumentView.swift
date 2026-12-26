@@ -141,6 +141,12 @@ struct InstrumentView: View {
             }
             Menu {
                 Button("New instrument", systemImage: "plus") { player.addInstrument() }
+                Button("Copy to a new instrument", systemImage: "plus.square.on.square") { player.duplicateInstrument() }
+                Menu("Swap number with", systemImage: "arrow.up.arrow.down") {
+                    ForEach(player.instruments.indices.filter { $0 + 1 != player.instrument }, id: \.self) { index in
+                        Button(player.instrumentLabel(index + 1)) { player.swapInstrument(with: index + 1) }
+                    }
+                }
                 Button("Rename", systemImage: "pencil") { newName = name }
                 Section {
                     Button("Replace with XI file", systemImage: "folder") { choosingFile = true }

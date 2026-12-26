@@ -17,6 +17,11 @@ final class Player {
     /// Counts the edits, so that views read the editor again after each.
     private var edits = 0
     private(set) var fileName = ""
+    /// Counts the songs opened.
+    private(set) var opened = 0
+    /// Called instead of stopping when a song has ended or cannot be played on.
+    /// The audio engine keeps running, silently.
+    @ObservationIgnored var onEnd: (() -> Void)?
     var instrument = 1
     /// The part of the selected cell the cursor stands on.
     var field = CellField.note
@@ -28,6 +33,14 @@ final class Player {
     /// What follows the last row. It stays set when another song is opened.
     var repeats = Song.Repeat.off { didSet { song?.set(repeats: repeats) } }
     private var mark: Mark?
+    /// While the song plays, keys write notes as they go down and note offs as
+    /// they come up.
+    var recordsNoteOffs = UserDefaults.standard.bool(forKey: "recordsNoteOffs") {
+        didSet { UserDefaults.standard.set(recordsNoteOffs, forKey: "recordsNoteOffs") }
+    }
+    /// Where the held key wrote its note.
+    @ObservationIgnored private var held: SongEditor.Cell?
+    @ObservationIgnored private var wroteOnPress = false
     var errorMessage: String?
 
     @ObservationIgnored private var editor: SongEditor?
@@ -67,12 +80,17 @@ final class Player {
                 let editor = try SongEditor(data: Data(contentsOf: url))
                 return (editor, try editor.song())
             }.value
-            discardDraft()
-            show(editor, song, named: url.deletingPathExtension().lastPathComponent)
-            play()
+            play(editor, song, named: url.deletingPathExtension().lastPathComponent)
         } catch {
             errorMessage = "\(url.lastPathComponent): \(error.localizedDescription)"
         }
+    }
+
+    /// Replaces the song that is open, with any changes to it.
+    func play(_ editor: SongEditor, _ song: Song, named name: String) {
+        discardDraft()
+        show(editor, song, named: name)
+        play()
     }
 
     /// Starts an empty song.
@@ -89,6 +107,7 @@ final class Player {
 
     private func show(_ editor: SongEditor, _ song: Song, named name: String) {
         self.editor = editor
+        opened += 1
         dropPreview()
         fileName = name
         instruments = editor.instruments
@@ -157,6 +176,7 @@ final class Player {
         guard isPlaying else { return }
         switch now.state {
         case .playing: break
+        case _ where onEnd != nil: onEnd?()
         case .ended: stop()
         case .failed:
             stop()
@@ -217,12 +237,29 @@ final class Player {
     /// Sounds a note for as long as its key is held.
     func press(note: UInt8) {
         guard let editor else { return }
+        held = nil
+        if isPlaying, recordsNoteOffs {
+            refresh()
+            held = cursor
+            edit { $0.setNote(note, instrument: instrument, at: cursor) }
+        }
+        wroteOnPress = held != nil
         if preview == nil { preview = NotePreview(voice: editor.previewVoice()) }
         // The note is still entered if it cannot be heard, for example during a call.
         try? preview?.press(note: note, instrument: instrument)
     }
 
-    func letGo() { preview?.letGo() }
+    func letGo() {
+        preview?.letGo()
+        guard let start = held else { return }
+        held = nil
+        guard isPlaying else { return }
+        refresh()
+        // A note let go in the row it is in would be written over.
+        var end = cursor
+        end.channel = start.channel
+        if end != start { edit { $0.setNote(SongEditor.noteOff, instrument: 0, at: end) } }
+    }
 
     /// Silences the held note. The next one is made with the instruments as they are then.
     private func dropPreview() {
@@ -246,6 +283,22 @@ final class Player {
     /// Changes the picked instrument.
     func editInstrument(_ change: (SongEditor, Int) -> Bool) {
         edit(changesInstruments: true) { change($0, instrument - 1) }
+    }
+
+    func duplicateInstrument() {
+        let count = instruments.count
+        edit(changesInstruments: true) { $0.duplicateInstrument(instrument - 1) }
+        if instruments.count > count { instrument = instruments.count }
+    }
+
+    /// Gives the picked instrument another number, and that one's to it.
+    func swapInstrument(with other: Int) {
+        var changed = false
+        edit(changesInstruments: true) {
+            changed = $0.swapInstruments(instrument - 1, other - 1)
+            return changed
+        }
+        if changed { instrument = other }
     }
 
     func addInstrument() {
@@ -279,6 +332,11 @@ final class Player {
     /// Writes a note and moves on. While the song plays, the note goes where the
     /// song is.
     func enter(note: UInt8) {
+        // The key wrote its note when it went down.
+        if wroteOnPress, note != SongEditor.noteOff {
+            wroteOnPress = false
+            return
+        }
         if isPlaying { refresh() }
         edit { $0.setNote(note, instrument: instrument, at: cursor) }
         moveCursor(row: cursor.row + step)
@@ -472,8 +530,9 @@ final class Player {
 
     var tempo: SongEditor.Tempo { editor?.tempo ?? .init(bpm: 125, speed: 6) }
     var restart: Int { editor?.restart ?? 0 }
-    func set(title: String, tempo: SongEditor.Tempo, restart: Int) {
-        edit { $0.set(title: title, tempo: tempo, restart: restart) }
+    var isLinear: Bool { editor?.isLinear ?? true }
+    func set(title: String, tempo: SongEditor.Tempo, restart: Int, isLinear: Bool? = nil) {
+        edit { $0.set(title: title, tempo: tempo, restart: restart, isLinear: isLinear ?? $0.isLinear) }
     }
 
     func undo() { edit(changesInstruments: true) { $0.undo() } }

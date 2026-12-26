@@ -53,6 +53,12 @@ RtSongPosition rt_song_position(const RtSong *_Nonnull song);
 /// not on a song being updated.
 double rt_song_seconds(const RtSong *_Nonnull song);
 
+/// Fills `points`, from -1 to 1, with what a channel plays over the next
+/// `seconds`, for drawing. Returns false if it is silent. Safe to call while
+/// another thread renders.
+bool rt_song_scope(const RtSong *_Nonnull song, uint16_t channel, double seconds,
+                   float *_Nonnull points, size_t count);
+
 /// Silences channels, one bit each, from the next render on.
 void rt_song_set_muted(const RtSong *_Nonnull song, uint32_t channels);
 
@@ -205,7 +211,10 @@ RtTempo rt_editor_tempo(const RtEditor *_Nonnull editor);
 /// The position the song goes on from when it repeats.
 uint16_t rt_editor_restart(const RtEditor *_Nonnull editor);
 /// Returns false if nothing changed, or the tempo or position is out of range.
-bool rt_editor_set_header(RtEditor *_Nonnull editor, const char *_Nonnull title, RtTempo tempo, uint16_t restart);
+bool rt_editor_set_header(RtEditor *_Nonnull editor, const char *_Nonnull title, RtTempo tempo,
+                          uint16_t restart, bool linear);
+/// Whether slides are even in pitch, as in most XM files, or follow the Amiga.
+bool rt_editor_is_linear(const RtEditor *_Nonnull editor);
 
 /// An effect by its XM number: 0-9, then A = 10 up to X = 33. Number 0 with
 /// operand 0 is no effect. Volumes go up to 0x40.
@@ -238,6 +247,10 @@ void rt_editor_instrument_name(const RtEditor *_Nonnull editor, size_t index,
 /// Instruments and their sample slots count from 0. The edits return false if
 /// nothing changed. A new instrument has no sample; the last one cannot be deleted.
 bool rt_editor_add_instrument(RtEditor *_Nonnull editor);
+/// Adds a copy, with samples of its own, after the last instrument.
+bool rt_editor_duplicate_instrument(RtEditor *_Nonnull editor, size_t index);
+/// Swaps the numbers of two instruments, in the cells too.
+bool rt_editor_swap_instruments(RtEditor *_Nonnull editor, size_t first, size_t second);
 /// Notes of the instrument stay without one, and later numbers move down.
 bool rt_editor_delete_instrument(RtEditor *_Nonnull editor, size_t index);
 bool rt_editor_rename_instrument(RtEditor *_Nonnull editor, size_t index, const char *_Nonnull name);

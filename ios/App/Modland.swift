@@ -68,6 +68,13 @@ struct Modland: Sendable {
         return file
     }
 
+    /// Those of `songs` that were downloaded before.
+    func saved(of songs: [OnlineSong]) -> [OnlineSong] {
+        let files = FileManager.default.enumerator(atPath: folder.path)?.compactMap { $0 as? String } ?? []
+        let paths = Set(files.map(\.precomposedStringWithCanonicalMapping))
+        return songs.filter { paths.contains($0.path.precomposedStringWithCanonicalMapping) }
+    }
+
     private func download(_ url: URL) async throws -> Data {
         let (data, response) = try await URLSession.shared.data(from: url)
         guard let status = (response as? HTTPURLResponse)?.statusCode, status == 200 else {

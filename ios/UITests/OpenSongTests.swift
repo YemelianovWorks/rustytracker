@@ -111,6 +111,10 @@ final class OpenSongTests: XCTestCase {
         app.buttons["October Chip"].tap()
         answer([app.buttons["Discard and open"]])
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 20), "the song did not start")
+        sleep(1)
+        attach("scopes")
+        app.buttons["Scope 1"].tap()
+        XCTAssertEqual(app.buttons["Channel 1"].value as? String, "Muted")
         app.buttons["Stop"].tap()
         attach("included")
         XCTAssertFalse(app.alerts.firstMatch.exists)
@@ -521,6 +525,47 @@ final class OpenSongTests: XCTestCase {
     private func answerReplace(_ app: XCUIApplication) {
         let hosts = [app] + ["com.apple.DocumentManagerUICore.Service", "com.apple.springboard"].map(XCUIApplication.init(bundleIdentifier:))
         answer(hosts.map { $0.buttons["Replace"].firstMatch })
+    }
+
+    /// Turns the radio on, and controls it from outside the app. Uses the
+    /// network, so it only runs when RUSTYTRACKER_ONLINE is set.
+    @MainActor
+    func testPlaysTheRadio() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["RUSTYTRACKER_ONLINE"] != nil, "needs the network")
+        let app = XCUIApplication()
+        app.launchEnvironment["RUSTYTRACKER_MUTED"] = "1"
+        app.launch()
+        app.buttons["Songs"].firstMatch.tap()
+        app.buttons["Radio"].tap()
+        sleep(1)
+        attach("radio-stations")
+        app.buttons["Chiptune"].tap()
+        answer([app.buttons["Discard and open"]], patience: 3)
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 60), "no song was found")
+        XCTAssertTrue(app.descendants(matching: .any)["radio"].firstMatch.exists)
+        sleep(2)
+        attach("radio")
+        let first = app.staticTexts["title"].label
+        app.buttons["Next song"].tap()
+        sleep(6)
+        attach("radio-next")
+        print("RADIO \(first), then \(app.staticTexts["title"].label)")
+
+        XCUIDevice.shared.press(.home)
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        sleep(2)
+        system.coordinate(withNormalizedOffset: .init(dx: 0.2, dy: 0.001)).press(forDuration: 0.1, thenDragTo: system.coordinate(withNormalizedOffset: .init(dx: 0.2, dy: 0.9)))
+        let pause = system.buttons["Pause"].firstMatch
+        let isShown = pause.waitForExistence(timeout: 30)
+        attach("radio-outside")
+        XCTAssertTrue(isShown, "the radio is not shown outside the app: \(system.debugDescription)")
+        pause.tap()
+        sleep(2)
+        attach("radio-paused")
+        app.activate()
+        XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 10), "the widget did not pause the radio")
+        app.buttons["Turn off the radio"].tap()
+        XCTAssertFalse(app.buttons["Next song"].waitForExistence(timeout: 2))
     }
 
     /// Taps whichever button turns up until it is gone, because a tap is lost

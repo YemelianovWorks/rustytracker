@@ -14,12 +14,14 @@ mod new_song;
 mod pattern_text;
 mod preview;
 mod sample_tools;
+mod scope;
 mod song_tools;
 
 use editor::RtEditor;
 use rustytracker_core::{Module, Pattern};
 use rustytracker_play::{MixerTrackControl, PlaybackSettings, PlaybackState, Repeat};
 use rustytracker_xm::XM_HEADER_SIGNATURE;
+use scope::Scopes;
 use std::cell::UnsafeCell;
 use std::ffi::{c_char, CString};
 use std::ptr::null_mut;
@@ -88,6 +90,7 @@ pub struct RtSong {
     title: CString,
     playback: UnsafeCell<PlaybackState>,
     position: AtomicU64,
+    scopes: Scopes,
 }
 
 /// Empties a mailbox and frees what was in it.
@@ -206,6 +209,7 @@ fn song(module: Module, playback: PlaybackState) -> RtSong {
         title: CString::new(title).unwrap_or_default(),
         playback: UnsafeCell::new(playback),
         position,
+        scopes: Scopes::default(),
     }
 }
 
@@ -336,6 +340,7 @@ pub unsafe extern "C" fn rt_song_render(
         *right = normalize(frame.1);
     }
 
+    song.scopes.note(playback, module);
     let mut position = position_of(playback);
     if failed {
         position.state = RtSongState::Failed;

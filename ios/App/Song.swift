@@ -72,6 +72,12 @@ final class Song: Identifiable, @unchecked Sendable {
 
     func set(muted: UInt32) { rt_song_set_muted(handle, muted) }
 
+    /// What a channel plays over the next `seconds`, from -1 to 1, or nil if it is silent.
+    func scope(_ channel: Int, seconds: Double, points count: Int) -> [Float]? {
+        var points = [Float](repeating: 0, count: count)
+        return rt_song_scope(handle, UInt16(clamping: channel), seconds, &points, count) ? points : nil
+    }
+
     enum Repeat: CaseIterable { case off, song, pattern }
 
     /// Chooses what follows the last row.
@@ -271,9 +277,12 @@ final class SongEditor: @unchecked Sendable {
     /// The position the song goes on from when it repeats.
     var restart: Int { Int(rt_editor_restart(handle)) }
 
-    func set(title: String, tempo: Tempo, restart: Int) -> Bool {
+    /// Whether slides are even in pitch, or follow the Amiga.
+    var isLinear: Bool { rt_editor_is_linear(handle) }
+
+    func set(title: String, tempo: Tempo, restart: Int, isLinear: Bool) -> Bool {
         rt_editor_set_header(handle, title, RtTempo(bpm: UInt16(clamping: tempo.bpm), speed: UInt16(clamping: tempo.speed)),
-                             UInt16(clamping: restart))
+                             UInt16(clamping: restart), isLinear)
     }
 
     static let patternLengths = 1...256

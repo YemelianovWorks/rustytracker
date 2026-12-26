@@ -220,7 +220,7 @@ cursor stands on a note, instrument, volume or effect, and the panel below enter
 just that. Mark, copy, paste and transpose blocks, insert and delete rows, change
 the order and length of patterns, add, move and delete channels, mute them, repeat a
 pattern or the song, transpose or swap instruments in the whole song, fade volumes, clear
-out what is not used, and enter notes into the song while it plays.
+out what is not used, watch a scope of every channel, and enter notes into the song while it plays.
 Pinch the pattern to resize it, save as XM or MOD, and export WAV.
 
 Instruments have a screen of their own: load a sound file or record one, select part
@@ -232,6 +232,8 @@ samples can share an instrument, each with keys of its own.
 Unsaved changes are kept if iOS closes the app. Songs come from Files, from the few
 in the app ([sources](ios/SONGS.md)), from the [Modland](https://ftp.modland.com/)
 archive, or start empty with a small set of computed instruments.
+A radio plays random songs from Modland, all of them or one style, and shows itself on
+the Lock Screen and in the Dynamic Island.
 It needs Xcode, `xcodegen` and the `aarch64-apple-ios-sim` Rust target, and tests
 run muted in a simulator.
 

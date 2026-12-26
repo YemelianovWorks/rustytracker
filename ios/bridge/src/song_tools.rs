@@ -150,7 +150,7 @@ fn fill_between(pattern: &mut Pattern, rows: RangeInclusive<u16>, channel: u16, 
     }
 }
 
-fn change_all(module: &mut Module, mut change: impl FnMut(&mut PatternCell)) {
+pub(crate) fn change_all(module: &mut Module, mut change: impl FnMut(&mut PatternCell)) {
     for pattern in &mut module.patterns {
         let (rows, channels) = (pattern.rows(), pattern.channels());
         if rows > 0 && channels > 0 {
