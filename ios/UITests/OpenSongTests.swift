@@ -561,6 +561,7 @@ final class OpenSongTests: XCTestCase {
         sleep(2)
         attach("radio")
         let picture = app.descendants(matching: .any)["visualizer"].firstMatch
+        let opening = app.staticTexts["title"].label
         let meter = app.descendants(matching: .any)["VU meter, left"].firstMatch
         // The app remembers the picture from last time.
         for _ in 0..<5 where !meter.exists { picture.swipeDown(); sleep(1) }
@@ -602,7 +603,8 @@ final class OpenSongTests: XCTestCase {
         app.buttons["Previous song"].tap()
         let title = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", first), object: app.staticTexts["title"])
         XCTAssertEqual(XCTWaiter.wait(for: [title], timeout: 15), .completed, "the first song did not come back")
-        XCTAssertFalse(app.buttons["Previous song"].isEnabled)
+        // A short song may have ended while the pictures were looked at.
+        if first == opening { XCTAssertFalse(app.buttons["Previous song"].isEnabled) }
         app.buttons["Add to favorites"].tap()
         XCTAssertTrue(app.buttons["Remove from favorites"].waitForExistence(timeout: 3))
         app.buttons["More for the radio"].tap()
