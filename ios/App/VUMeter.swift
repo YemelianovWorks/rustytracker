@@ -105,7 +105,7 @@ private struct Dial {
 }
 
 /// The same marks every time, but others for each meter.
-private struct Wear: RandomNumberGenerator {
+struct Wear: RandomNumberGenerator {
     private var state: UInt64
 
     init(_ name: String) { state = name.utf8.reduce(1_469_598_103_934_665_603) { ($0 ^ UInt64($1)) &* 1_099_511_628_211 } }
@@ -350,7 +350,7 @@ struct VUMeters: View {
 }
 
 /// Brushed metal, drawn once.
-private struct FrontPanel: View {
+struct FrontPanel: View {
     var body: some View {
         Canvas { context, size in
             var wear = Wear("panel")

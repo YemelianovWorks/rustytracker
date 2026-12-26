@@ -103,7 +103,7 @@ struct VisualizerView: View {
     private func picture(_ visualizer: Visualizer, at date: Date) -> some View {
         switch visualizer {
         case .meters: VUMeters(needles: analyzer.needles.map(\.place), peaks: analyzer.peaks, lights: analyzer.lights, insets: insets)
-        case .spectrum: SpectrumView(levels: analyzer.levels, caps: analyzer.caps).padding(EdgeInsets(top: 8, leading: 14, bottom: 8, trailing: 14)).padding(insets)
+        case .spectrum: LEDSpectrum(levels: analyzer.levels, caps: analyzer.caps, insets: insets)
         case .wave: SoundWaveView(left: analyzer.left, right: analyzer.right, gain: Float(pow(10, sensitivity / 20)), date: date)
         case .plasma: shader(ShaderLibrary.plasma)
         case .tunnel: shader(ShaderLibrary.tunnel)
@@ -115,31 +115,6 @@ struct VisualizerView: View {
         let moment: [Shader.Argument] = [.float(analyzer.time), .float3(analyzer.bass, analyzer.middle, analyzer.treble)]
         return GeometryReader { area in
             Rectangle().colorEffect(Shader(function: function, arguments: [.float2(area.size)] + moment))
-        }
-    }
-}
-
-/// Bars of lamps, with marks that stay at the top for a moment.
-private struct SpectrumView: View {
-    let levels: [Float]
-    let caps: [Float]
-
-    var body: some View {
-        Canvas { context, size in
-            let width = size.width / CGFloat(levels.count)
-            let lamps = max(Int(size.height / 7), 8)
-            let height = size.height / CGFloat(lamps)
-            for (band, level) in levels.enumerated() {
-                let lit = Int((CGFloat(level) * CGFloat(lamps)).rounded())
-                let cap = Int((CGFloat(caps[band]) * CGFloat(lamps)).rounded())
-                for lamp in 0..<lamps {
-                    let place = CGRect(x: CGFloat(band) * width + 1, y: size.height - CGFloat(lamp + 1) * height + 1, width: width - 2, height: height - 2)
-                    let part = Double(lamp) / Double(lamps)
-                    let color = part > 0.85 ? Theme.cursor : part > 0.62 ? Theme.effect : Theme.volume
-                    let isLit = lamp < lit || lamp == cap - 1
-                    context.fill(Path(place), with: .color(isLit ? color : color.opacity(0.1)))
-                }
-            }
         }
     }
 }

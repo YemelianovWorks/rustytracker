@@ -185,8 +185,8 @@ final class Spectrum {
     private let transform = vDSP.FFT(log2n: vDSP_Length(size.trailingZeroBitCount), radix: .radix2, ofType: DSPSplitComplex.self)!
     private let window = vDSP.window(ofType: Float.self, usingSequence: .hanningDenormalized, count: size, isHalfWindow: false)
 
-    static func frequency(ofEdge edge: Int) -> Double {
-        lowest * pow(highest / lowest, Double(edge) / Double(AudioAnalyzer.bands))
+    static func frequency(ofEdge edge: Double) -> Double {
+        lowest * pow(highest / lowest, edge / Double(AudioAnalyzer.bands))
     }
 
     func levels(of sound: [Float], sampleRate: Double) -> [Float] {
@@ -211,10 +211,10 @@ final class Spectrum {
         let full = Float(half * half)
         let perBin = sampleRate / Double(Self.size)
         return (0..<AudioAnalyzer.bands).map { band in
-            let first = min(max(Int(Self.frequency(ofEdge: band) / perBin), 1), half - 1)
-            let end = min(max(Int(Self.frequency(ofEdge: band + 1) / perBin), first + 1), half)
+            let first = min(max(Int(Self.frequency(ofEdge: Double(band)) / perBin), 1), half - 1)
+            let end = min(max(Int(Self.frequency(ofEdge: Double(band + 1)) / perBin), first + 1), half)
             let power = vDSP.maximum(powers[first..<end]) / full
-            let octaves = Float(log2(Self.frequency(ofEdge: band) / 1_000))
+            let octaves = Float(log2(Self.frequency(ofEdge: Double(band)) / 1_000))
             let loudness = 10 * log10(max(power, 1e-12)) + Self.tilt * octaves
             return min(max((loudness + Self.range) / Self.range, 0), 1)
         }
