@@ -74,7 +74,7 @@ final class Song: @unchecked Sendable {
 }
 
 /// Calls an engine function that reports failure through a text buffer.
-private func withReason<Result>(_ body: (UnsafeMutablePointer<CChar>, Int) -> Result?) throws -> Result {
+func withReason<Result>(_ body: (UnsafeMutablePointer<CChar>, Int) -> Result?) throws -> Result {
     var reason = [CChar](repeating: 0, count: 256)
     guard let result = reason.withUnsafeMutableBufferPointer({ body($0.baseAddress!, $0.count) }) else {
         throw SongError(reason: reason.withUnsafeBufferPointer { String(cString: $0.baseAddress!) })

@@ -313,7 +313,7 @@ pub fn parse_xm_instruments(
     })
 }
 
-fn parse_xm_instrument(
+pub(crate) fn parse_xm_instrument(
     bytes: &[u8],
     instrument_index: usize,
     start_offset: usize,
@@ -439,7 +439,7 @@ fn parse_xm_instrument(
     Ok(instrument)
 }
 
-fn convert_instrument_to_core(instrument: &XmInstrument) -> Instrument {
+pub(crate) fn convert_instrument_to_core(instrument: &XmInstrument) -> Instrument {
     let base_sample = instrument.index * SAMPLES_PER_INSTRUMENT;
     let mut sample_slots = vec![None; SAMPLES_PER_INSTRUMENT];
     for sample in &instrument.samples {
@@ -510,7 +510,7 @@ fn convert_envelope_to_core(envelope: &XmEnvelope) -> CoreEnvelope {
     }
 }
 
-fn convert_samples_to_core(instruments: &[XmInstrument]) -> Vec<Sample> {
+pub(crate) fn convert_samples_to_core(instruments: &[XmInstrument]) -> Vec<Sample> {
     let mut samples = vec![Sample::default(); instruments.len() * SAMPLES_PER_INSTRUMENT];
 
     for instrument in instruments {

@@ -95,10 +95,7 @@ final class OpenSongTests: XCTestCase {
         attach("saving")
         let details = app.staticTexts["details"]
         save.tap()
-        // The system asks before replacing the file, from a process of its own.
-        let hosts = [app] + ["com.apple.DocumentManagerUICore.Service", "com.apple.springboard"].map(XCUIApplication.init(bundleIdentifier:))
-        let replace = hosts.map { $0.buttons["Replace"].firstMatch }
-        answer(replace)
+        answerReplace(app)
         let saved = expectation(for: NSPredicate(format: "NOT label CONTAINS 'Edited'"), evaluatedWith: details)
         wait(for: [saved], timeout: 20)
         attach("saved")
@@ -229,7 +226,31 @@ final class OpenSongTests: XCTestCase {
         app.buttons["Sample"].tap()
         for control in ["Load a sound", "Record", "Loop", "Done", "Octave down"] { XCTAssertTrue(app.buttons[control].isHittable, control) }
         attach("instrument-landscape")
+        app.buttons["Vibrato"].tap()
+        let curve = app.otherElements["Vibrato"]
+        XCTAssertEqual(curve.value as? String, "Off")
+        app.buttons["Falling"].tap()
+        app.sliders["Depth"].adjust(toNormalizedSliderPosition: 0.6)
+        app.sliders["Speed"].adjust(toNormalizedSliderPosition: 0.2)
+        XCTAssertTrue((curve.value as? String ?? "").hasPrefix("Depth"), "\(curve.value ?? "")")
+        XCTAssertTrue(app.buttons["Falling"].isSelected)
+        attach("instrument-vibrato-landscape")
         XCUIDevice.shared.orientation = .portrait
+        sleep(1)
+        attach("instrument-vibrato")
+
+        app.buttons["Change instruments"].tap()
+        app.buttons["Save as XI file"].tap()
+        let save = app.buttons.matching(NSPredicate(format: "label IN {'Move', 'Save', 'Export'}")).firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 15))
+        sleep(2) // a tap is lost while the buttons still move
+        attach("instrument-save")
+        save.tap()
+        // Another run may have left a file of this name.
+        answerReplace(app)
+        XCTAssertTrue(app.buttons["Vibrato"].wait(for: \.isHittable, toEqual: true, timeout: 10))
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+        app.buttons["Sample"].tap()
 
         app.buttons["Change instruments"].tap()
         app.buttons["New instrument"].tap()
@@ -249,6 +270,13 @@ final class OpenSongTests: XCTestCase {
         sleep(1) // rows still move while the sheet slides in
         app.collectionViews.buttons["New song"].tap()
         answer([app.buttons["Discard and open"]], patience: 3)
+    }
+
+    /// The system asks before replacing a file, from a process of its own.
+    @MainActor
+    private func answerReplace(_ app: XCUIApplication) {
+        let hosts = [app] + ["com.apple.DocumentManagerUICore.Service", "com.apple.springboard"].map(XCUIApplication.init(bundleIdentifier:))
+        answer(hosts.map { $0.buttons["Replace"].firstMatch })
     }
 
     /// Taps whichever button turns up until it is gone, because a tap is lost

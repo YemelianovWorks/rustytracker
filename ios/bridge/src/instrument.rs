@@ -4,8 +4,9 @@
 use crate::{write_text, RtEditor};
 use rustytracker_core::{
     Envelope, EnvelopePoint, Instrument, InstrumentName, Module, Sample, SampleData,
-    SampleLoopKind, SampleName,
+    SampleLoopKind, SampleName, Vibrato,
 };
+use rustytracker_xm::{parse_xi_instrument, write_xi_instrument, XmParseError};
 use std::ffi::{c_char, CStr};
 use std::ops::Range;
 
@@ -20,6 +21,10 @@ const ENVELOPE_SCALE: u16 = 4;
 const ENVELOPE_ON: u8 = 1;
 /// A sample recorded at this rate sounds as it was when played as C-4.
 const RATE_AT_C4: f64 = 8_363.0;
+
+/// The engine keeps twice the depth that XM files store.
+const MAX_VIBRATO_DEPTH: u8 = 0x7f;
+const VIBRATO_WAVEFORMS: u8 = 4;
 
 const CROP: u8 = 0;
 const CUT: u8 = 1;
@@ -60,6 +65,16 @@ pub struct RtEnvelope {
     pub loop_start: u8,
     pub loop_end: u8,
     pub flags: u8,
+}
+
+/// The vibrato an instrument puts on all of its notes, as XM files store it.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct RtVibrato {
+    pub waveform: u8,
+    pub sweep: u8,
+    pub depth: u8,
+    pub rate: u8,
 }
 
 fn loop_kind(number: u8) -> Option<SampleLoopKind> {
@@ -277,6 +292,44 @@ impl RtEditor {
             }
             true
         })
+    }
+
+    /// Puts the instrument of an XI file in place of another.
+    fn load_instrument(&mut self, index: usize, bytes: &[u8]) -> Result<bool, String> {
+        let (mut new, samples) = parse_xi_instrument(bytes).map_err(|error| match error {
+            XmParseError::InvalidSignature => "This is not an XI instrument.".to_owned(),
+            XmParseError::UnsupportedVersion(_) => {
+                "This version of XI files cannot be read.".to_owned()
+            }
+            _ => "This XI file is damaged.".to_owned(),
+        })?;
+        Ok(self.change(|module| {
+            let Some(old) = module.instruments.get(index) else {
+                return false;
+            };
+            let old_slots = old.sample_slots.clone();
+            // Where each sample of the file went in the song.
+            let mut places = vec![None; samples.len()];
+            for (slot, sample) in samples.into_iter().enumerate() {
+                let old_place = old_slots.get(slot).copied().flatten();
+                match old_place.filter(|place| *place < module.samples.len()) {
+                    Some(place) => {
+                        module.samples[place] = sample;
+                        places[slot] = Some(place);
+                    }
+                    None if sample != Sample::default() => {
+                        module.samples.push(sample);
+                        places[slot] = Some(module.samples.len() - 1);
+                    }
+                    None => {}
+                }
+            }
+            for sample in new.sample_slots.iter_mut().chain(&mut new.note_sample_map) {
+                *sample = sample.and_then(|sample| places.get(sample).copied().flatten());
+            }
+            module.instruments[index] = new;
+            true
+        }))
     }
 
     fn envelope(&self, instrument: usize, panning: bool) -> Option<RtEnvelope> {
@@ -566,6 +619,101 @@ pub unsafe extern "C" fn rt_editor_set_fadeout(
     })
 }
 
+/// # Safety
+/// `editor` must be a live editor.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_vibrato(
+    editor: *const RtEditor,
+    instrument: usize,
+) -> RtVibrato {
+    let instrument = (*editor).module().instruments.get(instrument);
+    instrument.map_or_else(RtVibrato::default, |instrument| RtVibrato {
+        waveform: instrument.vibrato.waveform,
+        sweep: instrument.vibrato.sweep,
+        depth: instrument.vibrato.depth >> 1,
+        rate: instrument.vibrato.rate,
+    })
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_set_vibrato(
+    editor: *mut RtEditor,
+    instrument: usize,
+    vibrato: RtVibrato,
+) -> bool {
+    if vibrato.waveform >= VIBRATO_WAVEFORMS || vibrato.depth > MAX_VIBRATO_DEPTH {
+        return false;
+    }
+    (*editor).change_instrument(instrument, |instrument| {
+        instrument.vibrato = Vibrato {
+            waveform: vibrato.waveform,
+            sweep: vibrato.sweep,
+            depth: vibrato.depth << 1,
+            rate: vibrato.rate,
+        };
+        true
+    })
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using, `bytes` must
+/// point to `length` readable bytes, and `error` must be null or point to
+/// `error_capacity` writable bytes.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_load_instrument(
+    editor: *mut RtEditor,
+    instrument: usize,
+    bytes: *const u8,
+    length: usize,
+    error: *mut c_char,
+    error_capacity: usize,
+) -> bool {
+    let bytes = if bytes.is_null() {
+        &[]
+    } else {
+        std::slice::from_raw_parts(bytes, length)
+    };
+    match (*editor).load_instrument(instrument, bytes) {
+        Ok(changed) => changed,
+        Err(message) => {
+            write_text(&message, error, error_capacity);
+            false
+        }
+    }
+}
+
+/// # Safety
+/// `editor` must be a live editor, `length` must be writable, and `error` must
+/// be null or point to `error_capacity` writable bytes.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_write_instrument(
+    editor: *const RtEditor,
+    instrument: usize,
+    length: *mut usize,
+    error: *mut c_char,
+    error_capacity: usize,
+) -> *mut u8 {
+    let module = (*editor).module();
+    let written = match module.instruments.get(instrument) {
+        Some(owner) => write_xi_instrument(module, owner)
+            .map_err(|_| "This instrument does not fit into an XI file."),
+        None => Err("There is no such instrument."),
+    };
+    match written {
+        Ok(bytes) => {
+            *length = bytes.len();
+            Box::into_raw(bytes.into_boxed_slice()).cast()
+        }
+        Err(message) => {
+            *length = 0;
+            write_text(message, error, error_capacity);
+            std::ptr::null_mut()
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -661,6 +809,91 @@ mod tests {
                 rt_editor_instrument_count(editor.saved().0),
                 MAX_INSTRUMENTS
             );
+        }
+    }
+
+    #[test]
+    fn vibrato_is_set_and_saved() {
+        let editor = Editor::new();
+        let vibrato = RtVibrato {
+            waveform: 3,
+            sweep: 20,
+            depth: 15,
+            rate: 63,
+        };
+        unsafe {
+            assert!(rt_editor_set_vibrato(editor.0, 1, vibrato));
+            assert!(!rt_editor_set_vibrato(editor.0, 1, vibrato), "no change");
+            for wrong in [
+                RtVibrato {
+                    waveform: 4,
+                    ..vibrato
+                },
+                RtVibrato {
+                    depth: 128,
+                    ..vibrato
+                },
+            ] {
+                assert!(!rt_editor_set_vibrato(editor.0, 1, wrong));
+            }
+            assert!(!rt_editor_set_vibrato(editor.0, 99, vibrato));
+            assert_eq!(rt_editor_vibrato(editor.saved().0, 1), vibrato);
+            assert_eq!(rt_editor_vibrato(editor.0, 0), RtVibrato::default());
+            assert_eq!(rt_editor_vibrato(editor.0, 99), RtVibrato::default());
+        }
+    }
+
+    #[test]
+    fn an_instrument_moves_to_another_song_as_a_file() {
+        let (from, to) = (Editor::new(), Editor::new());
+        let mut reason = [0 as c_char; 100];
+        unsafe {
+            let vibrato = RtVibrato {
+                depth: 4,
+                rate: 9,
+                ..RtVibrato::default()
+            };
+            assert!(from.load(3, &[5, -6, 7], 22_050));
+            assert!(rt_editor_set_vibrato(from.0, 3, vibrato));
+            let mut length = 0;
+            let file = rt_editor_write_instrument(from.0, 3, &mut length, null_mut(), 0);
+            assert!(!file.is_null());
+            let load = |instrument, length, reason: &mut [c_char]| {
+                let (text, capacity) = (reason.as_mut_ptr(), reason.len());
+                rt_editor_load_instrument(to.0, instrument, file, length, text, capacity)
+            };
+            let samples = (*to.0).module().samples.len();
+            let neighbours = (to.frames(0), to.frames(2));
+            assert!(load(1, length, &mut reason));
+            assert_eq!((*to.0).module().samples.len(), samples, "slots are reused");
+            assert_eq!(to.frames(1), [5, -6, 7]);
+            assert_eq!((to.frames(0), to.frames(2)), neighbours);
+
+            // An instrument without samples gets places of its own.
+            let new = rt_editor_instrument_count(to.0);
+            assert!(rt_editor_add_instrument(to.0));
+            assert!(load(new, length, &mut reason));
+            let saved = to.saved();
+            for index in [1, new] {
+                assert_eq!(saved.frames(index), [5, -6, 7]);
+                assert_eq!(saved.sample(index), from.sample(3));
+                assert_eq!(rt_editor_vibrato(saved.0, index), vibrato);
+                let keys = &(*saved.0).module().instruments[index].note_sample_map;
+                assert!(keys.iter().all(Option::is_some));
+            }
+            assert_eq!(reason[0], 0);
+
+            assert!(!load(1, length - 1, &mut reason));
+            let text = CStr::from_ptr(reason.as_ptr()).to_str().unwrap();
+            assert_eq!(text, "This XI file is damaged.");
+            assert!(!load(1, 5, &mut reason));
+            let text = CStr::from_ptr(reason.as_ptr()).to_str().unwrap();
+            assert_eq!(text, "This is not an XI instrument.");
+            rt_bytes_free(file, length);
+            to.undo();
+            to.undo();
+            to.undo();
+            assert_eq!(to.frames(1), Editor::new().frames(1));
         }
     }
 

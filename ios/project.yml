@@ -37,6 +37,10 @@ targets:
             UTTypeDescription: MOD song
             UTTypeConformsTo: [public.data, public.audio]
             UTTypeTagSpecification: {public.filename-extension: [mod]}
+          - UTTypeIdentifier: works.yemelianov.rustytracker.xi
+            UTTypeDescription: XI instrument
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification: {public.filename-extension: [xi]}
         CFBundleDocumentTypes:
           - CFBundleTypeName: Tracker song
             CFBundleTypeRole: Viewer
@@ -61,7 +65,7 @@ targets:
     sources:
       - Tests
       - path: App
-        excludes: [RustyTrackerApp.swift, PlayerView.swift, TrackerView.swift, InputPanel.swift, EffectPanel.swift, InstrumentView.swift, SampleEditor.swift, EnvelopeEditor.swift, LibraryView.swift, SongSettings.swift, Songs, Info.plist]
+        excludes: [RustyTrackerApp.swift, PlayerView.swift, TrackerView.swift, InputPanel.swift, EffectPanel.swift, InstrumentView.swift, SampleEditor.swift, EnvelopeEditor.swift, VibratoEditor.swift, LibraryView.swift, SongSettings.swift, Songs, Info.plist]
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
