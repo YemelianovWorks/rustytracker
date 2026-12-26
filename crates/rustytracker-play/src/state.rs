@@ -3,7 +3,7 @@ use rustytracker_core::{FrequencyTable, Module};
 use crate::channel::{ChannelSampleFrame, PlaybackChannelState};
 use crate::error::{validate_sample_rate, PlaybackResult};
 use crate::mixer::{Mixer, MixerTrackControl};
-use crate::sequencer::Sequencer;
+use crate::sequencer::{Repeat, Sequencer};
 use crate::{PlaybackClock, PlaybackRowState, TickAdvance};
 use crate::{
     PlaybackMixerMode, PlaybackSettings, RawMonoPcmFrame, RawStereoPcmFrame, PLAYBACK_MONO_SILENCE,
@@ -49,7 +49,27 @@ impl PlaybackState {
         module: &Module,
         settings: PlaybackSettings,
     ) -> PlaybackResult<Self> {
-        let sequencer = Sequencer::start_with_config(module)?;
+        Self::start_from(module, settings, PlaybackClock::start(module)?)
+    }
+
+    /// Starts at a row as if the song began there, whether or not the song
+    /// ever gets to it.
+    pub fn start_at(
+        module: &Module,
+        settings: PlaybackSettings,
+        order_index: usize,
+        row: u16,
+    ) -> PlaybackResult<Self> {
+        let clock = PlaybackClock::start_at(module, order_index, row)?;
+        Self::start_from(module, settings, clock)
+    }
+
+    fn start_from(
+        module: &Module,
+        settings: PlaybackSettings,
+        clock: PlaybackClock,
+    ) -> PlaybackResult<Self> {
+        let sequencer = Sequencer::start_from(module, clock)?;
         let mixer = Mixer::new(module.header.channel_count as usize);
 
         let mut state = Self {
@@ -82,6 +102,11 @@ impl PlaybackState {
 
     pub fn set_track_controls(&mut self, controls: &[MixerTrackControl]) {
         self.mixer.set_track_controls(controls);
+    }
+
+    /// Sets what follows the last row, from the next row on.
+    pub fn set_repeat(&mut self, repeat: Repeat) {
+        self.sequencer.repeat = repeat;
     }
 
     pub fn track_activity_mask(&self) -> u32 {

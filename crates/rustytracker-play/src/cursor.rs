@@ -62,9 +62,13 @@ impl PlaybackCursor {
     }
 
     pub fn start(module: &Module) -> PlaybackResult<Self> {
+        Self::start_at(module, PLAYBACK_FIRST_ORDER_INDEX, PLAYBACK_FIRST_ROW)
+    }
+
+    pub fn start_at(module: &Module, order_index: usize, row: u16) -> PlaybackResult<Self> {
         let cursor = Self {
-            order_index: PLAYBACK_FIRST_ORDER_INDEX,
-            row: PLAYBACK_FIRST_ROW,
+            order_index,
+            row,
             jump_target: None,
         };
         cursor.position(module)?;
@@ -159,8 +163,12 @@ pub struct PlaybackClock {
 
 impl PlaybackClock {
     pub fn start(module: &Module) -> PlaybackResult<Self> {
+        Self::start_at(module, PLAYBACK_FIRST_ORDER_INDEX, PLAYBACK_FIRST_ROW)
+    }
+
+    pub fn start_at(module: &Module, order_index: usize, row: u16) -> PlaybackResult<Self> {
         Ok(Self {
-            cursor: PlaybackCursor::start(module)?,
+            cursor: PlaybackCursor::start_at(module, order_index, row)?,
             timing: PlaybackTiming::from_module(module)?,
             tick: PLAYBACK_FIRST_TICK,
         })

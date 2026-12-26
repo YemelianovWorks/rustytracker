@@ -51,6 +51,17 @@ RtSongPosition rt_song_position(const RtSong *_Nonnull song);
 /// Silences channels, one bit each, from the next render on.
 void rt_song_set_muted(const RtSong *_Nonnull song, uint32_t channels);
 
+typedef enum : uint32_t {
+    RtRepeatOff = 0,
+    /// The song goes on from its restart position.
+    RtRepeatSong = 1,
+    /// The pattern starts again, whatever it jumps or breaks to.
+    RtRepeatPattern = 2,
+} RtRepeat;
+
+/// Sets what follows the last row, from about the next row on.
+void rt_song_set_repeat(const RtSong *_Nonnull song, RtRepeat repeat);
+
 /// Number of the pattern played at `order`.
 uint8_t rt_song_order_pattern(const RtSong *_Nonnull song, uint16_t order);
 
@@ -132,6 +143,15 @@ bool rt_editor_repeat_order(RtEditor *_Nonnull editor, uint16_t order);
 /// Removes a position, but not the last one left. Its pattern stays in the song.
 bool rt_editor_remove_order(RtEditor *_Nonnull editor, uint16_t order);
 
+/// Changes the length of the pattern at `order`, from 1 to 256 rows, wherever it
+/// is played. Rows past the new end are lost.
+bool rt_editor_set_rows(RtEditor *_Nonnull editor, uint16_t order, uint16_t rows);
+/// Adds an empty channel to every pattern, before `channel` or after the last
+/// one. Returns false if the song has 32 already.
+bool rt_editor_insert_channel(RtEditor *_Nonnull editor, uint16_t channel);
+/// Removes a channel from every pattern, but not the last one left.
+bool rt_editor_remove_channel(RtEditor *_Nonnull editor, uint16_t channel);
+
 /// Beats per minute from 32 to 255, and ticks per row from 1 to 31.
 typedef struct {
     uint16_t bpm;
@@ -139,8 +159,10 @@ typedef struct {
 } RtTempo;
 
 RtTempo rt_editor_tempo(const RtEditor *_Nonnull editor);
-/// Returns false if nothing changed or the tempo is out of range.
-bool rt_editor_set_header(RtEditor *_Nonnull editor, const char *_Nonnull title, RtTempo tempo);
+/// The position the song goes on from when it repeats.
+uint16_t rt_editor_restart(const RtEditor *_Nonnull editor);
+/// Returns false if nothing changed, or the tempo or position is out of range.
+bool rt_editor_set_header(RtEditor *_Nonnull editor, const char *_Nonnull title, RtTempo tempo, uint16_t restart);
 
 /// An effect by its XM number: 0-9, then A = 10 up to X = 33. Number 0 with
 /// operand 0 is no effect. Volumes go up to 0x40.

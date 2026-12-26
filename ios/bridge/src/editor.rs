@@ -10,6 +10,7 @@ use rustytracker_core::{
     MAX_ACTIVE_ORDERS, MAX_PATTERNS, MAX_XM_NOTES, NOTE_OFF_VALUE,
 };
 use rustytracker_edit::{ModuleEditor, Selection};
+use rustytracker_play::{PlaybackSettings, PlaybackState};
 use std::ffi::{c_char, CStr};
 
 /// Matches `RT_VOLUME_COLUMN` in the C header.
@@ -23,6 +24,9 @@ const NO_EFFECT: RtEffect = RtEffect {
 const MIN_BPM: u16 = 32;
 const MAX_BPM: u16 = 255;
 const MAX_SPEED: u16 = 31;
+
+/// The most rows an XM pattern can have.
+const MAX_PATTERN_ROWS: u16 = 256;
 
 /// Beats per minute, and ticks per row.
 #[repr(C)]
@@ -187,7 +191,47 @@ impl RtEditor {
         true
     }
 
-    fn set_header(&mut self, title: &str, tempo: RtTempo) -> bool {
+    /// Changes the length of the pattern at `order`, wherever it is played.
+    /// Rows past the new end are lost.
+    fn set_rows(&mut self, order: u16, rows: u16) -> bool {
+        let Some(index) = self.pattern(order) else {
+            return false;
+        };
+        let mut module = self.module().clone();
+        let old = &module.patterns[index];
+        if !(1..=MAX_PATTERN_ROWS).contains(&rows) || rows == old.rows() {
+            return false;
+        }
+        let mut new = Pattern::new(rows, old.channels(), old.effect_slots());
+        for row in 0..rows.min(old.rows()) {
+            for channel in 0..old.channels() {
+                let Ok(cell) = old.cell(channel, row) else {
+                    return false;
+                };
+                if new.set_cell(channel, row, cell.clone()).is_err() {
+                    return false;
+                }
+            }
+        }
+        module.patterns[index] = new;
+        self.0.replace_module_with_undo(module);
+        true
+    }
+
+    /// The position the song goes on from after its end, as the engine takes it.
+    fn restart(&self) -> u16 {
+        let restart = self.module().header.restart_position;
+        if usize::from(restart) < self.module().orders.len() {
+            restart
+        } else {
+            0
+        }
+    }
+
+    fn set_header(&mut self, title: &str, tempo: RtTempo, restart: u16) -> bool {
+        if usize::from(restart) >= self.module().orders.len() {
+            return false;
+        }
         if !(MIN_BPM..=MAX_BPM).contains(&tempo.bpm) || !(1..=MAX_SPEED).contains(&tempo.speed) {
             return false;
         }
@@ -195,6 +239,10 @@ impl RtEditor {
         module.header.title = ModuleTitle::new(title);
         module.header.bpm = tempo.bpm;
         module.header.tick_speed = tempo.speed;
+        // An invalid position in the file means the same as 0, so leave it.
+        if restart != self.restart() {
+            module.header.restart_position = restart;
+        }
         let changed = module.header != self.module().header;
         self.0.replace_module_with_undo(module);
         changed
@@ -288,8 +336,37 @@ pub unsafe extern "C" fn rt_editor_set_header(
     editor: *mut RtEditor,
     title: *const c_char,
     tempo: RtTempo,
+    restart: u16,
 ) -> bool {
-    (*editor).set_header(&CStr::from_ptr(title).to_string_lossy(), tempo)
+    (*editor).set_header(&CStr::from_ptr(title).to_string_lossy(), tempo, restart)
+}
+
+/// # Safety
+/// `editor` must be a live editor.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_restart(editor: *const RtEditor) -> u16 {
+    (*editor).restart()
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_set_rows(editor: *mut RtEditor, order: u16, rows: u16) -> bool {
+    (*editor).set_rows(order, rows)
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_insert_channel(editor: *mut RtEditor, channel: u16) -> bool {
+    (*editor).0.insert_track(channel).is_ok()
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_remove_channel(editor: *mut RtEditor, channel: u16) -> bool {
+    (*editor).0.delete_track(channel).is_ok()
 }
 
 /// # Safety
@@ -316,8 +393,12 @@ pub unsafe extern "C" fn rt_editor_song(
     let module = (*editor).0.module().clone();
     let playback = play_up_to(&module, order, row).and_then(|found| match found {
         Some(playback) => Ok(playback),
-        // A row that is jumped over: start with its pattern, or from the top.
-        None => play_up_to(&module, order, 0)?.map_or_else(|| start(&module), Ok),
+        // The song jumps over the row, but it can start there.
+        None => {
+            let settings = PlaybackSettings::default();
+            PlaybackState::start_at(&module, settings, usize::from(order), row)
+                .or_else(|_| start(&module))
+        }
     });
     match playback {
         Ok(playback) => Box::into_raw(Box::new(song(module, playback))),
@@ -828,7 +909,7 @@ mod tests {
     fn title_and_tempo_can_be_set() {
         let editor = Editor(rt_editor_new());
         let set = |title: &CStr, bpm, speed| unsafe {
-            rt_editor_set_header(editor.0, title.as_ptr(), RtTempo { bpm, speed })
+            rt_editor_set_header(editor.0, title.as_ptr(), RtTempo { bpm, speed }, 0)
         };
         assert!(set(c"My tune", 140, 5));
         assert!(!set(c"My tune", 140, 5), "nothing changes");
@@ -839,6 +920,70 @@ mod tests {
         unsafe {
             assert_eq!(rt_editor_tempo(saved.0), RtTempo { bpm: 140, speed: 5 });
             assert_eq!((*saved.0).module().header.title.as_str(), "My tune");
+        }
+    }
+
+    #[test]
+    fn the_restart_position_is_saved() {
+        let editor = Editor(rt_editor_new());
+        let tempo = unsafe { rt_editor_tempo(editor.0) };
+        let set = |restart| unsafe {
+            rt_editor_set_header(editor.0, c"New song".as_ptr(), tempo, restart)
+        };
+        unsafe {
+            assert!(rt_editor_repeat_order(editor.0, 0));
+            assert!(!set(2), "no such position");
+            assert!(set(1));
+            assert_eq!(rt_editor_restart(Editor::open(&editor.xm()).0), 1);
+            assert!(rt_editor_remove_order(editor.0, 1));
+            assert_eq!(rt_editor_restart(editor.0), 0, "the position is gone");
+            assert!(!set(0), "nothing changes");
+        }
+    }
+
+    #[test]
+    fn patterns_and_songs_change_size() {
+        let editor = Editor(rt_editor_new());
+        let at = |row, channel| RtCell {
+            order: 0,
+            row,
+            channel,
+        };
+        let size = |editor: &Editor| unsafe {
+            let module = (*editor.0).module();
+            let pattern = &module.patterns[0];
+            assert_eq!(pattern.channels(), module.header.channel_count);
+            (pattern.rows(), pattern.channels())
+        };
+        unsafe {
+            assert!(rt_editor_set_note(editor.0, at(0, 1), 49, 1));
+            assert!(rt_editor_set_note(editor.0, at(40, 7), 52, 2));
+            for rows in [0, 64, 257] {
+                assert!(!rt_editor_set_rows(editor.0, 0, rows), "{rows}");
+            }
+            assert!(!rt_editor_set_rows(editor.0, 1, 32), "no such position");
+            assert!(rt_editor_set_rows(editor.0, 0, 256));
+            assert!(rt_editor_set_note(editor.0, at(255, 0), 50, 1));
+            assert_eq!(size(&Editor::open(&editor.xm())), (256, 8));
+            assert!(rt_editor_set_rows(editor.0, 0, 40));
+            assert_eq!(size(&editor), (40, 8));
+            assert!(rt_editor_undo(editor.0));
+            assert!(editor.cell(at(40, 7)).starts_with("D#4 02"));
+
+            assert!(!rt_editor_insert_channel(editor.0, 9));
+            assert!(rt_editor_insert_channel(editor.0, 1));
+            assert!(editor.cell(at(0, 1)).starts_with("... .."));
+            assert!(editor.cell(at(0, 2)).starts_with("C-4 01"));
+            let saved = Editor::open(&editor.xm());
+            assert_eq!(size(&saved), (256, 9));
+            assert!(saved.cell(at(40, 8)).starts_with("D#4 02"));
+            assert!(!rt_editor_remove_channel(editor.0, 9));
+            assert!(rt_editor_remove_channel(editor.0, 0));
+            assert!(editor.cell(at(0, 1)).starts_with("C-4 01"));
+            while rt_editor_remove_channel(editor.0, 0) {}
+            assert_eq!(size(&editor), (256, 1));
+            while rt_editor_insert_channel(editor.0, 0) {}
+            assert_eq!(size(&Editor::open(&editor.xm())), (256, 32));
         }
     }
 
@@ -873,8 +1018,9 @@ mod tests {
         assert_eq!(start_at(0, 0), (0, 0));
         assert_eq!(start_at(0, 2), (0, 2));
         assert_eq!(start_at(1, 61), (1, 61));
-        // The song jumps over these rows, and has no order 9.
-        assert_eq!(start_at(1, 10), (0, 0));
+        // The song jumps over this row, and has no order 9 or row 64.
+        assert_eq!(start_at(1, 10), (1, 10));
+        assert_eq!(start_at(1, 64), (0, 0));
         assert_eq!(start_at(9, 0), (0, 0));
     }
 }

@@ -44,7 +44,7 @@ struct PlayerView: View {
             LibraryView(choice: $choice)
         }
         .sheet(isPresented: $changingSettings) {
-            SongSettings(player: player, title: player.song?.title ?? "", tempo: player.tempo)
+            SongSettings(player: player, title: player.song?.title ?? "", tempo: player.tempo, restart: player.restart)
         }
         .fullScreenCover(isPresented: $editingInstrument) { InstrumentView(player: player) }
         // XM and MOD have no system file type, so any file can be picked and

@@ -68,6 +68,18 @@ final class Song: @unchecked Sendable {
     /// Silences channels, one bit each.
     func set(muted: UInt32) { rt_song_set_muted(handle, muted) }
 
+    enum Repeat: CaseIterable { case off, song, pattern }
+
+    /// Chooses what follows the last row.
+    func set(repeats: Repeat) {
+        let mode: RtRepeat = switch repeats {
+        case .off: RtRepeatOff
+        case .song: RtRepeatSong
+        case .pattern: RtRepeatPattern
+        }
+        rt_song_set_repeat(handle, mode)
+    }
+
     func render(sampleRate: UInt32, left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>, frames: Int) {
         rt_song_render(handle, sampleRate, left, right, frames)
     }
@@ -204,9 +216,21 @@ final class SongEditor: @unchecked Sendable {
         return Tempo(bpm: Int(tempo.bpm), speed: Int(tempo.speed))
     }
 
-    func set(title: String, tempo: Tempo) -> Bool {
-        rt_editor_set_header(handle, title, RtTempo(bpm: UInt16(clamping: tempo.bpm), speed: UInt16(clamping: tempo.speed)))
+    /// The position the song goes on from when it repeats.
+    var restart: Int { Int(rt_editor_restart(handle)) }
+
+    func set(title: String, tempo: Tempo, restart: Int) -> Bool {
+        rt_editor_set_header(handle, title, RtTempo(bpm: UInt16(clamping: tempo.bpm), speed: UInt16(clamping: tempo.speed)),
+                             UInt16(clamping: restart))
     }
+
+    static let patternLengths = 1...256
+    static let mostChannels = 32
+
+    /// Changes the length of the pattern at `order`, wherever it is played.
+    func set(rows: Int, at order: Int) -> Bool { rt_editor_set_rows(handle, UInt16(clamping: order), UInt16(clamping: rows)) }
+    func insertChannel(_ channel: Int) -> Bool { rt_editor_insert_channel(handle, UInt16(clamping: channel)) }
+    func removeChannel(_ channel: Int) -> Bool { rt_editor_remove_channel(handle, UInt16(clamping: channel)) }
 
     var canUndo: Bool { rt_editor_can_undo(handle) }
     var canRedo: Bool { rt_editor_can_redo(handle) }

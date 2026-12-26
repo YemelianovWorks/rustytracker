@@ -115,6 +115,49 @@ final class OpenSongTests: XCTestCase {
         XCTAssertFalse(app.alerts.firstMatch.exists)
     }
 
+    /// Changes the pattern's length and the number of channels, and repeats the pattern.
+    @MainActor
+    func testResizesAndRepeatsAPattern() throws {
+        let app = XCUIApplication()
+        app.launchEnvironment["RUSTYTRACKER_MUTED"] = "1"
+        app.launch()
+        startNewSong(app)
+        XCTAssertTrue(app.staticTexts["title"].waitForExistence(timeout: 10))
+        let positions = app.buttons["Change positions"]
+        positions.tap()
+        app.buttons["Pattern length: 64"].tap()
+        attach("length-menu")
+        app.buttons["16 rows"].tap()
+        positions.tap()
+        app.buttons["Pattern length: 16"].tap()
+        app.buttons["Other…"].tap()
+        let field = app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2) + "4")
+        attach("length-other")
+        app.alerts.buttons["Change"].tap()
+
+        app.buttons["Block"].tap()
+        app.buttons["Channels"].tap()
+        app.buttons["Add channel after 1"].tap()
+        let details = app.staticTexts["details"]
+        XCTAssertTrue(details.wait(for: \.label, toEqual: "XM, 9 channels, Edited", timeout: 5), details.label)
+        app.buttons["Channel 2"].press(forDuration: 1)
+        app.buttons["Delete channel 2"].tap()
+        XCTAssertTrue(details.wait(for: \.label, toEqual: "XM, 8 channels, Edited", timeout: 5), details.label)
+
+        app.buttons["Repeat"].tap()
+        app.buttons["Repeat this pattern"].tap()
+        XCTAssertEqual(app.buttons["Repeat"].value as? String, "Repeat this pattern")
+        app.buttons["Play"].tap()
+        // Four rows last half a second.
+        sleep(3)
+        XCTAssertTrue(app.buttons["Pause"].exists, "the pattern did not repeat")
+        attach("repeating")
+        app.buttons["Stop"].tap()
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+    }
+
     /// Loads a second sample from Files and splits the keys between the two.
     @MainActor
     func testGivesKeysToSamples() throws {
