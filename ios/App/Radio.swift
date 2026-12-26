@@ -27,6 +27,10 @@ final class Radio {
     /// When the radio falls silent, if a sleep timer is set.
     private(set) var sleepsAt: Date?
     var canGoBack: Bool { place > 0 }
+    /// How much of the song was heard, and how long it is, in seconds.
+    var progress: (played: Double, seconds: Double) {
+        pick.map { (min(played, length(of: $0)), length(of: $0)) } ?? (0, 0)
+    }
 
     @ObservationIgnored private let player: Player
     @ObservationIgnored private let find: Finder

@@ -17,6 +17,8 @@ final class Player {
     /// Counts the edits, so that views read the editor again after each.
     private var edits = 0
     private(set) var fileName = ""
+    /// Frames a second of the sound being played.
+    @ObservationIgnored private(set) var sampleRate = 48_000.0
     /// Counts the songs opened.
     private(set) var opened = 0
     /// Called instead of stopping when a song has ended or cannot be played on.
@@ -653,6 +655,7 @@ final class Player {
     private func connect(_ song: Song) {
         let hardwareRate = engine.outputNode.outputFormat(forBus: 0).sampleRate
         let format = AVAudioFormat(standardFormatWithSampleRate: hardwareRate > 0 ? hardwareRate : 48_000, channels: 2)!
+        sampleRate = format.sampleRate
         let node = Self.sourceNode(song, format)
         engine.attach(node)
         engine.connect(node, to: engine.mainMixerNode, format: format)

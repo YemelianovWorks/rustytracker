@@ -78,6 +78,11 @@ final class Song: Identifiable, @unchecked Sendable {
         return rt_song_scope(handle, UInt16(clamping: channel), seconds, &points, count) ? points : nil
     }
 
+    /// Fills both with the last sound rendered, and returns how many frames there were in all.
+    func heard(left: inout [Float], right: inout [Float]) -> UInt64 {
+        rt_song_heard(handle, &left, &right, min(left.count, right.count))
+    }
+
     enum Repeat: CaseIterable { case off, song, pattern }
 
     /// Chooses what follows the last row.

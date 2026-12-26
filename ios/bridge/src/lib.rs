@@ -9,6 +9,7 @@
 mod editor;
 mod effects;
 mod export;
+mod heard;
 mod instrument;
 mod new_song;
 mod pattern_text;
@@ -18,6 +19,7 @@ mod scope;
 mod song_tools;
 
 use editor::RtEditor;
+use heard::Heard;
 use rustytracker_core::{Module, Pattern};
 use rustytracker_play::{MixerTrackControl, PlaybackSettings, PlaybackState, Repeat};
 use rustytracker_xm::XM_HEADER_SIGNATURE;
@@ -91,6 +93,7 @@ pub struct RtSong {
     playback: UnsafeCell<PlaybackState>,
     position: AtomicU64,
     scopes: Scopes,
+    heard: Heard,
 }
 
 /// Empties a mailbox and frees what was in it.
@@ -213,6 +216,7 @@ fn song(module: Module, playback: PlaybackState) -> RtSong {
         playback: UnsafeCell::new(playback),
         position,
         scopes: Scopes::default(),
+        heard: Heard::default(),
     }
 }
 
@@ -328,7 +332,7 @@ pub unsafe extern "C" fn rt_song_render(
         || RtSongPosition::unpack(song.position.load(Ordering::Relaxed)).state
             == RtSongState::Failed;
 
-    for (left, right) in left.iter_mut().zip(right) {
+    for (left, right) in left.iter_mut().zip(&mut *right) {
         let frame = if failed {
             (0, 0)
         } else {
@@ -344,6 +348,7 @@ pub unsafe extern "C" fn rt_song_render(
     }
 
     song.scopes.note(playback, module);
+    song.heard.note(left, right);
     let mut position = position_of(playback);
     if failed {
         position.state = RtSongState::Failed;

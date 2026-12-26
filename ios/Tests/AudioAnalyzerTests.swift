@@ -1,0 +1,81 @@
+import XCTest
+
+@MainActor
+final class AudioAnalyzerTests: XCTestCase {
+    func testANeedleTakesTheTimeOfAVUMeter() {
+        var needle = AudioAnalyzer.Needle()
+        needle.move(to: 1, for: 0.15)
+        XCTAssertLessThan(needle.place, 0.95)
+        needle.move(to: 1, for: 0.15)
+        XCTAssertEqual(needle.place, 1, accuracy: 0.03)
+        needle.move(to: 1, for: 2)
+        XCTAssertEqual(needle.place, 1, accuracy: 0.001)
+        needle.move(to: 9, for: 2)
+        XCTAssertEqual(needle.place, AudioAnalyzer.Needle.end)
+        needle.move(to: 0, for: 2)
+        XCTAssertEqual(needle.place, 0, accuracy: 0.001)
+    }
+
+    func testLoudAndQuietSongsUseTheSamePartOfTheScale() {
+        for loudness in [0.08, 0.24, 0.6] {
+            var reference = AudioAnalyzer.Reference()
+            for _ in 0..<1_800 { reference.hear(loudness, for: 1.0 / 60) }
+            XCTAssertEqual(loudness / reference.level, 0.63, accuracy: 0.02)
+            let level = reference.level
+            reference.hear(0, for: 10)
+            XCTAssertEqual(reference.level, level, "silence changes it")
+        }
+    }
+
+    func testATonePutsItsBandOnTop() {
+        let spectrum = Spectrum()
+        for frequency in [110.0, 1_000, 6_000] {
+            let sound = (0..<AudioAnalyzer.size).map { Float(0.5 * sin(2 * .pi * frequency * Double($0) / 48_000)) }
+            let levels = spectrum.levels(of: sound, sampleRate: 48_000)
+            let top = levels.indices.max { levels[$0] < levels[$1] }!
+            XCTAssertGreaterThan(levels[top], 0.6)
+            // Low bands are narrower than what can be told apart.
+            XCTAssertEqual(Double(top), Double(AudioAnalyzer.bands) * log(frequency / 45) / log(16_000 / 45), accuracy: 1.5)
+        }
+        XCTAssertEqual(spectrum.levels(of: [Float](repeating: 0, count: AudioAnalyzer.size), sampleRate: 48_000).max(), 0)
+    }
+
+    func testMetersFollowASongAndFallWhenItStops() throws {
+        let songs = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../App/Songs")
+        let files = try FileManager.default.contentsOfDirectory(at: songs, includingPropertiesForKeys: nil)
+        let url = try XCTUnwrap(files.first { ["xm", "mod"].contains($0.pathExtension) })
+        let song = try SongEditor(data: Data(contentsOf: url)).song()
+        let analyzer = AudioAnalyzer()
+        var date = Date()
+        var highest = 0.0
+        var block = [Float](repeating: 0, count: 800), other = block
+        for _ in 0..<600 {
+            song.render(sampleRate: 48_000, left: &block, right: &other, frames: 800)
+            date += 1.0 / 60
+            analyzer.update(song, isPlaying: true, sampleRate: 48_000, at: date)
+            highest = max(highest, analyzer.needles[0].place)
+        }
+        XCTAssertEqual(analyzer.left.suffix(800), block[...])
+        XCTAssertGreaterThan(highest, 0.2)
+        XCTAssertGreaterThan(analyzer.caps.max()!, 0.2)
+        XCTAssertEqual(analyzer.time, 10, accuracy: 0.1)
+        for _ in 0..<240 {
+            date += 1.0 / 60
+            analyzer.update(song, isPlaying: false, sampleRate: 48_000, at: date)
+        }
+        XCTAssertEqual(analyzer.needles[0].place, 0, accuracy: 0.001)
+        XCTAssertEqual(analyzer.levels.max(), 0)
+        XCTAssertEqual(analyzer.time, 10, accuracy: 0.1, "pictures stand still")
+    }
+
+    func testNotesLoseTheirDetails() {
+        let row = Array("C#5 01 C40 A0F  === .. ... ...  ... 02 ... ...  A-4 0B ... ...  ".utf8)
+        XCTAssertEqual(SimpleNote(row, 0)?.name, "C♯5")
+        XCTAssertEqual(SimpleNote(row, 0)?.instrument, 1)
+        XCTAssertNil(SimpleNote(row, 1))
+        XCTAssertNil(SimpleNote(row, 2))
+        XCTAssertEqual(SimpleNote(row, 3)?.name, "A4")
+        XCTAssertEqual(SimpleNote(row, 3)?.instrument, 11)
+        XCTAssertNil(SimpleNote(row, 4))
+    }
+}
