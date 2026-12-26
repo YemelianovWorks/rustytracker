@@ -561,23 +561,38 @@ final class OpenSongTests: XCTestCase {
         sleep(2)
         attach("radio")
         let picture = app.descendants(matching: .any)["visualizer"].firstMatch
+        let opening = app.staticTexts["title"].label
+        let meter = app.descendants(matching: .any)["VU meter, left"].firstMatch
+        // The app remembers the picture from last time.
+        for _ in 0..<5 where !meter.exists { picture.swipeDown(); sleep(1) }
+        XCTAssertTrue(meter.exists, "no meters")
         assertMoves(picture, "meters")
         for name in ["spectrum", "wave", "plasma", "tunnel", "stars"] {
-            picture.swipeLeft()
+            picture.swipeUp()
             sleep(2)
+            XCTAssertTrue(meter.waitForNonExistence(timeout: 3), "a swipe up does not lead to \(name)")
             assertMoves(picture, name)
             attach("radio-\(name)")
         }
         picture.tap()
         XCTAssertTrue(app.buttons["Next song"].waitForNonExistence(timeout: 3), "the picture does not fill the screen")
-        XCUIDevice.shared.orientation = .landscapeLeft
-        sleep(2)
-        attach("radio-full")
         picture.tap()
         XCTAssertTrue(app.buttons["Next song"].waitForExistence(timeout: 3))
-        for _ in 0..<5 { picture.swipeRight(); sleep(1) }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(app.buttons["Next song"].waitForNonExistence(timeout: 5), "the picture does not fill the wide screen")
         sleep(1)
+        XCTAssertEqual(picture.frame.size, app.frame.size)
+        attach("radio-full")
+        for _ in 0..<5 { picture.swipeDown(); sleep(1) }
+        XCTAssertTrue(meter.exists, "five swipes down do not lead back to the meters")
+        assertMoves(picture, "wide meters")
         attach("radio-landscape")
+        picture.tap()
+        XCTAssertTrue(app.buttons["Next song"].waitForExistence(timeout: 3))
+        app.sliders.firstMatch.adjust(toNormalizedSliderPosition: 0.9)
+        sleep(1)
+        attach("radio-landscape-controls")
+        app.buttons["Reset the sensitivity"].tap()
         XCUIDevice.shared.orientation = .portrait
         sleep(1)
         let first = app.staticTexts["title"].label
@@ -588,7 +603,8 @@ final class OpenSongTests: XCTestCase {
         app.buttons["Previous song"].tap()
         let title = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", first), object: app.staticTexts["title"])
         XCTAssertEqual(XCTWaiter.wait(for: [title], timeout: 15), .completed, "the first song did not come back")
-        XCTAssertFalse(app.buttons["Previous song"].isEnabled)
+        // A short song may have ended while the pictures were looked at.
+        if first == opening { XCTAssertFalse(app.buttons["Previous song"].isEnabled) }
         app.buttons["Add to favorites"].tap()
         XCTAssertTrue(app.buttons["Remove from favorites"].waitForExistence(timeout: 3))
         app.buttons["More for the radio"].tap()

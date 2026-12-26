@@ -239,8 +239,9 @@ has none.
 A radio plays random songs from Modland: all of them, one style, one artist, a search or
 your favorites. It shows itself on the Lock Screen and in the Dynamic Island, goes back to
 earlier songs, and can stop after a while. Stations can be downloaded for offline.
-Its screen has no editor, only the notes and a picture to swipe through: analogue VU meters,
-a spectrum, the wave, plasma, a tunnel or stars. A tap makes the picture fill the screen.
+Its screen has no editor, only the notes and pictures to swipe through: worn analogue VU meters,
+an LED spectrum, the wave, plasma, a tunnel and stars. Their sensitivity can be set, and a tap or a
+turned phone makes them fill the screen.
 It needs Xcode, `xcodegen` and the `aarch64-apple-ios-sim` Rust target, and tests
 run muted in a simulator.
 
