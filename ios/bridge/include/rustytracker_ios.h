@@ -134,6 +134,44 @@ bool rt_editor_copy(RtEditor *_Nonnull editor, RtBlock block);
 bool rt_editor_paste(RtEditor *_Nonnull editor, RtCell cell);
 bool rt_editor_clear_block(RtEditor *_Nonnull editor, RtBlock block);
 bool rt_editor_transpose(RtEditor *_Nonnull editor, RtBlock block, int8_t semitones);
+/// Moves the notes of a block, or of every pattern, by semitones: those of one
+/// instrument, or all if it is 0. If any would leave the range, nothing changes
+/// and `outside` tells how many.
+bool rt_editor_transpose_area(RtEditor *_Nonnull editor, RtBlock block, bool whole_song,
+                              uint8_t instrument, int8_t semitones, uint32_t *_Nonnull outside);
+/// Writes another instrument number, from 1, in place of an old one.
+bool rt_editor_replace_instrument(RtEditor *_Nonnull editor, RtBlock block, bool whole_song,
+                                  uint8_t old_number, uint8_t new_number);
+/// Multiplies volumes by percentages that go from one to the other over the rows.
+bool rt_editor_fade(RtEditor *_Nonnull editor, RtBlock block, float from, float to);
+/// Fills empty cells between two volumes, or two effects of the same kind, with
+/// the steps from one to the other.
+bool rt_editor_fill(RtEditor *_Nonnull editor, RtBlock block);
+/// Spreads the rows of the pattern at `order` over twice as many, or keeps every
+/// other one.
+bool rt_editor_stretch(RtEditor *_Nonnull editor, uint16_t order, bool longer);
+/// Swaps two channels in every pattern.
+bool rt_editor_swap_channels(RtEditor *_Nonnull editor, uint16_t first, uint16_t second);
+
+/// What to clean, added up.
+#define RT_CLEAN_PATTERNS 1      // at no position
+#define RT_CLEAN_INSTRUMENTS 2   // in no cell; the rest get new numbers
+#define RT_CLEAN_SAMPLES 4       // played by no note
+#define RT_CLEAN_TAILS 8         // frames after a loop
+#define RT_CLEAN_SIXTEEN_BITS 16 // samples become 8-bit
+
+typedef struct {
+    uint32_t patterns;
+    uint32_t instruments;
+    uint32_t samples;
+    uint32_t tails;
+    uint32_t sixteen_bits;
+} RtCleaning;
+
+/// How much `rt_editor_clean` would change.
+RtCleaning rt_editor_count_unused(const RtEditor *_Nonnull editor, uint8_t parts);
+bool rt_editor_clean(RtEditor *_Nonnull editor, uint8_t parts);
+
 /// Move the rows below down or up in every channel. The pattern keeps its length.
 bool rt_editor_insert_row(RtEditor *_Nonnull editor, uint16_t order, uint16_t row);
 bool rt_editor_delete_row(RtEditor *_Nonnull editor, uint16_t order, uint16_t row);

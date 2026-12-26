@@ -311,7 +311,9 @@ final class Player {
         var end: SongEditor.Cell?
     }
 
-    enum Area { case channel, pattern }
+    enum Area: String, CaseIterable {
+        case block = "Block", channel = "Channel", pattern = "Pattern", song = "Song"
+    }
 
     var block: SongEditor.Block? {
         guard let mark else { return nil }
@@ -325,16 +327,79 @@ final class Player {
     func unmark() { mark = nil }
 
     func mark(_ area: Area) {
-        guard let song else { return }
-        var (start, end) = (cursor, cursor)
-        start.row = 0
-        end.row = max(pattern.rows.count - 1, 0)
-        if area == .pattern {
-            start.channel = 0
-            end.channel = song.channels - 1
-        }
-        mark = Mark(start: start, end: end)
+        guard area != .block, let block = cells(of: area) else { return }
+        mark = Mark(start: .init(order: block.order, row: block.rows.lowerBound, channel: block.channels.lowerBound),
+                    end: .init(order: block.order, row: block.rows.upperBound, channel: block.channels.upperBound))
     }
+
+    /// The cells of an area in the pattern on screen.
+    private func cells(of area: Area) -> SongEditor.Block? {
+        guard area != .block else { return block }
+        guard let song else { return nil }
+        return .init(order: cursor.order, rows: 0...max(pattern.rows.count - 1, 0),
+                     channels: area == .channel ? cursor.channel...cursor.channel : 0...max(song.channels - 1, 0))
+    }
+
+    // MARK: Tools
+
+    /// Moves notes and says what went wrong, if anything did.
+    func transpose(_ area: Area, instrument: Int, by semitones: Int) -> String? {
+        guard let cells = cells(of: area) else { return nil }
+        var result = (changed: false, outside: 0)
+        edit {
+            result = $0.transpose(cells, wholeSong: area == .song, instrument: instrument, by: semitones)
+            return result.changed
+        }
+        if result.outside > 0 {
+            return "Nothing was changed: notes that would leave the range C-0 to B-7: \(result.outside)."
+        }
+        return result.changed || semitones == 0 ? nil : "There are no such notes here."
+    }
+
+    func replaceInstrument(_ old: Int, with new: Int, in area: Area) -> String? {
+        guard old != new else { return "Pick two different instruments." }
+        guard let cells = cells(of: area) else { return nil }
+        var changed = false
+        edit {
+            changed = $0.replaceInstrument(old, with: new, in: cells, wholeSong: area == .song)
+            return changed
+        }
+        return changed ? nil : "This instrument is not used here."
+    }
+
+    func fade(_ area: Area, from: Int, to: Int) -> String? {
+        guard let cells = cells(of: area) else { return nil }
+        var changed = false
+        edit {
+            changed = $0.fade(cells, from: from, to: to)
+            return changed
+        }
+        return changed || (from, to) == (100, 100) ? nil : "There are no volumes to change here."
+    }
+
+    func fillBlock() {
+        guard let block else { return }
+        edit { $0.fill(block) }
+    }
+
+    func stretchPattern(longer: Bool) { edit { $0.stretch(patternAt: cursor.order, longer: longer) } }
+
+    /// Swaps a channel with the one beside it, and follows it.
+    func moveChannel(_ channel: Int, by offset: Int) {
+        var changed = false
+        edit {
+            changed = $0.swapChannels(channel, channel + offset)
+            return changed
+        }
+        guard changed else { return }
+        // The channels have other numbers now.
+        muted = 0
+        mark = nil
+        moveCursor(channel: channel + offset)
+    }
+
+    func unused(_ parts: SongEditor.Unused) -> SongEditor.UnusedCount { read { editor, _ in editor.unused(parts) } ?? .init() }
+    func clean(_ parts: SongEditor.Unused) { edit(changesInstruments: true) { $0.clean(parts) } }
 
     func copyBlock() {
         guard let editor, let block, editor.copy(block) else { return }

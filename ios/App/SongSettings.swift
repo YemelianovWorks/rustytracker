@@ -16,6 +16,7 @@ struct SongSettings: View {
                 Stepper("Speed: \(tempo.speed) ticks per row", value: $tempo.speed, in: SongEditor.speeds)
                 Stepper("Repeat from position \(String(format: "%02X", restart))", value: $restart,
                         in: 0...max(player.orderPatterns.count - 1, 0))
+                NavigationLink("Clean up") { CleanUpView(player: player) }
             }
             .navigationTitle("Song settings")
             .navigationBarTitleDisplayMode(.inline)

@@ -219,7 +219,7 @@ impl RtEditor {
     }
 
     /// Changes a copy of the song and keeps it if it came out different.
-    fn change(&mut self, change: impl FnOnce(&mut Module) -> bool) -> bool {
+    pub(crate) fn change(&mut self, change: impl FnOnce(&mut Module) -> bool) -> bool {
         let mut module = self.module().clone();
         let changed = change(&mut module) && module != *self.module();
         if changed {

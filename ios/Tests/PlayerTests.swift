@@ -262,6 +262,58 @@ final class PlayerTests: XCTestCase {
         XCTAssertEqual(try SongEditor(data: player.xm()).song().patternRows(atOrder: 0).count, 256)
     }
 
+    @MainActor
+    func testToolsReachAnAreaOrTheSong() async throws {
+        let player = Player()
+        player.startNewSong()
+        player.enter(note: 49)
+        player.jump(to: 0)
+        player.addPattern(copying: true)
+        func note(_ order: Int) -> String {
+            player.jump(to: order)
+            return String(player.pattern.rows[0].prefix(6))
+        }
+        XCTAssertEqual(note(1), "C-4 01")
+        XCTAssertNil(player.transpose(.pattern, instrument: 0, by: 2))
+        XCTAssertEqual(note(1), "D-4 01")
+        XCTAssertEqual(note(0), "C-4 01")
+        XCTAssertNil(player.transpose(.song, instrument: 1, by: 12))
+        XCTAssertEqual(note(0), "C-5 01")
+        XCTAssertNotNil(player.transpose(.song, instrument: 2, by: 1), "no such notes")
+        for _ in 0..<2 { _ = player.transpose(.song, instrument: 0, by: 12) }
+        let high = note(0)
+        XCTAssertNotNil(player.transpose(.song, instrument: 0, by: 24), "out of range")
+        XCTAssertEqual(note(0), high)
+        XCTAssertNotNil(player.transpose(.block, instrument: 0, by: 1) ?? "no block")
+
+        XCTAssertNotNil(player.replaceInstrument(1, with: 1, in: .song))
+        XCTAssertNil(player.replaceInstrument(1, with: 2, in: .song))
+        XCTAssertTrue(note(1).hasSuffix("02"))
+        XCTAssertNil(player.fade(.pattern, from: 50, to: 50))
+        XCTAssertEqual(player.volume, 32)
+
+        player.moveChannel(0, by: 1)
+        XCTAssertEqual(player.cursor.channel, 1)
+        XCTAssertTrue(note(0).hasPrefix("..."))
+        let rows = player.pattern.rows.count
+        player.stretchPattern(longer: true)
+        XCTAssertEqual(player.pattern.rows.count, rows * 2)
+
+        player.jump(to: 1)
+        player.removePosition()
+        let unused = player.unused([.patterns, .instruments])
+        XCTAssertEqual(unused.patterns, 1)
+        XCTAssertEqual(unused.instruments, player.instruments.count - 1)
+        player.instrument = player.instruments.count
+        player.clean([.patterns, .instruments])
+        XCTAssertEqual(player.instruments.count, 1)
+        XCTAssertEqual(player.instrument, 1)
+        XCTAssertTrue(player.unused([.patterns, .instruments]).isEmpty)
+        XCTAssertNil(player.errorMessage)
+        player.undo()
+        XCTAssertGreaterThan(player.instruments.count, 1)
+    }
+
     func testRecordsIntoThePlayingSong() async throws {
         let player = Player()
         await player.open(try write(tinyMod(short: false), "long.mod"))

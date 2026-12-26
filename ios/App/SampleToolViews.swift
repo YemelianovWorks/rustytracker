@@ -23,6 +23,7 @@ struct SampleToolView: View {
             }
         } act: {
             apply(amounts)
+            return true
         }
     }
 }
@@ -54,16 +55,18 @@ struct WaveView: View {
             }
         } act: {
             make(wave, cycles, length)
+            return true
         }
     }
 }
 
-private struct ToolSheet<Controls: View>: View {
+/// Asks for something, then acts and closes if that worked.
+struct ToolSheet<Controls: View>: View {
     let title: String
     let target: String
     let action: String
     @ViewBuilder let controls: Controls
-    let act: () -> Void
+    let act: () -> Bool
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -79,7 +82,7 @@ private struct ToolSheet<Controls: View>: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(action) { act(); dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(action) { if act() { dismiss() } } }
             }
         }
         .presentationDetents([.medium])

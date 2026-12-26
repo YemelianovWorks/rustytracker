@@ -218,8 +218,9 @@ Open `http://localhost:8080/web/` and load an XM or MOD file.
 A SwiftUI tracker on the Rust engine, laid out for a phone held either way. The
 cursor stands on a note, instrument, volume or effect, and the panel below enters
 just that. Mark, copy, paste and transpose blocks, insert and delete rows, change
-the order and length of patterns, add and delete channels, mute them, repeat a pattern
-or the song, and enter notes into the song while it plays.
+the order and length of patterns, add, move and delete channels, mute them, repeat a
+pattern or the song, transpose or swap instruments in the whole song, fade volumes, clear
+out what is not used, and enter notes into the song while it plays.
 Pinch the pattern to resize it, save as XM or MOD, and export WAV.
 
 Instruments have a screen of their own: load a sound file or record one, select part
