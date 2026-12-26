@@ -74,6 +74,12 @@ if [ -n "$SONG" ]; then
   xcrun simctl terminate "$DEVICE" "$APP_ID" 2>/dev/null || true
   rm -rf "$DATA/Library/Application Support/Draft"
   cp "$SONG" "$DOCUMENTS/ui-test-song.${SONG##*.}"
+  python3 - "$DOCUMENTS/ui-test-sound.wav" <<'EOF'
+import sys, wave
+with wave.open(sys.argv[1], "wb") as sound:
+    sound.setparams((1, 2, 22050, 0, "NONE", ""))
+    sound.writeframes(b"".join((n % 100 * 200 - 10000).to_bytes(2, "little", signed=True) for n in range(2000)))
+EOF
   rm -rf "$DERIVED/ui.xcresult"
   resume_launches &
   RESUMER=$!

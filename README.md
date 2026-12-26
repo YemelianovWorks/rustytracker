@@ -223,8 +223,8 @@ Pinch the pattern to resize it, and save as XM.
 
 Instruments have a screen of their own: load a sound file or record one, select part
 of the wave to crop, cut, fade, reverse or loop, draw volume and panning envelopes, and
-set a vibrato. Instruments can be loaded from and saved as `.xi` files. Not there yet:
-giving keys to several samples.
+set a vibrato. Instruments can be loaded from and saved as `.xi` files. Several
+samples can share an instrument, each with keys of its own.
 
 Unsaved changes are kept if iOS closes the app. Songs come from Files, from the few
 in the app ([sources](ios/SONGS.md)), from the [Modland](https://ftp.modland.com/)

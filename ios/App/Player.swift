@@ -235,6 +235,11 @@ final class Player {
         return editor.map { body($0, instrument - 1) }
     }
 
+    /// The slots of the picked instrument that hold a sample.
+    var sampleSlots: [Int] {
+        read { editor, instrument in (0..<SongEditor.sampleSlots).filter { editor.sample($0, of: instrument) != nil } } ?? []
+    }
+
     /// Changes the picked instrument.
     func editInstrument(_ change: (SongEditor, Int) -> Bool) {
         edit(changesInstruments: true) { change($0, instrument - 1) }

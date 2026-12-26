@@ -4,10 +4,12 @@ import UniformTypeIdentifiers
 /// Changes the picked instrument: its sample, envelopes and vibrato, with a
 /// piano to hear it.
 struct InstrumentView: View {
-    enum Page: String, CaseIterable { case sample = "Sample", volume = "Volume", panning = "Panning", vibrato = "Vibrato" }
+    enum Page: String, CaseIterable { case sample = "Sample", keys = "Keys", volume = "Volume", panning = "Panning", vibrato = "Vibrato" }
 
     let player: Player
     @State private var page = Page.sample
+    /// The sample that is changed or given keys.
+    @State private var slot = 0
     @State private var octave = 4
     @State private var recorder = SampleRecorder()
     @State private var newName: String?
@@ -23,14 +25,15 @@ struct InstrumentView: View {
             let isShort = area.size.height < 500
             VStack(spacing: 0) {
                 if isWide {
-                    HStack(spacing: 0) { done; picker; pages.frame(width: 288); tools }.frame(height: isShort ? 36 : 44)
+                    HStack(spacing: 0) { done; picker; pages.frame(width: 330); tools }.frame(height: isShort ? 36 : 44)
                 } else {
                     HStack(spacing: 0) { done; picker; tools }.frame(height: 44)
                     HStack(spacing: 0) { pages }.frame(height: 40)
                 }
                 Group {
                     switch page {
-                    case .sample: SampleEditor(player: player, recorder: recorder, isWide: isWide)
+                    case .sample: SampleEditor(player: player, recorder: recorder, slot: $slot, isWide: isWide)
+                    case .keys: KeyMapEditor(player: player, slot: $slot, isWide: isWide)
                     case .volume: EnvelopeEditor(player: player, kind: .volume, isWide: isWide)
                     case .panning: EnvelopeEditor(player: player, kind: .panning, isWide: isWide)
                     case .vibrato: VibratoEditor(player: player, isWide: isWide)
@@ -58,6 +61,7 @@ struct InstrumentView: View {
         .tint(Theme.instrument)
         .defersSystemGestures(on: .bottom)
         .onDisappear { recorder.cancel() }
+        .onChange(of: player.instrument) { slot = player.sampleSlots.first ?? 0 }
         .alert("Rename instrument", isPresented: Binding(get: { newName != nil }, set: { if !$0 { newName = nil } })) {
             TextField("Name", text: Binding(get: { newName ?? "" }, set: { newName = $0 }))
             Button("Rename") { [newName] in player.editInstrument { $0.renameInstrument($1, to: newName ?? "") } }

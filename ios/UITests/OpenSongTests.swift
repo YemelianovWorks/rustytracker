@@ -17,25 +17,7 @@ final class OpenSongTests: XCTestCase {
         app.buttons["Songs"].firstMatch.tap()
         app.buttons["Open from Files"].tap()
 
-        // The picker opens on the last folder used, or on Recents.
-        let file = app.cells.matching(NSPredicate(format: "label CONTAINS 'ui-test-song'")).firstMatch
-        if !file.waitForExistence(timeout: 10) {
-            // On iPhone the folders are behind a tab.
-            let browse = app.buttons["Browse"].firstMatch
-            if browse.exists { browse.tap() }
-            let device = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'On My iP'")).firstMatch
-            if !device.waitForExistence(timeout: 20) { attach("picker") }
-            XCTAssertTrue(device.exists, "no device folder in the picker")
-            device.tap()
-            let folder = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'RustyTracker'")).firstMatch
-            if folder.waitForExistence(timeout: 10) { folder.tap() }
-        }
-        guard file.waitForExistence(timeout: 10) else {
-            attach("picker")
-            print(app.debugDescription)
-            return XCTFail("ui-test-song is not in the app's folder")
-        }
-        file.tap()
+        pickFile("ui-test-song", in: app)
         answer([app.buttons["Discard and open"]], patience: 3)
 
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 20), "the song did not start")
@@ -130,6 +112,56 @@ final class OpenSongTests: XCTestCase {
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 20), "the song did not start")
         app.buttons["Stop"].tap()
         attach("included")
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+    }
+
+    /// Loads a second sample from Files and splits the keys between the two.
+    @MainActor
+    func testGivesKeysToSamples() throws {
+        let app = XCUIApplication()
+        app.launchEnvironment["RUSTYTRACKER_MUTED"] = "1"
+        app.launch()
+        startNewSong(app)
+        app.buttons["Edit instrument"].tap()
+        let caption = app.staticTexts["sample"]
+        XCTAssertTrue(caption.waitForExistence(timeout: 10))
+        app.buttons["Samples"].tap()
+        app.buttons["Add a sample"].tap()
+        XCTAssertTrue(caption.wait(for: \.label, toEqual: "No sample yet. Load a sound or record one.", timeout: 5), caption.label)
+        app.buttons["Load a sound"].tap()
+        pickFile("ui-test-sound", in: app)
+        XCTAssertTrue(caption.wait(for: \.label, toEqual: "2000 frames ui-test-sound", timeout: 15), caption.label)
+        app.buttons["Keys"].tap()
+        let keys = app.otherElements["Keys"]
+        XCTAssertTrue(keys.waitForExistence(timeout: 10))
+        XCTAssertEqual(keys.value as? String, "Sample 1 from C-0 to B-7")
+
+        app.buttons["Sample 2"].tap()
+        func drag(_ from: CGVector, _ to: CGVector) {
+            keys.coordinate(withNormalizedOffset: from).press(forDuration: 0.1, thenDragTo: keys.coordinate(withNormalizedOffset: to))
+        }
+        // From the number of octave 4 to that of octave 7.
+        drag(CGVector(dx: 0.02, dy: 0.44), CGVector(dx: 0.02, dy: 0.06))
+        XCTAssertEqual(keys.value as? String, "Sample 1 from C-0 to B-3, sample 2 from C-4 to B-7")
+        app.buttons["Sample 1"].tap()
+        keys.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.06)).tap()
+        XCTAssertEqual(keys.value as? String, "Sample 1 from C-0 to B-3, sample 2 from C-4 to A#7, sample 1 from B-7 to B-7")
+        app.buttons["Sample 2"].tap()
+        attach("keys")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        sleep(2)
+        XCTAssertTrue(app.buttons["All keys to this sample"].isHittable)
+        XCTAssertTrue(app.buttons["Change instruments"].isHittable)
+        attach("keys-landscape")
+
+        // The page of the sample opens the one picked here.
+        app.buttons["Sample"].tap()
+        app.buttons["Samples"].tap()
+        app.buttons["Remove this sample"].tap()
+        app.buttons["Keys"].tap()
+        XCTAssertEqual(keys.value as? String, "Sample 1 from C-0 to B-7")
+        XCTAssertFalse(app.buttons["Sample 2"].exists)
         XCTAssertFalse(app.alerts.firstMatch.exists)
     }
 
@@ -270,6 +302,30 @@ final class OpenSongTests: XCTestCase {
         sleep(1) // rows still move while the sheet slides in
         app.collectionViews.buttons["New song"].tap()
         answer([app.buttons["Discard and open"]], patience: 3)
+    }
+
+    /// Finds a file in the app's folder with the system's file picker.
+    @MainActor
+    private func pickFile(_ name: String, in app: XCUIApplication) {
+        // The picker opens on the last folder used, or on Recents.
+        let file = app.cells.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+        if !file.waitForExistence(timeout: 10) {
+            // On iPhone the folders are behind a tab.
+            let browse = app.buttons["Browse"].firstMatch
+            if browse.exists { browse.tap() }
+            let device = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'On My iP'")).firstMatch
+            if !device.waitForExistence(timeout: 20) { attach("picker") }
+            XCTAssertTrue(device.exists, "no device folder in the picker")
+            device.tap()
+            let folder = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'RustyTracker'")).firstMatch
+            if folder.waitForExistence(timeout: 10) { folder.tap() }
+        }
+        guard file.waitForExistence(timeout: 10) else {
+            attach("picker")
+            print(app.debugDescription)
+            return XCTFail("\(name) is not in the app's folder")
+        }
+        file.tap()
     }
 
     /// The system asks before replacing a file, from a process of its own.

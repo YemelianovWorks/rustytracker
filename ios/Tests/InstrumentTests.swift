@@ -82,6 +82,20 @@ final class InstrumentTests: XCTestCase {
         XCTAssertThrowsError(try editor.xi(of: 99))
     }
 
+    func testKeysAreSplitBetweenSamples() throws {
+        let editor = SongEditor()
+        XCTAssertEqual(SongEditor.describe(keys: editor.keyMap(of: 0)), "Sample 1 from C-0 to B-7")
+        XCTAssertTrue(editor.load(SampleFile(name: "High", frames: [1, 2], sampleRate: 8_363), into: 1, of: 0))
+        XCTAssertTrue(editor.map(keys: 49...95, to: 1, of: 0))
+        XCTAssertFalse(editor.map(keys: 49...95, to: 5, of: 0))
+        let saved = try SongEditor(data: editor.xm())
+        XCTAssertEqual(SongEditor.describe(keys: saved.keyMap(of: 0)), "Sample 1 from C-0 to C-4, sample 2 from C#4 to B-7")
+        XCTAssertTrue(saved.removeSample(0, of: 0))
+        XCTAssertEqual(saved.keyMap(of: 0), Array(repeating: 1, count: 96))
+        XCTAssertTrue(saved.removeSample(1, of: 0))
+        XCTAssertEqual(SongEditor.describe(keys: saved.keyMap(of: 0)), "No samples")
+    }
+
     @MainActor
     func testAFileReplacesThePickedInstrument() throws {
         let player = Player()
