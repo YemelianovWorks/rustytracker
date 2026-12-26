@@ -178,3 +178,40 @@ half4 cut(float3 rgb, float3 place) {
     float alpha = min(shine + scratch + dust + smudge, 0.5);
     return half4(half3(alpha), alpha);
 }
+
+/// The wheel of a turntable: turned aluminium with a hollow for the finger and
+/// a milled rim. The shine stays with the light while the wheel turns.
+[[ stitchable ]] half4 cueWheel(float2 position, half4 color, float2 size, float2 seed, float angle) {
+    float radius = min(size.x, size.y) / 2 - 3;
+    float2 from = position - size / 2;
+    float away = length(from) / radius;
+    float around = atan2(from.y, from.x);
+    // A shadow on the panel.
+    float shadow = 0.55 * smoothstep(1.12, 0.92, length(from - float2(0, 2.5)) / radius);
+    float edge = smoothstep(1.0, 1.0 - 1.4 / radius, away);
+    float2 turned = float2(cos(angle), sin(angle));
+    float2 own = float2(from.x * turned.x + from.y * turned.y, from.y * turned.x - from.x * turned.y);
+    float3 rgb;
+    if (away > 0.84) {
+        float tooth = sin((around - angle) * 54);
+        float light = 0.5 - 0.5 * sin(around);
+        rgb = float3(0.12, 0.12, 0.125) * (0.55 + 0.9 * light) * (0.72 + 0.42 * tooth);
+        rgb *= 0.6 + 0.4 * smoothstep(0.84, 0.88, away);
+    } else {
+        // Light runs along the grooves in two fans.
+        float fan = pow(abs(cos(around + 0.9)), 5.0) + 0.55 * pow(abs(cos(around - 0.5)), 9.0);
+        float groove = roughNoise(float2(away * radius * 2.6, 3.0 + seed.x)) - 0.5;
+        rgb = float3(0.60, 0.605, 0.61) * (0.62 + 0.62 * fan) + groove * 0.11;
+        rgb += (roughNoise(own * 0.09 + seed) - 0.5) * 0.07;
+        rgb += scratches(own + seed, 0.6, 0.12) * 0.10;
+        rgb *= 0.75 + 0.25 * smoothstep(0.84, 0.80, away);
+        float2 hollow = (own - float2(0, -0.52 * radius)) / (0.185 * radius);
+        float depth = length(hollow);
+        // Lit from above, whichever way it is turned.
+        float2 centre = float2(0.52 * radius * turned.y, -0.52 * radius * turned.x);
+        float up = (from.y - centre.y) / (0.185 * radius);
+        rgb = mix(rgb, float3(0.40, 0.405, 0.41) * (0.75 + 0.55 * up), smoothstep(1.05, 0.93, depth));
+    }
+    float alpha = max(edge, shadow);
+    return half4(half3(clamp(rgb, 0.0, 1.0) * edge), alpha);
+}

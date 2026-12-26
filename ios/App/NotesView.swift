@@ -17,18 +17,20 @@ struct NotesView: View {
             let numbersWidth = pitch.width * 6 * 3
             let channels = busyChannels.prefix(max(Int((area.size.width - numbersWidth) / Self.columnWidth), 1)).sorted()
             let width = (area.size.width - numbersWidth) / CGFloat(max(channels.count, 1))
-            let reach = Int(area.size.height / Self.rowHeight / 2) + 1
+            let count = PatternView.rowCount(area.size.height, Self.rowHeight)
+            let rowHeight = max((area.size.height / CGFloat(count) * scale).rounded(.down) / scale, 1)
+            let reach = count / 2
             let current = player.cursor.row
             let rows = player.pattern.rows
             let shown = (current - reach..<current + reach + 1).map { rows.indices.contains($0) ? Array(rows[$0].utf8) : [] }
             ZStack {
-                Theme.playing.opacity(0.7).frame(height: Self.rowHeight)
+                Theme.playing.opacity(0.7).frame(height: rowHeight)
                 HStack(spacing: 0) {
-                    DotMatrix(cells: numbers(rows.count, current, reach), pitch: pitch, rowHeight: Self.rowHeight, left: pitch.width * 3, number: 96)
+                    DotMatrix(cells: numbers(rows.count, current, reach), pitch: pitch, rowHeight: rowHeight, left: pitch.width * 3, number: 96)
                         .equatable().frame(width: numbersWidth)
                     ForEach(channels, id: \.self) { channel in
                         let (cells, colors) = notes(shown, channel, reach)
-                        DotMatrix(cells: cells, pitch: pitch, rowHeight: Self.rowHeight, left: (width - pitch.width * 17) / 2, colors: colors, number: channel)
+                        DotMatrix(cells: cells, pitch: pitch, rowHeight: rowHeight, left: (width - pitch.width * 17) / 2, colors: colors, number: channel)
                             .equatable().frame(width: width)
                     }
                 }
@@ -40,7 +42,7 @@ struct NotesView: View {
     }
 
     /// Fainter towards the edges.
-    private static func strength(_ away: Int, _ reach: Int) -> Double { away == 0 ? 1 : max(0.85 - 0.6 * Double(away) / Double(reach), 0.2) }
+    private static func strength(_ away: Int, _ reach: Int) -> Double { away == 0 ? 1 : max(0.85 - 0.6 * Double(away) / Double(max(reach, 1)), 0.2) }
 
     private func numbers(_ count: Int, _ current: Int, _ reach: Int) -> DotCells {
         var cells = DotCells(columns: 2)

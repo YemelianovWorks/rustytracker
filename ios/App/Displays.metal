@@ -62,12 +62,16 @@ float health(float2 lamp) {
             float away = length(place - float2(x, y) - 0.5);
             float lamp = smoothstep(0.56, 0.34, away);
             body = max(body, lamp);
-            bool isOn = character >= 32 && character < 96 && (glyphs[character - 32][part] >> y & 1);
+            // From 128 on, a bar three lamps high with that many columns lit.
+            bool isBar = character >= 128 && character < 134;
+            bool isOn = isBar ? part < character - 128 && y > 1 && y < 5
+                              : character >= 32 && character < 96 && (glyphs[character - 32][part] >> y & 1);
+            bool isTrack = isBar && !isOn && y == 3;
             float2 which = float2(x, y + row * 7) + floor(seed);
-            if (isOn) {
+            if (isOn || isTrack) {
                 uchar look = cells[index + 1];
                 float3 tint = float3(colors[min(int(look >> 5), colorCount - 1)].rgb);
-                float strength = float(look & 31) / 31 * health(which);
+                float strength = float(look & 31) / 31 * health(which) * (isTrack ? 0.22 : 1.0);
                 // The middle of a lamp is nearly white; its halo spreads into the glass.
                 light += (tint * lamp + 0.22 * smoothstep(0.34, 0.0, away) + tint * halo * exp(-0.42 * away * away) * smoothstep(2.5, 1.0, away)) * strength;
             } else if (chance(which + 91.7) > 0.9994) {

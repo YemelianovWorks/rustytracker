@@ -78,6 +78,42 @@ final class SongTests: XCTestCase {
         XCTAssertEqual(text, String(repeating: " ", count: width) + rows.map { $0.dropFirst(width).prefix(width) }.joined())
     }
 
+    @MainActor
+    func testLongTextRunsAround() {
+        let text = Lamps.characters("abcdef")
+        func seen(_ places: Int, _ steps: Int) -> String { String(decoding: Lamps.window(text, places, steps: steps), as: UTF8.self) }
+        XCTAssertEqual(seen(6, 50), "ABCDEF", "it fits")
+        XCTAssertEqual((0...8).map { seen(3, $0) }, Array(repeating: "ABC", count: 9), "time to read the start")
+        XCTAssertEqual((9...18).map { seen(3, $0) }, ["BCD", "CDE", "DEF", "EF ", "F  ", "   ", "   ", "  A", " AB", "ABC"])
+        XCTAssertEqual(Lamps.characters("Žluťoučký…"), Array("ZLUTOUCKY...".utf8))
+    }
+
+    @MainActor
+    func testANoteMovesThroughItsSample() async throws {
+        let player = Player()
+        player.startNewSong()
+        XCTAssertTrue(player.places(of: 0).isEmpty)
+        player.press(note: 49)
+        for _ in 0..<100 where player.places(of: 0).isEmpty { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertEqual(player.places(of: 0).count, 1)
+        XCTAssertGreaterThan(player.places(of: 0).first?.speed ?? 0, 0)
+        XCTAssertNotNil(player.previewScope(seconds: 0.01, points: 50))
+        player.letGo()
+        for _ in 0..<100 where player.isPreviewing { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertFalse(player.isPreviewing)
+        XCTAssertTrue(player.places(of: 0).isEmpty)
+    }
+
+    @MainActor
+    func testRowsFillTheDisplay() {
+        for height in stride(from: 20.0, to: 900, by: 7) {
+            let count = PatternView.rowCount(height, 18)
+            XCTAssertEqual(count % 2, 1, "the current row is in the middle")
+            XCTAssertGreaterThanOrEqual(height / CGFloat(count), 18)
+            XCTAssertLessThan(height / CGFloat(count + 2), 18)
+        }
+    }
+
     func testExplainsAnUnreadableFile() {
         XCTAssertThrowsError(try SongEditor(data: Data("not a song".utf8))) {
             XCTAssertTrue($0.localizedDescription.hasPrefix("Not a readable XM, MOD, S3M or IT"), $0.localizedDescription)

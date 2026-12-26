@@ -84,6 +84,34 @@ final class RadioTests: XCTestCase {
     }
 
     @MainActor
+    func testWindsThroughASong() async throws {
+        let player = Player()
+        let radio = Radio(player: player) { _, _ in
+            let editor = SongEditor(), song = try editor.song()
+            let (seconds, marks) = song.timeline()
+            XCTAssertEqual(seconds, song.seconds)
+            return Radio.Pick(info: Self.info("Protracker/Someone/long.mod"), editor: editor, song: song, seconds: seconds, marks: marks)
+        }
+        radio.start(.station(.calm))
+        try await wait { radio.pick != nil }
+        player.pause()
+        radio.seek(to: 3.05)
+        // Rows of 0.12 seconds.
+        XCTAssertEqual(player.cursor.row, 25)
+        XCTAssertEqual(radio.progress.played, 3, accuracy: 0.001)
+        XCTAssertFalse(player.isPlaying, "a paused song stays paused")
+        player.play()
+        radio.seek(to: 1)
+        XCTAssertTrue(player.isPlaying)
+        XCTAssertEqual(radio.progress.played, 0.96, accuracy: 0.001)
+        radio.seek(to: -5)
+        XCTAssertLessThan(player.cursor.row, 3)
+        XCTAssertNotNil(radio.source, "winding is not a change")
+        radio.turnOff()
+        player.pause()
+    }
+
+    @MainActor
     func testChangingOrOpeningASongTurnsItOff() async throws {
         let player = Player()
         let radio = Radio(player: player) { _, _ in try Self.pick("song") }

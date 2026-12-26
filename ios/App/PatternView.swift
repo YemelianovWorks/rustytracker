@@ -79,7 +79,15 @@ struct PatternView: View {
     private var pitch: CGSize { DotMatrix.pitch(columnWidth: fontSize * 0.62, scale: scale) }
     private var columnWidth: CGFloat { pitch.width * 6 }
     private var cellWidth: CGFloat { columnWidth * CGFloat(PatternPage.cellColumns) }
-    private var rowHeight: CGFloat { max((fontSize * 1.5).rounded(), (pitch.height * 10).rounded()) }
+    /// How high the rows would like to be. They grow until an odd number fills the
+    /// display, so that none is cut and the current one is in the middle.
+    private var leastRowHeight: CGFloat { max((fontSize * 1.5).rounded(), (pitch.height * 10).rounded()) }
+    private var rowCount: Int { Self.rowCount(cellsHeight, leastRowHeight) }
+    private var rowHeight: CGFloat { max((cellsHeight / CGFloat(rowCount) * scale).rounded(.down) / scale, 1) }
+    @State private var cellsHeight: CGFloat = 0
+
+    static func rowCount(_ height: CGFloat, _ least: CGFloat) -> Int { max((Int(height / least) - 1) / 2 * 2 + 1, 1) }
+
     private let headerHeight: CGFloat = 26
 
     var body: some View {
@@ -135,7 +143,7 @@ struct PatternView: View {
         VStack(spacing: 0) {
             Color.clear.frame(height: headerHeight).modifier(Key())
             GeometryReader { area in
-                let shown = shownRows(area.size.height)
+                let shown = shownRows
                 Canvas { context, size in drawRows(context, size) { _, _ in } }
                     .overlay { DotMatrix(cells: numbers(shown), pitch: pitch, rowHeight: rowHeight, left: columnWidth / 2, number: 96).equatable() }
             }
@@ -172,7 +180,7 @@ struct PatternView: View {
 
     private var cells: some View {
         GeometryReader { area in
-            let shown = shownRows(area.size.height)
+            let shown = shownRows
             canvas.overlay {
                 // Only the channels in view are drawn.
                 LazyHStack(spacing: 0) {
@@ -191,6 +199,7 @@ struct PatternView: View {
                 player.moveCursor(row: row, channel: column / PatternPage.cellColumns)
             })
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cellsHeight = $0 }
         .accessibilityElement()
         .accessibilityIdentifier("pattern")
         .accessibilityLabel("Pattern")
@@ -223,8 +232,8 @@ struct PatternView: View {
     }
 
     /// An odd number of rows, with the current one in the middle.
-    private func shownRows(_ height: CGFloat) -> Range<Int> {
-        let reach = Int(height / rowHeight / 2) + 1
+    private var shownRows: Range<Int> {
+        let reach = rowCount / 2
         return cursor.row - reach..<cursor.row + reach + 1
     }
 
@@ -239,7 +248,7 @@ struct PatternView: View {
 
     /// Calls `draw` for the rows that fit, after filling in their backgrounds.
     private func drawRows(_ context: GraphicsContext, _ size: CGSize, draw: (Int, CGFloat) -> Void) {
-        for row in page.rows.indices.clamped(to: shownRows(size.height)) {
+        for row in page.rows.indices.clamped(to: shownRows) {
             let center = size.height / 2 + CGFloat(row - cursor.row) * rowHeight
             let band = Path(CGRect(x: 0, y: center - rowHeight / 2, width: size.width, height: rowHeight))
             if row == cursor.row {

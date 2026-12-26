@@ -346,12 +346,62 @@ private struct Wave: View {
         return points
     }
 
+    private var isLive: Bool { player.isPlaying || player.isPreviewing }
+
     var body: some View {
         GeometryReader { area in
             let columns = Int(area.size.width)
             let peaks = player.read { $0.peaks(slot, of: $1, in: shown, columns: columns) } ?? []
-            Trace(points: Self.path(peaks, area.size.height), width: 1.3)
+            let points = Self.path(peaks, area.size.height)
+            Trace(points: points, strength: isLive ? 0.6 : 1, width: 1.3)
+                .overlay { LiveBeam(player: player, slot: slot, shown: shown, points: points, isLive: isLive) }
         }
         .allowsHitTesting(false)
+    }
+}
+
+/// The beam where the sample is being played, with what it passed still glowing.
+private struct LiveBeam: View {
+    let player: Player
+    let slot: Int
+    let shown: Range<Int>
+    let points: [CGPoint]
+    let isLive: Bool
+
+    /// How long the phosphor glows on, in seconds.
+    private static let glow = 0.12
+    private static let parts = 6
+
+    var body: some View {
+        TimelineView(.animation(paused: !isLive)) { time in
+            Canvas { context, size in
+                // A canvas that does not use the time is not drawn again.
+                _ = time.date
+                guard isLive, !points.isEmpty else { return }
+                for place in player.places(of: slot) {
+                    let scale = size.width / CGFloat(max(shown.count, 1))
+                    let x = CGFloat(place.frame - Double(shown.lowerBound)) * scale
+                    let strength = 0.35 + 0.65 * min(place.level.squareRoot() * 1.4, 1)
+                    let reach = CGFloat(place.speed * Self.glow) * scale
+                    if reach > size.width * 1.5 {
+                        // Too quick to follow: all of it glows, as on a real one.
+                        context.beam(points, strength: strength, width: 2)
+                        // A strobe shows it slowed down, one round a second.
+                        let round = time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1)
+                        context.spot(points[min(Int(round * Double(points.count)), points.count - 1)], isPicked: false, strength: strength)
+                        continue
+                    }
+                    for part in 0..<Self.parts {
+                        let (from, to) = (x - reach * CGFloat(part + 1) / CGFloat(Self.parts), x - reach * CGFloat(part) / CGFloat(Self.parts))
+                        context.beam(points.filter { $0.x >= from - 1 && $0.x <= to + 1 }, strength: strength * (1 - Double(part) / Double(Self.parts)), width: 2)
+                    }
+                    if let spot = points.min(by: { abs($0.x - x) < abs($1.x - x) }), (0...size.width).contains(x) {
+                        context.spot(spot, isPicked: false, strength: strength)
+                    }
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

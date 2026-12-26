@@ -119,6 +119,11 @@ impl PreviewVoice {
         }]);
     }
 
+    /// Where the note is, for drawing.
+    pub fn channel(&self) -> &PlaybackChannelState {
+        &self.channels[0]
+    }
+
     pub fn is_active(&self) -> bool {
         self.mixer
             .voices

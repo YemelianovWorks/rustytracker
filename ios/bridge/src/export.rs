@@ -36,6 +36,21 @@ const STEERING: [u8; 5] = [
 /// Seconds until the song ends or gets back to a row it has played, but an
 /// hour at most.
 fn seconds(module: &Module) -> Result<f64, String> {
+    walk(module, |_| {})
+}
+
+/// When a row is played for the first time.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct RtMark {
+    pub seconds: f32,
+    pub order: u16,
+    pub row: u16,
+}
+
+/// As `seconds`, and calls `reached` as each row is played for the first time.
+fn walk(module: &Module, mut reached: impl FnMut(RtMark)) -> Result<f64, String> {
+    let mut marked = HashSet::new();
     let mut playback = start(module)?;
     let mut played = HashSet::new();
     let mut seconds = 0.0;
@@ -57,6 +72,13 @@ fn seconds(module: &Module) -> Result<f64, String> {
                 break;
             }
             last = Some(place);
+            if marked.insert(place) {
+                reached(RtMark {
+                    seconds: seconds as f32,
+                    order: place.0 as u16,
+                    row: place.1,
+                });
+            }
         }
         seconds += TICK_SECONDS_AT_ONE_BPM / f64::from(clock.timing().bpm());
         let advance = playback
@@ -322,6 +344,31 @@ pub unsafe extern "C" fn rt_song_seconds(song: *const RtSong) -> f64 {
     seconds(&*(*song).module.get()).unwrap_or(0.0)
 }
 
+/// As `rt_song_seconds`, and writes when each row is played for the first time,
+/// in the order they are played. Returns how many were written.
+///
+/// # Safety
+/// `song` must be a live song that nothing updates during this call, `marks`
+/// must point to `capacity` writable marks and `length` to a writable number.
+#[no_mangle]
+pub unsafe extern "C" fn rt_song_timeline(
+    song: *const RtSong,
+    marks: *mut RtMark,
+    capacity: usize,
+    length: *mut f64,
+) -> usize {
+    let marks = std::slice::from_raw_parts_mut(marks, capacity);
+    let mut count = 0;
+    let seconds = walk(&*(*song).module.get(), |mark| {
+        if let Some(place) = marks.get_mut(count) {
+            *place = mark;
+            count += 1;
+        }
+    });
+    *length = seconds.unwrap_or(0.0);
+    count
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -329,6 +376,22 @@ mod tests {
     use crate::read_module;
     use crate::tests::tiny_mod;
     use rustytracker_core::{Pattern, PatternCell};
+
+    #[test]
+    fn the_timeline_has_every_row_once() {
+        let module = read_module(&tiny_mod()).unwrap();
+        let mut marks = Vec::new();
+        let length = walk(&module, |mark| marks.push(mark)).unwrap();
+        assert_eq!(length, seconds(&module).unwrap());
+        assert_eq!(
+            (marks[0].seconds, marks[0].order, marks[0].row),
+            (0.0, 0, 0)
+        );
+        assert!(marks.windows(2).all(|two| two[0].seconds < two[1].seconds));
+        assert!(f64::from(marks.last().unwrap().seconds) < length);
+        let rows: HashSet<_> = marks.iter().map(|mark| (mark.order, mark.row)).collect();
+        assert_eq!(rows.len(), marks.len());
+    }
 
     /// Rows of 0.12 seconds.
     fn song(rows: u16, orders: &[u8], effects: &[(u16, u8, u8)]) -> Module {

@@ -60,7 +60,8 @@ struct DotMatrix: View, Equatable {
     }
 }
 
-/// One line of lamps as wide as its place, for text that changes. Characters
+/// One line of lamps as wide as its place, for text that changes. Text that is
+/// longer runs around, a character at a time, because the places stay. Characters
 /// the lamps cannot form are written with ones they can.
 struct Lamps: View {
     let text: String
@@ -71,23 +72,40 @@ struct Lamps: View {
     var isTrailing = false
     var number = 300
     @Environment(\.displayScale) private var scale
+    @State private var start = Date.now
+
+    private static let step = 0.26
+    /// Steps to wait before the text sets off, and spaces between its end and its start.
+    private static let rest = 8, gap = 4
 
     var body: some View {
         let pitch = DotMatrix.pitch(columnWidth: dot * 6, scale: scale)
         GeometryReader { area in
             let places = max(Int((area.size.width + pitch.width) / (pitch.width * 6)), 1)
-            DotMatrix(cells: cells(places), pitch: pitch, rowHeight: area.size.height, colors: [color], number: number,
-                      // Light would run together between small letters.
-                      halo: dot > 1 ? 0.2 : 0.1).equatable()
+            let characters = Self.characters(text)
+            TimelineView(PeriodicSteps(start: start, step: characters.count > places ? Self.step : nil)) { time in
+                DotMatrix(cells: cells(Self.window(characters, places, steps: Int(time.date.timeIntervalSince(start) / Self.step)), places),
+                          pitch: pitch, rowHeight: area.size.height, colors: [color], number: number,
+                          // Light would run together between small letters.
+                          halo: dot > 1 ? 0.2 : 0.1).equatable()
+            }
         }
+        .onChange(of: text) { start = .now }
         .frame(height: pitch.height * 7 + 4)
         .accessibilityElement()
         .accessibilityLabel(text)
         .accessibilityAddTraits(.isStaticText)
     }
 
-    private func cells(_ places: Int) -> DotCells {
-        let characters = Array(Self.characters(text).prefix(places))
+    /// The part of a text that is seen after some steps.
+    static func window(_ characters: [UInt8], _ places: Int, steps: Int) -> [UInt8] {
+        guard characters.count > places else { return characters }
+        let round = characters + [UInt8](repeating: UInt8(ascii: " "), count: gap)
+        let first = max(max(steps, 0) % (round.count + rest) - rest, 0)
+        return (0..<places).map { round[(first + $0) % round.count] }
+    }
+
+    private func cells(_ characters: [UInt8], _ places: Int) -> DotCells {
         let empty = [UInt8](repeating: UInt8(ascii: " "), count: places - characters.count)
         var cells = DotCells(columns: places)
         for character in isTrailing ? empty + characters : characters + empty { cells.add(character, 0) }
@@ -99,6 +117,58 @@ struct Lamps: View {
         let latin = plain.applyingTransform(.toLatin, reverse: false)?.applyingTransform(.stripCombiningMarks, reverse: false) ?? plain
         return latin.uppercased().unicodeScalars.map { (32..<96).contains($0.value) ? UInt8($0.value) : UInt8(ascii: "?") }
     }
+}
+
+/// Every step of a text on its way, or only the start.
+private struct PeriodicSteps: TimelineSchedule {
+    let start: Date
+    let step: Double?
+
+    func entries(from date: Date, mode: Mode) -> AnyIterator<Date> {
+        guard let step else { return AnyIterator([start].makeIterator()) }
+        var next = max((date.timeIntervalSince(start) / step).rounded(.down), 0)
+        return AnyIterator {
+            defer { next += 1 }
+            // A little late, so that rounding cannot fall before the step.
+            return start + next * step + 0.001
+        }
+    }
+}
+
+/// How far a song is: the time, a bar and the length on one line of lamps.
+struct ProgressLamps: View {
+    let played: Double
+    let seconds: Double
+    @Environment(\.displayScale) private var scale
+
+    var body: some View {
+        let pitch = DotMatrix.pitch(columnWidth: 10, scale: scale)
+        GeometryReader { area in
+            DotMatrix(cells: cells(max(Int((area.size.width + pitch.width) / (pitch.width * 6)), 1)), pitch: pitch, rowHeight: area.size.height,
+                      colors: [Theme.volume, Theme.effect], number: 302, halo: 0.2).equatable()
+        }
+        .frame(height: pitch.height * 7 + 4)
+        .accessibilityElement()
+        .accessibilityLabel("\(Self.clock(played)) of \(Self.clock(seconds))")
+        .accessibilityAddTraits(.isStaticText)
+        .accessibilityIdentifier("progress")
+    }
+
+    private func cells(_ places: Int) -> DotCells {
+        let (start, end) = (Self.clock(played), Self.clock(seconds))
+        // As wide as the length, so that the bar stays where it is.
+        let first = [UInt8]((String(repeating: " ", count: max(end.count - start.count, 0)) + start + " ").utf8)
+        let last = [UInt8]((" " + end).utf8)
+        let bars = max(places - first.count - last.count, 0)
+        let lit = seconds > 0 ? Int((min(played / seconds, 1) * Double(bars * 5)).rounded()) : 0
+        var cells = DotCells(columns: first.count + bars + last.count)
+        for character in first { cells.add(character, 0) }
+        for bar in 0..<bars { cells.add(UInt8(128 + min(max(lit - bar * 5, 0), 5)), 1) }
+        for character in last { cells.add(character, 0) }
+        return cells
+    }
+
+    static func clock(_ seconds: Double) -> String { Duration.seconds(seconds.rounded(.down)).formatted(.time(pattern: .minuteSecond)) }
 }
 
 /// A short line of lamps, as large as its text.

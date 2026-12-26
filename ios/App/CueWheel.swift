@@ -1,0 +1,57 @@
+import SwiftUI
+
+/// Winds through a song: one turn is `secondsPerTurn`.
+struct CueWheel: View {
+    /// Where the song is, and how long it is.
+    let played: Double
+    let seconds: Double
+    /// The time under the finger, and nil once the wheel is let go.
+    @Binding var cue: Double?
+    let seek: (Double) -> Void
+
+    @State private var angle = 0.0
+    @State private var last: Double?
+    @GestureState private var isTurning = false
+    static let secondsPerTurn = 20.0
+
+    var body: some View {
+        GeometryReader { area in
+            let middle = CGPoint(x: area.size.width / 2, y: area.size.height / 2)
+            Rectangle()
+                .colorEffect(ShaderLibrary.default.cueWheel(.float2(area.size), .float2(37, 11), .float(angle)))
+                .contentShape(.circle)
+                .gesture(DragGesture(minimumDistance: 2)
+                    .updating($isTurning) { _, isTurning, _ in isTurning = true }
+                    .onChanged { drag in
+                        // At the very middle a small move would be half a turn.
+                        guard hypot(drag.location.x - middle.x, drag.location.y - middle.y) > 8 else { return last = nil }
+                        let now = atan2(drag.location.y - middle.y, drag.location.x - middle.x)
+                        if let last { turn(by: remainder(now - last, 2 * .pi)) }
+                        last = now
+                    })
+        }
+        // Also when something else takes the finger away.
+        .onChange(of: isTurning) {
+            guard !isTurning else { return }
+            last = nil
+            if let cue { seek(cue) }
+            cue = nil
+        }
+        .sensoryFeedback(.selection, trigger: Int((angle / (2 * .pi) * 24).rounded(.down)))
+        .accessibilityElement()
+        .accessibilityLabel("Cue wheel")
+        .accessibilityValue(ProgressLamps.clock(cue ?? played))
+        .accessibilityAdjustableAction { seek(limited(played + ($0 == .increment ? 5 : -5))) }
+    }
+
+    private func turn(by change: Double) {
+        guard seconds > 0 else { return }
+        let from = cue ?? played
+        let to = limited(from + change / (2 * .pi) * Self.secondsPerTurn)
+        cue = to
+        // It stops at both ends of the song.
+        angle += (to - from) / Self.secondsPerTurn * 2 * .pi
+    }
+
+    private func limited(_ time: Double) -> Double { min(max(time, 0), max(seconds - 1, 0)) }
+}

@@ -13,6 +13,9 @@ struct RadioScreen: View {
     @State private var showsControls = false
     @State private var analyzer = AudioAnalyzer()
 
+    /// Where the wheel is being turned to.
+    @State private var cue: Double?
+
     var body: some View {
         GeometryReader { area in
             let isWide = area.size.width > area.size.height
@@ -29,8 +32,7 @@ struct RadioScreen: View {
                         VStack(spacing: 0) {
                             SensitivitySlider().frame(height: 40)
                             notes
-                            progress.frame(height: 34)
-                            controls.frame(height: 56)
+                            deck(isWide: false)
                         }
                         .frame(maxHeight: .infinity)
                     }
@@ -41,8 +43,7 @@ struct RadioScreen: View {
                         header.frame(height: 46).background { Surface(kind: .aluminium).equatable() }
                         Spacer()
                         VStack(spacing: 0) {
-                            HStack(spacing: 0) { progress; SensitivitySlider() }.frame(height: 40)
-                            controls.frame(height: 52)
+                            deck(isWide: true)
                         }
                         .background { Surface(kind: .aluminium).equatable() }
                     }
@@ -84,26 +85,28 @@ struct RadioScreen: View {
         }
     }
 
-    private var progress: some View {
-        TimelineView(.periodic(from: .now, by: 0.5)) { _ in
-            let (played, seconds) = radio.progress
-            HStack(spacing: 10) {
-                Readout(text: Self.places(played), color: Theme.volume)
-                GeometryReader { area in
-                    ZStack(alignment: .leading) {
-                        Color.clear
-                        Theme.volume.frame(width: area.size.width * (seconds > 0 ? min(played / seconds, 1) : 0))
+    /// Everything to play with: how far the song is, the keys, and the wheel.
+    private func deck(isWide: Bool) -> some View {
+        HStack(spacing: 0) {
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    TimelineView(.periodic(from: .now, by: 0.5)) { _ in
+                        let (played, seconds) = radio.progress
+                        ProgressLamps(played: cue ?? played, seconds: seconds)
                     }
+                    .padding(.horizontal, 8)
+                    .frame(maxHeight: .infinity)
+                    .modifier(Display())
+                    if isWide { SensitivitySlider() }
                 }
-                .frame(height: 6)
-                .modifier(Display())
-                Readout(text: Self.places(seconds), color: Theme.volume)
+                .frame(height: 40)
+                controls.frame(height: 56)
             }
-            .padding(.horizontal, 12)
-            .frame(maxHeight: .infinity)
-            .modifier(Plate())
-            .accessibilityElement()
-            .accessibilityLabel("\(Self.clock(played)) of \(Self.clock(seconds))")
+            TimelineView(.periodic(from: .now, by: 0.5)) { _ in
+                let (played, seconds) = radio.progress
+                CueWheel(played: played, seconds: seconds, cue: $cue, seek: radio.seek)
+            }
+            .frame(width: 96, height: 96)
         }
     }
 
@@ -149,15 +152,5 @@ struct RadioScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("More for the radio")
-    }
-
-    /// The time with a place for every digit it may need.
-    private static func places(_ seconds: Double) -> String {
-        let clock = clock(seconds)
-        return String(repeating: " ", count: max(5 - clock.count, 0)) + clock
-    }
-
-    private static func clock(_ seconds: Double) -> String {
-        Duration.seconds(seconds.rounded(.down)).formatted(.time(pattern: .minuteSecond))
     }
 }

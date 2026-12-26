@@ -241,14 +241,15 @@ your favorites. It shows itself on the Lock Screen and in the Dynamic Island, go
 earlier songs, and can stop after a while. Stations can be downloaded for offline.
 Its screen has no editor, only the notes and pictures to swipe through: worn analogue VU meters,
 an LED spectrum, the wave, plasma, a tunnel and stars. Their sensitivity can be set, and a tap or a
-turned phone makes them fill the screen.
+turned phone makes them fill the screen. A cue wheel winds through the song.
 
 The app looks like a machine: brushed aluminium with cut letters, walnut, moulded keys with
 lamps behind them, and displays under scratched glass. Shaders compute all of it from the
 place on the screen, so there are no pictures and no two pieces are alike.
 Patterns are shown by lamps, 5 by 7 for each character. They stay in place with their faults
 while the text moves through them, and numbers have seven segments. Only what never changes is cut into the metal.
-Samples, envelopes and vibrato are drawn on the green phosphor of an oscilloscope.
+Samples, envelopes and vibrato are drawn on the green phosphor of an oscilloscope. While a sample
+sounds, a beam shows where in it each note is.
 It needs Xcode, `xcodegen` and the `aarch64-apple-ios-sim` Rust target, and tests
 run muted in a simulator.
 
