@@ -15,8 +15,12 @@ struct LEDSpectrum: View {
                               height: max(area.size.height - insets.top - insets.bottom - 24, 1))
             let grid = LEDGrid(size, bands: levels.count)
             ZStack {
-                UnlitLEDs(grid: grid)
-                Canvas { context, _ in draw(grid, context) }
+                ZStack {
+                    UnlitLEDs(grid: grid)
+                    Canvas { context, _ in draw(grid, context) }
+                }
+                .drawingGroup()
+                .colorEffect(ShaderLibrary.wornDiodes(.float2(grid.pitch), .float2(grid.gap), .float(size.height - LEDGrid.labelHeight)))
                 LEDCover()
             }
             .frame(width: size.width, height: size.height)
@@ -48,10 +52,10 @@ struct LEDSpectrum: View {
         for (lamp, paths) in lit { glow.fill(paths.whole, with: .color(lamp.color.light.opacity(lamp.isWeak ? 0.25 : 0.6))) }
         for (lamp, paths) in lit {
             context.fill(paths.whole, with: .color(lamp.color.light.opacity(lamp.isWeak ? 0.55 : 1)))
-            // The chip in the middle is nearly white.
+            // The chip shows through the matte plastic as a wide, soft spot.
             var core = context
-            core.addFilter(.blur(radius: grid.pitch.height * 0.09))
-            core.fill(paths.core, with: .color(lamp.color.core.opacity(lamp.isWeak ? 0.35 : 0.85)))
+            core.addFilter(.blur(radius: grid.pitch.height * 0.17))
+            core.fill(paths.core, with: .color(lamp.color.core.opacity(lamp.isWeak ? 0.3 : 0.7)))
         }
     }
 }
@@ -86,6 +90,8 @@ private struct LEDGrid {
     let rows: Int
     let pitch: CGSize
     let corner = CGSize(width: 1.2, height: 1.2)
+    /// The space around a diode.
+    var gap: CGSize { CGSize(width: pitch.width * 0.09, height: pitch.height * 0.15) }
     /// The bands of the spectrum that share a column.
     let shared: Int
 
@@ -101,7 +107,7 @@ private struct LEDGrid {
 
     func place(_ column: Int, _ row: Int) -> CGRect {
         CGRect(x: CGFloat(column) * pitch.width, y: CGFloat(rows - 1 - row) * pitch.height, width: pitch.width, height: pitch.height)
-            .insetBy(dx: pitch.width * 0.09, dy: pitch.height * 0.15)
+            .insetBy(dx: gap.width, dy: gap.height)
     }
 
     func count(_ levels: [Float], _ column: Int) -> Int {
@@ -136,10 +142,7 @@ private struct UnlitLEDs: View {
                     let place = grid.place(column, row)
                     let body = Path(roundedRect: place, cornerSize: grid.corner)
                     context.fill(body, with: .color(Color(white: 0.09)))
-                    context.fill(body, with: .color(grid.color(row).light.opacity(0.13)))
-                    // The top edge of the plastic catches some light.
-                    let edge = CGRect(x: place.minX + 1, y: place.minY, width: place.width - 2, height: 0.7)
-                    context.fill(Path(edge), with: .color(.white.opacity(0.13)))
+                    context.fill(body, with: .color(grid.color(row).light.opacity(0.17)))
                 }
             }
             let step = grid.pitch.width < 24 ? 3 : 2
