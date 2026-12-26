@@ -19,6 +19,8 @@ enum Theme {
     static let playing = Color(red: 0.42, green: 0.25, blue: 0.08)
     /// Letters of a key with a lamp behind them.
     static let legend = Color(red: 1.0, green: 0.87, blue: 0.68)
+    /// What the beam of an oscilloscope leaves.
+    static let phosphor = Color(red: 0.36, green: 1.0, blue: 0.56)
     /// Letters cut into aluminium.
     static let engraving = Color(red: 0.10, green: 0.10, blue: 0.11)
     /// Red paint on aluminium.

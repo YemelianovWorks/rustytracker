@@ -24,7 +24,7 @@ struct SampleEditor: View {
             VStack(spacing: 0) {
                 if let sample {
                     let shown = zoom ?? 0..<sample.length
-                    Waveform(player: player, slot: slot, sample: sample, shown: shown, selection: $selection).modifier(Display())
+                    Waveform(player: player, slot: slot, sample: sample, shown: shown, selection: $selection).modifier(Tube())
                     Lamps(text: caption(sample), color: Theme.volume, dot: 1).padding(.horizontal, 6).frame(height: 20).modifier(Display())
                         .accessibilityIdentifier("sample")
                 } else {
@@ -277,9 +277,9 @@ private struct Waveform: View {
             let width = max(area.size.width, 1)
             ZStack(alignment: .topLeading) {
                 Color.clear
-                if sample.loop != .none { mark(sample.loopRange, Theme.volume, width) }
+                if sample.loop != .none { mark(sample.loopRange, width, strength: 0.10, dash: [3, 4]) }
                 Wave(player: player, instrument: player.instrument, slot: slot, shown: shown)
-                if let selection { mark(selection, Theme.cursor, width) }
+                if let selection { mark(selection, width, strength: 0.22) }
             }
             .clipped()
             .contentShape(.rect)
@@ -298,15 +298,12 @@ private struct Waveform: View {
         .accessibilityValue(selection.map { "Selected \($0.count) of \(sample.length) frames" } ?? "Nothing selected")
     }
 
-    /// A tinted part with a line at either end.
-    private func mark(_ range: Range<Int>, _ color: Color, _ width: CGFloat) -> some View {
-        let (start, end) = (place(of: range.lowerBound, width), place(of: range.upperBound, width))
-        return color.opacity(0.22)
-            .overlay(alignment: .leading) { color.frame(width: 1) }
-            .overlay(alignment: .trailing) { color.frame(width: 1) }
-            .frame(width: max(end - start, 1))
-            .offset(x: start)
-            .allowsHitTesting(false)
+    /// A lit part with a line at either end.
+    private func mark(_ range: Range<Int>, _ width: CGFloat, strength: Double, dash: [CGFloat] = []) -> some View {
+        Canvas { context, size in
+            context.band(place(of: range.lowerBound, width), place(of: range.upperBound, width), size.height, strength: strength, dash: dash)
+        }
+        .allowsHitTesting(false)
     }
 
     private func place(of frame: Int, _ width: CGFloat) -> CGFloat {
@@ -333,21 +330,27 @@ private struct Wave: View {
     let slot: Int
     let shown: Range<Int>
 
+    /// The way of the beam: up and down through all that is played in each column.
+    private static func path(_ peaks: [ClosedRange<Float>], _ height: CGFloat) -> [CGPoint] {
+        let middle = height / 2, reach = middle - 8
+        var points: [CGPoint] = []
+        points.reserveCapacity(peaks.count * 2)
+        for (x, peak) in peaks.enumerated() {
+            let top = CGPoint(x: CGFloat(x) + 0.5, y: middle - CGFloat(peak.upperBound) * reach)
+            let bottom = CGPoint(x: CGFloat(x) + 0.5, y: middle - CGFloat(peak.lowerBound) * reach)
+            if bottom.y - top.y < 0.5 { points.append(top); continue }
+            // The nearer end first.
+            let last = points.last?.y ?? middle
+            points += abs(last - top.y) < abs(last - bottom.y) ? [top, bottom] : [bottom, top]
+        }
+        return points
+    }
+
     var body: some View {
         GeometryReader { area in
             let columns = Int(area.size.width)
             let peaks = player.read { $0.peaks(slot, of: $1, in: shown, columns: columns) } ?? []
-            Canvas { context, size in
-                let middle = size.height / 2
-                var line = Path()
-                for (x, peak) in peaks.enumerated() {
-                    let top = middle - CGFloat(peak.upperBound) * middle
-                    let bottom = middle - CGFloat(peak.lowerBound) * middle
-                    line.move(to: CGPoint(x: CGFloat(x) + 0.5, y: min(top, middle - 0.5)))
-                    line.addLine(to: CGPoint(x: CGFloat(x) + 0.5, y: max(bottom, middle + 0.5)))
-                }
-                context.stroke(line, with: .color(Theme.instrument))
-            }
+            Trace(points: Self.path(peaks, area.size.height), width: 1.3)
         }
         .allowsHitTesting(false)
     }

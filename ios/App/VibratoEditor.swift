@@ -17,24 +17,21 @@ struct VibratoEditor: View {
         let vibrato = player.read { $0.vibrato(of: $1) } ?? .init()
         let layout = isWide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
         layout {
-            graph(dragged ?? vibrato).modifier(Display())
+            graph(dragged ?? vibrato).modifier(Tube())
             ScrollView { controls(vibrato).padding(8) }
                 .frame(maxWidth: isWide ? 360 : .infinity, maxHeight: isWide ? .infinity : 170)
         }
     }
 
     private func graph(_ vibrato: SongEditor.Vibrato) -> some View {
-        Canvas { context, size in
-            let middle = size.height / 2
-            context.fill(Path(CGRect(x: 0, y: middle, width: size.width, height: 1)), with: .color(Theme.chrome))
+        GeometryReader { area in
+            let middle = area.size.height / 2
             let reach = middle - 14
-            var line = Path()
-            for x in stride(from: 0, through: size.width, by: 1) {
-                let bend = vibrato.bend(atTick: Double(x / max(size.width, 1)) * Double(Self.ticks))
-                let place = CGPoint(x: x, y: middle - reach * CGFloat(min(bend / Double(Self.depths.upperBound), 1)))
-                if x == 0 { line.move(to: place) } else { line.addLine(to: place) }
+            let points = stride(from: 0, through: area.size.width, by: 1).map { x in
+                let bend = vibrato.bend(atTick: Double(x / max(area.size.width, 1)) * Double(Self.ticks))
+                return CGPoint(x: x, y: middle - reach * CGFloat(min(bend / Double(Self.depths.upperBound), 1)))
             }
-            context.stroke(line, with: .color(vibrato.isOn ? Theme.instrument : Theme.light), lineWidth: 2)
+            Trace(points: points, strength: vibrato.isOn ? 1 : 0.4)
         }
         .accessibilityElement()
         .accessibilityLabel("Vibrato")

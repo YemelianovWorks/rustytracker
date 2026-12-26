@@ -131,6 +131,29 @@ half4 cut(float3 rgb, float3 place) {
     return cut(rgb, place);
 }
 
+/// The screen of an oscilloscope: phosphor behind glass with a grid cut into it.
+[[ stitchable ]] half4 phosphor(float2 position, half4 color, float2 size, float2 seed, float radius) {
+    float3 place = inside(position, size, radius);
+    float2 p = position + seed;
+    float2 middle = (position - size / 2) / max(size / 2, 1.0);
+    // Powder on the inside of the glass, burnt unevenly.
+    float3 rgb = float3(0.014, 0.050, 0.031) * (1.35 - 0.42 * dot(middle, middle));
+    rgb *= 0.86 + 0.28 * roughNoise(p * 0.022 + 8) + (grain(floor(p * 3)) - 0.5) * 0.30;
+    // Squares from the middle, with five ticks to each on the axes.
+    float unit = max(min(size.x, size.y) / 8, 14.0);
+    float2 from = position - size / 2;
+    float2 away = abs(fract(from / unit + 0.5) - 0.5) * unit;
+    float line = smoothstep(0.85, 0.25, min(away.x, away.y));
+    float2 tick = abs(fract(from / unit * 5 + 0.5) - 0.5) * unit / 5;
+    float ticks = max(smoothstep(0.8, 0.25, tick.x) * step(abs(from.y), 3.0), smoothstep(0.8, 0.25, tick.y) * step(abs(from.x), 3.0));
+    float axis = smoothstep(0.95, 0.3, min(abs(from.x), abs(from.y)));
+    // Lamps at the edge light the cuts.
+    float lit = 0.7 + 0.3 * abs(middle.y);
+    rgb += float3(0.055, 0.125, 0.085) * lit * max(line * (0.8 + 0.4 * roughNoise(p * 0.3)), max(ticks, axis) * 1.35);
+    rgb *= 0.30 + 0.70 * smoothstep(0.0, 11.0, place.x);
+    return cut(rgb, place);
+}
+
 /// A dark display set into the panel.
 [[ stitchable ]] half4 display(float2 position, half4 color, float2 size, float2 seed, float radius) {
     float3 place = inside(position, size, radius);

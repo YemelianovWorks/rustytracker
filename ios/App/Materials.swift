@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A piece of what the app is made of, drawn by a shader.
 struct Surface: View, Equatable {
-    enum Kind: Equatable { case aluminium, anodised, walnut, plastic, key, ivory, ebony, lamp, display, glass }
+    enum Kind: Equatable { case aluminium, anodised, walnut, plastic, key, ivory, ebony, lamp, display, phosphor, glass }
 
     let kind: Kind
     var isSunken = false
@@ -43,6 +43,7 @@ struct Surface: View, Equatable {
         case .ebony: plastic(0.085, 0.08, 0.078)
         case .lamp: plastic(0.93, 0.47, 0.11, lit: 1)
         case .display: library.display(size, seed, radius)
+        case .phosphor: library.phosphor(size, seed, radius)
         case .glass: library.glass(size, seed)
         }
     }

@@ -63,7 +63,9 @@ struct ScopesView: View {
             line.move(to: CGPoint(x: inner.minX, y: inner.midY))
             line.addLine(to: CGPoint(x: inner.maxX, y: inner.midY))
         }
-        context.stroke(line, with: .color(isMuted ? Theme.light.opacity(0.4) : Theme.volume), lineWidth: 1)
+        // Drawn often, so with a simpler glow than `beam`.
+        if !isMuted { context.stroke(line, with: .color(Theme.phosphor.opacity(0.22)), lineWidth: 4) }
+        context.stroke(line, with: .color(Theme.phosphor.opacity(isMuted ? 0.25 : 1)), lineWidth: 1)
         context.stroke(Path(frame), with: .color(Theme.chrome), lineWidth: 0.5)
         let number = Text("\(channel + 1)").font(.system(size: 9, design: .monospaced)).foregroundStyle(isMuted ? Theme.cursor : Theme.light)
         context.draw(number, at: CGPoint(x: frame.minX + 3, y: frame.minY + 2), anchor: .topLeading)
