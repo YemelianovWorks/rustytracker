@@ -220,7 +220,7 @@ cursor stands on a note, instrument, volume or effect, and the panel below enter
 just that. Mark, copy, paste and transpose blocks, insert and delete rows, change
 the order and length of patterns, add and delete channels, mute them, repeat a pattern
 or the song, and enter notes into the song while it plays.
-Pinch the pattern to resize it, and save as XM.
+Pinch the pattern to resize it, save as XM or MOD, and export WAV.
 
 Instruments have a screen of their own: load a sound file or record one, select part
 of the wave to crop, cut, fade, reverse or loop, draw volume and panning envelopes, and

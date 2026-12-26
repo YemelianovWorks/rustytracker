@@ -48,6 +48,11 @@ void rt_song_render(RtSong *_Nonnull song, uint32_t sample_rate,
 /// Where rendering has got to. Safe to call while another thread renders.
 RtSongPosition rt_song_position(const RtSong *_Nonnull song);
 
+/// How long the song plays until it ends or starts over, an hour at most, or 0
+/// if it cannot be played. This takes a while; call it off the main thread, and
+/// not on a song being updated.
+double rt_song_seconds(const RtSong *_Nonnull song);
+
 /// Silences channels, one bit each, from the next render on.
 void rt_song_set_muted(const RtSong *_Nonnull song, uint32_t channels);
 
@@ -317,6 +322,11 @@ uint8_t *_Nullable rt_editor_write_instrument(const RtEditor *_Nonnull editor, s
 /// The song as an XM file, to be freed with rt_bytes_free, or NULL and a reason.
 uint8_t *_Nullable rt_editor_write_xm(const RtEditor *_Nonnull editor, size_t *_Nonnull length,
                                       char *_Nullable error, size_t error_capacity);
+/// The same for a MOD file. `losses` gets a line for each thing MOD cannot hold,
+/// and is empty if there is none.
+uint8_t *_Nullable rt_editor_write_mod(const RtEditor *_Nonnull editor, size_t *_Nonnull length,
+                                       char *_Nonnull losses, size_t losses_capacity,
+                                       char *_Nullable error, size_t error_capacity);
 void rt_bytes_free(uint8_t *_Nullable bytes, size_t length);
 
 /// Plays single notes with the instruments a song had when this was made.

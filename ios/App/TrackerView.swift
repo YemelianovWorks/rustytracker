@@ -1,5 +1,7 @@
 import SwiftUI
 
+enum SaveFormat { case xm, mod, wav }
+
 /// The whole tracker on one screen. Wide screens get the positions beside the
 /// pattern and all tools in one row.
 struct TrackerView: View {
@@ -8,7 +10,7 @@ struct TrackerView: View {
     let openSongs: () -> Void
     let openSettings: () -> Void
     let openInstrument: () -> Void
-    let save: () -> Void
+    let save: (SaveFormat) -> Void
 
     @State private var octave = 4
     @State private var showsInput = true
@@ -53,7 +55,15 @@ struct TrackerView: View {
         Group {
             Button("Songs", systemImage: "music.note.list", action: openSongs)
             Button("Song settings", systemImage: "slider.horizontal.3", action: openSettings)
-            Button("Save as XM", systemImage: "square.and.arrow.down", action: save)
+            Menu {
+                Button("Save as XM", systemImage: "square.and.arrow.down") { save(.xm) }
+                Button("Save as MOD", systemImage: "square.and.arrow.down") { save(.mod) }
+                Button("Export as WAV", systemImage: "waveform") { save(.wav) }
+            } label: {
+                Image(systemName: "square.and.arrow.down").frame(width: 44).frame(maxHeight: .infinity).modifier(Bevel())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Save or export")
         }
     }
 
