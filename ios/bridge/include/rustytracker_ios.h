@@ -244,6 +244,41 @@ bool rt_editor_set_sample(RtEditor *_Nonnull editor, size_t instrument, size_t s
 /// Changes the frames from `first` up to `last`.
 bool rt_editor_change_sample(RtEditor *_Nonnull editor, size_t instrument, size_t slot,
                              uint8_t change, uint32_t first, uint32_t last);
+/// Tools and their amounts. An echo or reverb goes on after the end of a sample
+/// that does not loop.
+#define RT_TOOL_VOLUME 0     // percent
+#define RT_TOOL_LOW_PASS 1   // Hz, as for all frequencies when C-4 is played
+#define RT_TOOL_HIGH_PASS 2  // Hz
+#define RT_TOOL_EQUALIZER 3  // decibels at 250 Hz and below, 1 kHz, 4 kHz and above
+#define RT_TOOL_ECHO 4       // milliseconds, percent left of each repeat
+#define RT_TOOL_REVERB 5     // size and mix, both percent
+#define RT_TOOL_DISTORTION 6 // gain
+#define RT_TOOL_CENTER 7     // takes out a constant offset
+#define RT_TOOL_RESAMPLE 8   // new frames per old one, for the whole sample
+#define RT_TOOL_SMOOTH_LOOP 9 // blends the end of a forward loop into its start
+
+bool rt_editor_apply_tool(RtEditor *_Nonnull editor, size_t instrument, size_t slot, uint8_t tool,
+                          uint32_t first, uint32_t last, float a, float b, float c);
+
+bool rt_editor_copy_frames(RtEditor *_Nonnull editor, size_t instrument, size_t slot,
+                           uint32_t first, uint32_t last);
+/// Puts the copied frames in place of those from `first` up to `last`, or mixes
+/// them in from `first` on. An empty slot gets them as a sample.
+bool rt_editor_paste_frames(RtEditor *_Nonnull editor, size_t instrument, size_t slot,
+                            uint32_t first, uint32_t last, bool mix);
+size_t rt_editor_copied_frames(const RtEditor *_Nonnull editor);
+
+#define RT_WAVE_SINE 0
+#define RT_WAVE_TRIANGLE 1
+#define RT_WAVE_SAW 2
+#define RT_WAVE_SQUARE 3
+#define RT_WAVE_NOISE 4
+
+/// Fills the frames from `first` up to `last` with a wave. An empty slot gets a
+/// sample of that length, looped and tuned to middle C at C-4.
+bool rt_editor_make_wave(RtEditor *_Nonnull editor, size_t instrument, size_t slot, uint8_t wave,
+                         float cycles, uint32_t first, uint32_t last);
+
 /// Puts a mono sample into a slot, tuned to play as recorded at C-4.
 bool rt_editor_load_sample(RtEditor *_Nonnull editor, size_t instrument, size_t slot,
                            const int16_t *_Nonnull frames, size_t length, uint32_t sample_rate,

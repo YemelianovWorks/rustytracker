@@ -19,6 +19,67 @@ extension SongEditor {
 
     enum SampleChange: UInt8 { case crop, cut, reverse, normalize, fadeIn, fadeOut, silence }
 
+    /// A tool with amounts to set before it changes a sample.
+    enum SampleTool: UInt8, CaseIterable, Identifiable {
+        case volume, lowPass, highPass, equalizer, echo, reverb, distortion, center, resample, smoothLoop
+
+        struct Amount {
+            let name: String
+            let range: ClosedRange<Int>
+            let start: Int
+            var text: (Int) -> String = { "\($0)" }
+            /// What the engine gets for a place on the slider.
+            var value: (Int) -> Float = { Float($0) }
+        }
+
+        var id: Self { self }
+
+        var name: String {
+            switch self {
+            case .volume: "Volume"
+            case .lowPass: "Low-pass filter"
+            case .highPass: "High-pass filter"
+            case .equalizer: "Equalizer"
+            case .echo: "Echo"
+            case .reverb: "Reverb"
+            case .distortion: "Distortion"
+            case .center: "Center the wave"
+            case .resample: "Resample"
+            case .smoothLoop: "Smooth the loop"
+            }
+        }
+
+        /// Empty if the tool needs no questions.
+        var amounts: [Amount] {
+            let percent = { (value: Int) in "\(value)%" }
+            let decibels = { (value: Int) in String(format: "%+d dB", value) }
+            return switch self {
+            case .volume: [Amount(name: "Volume", range: 0...400, start: 100, text: percent)]
+            case .lowPass: [Self.cutoff(start: 60)]
+            case .highPass: [Self.cutoff(start: 30)]
+            case .equalizer: ["Low", "Middle", "High"].map { Amount(name: $0, range: -18...18, start: 0, text: decibels) }
+            case .echo: [Amount(name: "Delay", range: 10...1_000, start: 200, text: { "\($0) ms" }),
+                         Amount(name: "Repeat", range: 0...90, start: 50, text: percent)]
+            case .reverb: [Amount(name: "Size", range: 0...100, start: 50, text: percent), Amount(name: "Mix", range: 0...100, start: 30, text: percent)]
+            case .distortion: [Amount(name: "Gain", range: 1...50, start: 5, text: { "×\($0)" })]
+            case .resample: [Amount(name: "Length", range: 10...400, start: 50, text: percent, value: { Float($0) / 100 })]
+            case .center, .smoothLoop: []
+            }
+        }
+
+        /// A frequency from 20 Hz to 20 kHz, in even steps to the ear.
+        private static func cutoff(start: Int) -> Amount {
+            let hertz = { (place: Int) in 20 * pow(1_000, Float(place) / 100) }
+            return Amount(name: "Cutoff", range: 0...100, start: start, text: { "\(Int(hertz($0).rounded())) Hz" }, value: hertz)
+        }
+    }
+
+    enum Wave: UInt8, CaseIterable {
+        case sine, triangle, saw, square, noise
+
+        var name: String { "\(self)".capitalized }
+    }
+
     struct Envelope: Equatable {
         struct Point: Equatable {
             var tick: Int
@@ -104,6 +165,30 @@ extension SongEditor {
 
     func change(_ slot: Int, of instrument: Int, _ change: SampleChange, in range: Range<Int>) -> Bool {
         rt_editor_change_sample(handle, instrument, slot, change.rawValue, UInt32(clamping: range.lowerBound), UInt32(clamping: range.upperBound))
+    }
+
+    /// Applies a tool with its amounts as places on their sliders.
+    func apply(_ tool: SampleTool, _ places: [Int], to slot: Int, of instrument: Int, in range: Range<Int>) -> Bool {
+        var amounts = zip(tool.amounts, places).map { $0.value($1) }
+        amounts += [Float](repeating: 0, count: 3 - amounts.count)
+        return rt_editor_apply_tool(handle, instrument, slot, tool.rawValue, UInt32(clamping: range.lowerBound), UInt32(clamping: range.upperBound),
+                                    amounts[0], amounts[1], amounts[2])
+    }
+
+    func copy(_ range: Range<Int>, from slot: Int, of instrument: Int) -> Bool {
+        rt_editor_copy_frames(handle, instrument, slot, UInt32(clamping: range.lowerBound), UInt32(clamping: range.upperBound))
+    }
+
+    /// Puts the copied frames in place of a range, or mixes them in from its start.
+    func paste(into range: Range<Int>, mixing: Bool, _ slot: Int, of instrument: Int) -> Bool {
+        rt_editor_paste_frames(handle, instrument, slot, UInt32(clamping: range.lowerBound), UInt32(clamping: range.upperBound), mixing)
+    }
+
+    var copiedFrames: Int { rt_editor_copied_frames(handle) }
+
+    /// Fills a range with a wave, or makes a sample that long in an empty slot.
+    func make(_ wave: Wave, cycles: Int, in range: Range<Int>, _ slot: Int, of instrument: Int) -> Bool {
+        rt_editor_make_wave(handle, instrument, slot, wave.rawValue, Float(cycles), UInt32(clamping: range.lowerBound), UInt32(clamping: range.upperBound))
     }
 
     func load(_ sound: SampleFile, into slot: Int, of instrument: Int) -> Bool {

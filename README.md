@@ -223,7 +223,8 @@ or the song, and enter notes into the song while it plays.
 Pinch the pattern to resize it, save as XM or MOD, and export WAV.
 
 Instruments have a screen of their own: load a sound file or record one, select part
-of the wave to crop, cut, fade, reverse or loop, draw volume and panning envelopes, and
+of the wave to copy, crop, fade, resample, filter or loop, add echo and reverb, make
+computed waves, draw volume and panning envelopes, and
 set a vibrato. Instruments can be loaded from and saved as `.xi` files. Several
 samples can share an instrument, each with keys of its own.
 

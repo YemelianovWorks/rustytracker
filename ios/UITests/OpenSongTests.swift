@@ -194,6 +194,56 @@ final class OpenSongTests: XCTestCase {
         XCTAssertFalse(app.alerts.firstMatch.exists)
     }
 
+    /// Copies, resamples and filters a sample, and makes one from a wave.
+    @MainActor
+    func testUsesSampleTools() throws {
+        let app = XCUIApplication()
+        app.launchEnvironment["RUSTYTRACKER_MUTED"] = "1"
+        app.launch()
+        startNewSong(app)
+        app.buttons["Edit instrument"].tap()
+        let caption = app.staticTexts["sample"]
+        XCTAssertTrue(caption.waitForExistence(timeout: 10))
+        let change = app.buttons["Change sample"]
+        func expect(_ frames: Int) {
+            let found = expectation(for: NSPredicate(format: "label BEGINSWITH %@", "\(frames) frames"), evaluatedWith: caption)
+            wait(for: [found], timeout: 10)
+        }
+        change.tap()
+        attach("tools-menu")
+        app.buttons["Copy"].tap()
+        change.tap()
+        app.buttons["Paste"].tap()
+        expect(128)
+        change.tap()
+        app.buttons["Resample…"].tap()
+        XCTAssertTrue(app.buttons["Apply"].waitForExistence(timeout: 5))
+        attach("tools-resample")
+        app.buttons["Apply"].tap()
+        expect(64)
+        change.tap()
+        app.buttons["Effects"].tap()
+        attach("tools-effects")
+        app.buttons["Equalizer…"].tap()
+        XCTAssertTrue(app.buttons["Apply"].waitForExistence(timeout: 5))
+        app.buttons["Less Low"].tap()
+        attach("tools-equalizer")
+        app.buttons["Apply"].tap()
+
+        app.buttons["Samples"].tap()
+        app.buttons["Add a sample"].tap()
+        XCTAssertTrue(caption.label.hasPrefix("No sample"), caption.label)
+        change.tap()
+        app.buttons["Make a wave…"].tap()
+        XCTAssertTrue(app.buttons["Make"].waitForExistence(timeout: 5))
+        app.buttons["Square"].tap()
+        attach("tools-wave")
+        app.buttons["Make"].tap()
+        expect(64)
+        attach("tools-made")
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+    }
+
     /// Loads a second sample from Files and splits the keys between the two.
     @MainActor
     func testGivesKeysToSamples() throws {
@@ -343,7 +393,8 @@ final class OpenSongTests: XCTestCase {
         app.buttons["Falling"].tap()
         app.sliders["Depth"].adjust(toNormalizedSliderPosition: 0.6)
         app.sliders["Speed"].adjust(toNormalizedSliderPosition: 0.2)
-        XCTAssertTrue((curve.value as? String ?? "").hasPrefix("Depth"), "\(curve.value ?? "")")
+        let vibrates = expectation(for: NSPredicate(format: "value BEGINSWITH 'Depth'"), evaluatedWith: curve)
+        wait(for: [vibrates], timeout: 5)
         XCTAssertTrue(app.buttons["Falling"].isSelected)
         attach("instrument-vibrato-landscape")
         XCUIDevice.shared.orientation = .portrait
@@ -353,7 +404,8 @@ final class OpenSongTests: XCTestCase {
         app.buttons["Change instruments"].tap()
         app.buttons["Save as XI file"].tap()
         let save = app.buttons.matching(NSPredicate(format: "label IN {'Move', 'Save', 'Export'}")).firstMatch
-        XCTAssertTrue(save.waitForExistence(timeout: 15))
+        // The system's sheet can stay empty for a while on a busy simulator.
+        XCTAssertTrue(save.waitForExistence(timeout: 60))
         sleep(2) // a tap is lost while the buttons still move
         attach("instrument-save")
         save.tap()

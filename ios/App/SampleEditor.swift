@@ -12,6 +12,10 @@ struct SampleEditor: View {
     @State private var zoom: Range<Int>?
     @State private var choosingFile = false
     @State private var problem: String?
+    @State private var tool: SongEditor.SampleTool?
+    @State private var makingWave = false
+    /// Copying changes nothing the views observe.
+    @State private var canPaste = false
 
     var body: some View {
         let sample = player.read { $0.sample(slot, of: $1) } ?? nil
@@ -39,6 +43,16 @@ struct SampleEditor: View {
         }
         // The sample may have become shorter, by undo as well.
         .onChange(of: sample?.length) { selection = nil; zoom = nil }
+        .sheet(item: $tool) { tool in
+            SampleToolView(tool: tool, target: target(tool == .resample ? nil : selection)) { if let sample { apply(tool, $0, sample) } }
+        }
+        .sheet(isPresented: $makingWave) {
+            WaveView(isNew: sample == nil, target: sample == nil ? "Makes a sample tuned to C-4." : target(selection)) { wave, cycles, length in
+                let range = sample.map { selection ?? 0..<$0.length } ?? 0..<length
+                player.editInstrument { $0.make(wave, cycles: cycles, in: range, slot, of: $1) }
+            }
+        }
+        .onAppear { canPaste = player.read { editor, _ in editor.copiedFrames > 0 } ?? false }
         .onAppear { if !player.sampleSlots.contains(slot) { slot = player.sampleSlots.first ?? 0 } }
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.audio]) { result in
             do { load(try result.get()) } catch { problem = error.localizedDescription }
@@ -56,6 +70,8 @@ struct SampleEditor: View {
         return "\(part)\(sample.length) frames \(name)"
     }
 
+    private func target(_ range: Range<Int>?) -> String { range == nil ? "Changes the whole sample." : "Changes the selected part." }
+
     // MARK: Tools
 
     @ViewBuilder private func tools(_ sample: SongEditor.Sample?) -> some View {
@@ -65,21 +81,43 @@ struct SampleEditor: View {
             Button(recorder.isRecording ? "Stop recording" : "Record", systemImage: recorder.isRecording ? "stop.circle.fill" : "mic.fill", action: record)
                 .buttonStyle(BevelButtonStyle(isOn: recorder.isRecording, fills: true))
         }
-        if let sample {
-            Group {
-                menu("Change sample", "wand.and.stars") {
-                    Button("Normalize", systemImage: "waveform") { change(.normalize, sample) }
-                    Button("Fade in", systemImage: "chevron.left") { change(.fadeIn, sample) }
-                    Button("Fade out", systemImage: "chevron.right") { change(.fadeOut, sample) }
-                    Button("Reverse", systemImage: "arrow.left.arrow.right") { change(.reverse, sample) }
-                    Button("Silence", systemImage: "speaker.slash") { change(.silence, sample) }
-                    if selection != nil {
-                        ControlGroup {
-                            Button("Keep only this", systemImage: "crop") { change(.crop, sample) }
-                            Button("Cut out", systemImage: "scissors") { change(.cut, sample) }
-                        }
+        menu("Change sample", "wand.and.stars") {
+            ControlGroup {
+                Button("Copy", systemImage: "doc.on.doc") { if let sample { copy(sample) } }.disabled(sample == nil)
+                Button("Paste", systemImage: "doc.on.clipboard") { paste(sample, mixing: false) }.disabled(!canPaste)
+                Button("Mix in", systemImage: "arrow.triangle.merge") { paste(sample, mixing: true) }.disabled(!canPaste || sample == nil)
+            }
+            if let sample {
+                if selection != nil {
+                    ControlGroup {
+                        Button("Keep only this", systemImage: "crop") { change(.crop, sample) }
+                        Button("Cut out", systemImage: "scissors") { copy(sample); change(.cut, sample) }
                     }
                 }
+                Menu("Loudness", systemImage: "speaker.wave.2") {
+                    Button("Normalize", systemImage: "waveform") { change(.normalize, sample) }
+                    toolButton(.volume, "slider.horizontal.3", sample)
+                    Button("Fade in", systemImage: "chevron.left") { change(.fadeIn, sample) }
+                    Button("Fade out", systemImage: "chevron.right") { change(.fadeOut, sample) }
+                    Button("Silence", systemImage: "speaker.slash") { change(.silence, sample) }
+                }
+                Menu("Effects", systemImage: "sparkles") {
+                    toolButton(.lowPass, "line.diagonal.arrow", sample)
+                    toolButton(.highPass, "line.diagonal", sample)
+                    toolButton(.equalizer, "slider.vertical.3", sample)
+                    toolButton(.echo, "dot.radiowaves.right", sample)
+                    toolButton(.reverb, "building.columns", sample)
+                    toolButton(.distortion, "bolt", sample)
+                    toolButton(.center, "align.vertical.center", sample)
+                }
+                Button("Reverse", systemImage: "arrow.left.arrow.right") { change(.reverse, sample) }
+                toolButton(.resample, "arrow.left.and.right", sample)
+            }
+            Button("Make a wave…", systemImage: "waveform.path") { makingWave = true }
+        }
+        .disabled(recorder.isRecording)
+        if let sample {
+            Group {
                 menu("Loop", "repeat") {
                     Picker("Loop", selection: Binding(get: { sample.loop }, set: { loop($0, sample, over: sample.loopRange) })) {
                         Text("No loop").tag(SongEditor.Sample.Loop.none)
@@ -89,6 +127,7 @@ struct SampleEditor: View {
                     if let selection {
                         Button("Loop the selection", systemImage: "repeat") { loop(sample.loop == .none ? .forward : sample.loop, sample, over: selection) }
                     }
+                    if sample.loop == .forward { toolButton(.smoothLoop, "point.forward.to.point.capsulepath", sample) }
                 }
                 Button(zoom == nil ? "Zoom to selection" : "Show all", systemImage: zoom == nil ? "plus.magnifyingglass" : "minus.magnifyingglass") {
                     zoom = zoom == nil ? selection : nil
@@ -117,6 +156,12 @@ struct SampleEditor: View {
                 }
             }
             .disabled(recorder.isRecording)
+        }
+    }
+
+    private func toolButton(_ tool: SongEditor.SampleTool, _ image: String, _ sample: SongEditor.Sample) -> some View {
+        Button(tool.name + (tool.amounts.isEmpty ? "" : "…"), systemImage: image) {
+            if tool.amounts.isEmpty { apply(tool, [], sample) } else { self.tool = tool }
         }
     }
 
@@ -161,6 +206,22 @@ struct SampleEditor: View {
     /// Changes the selection, or all of the sample.
     private func change(_ change: SongEditor.SampleChange, _ sample: SongEditor.Sample) {
         player.editInstrument { $0.change(slot, of: $1, change, in: selection ?? 0..<sample.length) }
+    }
+
+    private func apply(_ tool: SongEditor.SampleTool, _ amounts: [Int], _ sample: SongEditor.Sample) {
+        player.editInstrument { $0.apply(tool, amounts, to: slot, of: $1, in: selection ?? 0..<sample.length) }
+    }
+
+    private func copy(_ sample: SongEditor.Sample) {
+        canPaste = player.read { $0.copy(selection ?? 0..<sample.length, from: slot, of: $1) } ?? false
+    }
+
+    /// Replaces the selection, or goes to the end. Mixing starts at the
+    /// selection, or at the start.
+    private func paste(_ sample: SongEditor.Sample?, mixing: Bool) {
+        let end = sample?.length ?? 0
+        let place = selection ?? (mixing ? 0..<0 : end..<end)
+        player.editInstrument { $0.paste(into: place, mixing: mixing, slot, of: $1) }
     }
 
     private func loop(_ loop: SongEditor.Sample.Loop, _ sample: SongEditor.Sample, over range: Range<Int>) {
