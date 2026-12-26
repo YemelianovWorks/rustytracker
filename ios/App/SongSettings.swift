@@ -14,10 +14,10 @@ struct SongSettings: View {
         NavigationStack {
             PanelForm {
                 TextField("Title", text: $title)
-                KeyStepper(title: "Tempo: \(tempo.bpm) BPM", value: $tempo.bpm, range: SongEditor.bpms)
-                KeyStepper(title: "Speed: \(tempo.speed) ticks per row", value: $tempo.speed, range: SongEditor.speeds)
-                KeyStepper(title: "Repeat from position \(String(format: "%02X", restart))", value: $restart,
-                           range: 0...max(player.orderPatterns.count - 1, 0))
+                KeyStepper(title: "Tempo", unit: "BPM", value: $tempo.bpm, range: SongEditor.bpms)
+                KeyStepper(title: "Speed", unit: "ticks per row", value: $tempo.speed, range: SongEditor.speeds)
+                KeyStepper(title: "Repeat from position", value: $restart,
+                           range: 0...max(player.orderPatterns.count - 1, 0), format: "%02X")
                 HStack {
                     Text("Slides").frame(maxWidth: .infinity, alignment: .leading)
                     KeyRow(choices: [true, false], chosen: $isLinear) { $0 ? "Linear" : "Amiga" }.frame(width: 160)

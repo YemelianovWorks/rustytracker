@@ -60,19 +60,16 @@ struct RadioScreen: View {
         HStack(spacing: 0) {
             Button("Songs", systemImage: "music.note.list", action: openSongs)
             VStack(alignment: .leading, spacing: 1) {
-                StencilText(text: radio.pick?.name ?? "Finding a song…", size: 20)
+                Lamps(text: radio.pick?.name ?? "Finding a song…", color: Theme.effect, dot: 5 / 3)
                     .accessibilityIdentifier("title")
                 if let source = radio.source {
-                    Text([source.name, radio.pick?.info.artist].compactMap(\.self).joined(separator: ": "))
-                        .font(.panel(12, relativeTo: .caption))
-                        .engraved()
+                    Lamps(text: [source.name, radio.pick?.info.artist].compactMap(\.self).joined(separator: ": "), color: Theme.volume, dot: 1, number: 301)
                         .accessibilityIdentifier("radio")
                 }
             }
-            .lineLimit(1)
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .modifier(Plate())
+            .modifier(Display())
             if radio.isChanging { ProgressView().controlSize(.small).tint(Theme.effect).frame(width: 38).frame(maxHeight: .infinity).modifier(Key()) }
             Button("Turn off the radio", systemImage: "xmark") { radio.turnOff(); player.pause() }
         }
@@ -91,7 +88,7 @@ struct RadioScreen: View {
         TimelineView(.periodic(from: .now, by: 0.5)) { _ in
             let (played, seconds) = radio.progress
             HStack(spacing: 10) {
-                Text(Self.clock(played))
+                Readout(text: Self.places(played), color: Theme.volume)
                 GeometryReader { area in
                     ZStack(alignment: .leading) {
                         Color.clear
@@ -100,10 +97,8 @@ struct RadioScreen: View {
                 }
                 .frame(height: 6)
                 .modifier(Display())
-                Text(Self.clock(seconds))
+                Readout(text: Self.places(seconds), color: Theme.volume)
             }
-            .font(.panel(13, relativeTo: .caption).monospacedDigit())
-            .engraved()
             .padding(.horizontal, 12)
             .frame(maxHeight: .infinity)
             .modifier(Plate())
@@ -154,6 +149,12 @@ struct RadioScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("More for the radio")
+    }
+
+    /// The time with a place for every digit it may need.
+    private static func places(_ seconds: Double) -> String {
+        let clock = clock(seconds)
+        return String(repeating: " ", count: max(5 - clock.count, 0)) + clock
     }
 
     private static func clock(_ seconds: Double) -> String {

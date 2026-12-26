@@ -247,7 +247,7 @@ The app looks like a machine: brushed aluminium with cut letters, walnut, moulde
 lamps behind them, and displays under scratched glass. Shaders compute all of it from the
 place on the screen, so there are no pictures and no two pieces are alike.
 Patterns are shown by lamps, 5 by 7 for each character. They stay in place with their faults
-while the text moves through them, and the numbers above have seven segments.
+while the text moves through them, and numbers have seven segments. Only what never changes is cut into the metal.
 It needs Xcode, `xcodegen` and the `aarch64-apple-ios-sim` Rust target, and tests
 run muted in a simulator.
 

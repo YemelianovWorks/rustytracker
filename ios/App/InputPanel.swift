@@ -85,7 +85,8 @@ struct Piano: View {
                 .contentShape(.rect)
                 .overlay(alignment: .bottom) {
                     if semitone == 0 {
-                        Text(name).font(.panel(12, relativeTo: .caption)).foregroundStyle(Theme.engraving).padding(.bottom, 6)
+                        // The octave is on the display: letters on a key cannot change.
+                        Text(Self.names[semitone].prefix(1)).font(.panel(12, relativeTo: .caption)).foregroundStyle(Theme.engraving).padding(.bottom, 6)
                     }
                 }
         }

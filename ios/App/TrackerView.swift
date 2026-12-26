@@ -75,17 +75,15 @@ struct TrackerView: View {
 
     private var title: some View {
         VStack(alignment: .leading, spacing: 0) {
-            StencilText(text: song.title.isEmpty ? "Untitled" : song.title, size: 18)
+            Lamps(text: song.title.isEmpty ? "Untitled" : song.title, color: Theme.effect)
                 .accessibilityIdentifier("title")
-            Text("\(song.format), \(song.channels) channels\(player.hasUnsavedChanges ? ", Edited" : "")")
-                .font(.panel(11, relativeTo: .caption2))
-                .engraved(player.hasUnsavedChanges ? Theme.paint : Theme.engraving)
+            Lamps(text: "\(song.format), \(song.channels) channels\(player.hasUnsavedChanges ? ", Edited" : "")",
+                  color: player.hasUnsavedChanges ? Theme.cursor : Theme.volume, dot: 1, number: 301)
                 .accessibilityIdentifier("details")
         }
-        .lineLimit(1)
         .padding(.horizontal, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .modifier(Plate())
+        .modifier(Display())
     }
 
     private var transport: some View {
@@ -134,13 +132,11 @@ struct TrackerView: View {
         PanelMenu {
             MenuChoice(choices: Array(1...max(player.instruments.count, 1)), chosen: $player.instrument) { player.instrumentLabel($0) }
         } label: {
-            Text(player.instrumentLabel(player.instrument))
-                .font(.footnote.monospaced())
-                .foregroundStyle(Theme.instrument)
-                .lineLimit(1)
+            Lamps(text: player.instrumentLabel(player.instrument), color: Theme.instrument)
                 .padding(.horizontal, 8)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                .modifier(Key())
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .modifier(Display())
+                .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Instrument")

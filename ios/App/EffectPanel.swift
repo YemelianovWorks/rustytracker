@@ -9,7 +9,12 @@ struct VolumeEditor: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack {
-                Text(player.volume.map { "Volume \($0) of \(SongEditor.maxVolume)" } ?? "No volume").font(.panel(17)).engraved()
+                HStack(spacing: 8) {
+                    Text("Volume").font(.panel(17)).engraved()
+                    Readout(text: player.volume.map { String(format: "%2d", $0) } ?? "--", color: Theme.volume, height: 18)
+                }
+                .accessibilityElement()
+                .accessibilityLabel(player.volume.map { "Volume \($0) of \(SongEditor.maxVolume)" } ?? "No volume")
                 Spacer()
                 Button("Clear") { player.set(volume: nil) }.disabled(player.volume == nil)
             }

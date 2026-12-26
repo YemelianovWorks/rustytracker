@@ -35,6 +35,7 @@ struct DotMatrix: View, Equatable {
     var colors = Self.colors
     /// Makes displays next to each other differ.
     var number = 0
+    var halo = 0.27
 
     static let colors = [Theme.light, Theme.note, Theme.instrument, Theme.volume, Theme.effect, .white]
 
@@ -53,29 +54,90 @@ struct DotMatrix: View, Equatable {
         GeometryReader { area in
             Rectangle().colorEffect(ShaderLibrary.default.dotMatrix(
                 .float2(area.size), .float2(pitch), .float(rowHeight), .float(left), .float(CGFloat(cells.columns)), .float(CGFloat(cells.rows)),
-                .float2(CGFloat(number % 97) * 131, CGFloat(number / 97) * 57), .data(cells.bytes), .colorArray(colors)))
+                .float2(CGFloat(number % 97) * 131, CGFloat(number / 97) * 57), .float(halo), .data(cells.bytes), .colorArray(colors)))
         }
         .allowsHitTesting(false)
     }
 }
 
-/// One line of lamps, as large as its text.
+/// One line of lamps as wide as its place, for text that changes. Characters
+/// the lamps cannot form are written with ones they can.
+struct Lamps: View {
+    let text: String
+    let color: Color
+    /// The distance between lamps.
+    var dot: CGFloat = 4 / 3
+    /// Whether the text ends at the right side.
+    var isTrailing = false
+    var number = 300
+    @Environment(\.displayScale) private var scale
+
+    var body: some View {
+        let pitch = DotMatrix.pitch(columnWidth: dot * 6, scale: scale)
+        GeometryReader { area in
+            let places = max(Int((area.size.width + pitch.width) / (pitch.width * 6)), 1)
+            DotMatrix(cells: cells(places), pitch: pitch, rowHeight: area.size.height, colors: [color], number: number,
+                      // Light would run together between small letters.
+                      halo: dot > 1 ? 0.2 : 0.1).equatable()
+        }
+        .frame(height: pitch.height * 7 + 4)
+        .accessibilityElement()
+        .accessibilityLabel(text)
+        .accessibilityAddTraits(.isStaticText)
+    }
+
+    private func cells(_ places: Int) -> DotCells {
+        let characters = Array(Self.characters(text).prefix(places))
+        let empty = [UInt8](repeating: UInt8(ascii: " "), count: places - characters.count)
+        var cells = DotCells(columns: places)
+        for character in isTrailing ? empty + characters : characters + empty { cells.add(character, 0) }
+        return cells
+    }
+
+    static func characters(_ text: String) -> [UInt8] {
+        let plain = text.replacingOccurrences(of: "…", with: "...").replacingOccurrences(of: "–", with: "-").replacingOccurrences(of: "−", with: "-")
+        let latin = plain.applyingTransform(.toLatin, reverse: false)?.applyingTransform(.stripCombiningMarks, reverse: false) ?? plain
+        return latin.uppercased().unicodeScalars.map { (32..<96).contains($0.value) ? UInt8($0.value) : UInt8(ascii: "?") }
+    }
+}
+
+/// A short line of lamps, as large as its text.
 struct DotText: View {
     let cells: DotCells
     let dot: CGFloat
     var number = 0
+    @Environment(\.displayScale) private var scale
 
     var body: some View {
-        let pitch = CGSize(width: dot, height: dot * 1.25)
+        let pitch = DotMatrix.pitch(columnWidth: dot * 6, scale: scale)
         DotMatrix(cells: cells, pitch: pitch, rowHeight: pitch.height * 9, number: number)
             .equatable()
-            .frame(width: CGFloat(cells.columns) * dot * 6 - dot, height: pitch.height * 9)
+            .frame(width: (CGFloat(cells.columns) * 6 - 1) * pitch.width, height: pitch.height * 9)
+    }
+}
+
+/// A number that changes, in a small window of its own.
+struct Readout: View {
+    let text: String
+    var color = Theme.effect
+    var height: CGFloat = 14
+
+    var body: some View {
+        Segments(text: text, color: color, height: height).equatable().padding(.horizontal, 5).modifier(Display()).fixedSize()
+    }
+}
+
+extension View {
+    /// A sentence that changes, on a display.
+    func displayed() -> some View {
+        foregroundStyle(Theme.effect).shadow(color: Theme.effect.opacity(0.5), radius: 3)
+            .padding(8).frame(maxWidth: .infinity, alignment: .leading).modifier(Display())
     }
 }
 
 /// Numbers of seven glowing segments, with those that are off just visible.
 struct Segments: View, Equatable {
-    /// Hex digits, spaces, and "/" for a gap with a stroke.
+    /// Hex digits, spaces, signs, ":" and "/".
     let text: String
     let color: Color
     var height: CGFloat = 15
@@ -83,7 +145,7 @@ struct Segments: View, Equatable {
     /// Top, upper right, lower right, bottom, lower left, upper left, middle.
     private static let digits: [Character: [Bool]] = [
         "0": 0b1111110, "1": 0b0110000, "2": 0b1101101, "3": 0b1111001, "4": 0b0110011, "5": 0b1011011, "6": 0b1011111, "7": 0b1110000,
-        "8": 0b1111111, "9": 0b1111011, "A": 0b1110111, "B": 0b0011111, "C": 0b1001110, "D": 0b0111101, "E": 0b1001111, "F": 0b1000111, " ": 0,
+        "8": 0b1111111, "9": 0b1111011, "A": 0b1110111, "B": 0b0011111, "C": 0b1001110, "D": 0b0111101, "E": 0b1001111, "F": 0b1000111, "-": 0b0000001, "+": 0b0000001, " ": 0,
     ].mapValues { (bits: Int) in (0..<7).map { bits >> (6 - $0) & 1 == 1 } }
 
     private var advance: CGFloat { height * 0.68 }
@@ -95,6 +157,11 @@ struct Segments: View, Equatable {
             context.concatenate(CGAffineTransform(a: 1, b: 0, c: -0.09, d: 1, tx: height * 0.11, ty: (size.height - height) / 2))
             for (place, character) in text.enumerated() {
                 let x = CGFloat(place) * advance
+                if character == ":" {
+                    for y in [0.3, 0.7] { lit.addEllipse(in: CGRect(x: x + advance * 0.3, y: height * y - height * 0.07, width: height * 0.14, height: height * 0.14)) }
+                    continue
+                }
+                if character == "+" { lit.addRect(CGRect(x: x + height * 0.2, y: height * 0.3, width: height * 0.1, height: height * 0.4)) }
                 guard let isOn = Self.digits[character] else {
                     var stroke = Path()
                     stroke.move(to: CGPoint(x: x + advance * 0.55, y: height * 0.15))

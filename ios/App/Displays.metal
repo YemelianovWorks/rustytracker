@@ -40,9 +40,9 @@ float health(float2 lamp) {
 
 /// Characters of 5 by 7 lamps, each in a place of its own. `cells` has two bytes
 /// for each place: the character, and a colour (3 bits) with a strength (5 bits).
-/// Character 0 is a place without lamps.
+/// Character 0 is a place without lamps. `halo` is the light spread into the glass.
 [[ stitchable ]] half4 dotMatrix(float2 position, half4 color, float2 size, float2 pitch, float rowHeight, float left,
-                                 float columns, float rows, float2 seed, device const uchar *cells, int cellBytes,
+                                 float columns, float rows, float2 seed, float halo, device const uchar *cells, int cellBytes,
                                  device const half4 *colors, int colorCount) {
     float line = (position.y - size.y / 2) / rowHeight + rows / 2;
     int row = int(floor(line));
@@ -69,7 +69,7 @@ float health(float2 lamp) {
                 float3 tint = float3(colors[min(int(look >> 5), colorCount - 1)].rgb);
                 float strength = float(look & 31) / 31 * health(which);
                 // The middle of a lamp is nearly white; its halo spreads into the glass.
-                light += (tint * lamp + 0.22 * smoothstep(0.34, 0.0, away) + tint * 0.15 * exp(-0.5 * away * away) * smoothstep(2.5, 1.0, away)) * strength;
+                light += (tint * lamp + 0.22 * smoothstep(0.34, 0.0, away) + tint * halo * exp(-0.42 * away * away) * smoothstep(2.5, 1.0, away)) * strength;
             } else if (chance(which + 91.7) > 0.9994) {
                 light += float3(0.5, 0.2, 0.08) * lamp * 0.5;
             }

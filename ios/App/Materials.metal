@@ -119,7 +119,7 @@ half4 cut(float3 rgb, float3 place) {
         // No two lamps are equally old.
         float lamp = behind * (0.75 + 0.5 * grain(floor(seed)));
         float2 from = (position - size / 2) / 15;
-        rgb += float3(1.0, 0.56, 0.22) * lamp * (0.13 * exp(-dot(from, from)) + 0.20 * smoothstep(2.2, 0.2, place.x));
+        rgb += float3(1.0, 0.56, 0.22) * lamp * (0.055 * exp(-dot(from, from)) + 0.11 * smoothstep(2.2, 0.2, place.x));
     }
     if (lit > 0) {
         // The lamp is brightest where it sits.

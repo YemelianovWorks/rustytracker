@@ -25,8 +25,7 @@ struct SampleEditor: View {
                 if let sample {
                     let shown = zoom ?? 0..<sample.length
                     Waveform(player: player, slot: slot, sample: sample, shown: shown, selection: $selection).modifier(Display())
-                    Text(caption(sample)).font(.panel(12, relativeTo: .caption2)).engraved().lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 8).frame(height: 20)
+                    Lamps(text: caption(sample), color: Theme.volume, dot: 1).padding(.horizontal, 6).frame(height: 20).modifier(Display())
                         .accessibilityIdentifier("sample")
                 } else {
                     Text(recorder.isRecording ? "Recording" : "No sample yet. Load a sound or record one.")

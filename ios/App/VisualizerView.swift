@@ -164,16 +164,20 @@ struct SensitivitySlider: View {
 
     private var value: String { sensitivity == 0 ? "0 dB" : String(format: "%+.0f dB", sensitivity) }
 
+    /// The sign, then two places for the number.
+    private var digits: String {
+        let number = Int(sensitivity.rounded())
+        return (number == 0 ? " " : number < 0 ? "-" : "+") + String(format: "%2d", abs(number))
+    }
+
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "dial.medium").engraved().accessibilityHidden(true)
             Fader(name: "Sensitivity", value: $sensitivity, range: AudioAnalyzer.sensitivities, spokenValue: value)
-            Button(value) { sensitivity = 0 }
+            Button { sensitivity = 0 } label: { Readout(text: digits).contentShape(.rect) }
                 .buttonStyle(.plain)
-                .font(.panel(13, relativeTo: .caption).monospacedDigit())
-                .engraved()
-                .frame(width: 48, alignment: .trailing)
                 .accessibilityLabel("Reset the sensitivity")
+            Text("dB").font(.panel(13, relativeTo: .caption)).engraved().accessibilityHidden(true)
         }
         .padding(.horizontal, 12)
         .frame(maxHeight: .infinity)

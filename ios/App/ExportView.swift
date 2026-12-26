@@ -23,8 +23,9 @@ struct ExportView: View {
                     ProgressView(value: progress) { Text("Making the file") }
                         .foregroundStyle(Theme.note).padding().modifier(Display())
                 case .success(let export):
-                    Label(export.url.lastPathComponent, systemImage: "waveform").font(.panel(19, relativeTo: .headline))
+                    Label(export.url.lastPathComponent, systemImage: "waveform").font(.panel(19, relativeTo: .headline)).displayed()
                     Text("\(Duration.seconds(export.seconds).formatted(.time(pattern: .minuteSecond))), \(export.bytes.formatted(.byteCount(style: .file)))")
+                        .displayed()
                         .accessibilityIdentifier("export details")
                     ShareLink(item: export.url) { Text("Share or save").padding(.horizontal, 14) }.buttonStyle(KeyStyle()).frame(height: 46)
                 case .failure(let error):

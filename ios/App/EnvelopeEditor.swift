@@ -109,10 +109,9 @@ struct EnvelopeEditor: View {
             }
             .frame(height: 36)
             HStack(spacing: 0) {
-                Text(picked.flatMap { envelope.points.indices.contains($0) ? "Tick \(envelope.points[$0].tick), value \(value(envelope.points[$0].value))" : nil }
-                    ?? (envelope.points.isEmpty ? "Tap above to add a point" : "Pick a point to change it"))
-                    .font(.panel(13, relativeTo: .footnote)).engraved().lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                Lamps(text: picked.flatMap { envelope.points.indices.contains($0) ? "Tick \(envelope.points[$0].tick), value \(value(envelope.points[$0].value))" : nil }
+                    ?? (envelope.points.isEmpty ? "Tap above to add a point" : "Pick a point to change it"), color: Theme.effect, dot: 1)
+                    .padding(.horizontal, 6).frame(maxHeight: .infinity).modifier(Display())
                     .accessibilityIdentifier("point")
                 Button("No loop", systemImage: "repeat") { change(envelope) { $0.loop = nil } }.disabled(envelope.loop == nil)
                 Button("Remove point", systemImage: "trash") {
