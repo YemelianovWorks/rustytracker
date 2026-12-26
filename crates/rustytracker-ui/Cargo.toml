@@ -12,7 +12,7 @@ rustytracker-play = { path = "../rustytracker-play" }
 rustytracker-edit = { path = "../rustytracker-edit" }
 rustytracker-xm = { path = "../rustytracker-xm" }
 rustytracker-mod = { path = "../rustytracker-mod" }
-rustytracker-s3m = { path = "../rustytracker-s3m" }
+rustytracker-import = { path = "../rustytracker-import" }
 eframe = "0.31.1"
 rfd = "0.17.2"
 cpal = "0.15"

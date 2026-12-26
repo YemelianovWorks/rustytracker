@@ -1,0 +1,246 @@
+use rustytracker_core::{EffectCommand, FrequencyTable, Module, Note, SampleData, SampleLoopKind};
+use rustytracker_import::{import, ImportError};
+
+const MIDDLE_C: u8 = 60;
+const NOTE_OFF: u8 = 255;
+const NONE: [u8; 2] = [0, 0];
+const CUT: u8 = 0;
+const CONTINUE: u8 = 1;
+const VOLUME: u8 = 0x0c;
+
+/// Note, volume, effect. Every note has instrument 1.
+type Cell = (Option<u8>, Option<u8>, [u8; 2]);
+
+struct Song {
+    flags: u16,
+    /// What happens to a note when the next one starts.
+    new_note: u8,
+    channel_volume: u8,
+    orders: Vec<u8>,
+    cells: Vec<Cell>,
+}
+
+impl Default for Song {
+    fn default() -> Self {
+        Self {
+            // Stereo, with instruments and linear slides.
+            flags: 0x0d,
+            new_note: CUT,
+            channel_volume: 64,
+            orders: vec![0],
+            cells: Vec::new(),
+        }
+    }
+}
+
+impl Song {
+    /// A song with one looped sample that plays the cells in its first channel.
+    fn file(&self) -> Vec<u8> {
+        const OFFSETS: usize = 0xc0;
+        const INSTRUMENT: usize = 0x200;
+        const SAMPLE: usize = 0x500;
+        const PATTERN: usize = 0x600;
+        let mut file = vec![0; PATTERN];
+        let mut put = |offset: usize, bytes: &[u8]| {
+            file[offset..offset + bytes.len()].copy_from_slice(bytes);
+        };
+        put(0, b"IMPMTest");
+        put(0x20, &[self.orders.len() as u8, 0, 1, 0, 1, 0, 1, 0]);
+        put(0x28, &[0x14, 2, 0x14, 2]);
+        put(0x2c, &self.flags.to_le_bytes());
+        put(0x30, &[128, 48, 6, 125]);
+        put(0x40, &[32; 64]);
+        put(0x80, &[self.channel_volume; 64]);
+        put(OFFSETS, &self.orders);
+        let offsets = [INSTRUMENT, SAMPLE, PATTERN].map(|offset| (offset as u32).to_le_bytes());
+        put(OFFSETS + self.orders.len(), offsets.as_flattened());
+
+        put(INSTRUMENT, b"IMPI");
+        put(
+            INSTRUMENT + 0x11,
+            &[self.new_note, 0, 0, 64, 0, 0, 60, 128, 128],
+        );
+        put(INSTRUMENT + 0x20, b"Lead");
+        for note in 0..120 {
+            put(INSTRUMENT + 0x40 + usize::from(note) * 2, &[note, 1]);
+        }
+
+        let mut rows = Vec::new();
+        for (note, volume, effect) in &self.cells {
+            let used = |yes, bits| if yes { bits } else { 0 };
+            let mask = used(note.is_some(), 3) | used(volume.is_some(), 4) | 8;
+            rows.extend([0x81, mask]);
+            rows.extend(note.iter().flat_map(|&note| [note, 1]));
+            rows.extend(volume);
+            rows.extend(effect);
+            rows.push(0);
+        }
+        rows.resize(rows.len() + 64 - self.cells.len(), 0);
+        let data = PATTERN + 8 + rows.len();
+
+        put(SAMPLE, b"IMPS");
+        put(SAMPLE + 0x11, &[64, 0x11, 48]);
+        put(SAMPLE + 0x2e, &[1, 0]);
+        let numbers = [32, 0, 32, 8363, 0, 0, data as u32].map(u32::to_le_bytes);
+        put(SAMPLE + 0x30, numbers.as_flattened());
+        file.extend((rows.len() as u16).to_le_bytes());
+        file.extend([64, 0, 0, 0, 0, 0]);
+        file.extend(rows);
+        file.extend(0..32);
+        file
+    }
+
+    fn read(&self) -> Module {
+        import(&self.file()).unwrap().unwrap()
+    }
+}
+
+fn read(cells: &[Cell]) -> Module {
+    let cells = cells.to_vec();
+    Song {
+        cells,
+        ..Song::default()
+    }
+    .read()
+}
+
+/// The effect letter and its value as the file has them.
+fn effect(letter: char, value: u8) -> [u8; 2] {
+    [letter as u8 - b'A' + 1, value]
+}
+
+fn command(effect: u8, operand: u8) -> EffectCommand {
+    EffectCommand { effect, operand }
+}
+
+fn note(module: &Module, channel: u16, row: u16) -> Note {
+    module.patterns[0].cell(channel, row).unwrap().note
+}
+
+/// Both effects of a row, the one for the volume column first.
+fn effects(module: &Module, row: u16) -> [EffectCommand; 2] {
+    let cell = module.patterns[0].cell(0, row).unwrap();
+    [cell.effects[0], cell.effects[1]]
+}
+
+#[test]
+fn reads_notes_and_samples() {
+    let module = read(&[
+        (Some(MIDDLE_C), Some(32), NONE),
+        (Some(NOTE_OFF), None, NONE),
+    ]);
+    assert_eq!(module.header.title.as_str(), "Test");
+    assert_eq!(module.header.channel_count, 1);
+    assert_eq!(module.header.frequency_table, FrequencyTable::Linear);
+    assert_eq!((module.header.tick_speed, module.header.bpm), (6, 125));
+
+    let cell = module.patterns[0].cell(0, 0).unwrap();
+    assert_eq!((cell.note, cell.instrument), (Note::Key(49), 1));
+    assert_eq!(cell.effects[0], command(VOLUME, 128));
+    assert_eq!(note(&module, 0, 1), Note::Off);
+
+    let sample = &module.samples[0];
+    assert_eq!((sample.relative_note, sample.finetune), (0, 0));
+    assert_eq!((sample.length, sample.loop_length), (32, 32));
+    assert_eq!(sample.loop_kind, SampleLoopKind::Forward);
+    assert_eq!(sample.data, SampleData::pcm8((0..32).collect()));
+    assert_eq!(module.instruments[0].name.as_str(), "Lead");
+}
+
+#[test]
+fn a_note_that_goes_on_moves_the_next_one_to_another_channel() {
+    let cells = vec![
+        (Some(MIDDLE_C), None, NONE),
+        (Some(MIDDLE_C + 2), None, NONE),
+    ];
+    let module = Song {
+        new_note: CONTINUE,
+        cells: cells.clone(),
+        ..Song::default()
+    }
+    .read();
+    assert_eq!(module.header.channel_count, 2);
+    assert_eq!(note(&module, 0, 1), Note::Empty);
+    assert_eq!(note(&module, 1, 1), Note::Key(51));
+
+    let module = read(&cells);
+    assert_eq!(module.header.channel_count, 1);
+    assert_eq!(note(&module, 0, 1), Note::Key(51));
+}
+
+#[test]
+fn channel_volumes_turn_notes_down() {
+    let module = Song {
+        channel_volume: 32,
+        cells: vec![
+            (Some(MIDDLE_C), Some(64), NONE),
+            (None, None, effect('M', 16)),
+        ],
+        ..Song::default()
+    }
+    .read();
+    assert_eq!(effects(&module, 0)[0], command(VOLUME, 128));
+    assert_eq!(effects(&module, 1)[0], command(VOLUME, 64));
+}
+
+#[test]
+fn effects_without_a_value_repeat_their_own_last_one() {
+    let module = read(&[
+        (Some(MIDDLE_C), None, effect('D', 0x02)),
+        (None, None, effect('E', 0x05)),
+        (None, None, effect('D', 0)),
+        (None, None, effect('F', 0)),
+        (None, None, effect('C', 0x10)),
+    ]);
+    assert_eq!(effects(&module, 2)[0], command(0x0a, 0x02));
+    assert_eq!(effects(&module, 3)[1], command(0x01, 0x05));
+    assert_eq!(effects(&module, 4)[1], command(0x0d, 0x16));
+}
+
+#[test]
+fn songs_stay_the_same_when_saved_as_xm() {
+    let module = Song {
+        new_note: CONTINUE,
+        orders: vec![0, 254, 0, 255],
+        cells: vec![
+            (Some(MIDDLE_C), Some(40), effect('H', 0x46)),
+            (Some(MIDDLE_C + 12), None, effect('X', 0x40)),
+            (Some(MIDDLE_C), Some(64), effect('S', 0x84)),
+        ],
+        ..Song::default()
+    }
+    .read();
+    assert_eq!(module.orders.len(), 2);
+    let saved = rustytracker_xm::write_xm_module(&module).unwrap();
+    let saved = rustytracker_xm::parse_xm_module(&saved).unwrap();
+    assert_eq!(saved.header, module.header);
+    assert_eq!(saved.orders, module.orders);
+    for (saved, pattern) in saved.patterns.iter().zip(&module.patterns) {
+        for row in 0..64 {
+            for channel in 0..module.header.channel_count {
+                assert_eq!(saved.cell(channel, row), pattern.cell(channel, row));
+            }
+        }
+    }
+}
+
+#[test]
+fn damaged_files_do_not_panic() {
+    let song = Song {
+        cells: vec![(Some(MIDDLE_C), Some(32), effect('D', 1))],
+        ..Song::default()
+    };
+    let file = song.file();
+    assert_eq!(import(&file[..0x50]), Some(Err(ImportError::Truncated)));
+    for length in 0..file.len() {
+        let _ = import(&file[..length]);
+    }
+    for index in 0..file.len() {
+        let mut damaged = file.clone();
+        damaged[index] = 255;
+        let _ = import(&damaged);
+    }
+    let mut large = file;
+    large[0x23] = 2;
+    assert_eq!(import(&large), Some(Err(ImportError::TooLarge)));
+}

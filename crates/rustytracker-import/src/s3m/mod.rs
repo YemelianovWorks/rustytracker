@@ -1,21 +1,18 @@
-//! Reads Scream Tracker 3 songs as modules that can be played, edited and
-//! saved as XM. Effects become the FastTracker ones that sound the same.
-//! AdLib instruments are left out.
+//! Scream Tracker 3 songs. AdLib instruments are left out.
 
 mod convert;
-mod error;
-mod reader;
-mod sample;
+pub(crate) mod sample;
 
+use crate::effects::{self, PAN_CENTER};
+use crate::orders::playable_orders;
+use crate::reader::{self, Reader};
+use crate::ImportError;
 use convert::{Converter, RawCell};
-use reader::Reader;
 use rustytracker_core::{
     FrequencyTable, Instrument, InstrumentName, Module, ModuleHeader, ModuleTitle, Sample,
     DEFAULT_BPM, DEFAULT_INSTRUMENTS, DEFAULT_MAIN_VOLUME, DEFAULT_SAMPLE_COUNT,
-    DEFAULT_TICK_SPEED, MAX_ACTIVE_ORDERS, MAX_PATTERNS, SAMPLES_PER_INSTRUMENT,
+    DEFAULT_TICK_SPEED, MAX_PATTERNS, SAMPLES_PER_INSTRUMENT,
 };
-
-pub use error::S3mParseError;
 
 const SIGNATURE_OFFSET: usize = 0x2c;
 const SIGNATURE: &[u8] = b"SCRM";
@@ -32,30 +29,21 @@ const FAST_SLIDES_FLAG: u16 = 0x40;
 const FAST_SLIDES_VERSION: u16 = 0x1300;
 const UNSIGNED_SAMPLES: u16 = 2;
 const STEREO_FLAG: u8 = 0x80;
-const ORDER_MARKER: u8 = 254;
-const ORDER_END: u8 = 255;
 const PARAGRAPH: usize = 16;
 pub(crate) const ROWS: usize = 64;
-/// Just off the center, which would mean the panning of a MOD channel.
-const PAN_CENTER: u8 = 0x7f;
-/// As in the volume column of an XM.
-const PAN_NIBBLE_SCALE: u8 = 16;
 const MIN_BPM: u8 = 33;
 
 /// Whether `bytes` look like a Scream Tracker 3 song.
-pub fn is_s3m(bytes: &[u8]) -> bool {
+pub(crate) fn is_s3m(bytes: &[u8]) -> bool {
     bytes.get(SIGNATURE_OFFSET..SIGNATURE_OFFSET + SIGNATURE.len()) == Some(SIGNATURE)
 }
 
-pub fn parse_s3m_module(bytes: &[u8]) -> Result<Module, S3mParseError> {
-    if !is_s3m(bytes) {
-        return Err(S3mParseError::NotS3m);
-    }
+pub(crate) fn parse(bytes: &[u8]) -> Result<Module, ImportError> {
     let mut counts = Reader::at(bytes, COUNTS_OFFSET);
     let [order_count, instrument_count, pattern_count] =
         [counts.u16()?, counts.u16()?, counts.u16()?].map(usize::from);
     if pattern_count > MAX_PATTERNS || instrument_count > DEFAULT_INSTRUMENTS {
-        return Err(S3mParseError::TooLarge);
+        return Err(ImportError::TooLarge);
     }
     let mut flags = Reader::at(bytes, FLAGS_OFFSET);
     let (flags, version, sample_format) = (flags.u16()?, flags.u16()?, flags.u16()?);
@@ -130,7 +118,7 @@ pub fn parse_s3m_module(bytes: &[u8]) -> Result<Module, S3mParseError> {
                 DEFAULT_BPM
             },
             tick_speed: match speed {
-                1..=convert::MAX_SPEED => speed.into(),
+                1..=effects::MAX_SPEED => speed.into(),
                 _ => DEFAULT_TICK_SPEED,
             },
             main_volume: DEFAULT_MAIN_VOLUME,
@@ -142,39 +130,14 @@ pub fn parse_s3m_module(bytes: &[u8]) -> Result<Module, S3mParseError> {
         instruments: converter.instruments,
         samples: converter.samples,
     };
-    convert::set_global_volume(&mut module, global_volume);
+    effects::set_global_volume(&mut module, global_volume);
     Ok(module)
 }
 
-fn offsets(lists: &mut Reader, count: usize) -> Result<Vec<usize>, S3mParseError> {
+fn offsets(lists: &mut Reader, count: usize) -> Result<Vec<usize>, ImportError> {
     (0..count)
         .map(|_| Ok(usize::from(lists.u16()?) * PARAGRAPH))
         .collect()
-}
-
-/// The orders without markers, and where each one in the file went.
-fn playable_orders(file: &[u8], pattern_count: usize) -> (Vec<u8>, Vec<u8>) {
-    let mut orders = Vec::new();
-    let mut map = Vec::new();
-    for &order in file {
-        if order == ORDER_END || orders.len() == MAX_ACTIVE_ORDERS {
-            break;
-        }
-        map.push(orders.len() as u8);
-        if order != ORDER_MARKER && usize::from(order) < pattern_count {
-            orders.push(order);
-        }
-    }
-    // A jump to a marker at the end starts over.
-    for target in &mut map {
-        if usize::from(*target) >= orders.len() {
-            *target = 0;
-        }
-    }
-    if orders.is_empty() {
-        orders.push(0);
-    }
-    (orders, map)
 }
 
 fn channel_pan(setting: u8, panning: u8, master: u8) -> u8 {
@@ -184,11 +147,11 @@ fn channel_pan(setting: u8, panning: u8, master: u8) -> u8 {
     if master & STEREO_FLAG == 0 || setting >= FIRST_ADLIB {
         PAN_CENTER
     } else if panning & HAS_PAN != 0 {
-        convert::pan(panning & 0x0f)
+        effects::pan(panning & 0x0f)
     } else if setting < FIRST_RIGHT {
-        convert::pan(0x3)
+        effects::pan(0x3)
     } else {
-        convert::pan(0xc)
+        effects::pan(0xc)
     }
 }
 

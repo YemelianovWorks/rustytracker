@@ -1,5 +1,10 @@
 use rustytracker_core::{EffectCommand, FrequencyTable, Module, Note, SampleData};
-use rustytracker_s3m::{is_s3m, parse_s3m_module, S3mParseError};
+use rustytracker_import::{import, ImportError};
+
+/// Reads what has to be an S3M song.
+fn parse(file: &[u8]) -> Result<Module, ImportError> {
+    import(file).expect("the signature is known")
+}
 
 const MIDDLE_C: u8 = 0x40;
 const NOTE_CUT: u8 = 254;
@@ -74,7 +79,7 @@ fn song(orders: &[u8], patterns: u8, speed: u8, cells: &[Cell]) -> Vec<u8> {
 }
 
 fn read(cells: &[Cell]) -> Module {
-    parse_s3m_module(&song(&[0], 1, 6, cells)).unwrap()
+    parse(&song(&[0], 1, 6, cells)).unwrap()
 }
 
 /// Both effects of a row, the one from the volume first.
@@ -109,7 +114,7 @@ fn reads_notes_and_samples() {
 #[test]
 fn drops_order_markers_and_keeps_jumps_right() {
     let jump = [(None, None, effect('B', 2))];
-    let module = parse_s3m_module(&song(&[0, 254, 1, 255, 0], 2, 6, &jump)).unwrap();
+    let module = parse(&song(&[0, 254, 1, 255, 0], 2, 6, &jump)).unwrap();
     assert_eq!(module.orders, [0, 1]);
     assert_eq!(effects(&module, 0)[1], command(0x0b, 1));
 }
@@ -161,21 +166,17 @@ fn songs_stay_the_same_when_saved_as_xm() {
 #[test]
 fn damaged_files_do_not_panic() {
     let file = song(&[0], 1, 6, &[(Some(MIDDLE_C), Some(32), effect('D', 1))]);
-    assert!(!is_s3m(b"not a song"));
-    assert_eq!(parse_s3m_module(b"not a song"), Err(S3mParseError::NotS3m));
-    assert_eq!(
-        parse_s3m_module(&file[..0x50]),
-        Err(S3mParseError::Truncated)
-    );
+    assert_eq!(import(b"not a song"), None);
+    assert_eq!(parse(&file[..0x50]), Err(ImportError::Truncated));
     for length in 0..file.len() {
-        let _ = parse_s3m_module(&file[..length]);
+        let _ = import(&file[..length]);
     }
     for index in 0..file.len() {
         let mut damaged = file.clone();
         damaged[index] = 255;
-        let _ = parse_s3m_module(&damaged);
+        let _ = import(&damaged);
     }
     let mut large = file;
     large[0x25] = 2;
-    assert_eq!(parse_s3m_module(&large), Err(S3mParseError::TooLarge));
+    assert_eq!(parse(&large), Err(ImportError::TooLarge));
 }

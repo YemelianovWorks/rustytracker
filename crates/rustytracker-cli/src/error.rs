@@ -8,7 +8,7 @@ pub enum DumpError {
     Json(serde_json::Error),
     Xm(rustytracker_xm::XmParseError),
     Mod(rustytracker_mod::ModParseError),
-    S3m(rustytracker_s3m::S3mParseError),
+    Import(rustytracker_import::ImportError),
     Playback(rustytracker_play::PlaybackError),
     InvalidArguments,
     InvalidRowCount(String),
@@ -25,7 +25,7 @@ impl fmt::Display for DumpError {
             Self::Json(error) => write!(formatter, "JSON error: {error}"),
             Self::Xm(error) => write!(formatter, "XM parse error: {error:?}"),
             Self::Mod(error) => write!(formatter, "MOD parse error: {error:?}"),
-            Self::S3m(error) => write!(formatter, "S3M parse error: {error}"),
+            Self::Import(error) => write!(formatter, "import error: {error}"),
             Self::Playback(error) => write!(formatter, "playback error: {error:?}"),
             Self::InvalidArguments => formatter.write_str(USAGE),
             Self::InvalidRowCount(value) => {
@@ -73,9 +73,9 @@ impl From<rustytracker_mod::ModParseError> for DumpError {
     }
 }
 
-impl From<rustytracker_s3m::S3mParseError> for DumpError {
-    fn from(error: rustytracker_s3m::S3mParseError) -> Self {
-        Self::S3m(error)
+impl From<rustytracker_import::ImportError> for DumpError {
+    fn from(error: rustytracker_import::ImportError) -> Self {
+        Self::Import(error)
     }
 }
 

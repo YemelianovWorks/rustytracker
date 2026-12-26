@@ -5,7 +5,7 @@ members = [
     "crates/rustytracker-edit",
     "crates/rustytracker-mod",
     "crates/rustytracker-play",
-    "crates/rustytracker-s3m",
+    "crates/rustytracker-import",
     "crates/rustytracker-ui",
     "crates/rustytracker-test-support",
     "crates/rustytracker-xm",

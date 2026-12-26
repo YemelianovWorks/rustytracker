@@ -6,6 +6,7 @@ final class ModlandTests: XCTestCase {
     28841\tFasttracker 2/Radix/unreal superhero.xm\r
     10\tFasttracker 2/Radix/readme.txt\r
     20\tScreamtracker 3/Skaven/ice frontier.s3m\r
+    25\tImpulsetracker/Skaven/catch that goblin.it\r
     30\tProtracker/../../escape.mod\r
     x\tProtracker/Jester/no size.mod\r
     40\tFasttracker 2/Björn/coop-Tip/50% #1?.xm\r
@@ -14,11 +15,11 @@ final class ModlandTests: XCTestCase {
 
     func testKeepsSongsTheAppOpens() {
         let songs = Modland.parse(Data(Self.list.utf8))
-        XCTAssertEqual(songs.map(\.title), ["elysium.mod", "unreal superhero.xm", "ice frontier.s3m", "50% #1?.xm"])
+        XCTAssertEqual(songs.map(\.title), ["elysium.mod", "unreal superhero.xm", "ice frontier.s3m", "catch that goblin.it", "50% #1?.xm"])
         XCTAssertEqual(songs[0].size, 129_430)
-        XCTAssertEqual(songs[3].artist, "Björn, coop-Tip")
+        XCTAssertEqual(songs[4].artist, "Björn, coop-Tip")
         XCTAssertEqual(songs[1].url.absoluteString, "https://ftp.modland.com/pub/modules/Fasttracker%202/Radix/unreal%20superhero.xm")
-        XCTAssertTrue(songs[3].url.absoluteString.hasSuffix("50%25%20%231%3F.xm"), songs[3].url.absoluteString)
+        XCTAssertTrue(songs[4].url.absoluteString.hasSuffix("50%25%20%231%3F.xm"), songs[4].url.absoluteString)
     }
 
     func testFindsEveryWordInAnyCase() {
@@ -41,9 +42,9 @@ final class ModlandTests: XCTestCase {
         let modland = Modland(folder: .temporaryDirectory.appending(path: "modland-\(UUID().uuidString)"))
         defer { try? FileManager.default.removeItem(at: modland.folder) }
         try FileManager.default.createDirectory(at: modland.folder.appending(path: "Protracker/Jester"), withIntermediateDirectories: true)
-        try Data(Self.list.utf8).write(to: modland.folder.appending(path: "songs-s3m.txt"))
+        try Data(Self.list.utf8).write(to: modland.folder.appending(path: "songs-it.txt"))
         let songs = try await modland.songs()
-        XCTAssertEqual(songs.count, 4)
+        XCTAssertEqual(songs.count, 5)
         try Data("song".utf8).write(to: modland.folder.appending(path: songs[0].path))
         let file = try await modland.file(for: songs[0])
         XCTAssertEqual(try Data(contentsOf: file), Data("song".utf8))

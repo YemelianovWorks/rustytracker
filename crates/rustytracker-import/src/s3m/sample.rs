@@ -1,15 +1,15 @@
 use crate::reader::{text, Reader};
-use crate::S3mParseError;
+use crate::ImportError;
 use rustytracker_core::{Sample, SampleData, SampleLoopKind, SampleName};
 
 const PCM_INSTRUMENT: u8 = 1;
 const NAME_OFFSET: usize = 0x30;
 const NAME_LEN: usize = 28;
 const LOOP_FLAG: u8 = 1;
-const STEREO_FLAG: u8 = 2;
-const WIDE_FLAG: u8 = 4;
-const UNPACKED: u8 = 0;
-const ADPCM: u8 = 4;
+pub(crate) const STEREO_FLAG: u8 = 2;
+pub(crate) const WIDE_FLAG: u8 = 4;
+pub(crate) const UNPACKED: u8 = 0;
+pub(crate) const ADPCM: u8 = 4;
 const ADPCM_TABLE_LEN: usize = 16;
 const MIDDLE_C_RATE: f64 = 8363.0;
 const FINETUNES_PER_NOTE: f64 = 7.5;
@@ -20,7 +20,7 @@ pub(crate) fn read_instrument(
     bytes: &[u8],
     offset: usize,
     is_unsigned: bool,
-) -> Result<(String, Sample), S3mParseError> {
+) -> Result<(String, Sample), ImportError> {
     let mut head = Reader::at(bytes, offset);
     let kind = head.u8()?;
     let _file_name = head.bytes(12)?;
@@ -31,7 +31,7 @@ pub(crate) fn read_instrument(
     let rate = head.u32()?;
     let name = text(Reader::at(bytes, offset + NAME_OFFSET).bytes(NAME_LEN)?);
     if offset == 0 {
-        return Err(S3mParseError::NotASample);
+        return Err(ImportError::NotASample);
     }
     if kind != PCM_INSTRUMENT || !matches!(packing, UNPACKED | ADPCM) {
         // Comments in empty instruments are part of many songs.
@@ -59,7 +59,7 @@ pub(crate) fn read_instrument(
         } else {
             SampleLoopKind::None
         },
-        volume: crate::convert::volume_255(volume),
+        volume: crate::effects::volume_255(volume),
         relative_note,
         finetune,
         data,
@@ -68,7 +68,7 @@ pub(crate) fn read_instrument(
     Ok((name, sample))
 }
 
-fn read_data(
+pub(crate) fn read_data(
     data: &mut Reader,
     length: usize,
     flags: u8,
@@ -142,7 +142,7 @@ fn unpack_adpcm(data: &mut Reader, length: usize) -> SampleData {
 
 /// The relative note and finetune that play middle C at `rate`. Amiga periods
 /// have 16 finetunes, each 16/15 of an eighth of a note apart.
-fn tuning(rate: u32) -> (i8, i8) {
+pub(crate) fn tuning(rate: u32) -> (i8, i8) {
     if rate == 0 {
         return (0, 0);
     }

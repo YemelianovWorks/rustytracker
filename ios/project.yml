@@ -46,6 +46,10 @@ targets:
             UTTypeDescription: S3M song
             UTTypeConformsTo: [public.data, public.audio]
             UTTypeTagSpecification: {public.filename-extension: [s3m]}
+          - UTTypeIdentifier: works.yemelianov.rustytracker.it
+            UTTypeDescription: IT song
+            UTTypeConformsTo: [public.data, public.audio]
+            UTTypeTagSpecification: {public.filename-extension: [it]}
           - UTTypeIdentifier: works.yemelianov.rustytracker.xi
             UTTypeDescription: XI instrument
             UTTypeConformsTo: [public.data]
@@ -54,7 +58,7 @@ targets:
           - CFBundleTypeName: Tracker song
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
-            LSItemContentTypes: [works.yemelianov.rustytracker.xm, works.yemelianov.rustytracker.mod, works.yemelianov.rustytracker.s3m]
+            LSItemContentTypes: [works.yemelianov.rustytracker.xm, works.yemelianov.rustytracker.mod, works.yemelianov.rustytracker.s3m, works.yemelianov.rustytracker.it]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
     settings:

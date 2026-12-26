@@ -1,4 +1,4 @@
-use crate::S3mParseError;
+use crate::ImportError;
 
 /// Reads little-endian values one after another.
 pub(crate) struct Reader<'a> {
@@ -12,9 +12,9 @@ impl<'a> Reader<'a> {
         }
     }
 
-    pub(crate) fn bytes(&mut self, count: usize) -> Result<&'a [u8], S3mParseError> {
+    pub(crate) fn bytes(&mut self, count: usize) -> Result<&'a [u8], ImportError> {
         if count > self.rest.len() {
-            return Err(S3mParseError::Truncated);
+            return Err(ImportError::Truncated);
         }
         let (bytes, rest) = self.rest.split_at(count);
         self.rest = rest;
@@ -28,21 +28,21 @@ impl<'a> Reader<'a> {
         bytes
     }
 
-    pub(crate) fn array<const N: usize>(&mut self) -> Result<[u8; N], S3mParseError> {
+    pub(crate) fn array<const N: usize>(&mut self) -> Result<[u8; N], ImportError> {
         let mut array = [0; N];
         array.copy_from_slice(self.bytes(N)?);
         Ok(array)
     }
 
-    pub(crate) fn u8(&mut self) -> Result<u8, S3mParseError> {
+    pub(crate) fn u8(&mut self) -> Result<u8, ImportError> {
         Ok(self.array::<1>()?[0])
     }
 
-    pub(crate) fn u16(&mut self) -> Result<u16, S3mParseError> {
+    pub(crate) fn u16(&mut self) -> Result<u16, ImportError> {
         Ok(u16::from_le_bytes(self.array()?))
     }
 
-    pub(crate) fn u32(&mut self) -> Result<u32, S3mParseError> {
+    pub(crate) fn u32(&mut self) -> Result<u32, ImportError> {
         Ok(u32::from_le_bytes(self.array()?))
     }
 }

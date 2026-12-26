@@ -19,4 +19,4 @@ rustytracker-edit = { path = "../../crates/rustytracker-edit" }
 rustytracker-play = { path = "../../crates/rustytracker-play" }
 rustytracker-xm = { path = "../../crates/rustytracker-xm" }
 rustytracker-mod = { path = "../../crates/rustytracker-mod" }
-rustytracker-s3m = { path = "../../crates/rustytracker-s3m" }
+rustytracker-import = { path = "../../crates/rustytracker-import" }

@@ -2903,9 +2903,9 @@ dependencies = [
  "base64",
  "rustytracker-core",
  "rustytracker-edit",
+ "rustytracker-import",
  "rustytracker-mod",
  "rustytracker-play",
- "rustytracker-s3m",
  "rustytracker-test-support",
  "rustytracker-xm",
  "serde",
@@ -2925,6 +2925,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustytracker-import"
+version = "0.1.0"
+dependencies = [
+ "rustytracker-core",
+ "rustytracker-xm",
+]
+
+[[package]]
 name = "rustytracker-mod"
 version = "0.1.0"
 dependencies = [
@@ -2936,14 +2944,6 @@ name = "rustytracker-play"
 version = "0.1.0"
 dependencies = [
  "rustytracker-core",
-]
-
-[[package]]
-name = "rustytracker-s3m"
-version = "0.1.0"
-dependencies = [
- "rustytracker-core",
- "rustytracker-xm",
 ]
 
 [[package]]
@@ -2960,9 +2960,9 @@ dependencies = [
  "rtrb",
  "rustytracker-core",
  "rustytracker-edit",
+ "rustytracker-import",
  "rustytracker-mod",
  "rustytracker-play",
- "rustytracker-s3m",
  "rustytracker-xm",
 ]
 
@@ -2971,9 +2971,9 @@ name = "rustytracker-wasm"
 version = "0.1.0"
 dependencies = [
  "rustytracker-core",
+ "rustytracker-import",
  "rustytracker-mod",
  "rustytracker-play",
- "rustytracker-s3m",
  "rustytracker-xm",
  "wasm-bindgen",
 ]
