@@ -34,8 +34,18 @@ struct Modland: Sendable {
 
     /// Where the list and the downloads are kept.
     let folder: URL
+    /// Where songs are kept for listening offline. The system may empty the other one.
+    let keptFolder: URL
+    let fetch: @Sendable (URL) async throws -> Data
 
-    static let standard = Modland(folder: .cachesDirectory.appending(path: "Modland"))
+    static let standard = Modland(folder: .cachesDirectory.appending(path: "Modland"),
+                                  keptFolder: .applicationSupportDirectory.appending(path: "Offline songs"))
+
+    init(folder: URL, keptFolder: URL? = nil, fetch: @escaping @Sendable (URL) async throws -> Data = Modland.download) {
+        self.folder = folder
+        self.keptFolder = keptFolder ?? folder.appending(path: "kept")
+        self.fetch = fetch
+    }
 
     private var list: URL { folder.appending(path: "songs.txt") }
 
@@ -46,23 +56,25 @@ struct Modland: Sendable {
         let age = (try? list.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate).map { -$0.timeIntervalSinceNow }
         if let saved, let age, age < Self.keptFor { return Self.parse(saved) }
         do {
-            let zip = try await download(Self.base.appending(path: "allmods.zip"))
+            let zip = try await fetch(Self.base.appending(path: "allmods.zip"))
             let songs = Self.parse(try Self.unzipFirstFile(zip))
             guard !songs.isEmpty else { throw SongError(reason: "Modland's song list could not be read.") }
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try Data(songs.map { "\($0.size)\t\($0.path)" }.joined(separator: "\n").utf8).write(to: list, options: .atomic)
             return songs
         } catch {
-            guard let saved else { throw error }
-            return Self.parse(saved)
+            if let saved { return Self.parse(saved) }
+            let kept = kept()
+            guard !kept.isEmpty else { throw error }
+            return kept
         }
     }
 
     /// The song as a file, downloaded unless it was before.
     func file(for song: OnlineSong) async throws -> URL {
         let file = folder.appending(path: song.path)
-        if FileManager.default.fileExists(atPath: file.path) { return file }
-        let data = try await download(song.url)
+        for file in [keptFolder.appending(path: song.path), file] where FileManager.default.fileExists(atPath: file.path) { return file }
+        let data = try await fetch(song.url)
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try data.write(to: file, options: .atomic)
         return file
@@ -71,12 +83,43 @@ struct Modland: Sendable {
     /// Those of `songs` that were downloaded before.
     func saved(of songs: [OnlineSong]) -> [OnlineSong] {
         let files = FileManager.default.enumerator(atPath: folder.path)?.compactMap { $0 as? String } ?? []
-        let paths = Set(files.map(\.precomposedStringWithCanonicalMapping))
+        let paths = Set((files + kept().map(\.path)).map(\.precomposedStringWithCanonicalMapping))
         return songs.filter { paths.contains($0.path.precomposedStringWithCanonicalMapping) }
     }
 
-    private func download(_ url: URL) async throws -> Data {
-        let (data, response) = try await URLSession.shared.data(from: url)
+    // MARK: Listening offline
+
+    /// The songs kept for offline, with their real sizes.
+    func kept() -> [OnlineSong] {
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey]
+        let root = keptFolder.resolvingSymlinksInPath().pathComponents.count
+        let files = FileManager.default.enumerator(at: keptFolder, includingPropertiesForKeys: Array(keys))?.compactMap { $0 as? URL } ?? []
+        return files.compactMap { file in
+            guard let values = try? file.resourceValues(forKeys: keys), values.isRegularFile == true else { return nil }
+            let path = file.resolvingSymlinksInPath().pathComponents.dropFirst(root).joined(separator: "/")
+            return OnlineSong(path: path, size: values.fileSize ?? 0)
+        }
+    }
+
+    /// Moves a downloaded song to where the system leaves it alone.
+    func keep(_ song: OnlineSong) throws {
+        let file = keptFolder.appending(path: song.path)
+        guard !FileManager.default.fileExists(atPath: file.path) else { return }
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        // They can be downloaded again, so they stay out of backups.
+        var (folder, values) = (keptFolder, URLResourceValues())
+        values.isExcludedFromBackup = true
+        try folder.setResourceValues(values)
+        try FileManager.default.moveItem(at: self.folder.appending(path: song.path), to: file)
+    }
+
+    func removeKept(_ songs: [OnlineSong]) throws {
+        for song in songs { try FileManager.default.removeItem(at: keptFolder.appending(path: song.path)) }
+    }
+
+    /// Gives up after a while, so the radio can go on with songs it has.
+    static func download(_ url: URL) async throws -> Data {
+        let (data, response) = try await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 20))
         guard let status = (response as? HTTPURLResponse)?.statusCode, status == 200 else {
             throw SongError(reason: "Modland does not have this file right now.")
         }

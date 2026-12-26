@@ -160,13 +160,24 @@ final class Radio {
 
     // MARK: Finding songs
 
+    /// The setting to play only songs kept for offline.
+    nonisolated static let onlyKeptKey = "radioPlaysOnlyKept"
+
     nonisolated static func find(_ station: Station, except heard: Set<OnlineSong>) async throws -> Pick {
-        try await find(station, except: heard, in: .standard)
+        try await find(station, except: heard, in: .standard, onlyKept: UserDefaults.standard.bool(forKey: onlyKeptKey))
     }
 
     /// A random song that can be played. Without a connection, one that was
     /// downloaded before.
-    nonisolated static func find(_ station: Station, except heard: Set<OnlineSong>, in modland: Modland) async throws -> Pick {
+    nonisolated static func find(_ station: Station, except heard: Set<OnlineSong>, in modland: Modland, onlyKept: Bool = false) async throws -> Pick {
+        if onlyKept {
+            let kept = station.songs(from: modland.kept()).shuffled()
+            for info in kept.filter({ !heard.contains($0) }) + kept.filter(heard.contains) {
+                try Task.checkCancellation()
+                if let pick = try? measure(info, await modland.file(for: info)) { return pick }
+            }
+            throw SongError(reason: "No songs of this station are downloaded.")
+        }
         let songs = station.songs(from: try await modland.songs())
         var problem: any Error = SongError(reason: "There are no songs for this station.")
         for _ in 0..<8 {
@@ -191,7 +202,7 @@ final class Radio {
     }
 
     /// Nil if it is only a jingle or cannot be played.
-    private nonisolated static func measure(_ info: OnlineSong, _ file: URL) throws -> Pick? {
+    nonisolated static func measure(_ info: OnlineSong, _ file: URL) throws -> Pick? {
         let editor = try SongEditor(data: Data(contentsOf: file))
         let song = try editor.song()
         let seconds = song.seconds

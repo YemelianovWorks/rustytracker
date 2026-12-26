@@ -149,6 +149,80 @@ final class RadioTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testKeepsAStationForOffline() async throws {
+        let root = URL.temporaryDirectory.appending(path: "offline-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let editor = SongEditor()
+        let jingle = try editor.xm()
+        for order in 0..<3 { XCTAssertTrue(editor.repeatPattern(at: order)) }
+        let long = try editor.xm()
+        let connection = Connection()
+        let modland = Modland(folder: root.appending(path: "cache"), keptFolder: root.appending(path: "kept")) { url in
+            try await connection.use()
+            return url.lastPathComponent.hasPrefix("jingle") ? jingle : long
+        }
+        let paths = (0..<20).map { "Fasttracker 2/Å & B/calm piano \($0).xm" } + (0..<5).map { "Fasttracker 2/C/jingle piano \($0).xm" }
+            + ["Fasttracker 2/C/loud.xm"]
+        try Data(paths.map { "100\t\($0)" }.joined(separator: "\n").utf8).writeCreating(root.appending(path: "cache/songs.txt"))
+        let downloads = RadioDownloads(modland: modland)
+        downloads.start(.calm, count: 8)
+        XCTAssertEqual(downloads.progress, .init(station: .calm, wanted: 8))
+        try await wait { downloads.progress == nil }
+        XCTAssertNil(downloads.problem)
+        let kept = modland.kept()
+        XCTAssertEqual(kept.count, 8)
+        XCTAssertTrue(kept.allSatisfy { $0.title.hasPrefix("calm") && paths.map(\.precomposedStringWithCanonicalMapping).contains($0.path.precomposedStringWithCanonicalMapping) }, "\(kept)")
+        let amount = try await downloads.amount(of: .calm)
+        XCTAssertEqual(amount, .init(available: 25, size: 100, kept: 8, keptSize: 8 * long.count))
+
+        // Without a connection, and after the system emptied the cache.
+        await connection.cut()
+        try FileManager.default.removeItem(at: modland.folder)
+        for onlyKept in [true, false] {
+            let pick = try await Radio.find(.calm, except: Set(kept), in: modland, onlyKept: onlyKept)
+            XCTAssertTrue(pick.name.hasPrefix("calm"))
+        }
+        downloads.start(.calm, count: 5)
+        try await wait { downloads.progress == nil }
+        XCTAssertEqual(modland.kept().count, 8)
+
+        downloads.remove(.calm)
+        XCTAssertNil(downloads.problem)
+        XCTAssertEqual(modland.kept(), [])
+        do {
+            _ = try await Radio.find(.calm, except: [], in: modland, onlyKept: true)
+            XCTFail("nothing is left")
+        } catch {
+            XCTAssertEqual(error.localizedDescription, "No songs of this station are downloaded.")
+        }
+    }
+
+    @MainActor
+    func testADownloadCanBeStoppedAndFails() async throws {
+        let root = URL.temporaryDirectory.appending(path: "offline-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let list = (0..<40).map { "100\tProtracker/A/song \($0).mod" }.joined(separator: "\n")
+        try Data(list.utf8).writeCreating(root.appending(path: "songs.txt"))
+        let connection = Connection()
+        let downloads = RadioDownloads(modland: Modland(folder: root) { _ in
+            try await connection.use()
+            try await Task.sleep(for: .seconds(60))
+            return Data()
+        })
+        downloads.start(.amiga, count: 10)
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertNotNil(downloads.progress)
+        downloads.cancel()
+        try await wait { downloads.progress == nil }
+        XCTAssertNil(downloads.problem)
+
+        await connection.cut()
+        downloads.start(.amiga, count: 10)
+        try await wait { downloads.progress == nil }
+        XCTAssertTrue(downloads.problem?.hasPrefix("The download stopped:") == true)
+    }
+
     /// Uses the network, so it only runs when RUSTYTRACKER_ONLINE is set.
     func testEveryStationFindsASong() async throws {
         try XCTSkipUnless(getenv("RUSTYTRACKER_ONLINE") != nil, "needs the network")
@@ -177,6 +251,13 @@ private actor Asked {
         heard.append(songs)
         return heard.count
     }
+}
+
+private actor Connection {
+    private var isCut = false
+
+    func cut() { isCut = true }
+    func use() throws { if isCut { throw URLError(.notConnectedToInternet) } }
 }
 
 private extension Data {
