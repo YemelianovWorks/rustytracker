@@ -82,6 +82,52 @@ final class InstrumentTests: XCTestCase {
         XCTAssertThrowsError(try editor.xi(of: 99))
     }
 
+    func testEveryToolChangesASample() throws {
+        let url = try stereoFile()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let sound = try SampleFile(url: url)
+        for tool in SongEditor.SampleTool.allCases {
+            let editor = SongEditor()
+            XCTAssertTrue(editor.load(sound, into: 0, of: 0))
+            var sample = try XCTUnwrap(editor.sample(0, of: 0))
+            // The equalizer starts at nothing, and a loop is needed to smooth one.
+            var places = tool.amounts.map { $0.start }
+            if tool == .equalizer { places[0] = -6 }
+            if tool == .volume { places[0] = 50 }
+            if tool == .smoothLoop {
+                sample.loop = .forward
+                sample.loopRange = 4_000..<8_000
+                XCTAssertTrue(editor.set(sample, 0, of: 0))
+            }
+            XCTAssertTrue(editor.apply(tool, places, to: 0, of: 0, in: 0..<sample.length), tool.name)
+            let length = try XCTUnwrap(editor.sample(0, of: 0)).length
+            switch tool {
+            case .resample: XCTAssertEqual(length, 5_513)
+            case .echo, .reverb: XCTAssertGreaterThan(length, 11_025, tool.name)
+            default: XCTAssertEqual(length, 11_025, tool.name)
+            }
+        }
+        let cutoff = SongEditor.SampleTool.lowPass.amounts[0]
+        XCTAssertEqual(cutoff.text(0), "20 Hz")
+        XCTAssertEqual(cutoff.text(100), "20000 Hz")
+    }
+
+    func testPartsAreCopiedToAnotherSample() throws {
+        let editor = SongEditor()
+        XCTAssertTrue(editor.addInstrument())
+        let new = editor.instruments.count - 1
+        XCTAssertEqual(editor.copiedFrames, 0)
+        for wave in SongEditor.Wave.allCases {
+            XCTAssertTrue(editor.make(wave, cycles: 1, in: 0..<64, 0, of: new), wave.name)
+        }
+        XCTAssertTrue(editor.copy(0..<16, from: 0, of: new))
+        XCTAssertEqual(editor.copiedFrames, 16)
+        XCTAssertTrue(editor.paste(into: 0..<0, mixing: false, 1, of: new))
+        XCTAssertEqual(editor.sample(1, of: new)?.length, 16)
+        XCTAssertTrue(editor.paste(into: 64..<64, mixing: false, 0, of: new))
+        XCTAssertEqual(editor.sample(0, of: new)?.length, 80)
+    }
+
     func testKeysAreSplitBetweenSamples() throws {
         let editor = SongEditor()
         XCTAssertEqual(SongEditor.describe(keys: editor.keyMap(of: 0)), "Sample 1 from C-0 to B-7")

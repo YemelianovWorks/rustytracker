@@ -20,7 +20,7 @@ const MAX_FADEOUT: u16 = 0x7fff;
 const ENVELOPE_SCALE: u16 = 4;
 const ENVELOPE_ON: u8 = 1;
 /// A sample recorded at this rate sounds as it was when played as C-4.
-const RATE_AT_C4: f64 = 8_363.0;
+pub(crate) const RATE_AT_C4: f64 = 8_363.0;
 
 /// The engine keeps twice the depth that XM files store.
 const MAX_VIBRATO_DEPTH: u8 = 0x7f;
@@ -107,7 +107,7 @@ fn describe(sample: &Sample) -> RtSample {
     }
 }
 
-fn set_loop(sample: &mut Sample, kind: SampleLoopKind, frames: Range<u32>) {
+pub(crate) fn set_loop(sample: &mut Sample, kind: SampleLoopKind, frames: Range<u32>) {
     let is_loop = kind != SampleLoopKind::None && !frames.is_empty();
     sample.loop_kind = if is_loop { kind } else { SampleLoopKind::None };
     sample.loop_start = if is_loop { frames.start } else { 0 };
@@ -118,7 +118,7 @@ fn set_loop(sample: &mut Sample, kind: SampleLoopKind, frames: Range<u32>) {
     };
 }
 
-fn frames(data: &SampleData) -> Vec<i16> {
+pub(crate) fn frames(data: &SampleData) -> Vec<i16> {
     match data {
         SampleData::Empty => Vec::new(),
         SampleData::Pcm8(values) => values.iter().map(|value| i16::from(*value) << 8).collect(),
@@ -127,7 +127,7 @@ fn frames(data: &SampleData) -> Vec<i16> {
 }
 
 /// Keeps the sample as fine as it was: 8 bits stay 8 bits.
-fn store(sample: &mut Sample, frames: Vec<i16>) {
+pub(crate) fn store(sample: &mut Sample, frames: Vec<i16>) {
     sample.length = frames.len() as u32;
     sample.data = if matches!(sample.data, SampleData::Pcm8(_)) {
         let round = |frame: i16| ((i32::from(frame) + 128) >> 8).min(127) as i8;
@@ -137,7 +137,7 @@ fn store(sample: &mut Sample, frames: Vec<i16>) {
     };
 }
 
-fn scale(frames: &mut [i16], gain: impl Fn(usize) -> f32) {
+pub(crate) fn scale(frames: &mut [i16], gain: impl Fn(usize) -> f32) {
     for (index, frame) in frames.iter_mut().enumerate() {
         // The cast saturates.
         *frame = (f32::from(*frame) * gain(index)).round() as i16;
@@ -214,7 +214,7 @@ impl RtEditor {
         (sample.data.frame_count() > 0).then_some(index)
     }
 
-    fn sample(&self, instrument: usize, slot: usize) -> Option<&Sample> {
+    pub(crate) fn sample(&self, instrument: usize, slot: usize) -> Option<&Sample> {
         Some(&self.module().samples[self.sample_index(instrument, slot)?])
     }
 
@@ -236,7 +236,7 @@ impl RtEditor {
         self.change(|module| module.instruments.get_mut(index).is_some_and(change))
     }
 
-    fn change_sample(
+    pub(crate) fn change_sample(
         &mut self,
         instrument: usize,
         slot: usize,
@@ -267,6 +267,12 @@ impl RtEditor {
             data: SampleData::pcm16(frames.to_vec()),
             ..Sample::default()
         };
+        self.put_sample(instrument, slot, sample)
+    }
+
+    /// Puts a sample into a slot. The first one gets all keys that have none.
+    pub(crate) fn put_sample(&mut self, instrument: usize, slot: usize, sample: Sample) -> bool {
+        let name = sample.name.as_str().to_owned();
         self.change(|module| {
             let Some(owner) = module.instruments.get_mut(instrument) else {
                 return false;
@@ -291,7 +297,7 @@ impl RtEditor {
                 }
             }
             if owner.name.as_str().trim().is_empty() {
-                owner.name = InstrumentName::new(name);
+                owner.name = InstrumentName::new(&name);
             }
             true
         })

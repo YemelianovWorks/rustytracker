@@ -13,6 +13,7 @@ mod instrument;
 mod new_song;
 mod pattern_text;
 mod preview;
+mod sample_tools;
 
 use editor::RtEditor;
 use rustytracker_core::{Module, Pattern};

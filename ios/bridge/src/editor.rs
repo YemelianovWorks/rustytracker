@@ -3,6 +3,7 @@
 
 use crate::effects::{RtEffect, UNKNOWN, VOLUME};
 use crate::new_song::new_song;
+use crate::sample_tools::Clip;
 use crate::{play_up_to, read_module, song, start, write_text, RtSong};
 use rustytracker_core::validation::validate_module_for_export;
 use rustytracker_core::{
@@ -36,8 +37,12 @@ pub struct RtTempo {
     pub speed: u16,
 }
 
-/// The editor, and the rows of cells last copied.
-pub struct RtEditor(pub(crate) ModuleEditor, Vec<Vec<PatternCell>>);
+/// The editor, and the rows of cells and the part of a sample last copied.
+pub struct RtEditor(
+    pub(crate) ModuleEditor,
+    Vec<Vec<PatternCell>>,
+    pub(crate) Clip,
+);
 
 /// A rectangle of cells, with its last row and channel included.
 #[repr(C)]
@@ -273,7 +278,11 @@ pub unsafe extern "C" fn rt_editor_open(
         std::slice::from_raw_parts(bytes, length)
     };
     match read_module(bytes) {
-        Ok(module) => Box::into_raw(Box::new(RtEditor(ModuleEditor::new(module), Vec::new()))),
+        Ok(module) => Box::into_raw(Box::new(RtEditor(
+            ModuleEditor::new(module),
+            Vec::new(),
+            Clip::default(),
+        ))),
         Err(message) => {
             write_text(&message, error, error_capacity);
             std::ptr::null_mut()
@@ -287,6 +296,7 @@ pub extern "C" fn rt_editor_new() -> *mut RtEditor {
     Box::into_raw(Box::new(RtEditor(
         ModuleEditor::new(new_song()),
         Vec::new(),
+        Clip::default(),
     )))
 }
 
