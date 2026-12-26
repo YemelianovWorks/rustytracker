@@ -74,7 +74,7 @@ struct PlayerView: View {
         .onChange(of: scenePhase) {
             if scenePhase == .active { radio.returned() } else { player.keepDraft() }
             // Only the radio can be controlled from outside.
-            if scenePhase == .background, radio.station == nil { player.pause() }
+            if scenePhase == .background, radio.source == nil { player.pause() }
         }
         .fileExporter(isPresented: isSaving, document: fileToSave, contentType: fileToSave?.type ?? .xmSong, defaultFilename: player.fileName) { result in
             switch result {
@@ -108,7 +108,7 @@ struct PlayerView: View {
     private func show(_ song: NextSong) {
         switch song {
         case .new: player.startNewSong()
-        case .radio(let station): radio.start(station)
+        case .radio(let source): radio.start(source)
         case .file(let url): Task { await player.open(url) }
         }
     }

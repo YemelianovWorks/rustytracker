@@ -5,7 +5,7 @@ enum Sound {
     static let mutedKey = "RUSTYTRACKER_MUTED"
     static var isMuted: Bool { getenv(mutedKey) != nil }
 
-    static func apply(to engine: AVAudioEngine) {
-        engine.mainMixerNode.outputVolume = isMuted ? 0 : 1
+    static func apply(to engine: AVAudioEngine, volume: Float = 1) {
+        engine.mainMixerNode.outputVolume = isMuted ? 0 : volume
     }
 }

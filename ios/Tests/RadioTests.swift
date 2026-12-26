@@ -36,10 +36,10 @@ final class RadioTests: XCTestCase {
         player.repeats = .song
         let asked = Asked()
         let radio = Radio(player: player) { station, heard in
-            XCTAssertEqual(station, .calm)
+            XCTAssertEqual(station, .station(.calm))
             return try Self.pick("song \(await asked.add(heard))")
-        }
-        radio.start(.calm)
+        } load: { try Self.pick(($0.title as NSString).deletingPathExtension) }
+        radio.start(.station(.calm))
         XCTAssertTrue(radio.isChanging)
         try await wait { radio.pick != nil }
         XCTAssertEqual(radio.pick?.name, "song 1")
@@ -55,13 +55,28 @@ final class RadioTests: XCTestCase {
         player.play()
         try await wait { radio.pick?.name == "song 3" }
         XCTAssertTrue(player.isPlaying)
+        // Three more are found ahead, none of them twice.
+        try await wait { await asked.heard.count == 6 }
         let heard = await asked.heard.map(\.count)
-        XCTAssertEqual(heard.prefix(3), [0, 1, 2])
+        XCTAssertEqual(heard, [0, 1, 2, 3, 4, 5])
+
+        radio.previous()
+        try await wait { radio.pick?.name == "song 2" }
+        radio.previous()
+        try await wait { radio.pick?.name == "song 1" }
+        XCTAssertFalse(radio.canGoBack)
+        radio.previous()
+        XCTAssertFalse(radio.isChanging)
+        for name in ["song 2", "song 3", "song 4"] {
+            radio.next()
+            try await wait { radio.pick?.name == name }
+        }
+        XCTAssertTrue(player.isPlaying)
 
         radio.turnOff()
-        XCTAssertNil(radio.station)
+        XCTAssertNil(radio.source)
         XCTAssertEqual(player.repeats, .song)
-        XCTAssertEqual(player.fileName, "song 3")
+        XCTAssertEqual(player.fileName, "song 4")
         player.stop()
     }
 
@@ -69,17 +84,17 @@ final class RadioTests: XCTestCase {
     func testChangingOrOpeningASongTurnsItOff() async throws {
         let player = Player()
         let radio = Radio(player: player) { _, _ in try Self.pick("song") }
-        radio.start(.everything)
+        radio.start(.station(.everything))
         try await wait { radio.pick != nil }
         player.enter(note: 49)
-        try await wait { radio.station == nil }
+        try await wait { radio.source == nil }
         XCTAssertTrue(player.hasUnsavedChanges)
 
-        radio.start(.everything)
+        radio.start(.station(.everything))
         try await wait { radio.pick != nil }
         XCTAssertFalse(player.hasUnsavedChanges)
         player.startNewSong()
-        try await wait { radio.station == nil }
+        try await wait { radio.source == nil }
         XCTAssertEqual(player.fileName, "New song")
         XCTAssertNil(player.errorMessage)
     }
@@ -88,8 +103,8 @@ final class RadioTests: XCTestCase {
     func testSongsThatNeverEndAreCut() async throws {
         let player = Player()
         let asked = Asked()
-        let radio = Radio(player: player) { _, heard in try Self.pick("song \(await asked.add(heard))", seconds: -1.5) }
-        radio.start(.everything)
+        let radio = Radio(player: player) { _, heard in try Self.pick("song \(await asked.add(heard))", seconds: 0.5 - Radio.songFade) }
+        radio.start(.station(.everything))
         try await wait { radio.pick?.name == "song 2" }
         radio.turnOff()
         player.stop()
@@ -99,8 +114,8 @@ final class RadioTests: XCTestCase {
     func testSaysWhyItStopped() async throws {
         let player = Player()
         let radio = Radio(player: player) { _, _ in throw SongError(reason: "No connection.") }
-        radio.start(.everything)
-        try await wait { radio.station == nil }
+        radio.start(.station(.everything))
+        try await wait { radio.source == nil }
         XCTAssertEqual(player.errorMessage, "The radio stopped: No connection.")
         XCTAssertFalse(player.isPlaying)
     }
@@ -110,18 +125,80 @@ final class RadioTests: XCTestCase {
         let player = Player()
         let asked = Asked()
         let radio = Radio(player: player) { _, heard in try Self.pick("song \(await asked.add(heard))") }
+            load: { try Self.pick(($0.title as NSString).deletingPathExtension) }
         await radio.handle(.playOrPause)
         XCTAssertFalse(player.isPlaying)
-        radio.start(.everything)
+        radio.start(.station(.everything))
         try await wait { radio.pick != nil }
         await radio.handle(.playOrPause)
         XCTAssertFalse(player.isPlaying)
         await radio.handle(.playOrPause)
         XCTAssertTrue(player.isPlaying)
+        await radio.handle(.play)
+        XCTAssertTrue(player.isPlaying)
+        await radio.handle(.pause)
+        await radio.handle(.pause)
+        XCTAssertFalse(player.isPlaying)
         await radio.handle(.next)
         XCTAssertEqual(radio.pick?.name, "song 2")
+        await radio.handle(.previous)
+        XCTAssertEqual(radio.pick?.name, "song 1")
         radio.turnOff()
         player.stop()
+    }
+
+    func testSourcesChooseTheirSongs() {
+        let songs = [
+            Self.info("Protracker/Jester/elysium.mod"), Self.info("Fasttracker 2/Jester/coop-Tip/elysium 2.xm"),
+            Self.info("Protracker/Someone/jester.mod"), Self.info("Protracker/_unknown/elysium.mod"),
+        ]
+        XCTAssertEqual(songs.map(\.author), ["Jester", "Jester", "Someone", nil])
+        XCTAssertEqual(RadioSource.artist("Jester").songs(from: songs), Array(songs[..<2]))
+        XCTAssertEqual(RadioSource.search("jester").songs(from: songs).count, 3)
+        XCTAssertEqual(RadioSource.favorites([songs[3]]).songs(from: songs), [songs[3]])
+        XCTAssertEqual(Self.info("a/b/c.mod", 1), Self.info("a/b/c.mod", 2))
+    }
+
+    @MainActor
+    func testFavoritesAreRemembered() throws {
+        let name = "favorites-\(UUID().uuidString)"
+        let store = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { store.removePersistentDomain(forName: name) }
+        let favorites = Favorites(store: store)
+        favorites.toggle(Self.info("a/b/one.mod"))
+        favorites.toggle(Self.info("a/b/two.mod"))
+        XCTAssertEqual(Favorites(store: store).songs.map(\.title), ["two.mod", "one.mod"])
+        favorites.toggle(Self.info("a/b/two.mod"))
+        XCTAssertFalse(favorites.contains(Self.info("a/b/two.mod")))
+        XCTAssertEqual(Favorites(store: store).songs.map(\.title), ["one.mod"])
+    }
+
+    @MainActor
+    func testFadesOutAndSleeps() async throws {
+        XCTAssertEqual(Radio.volume(left: 100, fade: 30), 1)
+        XCTAssertEqual(Radio.volume(left: 15, fade: 30), 0.25)
+        XCTAssertEqual(Radio.volume(left: -1, fade: 30), 0)
+
+        let player = Player()
+        // It starts over after half a second, and then has 6 seconds to fade.
+        let radio = Radio(player: player) { _, _ in try Self.pick("song", seconds: 0.5) }
+        radio.start(.station(.everything))
+        try await wait { radio.pick != nil }
+        XCTAssertEqual(player.loudness, 1)
+        try await wait { player.loudness < 0.8 }
+        XCTAssertGreaterThan(player.loudness, 0.2)
+
+        radio.sleep(after: 15)
+        XCTAssertNotNil(radio.sleepsAt)
+        radio.sleep(after: nil)
+        XCTAssertNil(radio.sleepsAt)
+        XCTAssertTrue(player.isPlaying)
+        radio.sleep(after: 0)
+        try await wait { !player.isPlaying }
+        XCTAssertNil(radio.sleepsAt)
+        XCTAssertNotNil(radio.source)
+        radio.turnOff()
+        XCTAssertEqual(player.loudness, 1)
     }
 
     func testFindsDownloadedSongsAndSkipsBadOnes() async throws {
@@ -137,15 +214,15 @@ final class RadioTests: XCTestCase {
         let songs = try await modland.songs()
         XCTAssertEqual(modland.saved(of: songs).count, 3)
         for heard in [[], Set(songs)] {
-            let pick = try await Radio.find(.everything, except: heard, in: modland)
+            let pick = try await Radio.find(.station(.everything), except: heard, in: modland)
             XCTAssertEqual(pick.name, "søng")
             XCTAssertGreaterThan(pick.seconds, Radio.shortest)
         }
         do {
-            _ = try await Radio.find(.amiga, except: [], in: modland)
+            _ = try await Radio.find(.station(.amiga), except: [], in: modland)
             XCTFail("there is none")
         } catch {
-            XCTAssertEqual(error.localizedDescription, "There are no songs for this station.")
+            XCTAssertEqual(error.localizedDescription, "There are no such songs.")
         }
     }
 
@@ -180,7 +257,7 @@ final class RadioTests: XCTestCase {
         await connection.cut()
         try FileManager.default.removeItem(at: modland.folder)
         for onlyKept in [true, false] {
-            let pick = try await Radio.find(.calm, except: Set(kept), in: modland, onlyKept: onlyKept)
+            let pick = try await Radio.find(.station(.calm), except: Set(kept), in: modland, onlyKept: onlyKept)
             XCTAssertTrue(pick.name.hasPrefix("calm"))
         }
         downloads.start(.calm, count: 5)
@@ -191,10 +268,10 @@ final class RadioTests: XCTestCase {
         XCTAssertNil(downloads.problem)
         XCTAssertEqual(modland.kept(), [])
         do {
-            _ = try await Radio.find(.calm, except: [], in: modland, onlyKept: true)
+            _ = try await Radio.find(.station(.calm), except: [], in: modland, onlyKept: true)
             XCTFail("nothing is left")
         } catch {
-            XCTAssertEqual(error.localizedDescription, "No songs of this station are downloaded.")
+            XCTAssertEqual(error.localizedDescription, "None of these songs are downloaded.")
         }
     }
 
@@ -229,15 +306,15 @@ final class RadioTests: XCTestCase {
         let songs = try await Modland.standard.songs()
         for station in Station.allCases {
             let started = ContinuousClock.now
-            let pick = try await Radio.find(station, except: [])
+            let pick = try await Radio.find(.station(station), except: [])
             print("RADIO \(station.rawValue): \(station.songs(from: songs).count) songs, \(pick.info.path), \(Int(pick.seconds)) s, found in \(ContinuousClock.now - started)")
         }
     }
 
     @MainActor
-    private func wait(until done: () -> Bool, line: UInt = #line) async throws {
+    private func wait(until done: () async -> Bool, line: UInt = #line) async throws {
         for _ in 0..<400 {
-            if done() { return }
+            if await done() { return }
             try await Task.sleep(for: .milliseconds(25))
         }
         XCTFail("waited too long", line: line)

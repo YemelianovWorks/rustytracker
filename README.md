@@ -232,8 +232,9 @@ samples can share an instrument, each with keys of its own.
 Unsaved changes are kept if iOS closes the app. Songs come from Files, from the few
 in the app ([sources](ios/SONGS.md)), from the [Modland](https://ftp.modland.com/)
 archive, or start empty with a small set of computed instruments.
-A radio plays random songs from Modland, all of them or one style, and shows itself on
-the Lock Screen and in the Dynamic Island. Stations can be downloaded for offline.
+A radio plays random songs from Modland: all of them, one style, one artist, a search or
+your favorites. It shows itself on the Lock Screen and in the Dynamic Island, goes back to
+earlier songs, and can stop after a while. Stations can be downloaded for offline.
 It needs Xcode, `xcodegen` and the `aarch64-apple-ios-sim` Rust target, and tests
 run muted in a simulator.
 

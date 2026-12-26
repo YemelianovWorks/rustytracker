@@ -62,7 +62,7 @@ private struct OnlineView: View {
                 }
             }
             if text.isEmpty {
-                Section { rows(Modland.classics) } header: { Text("Classics") } footer: {
+                Section { OnlineSongRows(songs: Modland.classics, downloading: $downloading, open: open) } header: { Text("Classics") } footer: {
                     Text("From Modland, a public archive of tracker music. The songs belong to their authors.")
                 }
             } else if songs == nil, problem == nil {
@@ -70,14 +70,16 @@ private struct OnlineView: View {
             } else if found.isEmpty, problem == nil {
                 Text("Nothing found").foregroundStyle(.secondary)
             } else {
-                rows(found)
+                Section {
+                    Button("Play these on the radio", systemImage: "radio") { open(.radio(.search(text))) }
+                }
+                OnlineSongRows(songs: found, downloading: $downloading, open: open)
             }
         }
         .navigationTitle("Online library")
         .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Artist or song")
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
-        .disabled(downloading != nil)
         .task(id: attempt) {
             do {
                 problem = nil
@@ -94,21 +96,20 @@ private struct OnlineView: View {
             let result = await withTaskCancellationHandler { await search.value } onCancel: { search.cancel() }
             if !Task.isCancelled { found = result }
         }
-        .task(id: downloading) {
-            guard let song = downloading else { return }
-            do {
-                let file = try await Modland.standard.file(for: song)
-                if !Task.isCancelled { open(.file(file)) }
-            } catch {
-                if !Task.isCancelled { problem = "\(song.title): \(error.localizedDescription)" }
-            }
-            downloading = nil
-        }
+        .modifier(OnlineSongOpener(downloading: $downloading, problem: $problem, open: open))
     }
 
     private struct Search: Equatable { let text: String; let isReady: Bool }
+}
 
-    private func rows(_ songs: [OnlineSong]) -> some View {
+/// Online songs to open, keep as favorites, or start the radio with.
+struct OnlineSongRows: View {
+    let songs: [OnlineSong]
+    @Binding var downloading: OnlineSong?
+    let open: (NextSong) -> Void
+    @Environment(Favorites.self) private var favorites
+
+    var body: some View {
         ForEach(songs) { song in
             Button { downloading = song } label: {
                 HStack {
@@ -117,6 +118,7 @@ private struct OnlineView: View {
                         Text(song.artist).font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
+                    if favorites.contains(song) { Image(systemName: "heart.fill").foregroundStyle(Theme.cursor).accessibilityLabel("Favorite") }
                     if downloading == song {
                         ProgressView()
                     } else if song.size > 0 {
@@ -125,7 +127,46 @@ private struct OnlineView: View {
                 }
             }
             .foregroundStyle(.primary)
+            .contextMenu {
+                FavoriteButton(song: song)
+                if let author = song.author {
+                    Button("Radio with \(author)", systemImage: "radio") { open(.radio(.artist(author))) }
+                }
+            }
+            .swipeActions { FavoriteButton(song: song).tint(Theme.cursor) }
         }
+    }
+}
+
+struct FavoriteButton: View {
+    let song: OnlineSong
+    @Environment(Favorites.self) private var favorites
+
+    var body: some View {
+        let isFavorite = favorites.contains(song)
+        Button(isFavorite ? "Remove from favorites" : "Add to favorites", systemImage: isFavorite ? "heart.slash" : "heart") { favorites.toggle(song) }
+    }
+}
+
+/// Downloads the picked song and opens it.
+struct OnlineSongOpener: ViewModifier {
+    @Binding var downloading: OnlineSong?
+    @Binding var problem: String?
+    let open: (NextSong) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .disabled(downloading != nil)
+            .task(id: downloading) {
+                guard let song = downloading else { return }
+                do {
+                    let file = try await Modland.standard.file(for: song)
+                    if !Task.isCancelled { open(.file(file)) }
+                } catch {
+                    if !Task.isCancelled { problem = "\(song.title): \(error.localizedDescription)" }
+                }
+                downloading = nil
+            }
     }
 }
 
@@ -133,5 +174,5 @@ private struct OnlineView: View {
 enum NextSong: Equatable {
     case new
     case file(URL)
-    case radio(Station)
+    case radio(RadioSource)
 }
