@@ -1,7 +1,7 @@
 import { initSync, RustyTrackerWasmEngine } from "./pkg/rustytracker_wasm.js";
 import { PlaybackTransport } from "./transport.js";
 
-const TRACKER_FILE_EXTENSIONS = [".xm", ".mod"];
+const TRACKER_FILE_EXTENSIONS = [".xm", ".mod", ".s3m"];
 
 const elements = {
   fileInput: document.querySelector("#moduleFile"),

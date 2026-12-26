@@ -1,0 +1,13 @@
+[package]
+name = "rustytracker-s3m"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+rustytracker-core = { path = "../rustytracker-core" }
+
+[dev-dependencies]
+rustytracker-xm = { path = "../rustytracker-xm" }

@@ -78,7 +78,7 @@ final class SongTests: XCTestCase {
 
     func testExplainsAnUnreadableFile() {
         XCTAssertThrowsError(try SongEditor(data: Data("not a song".utf8))) {
-            XCTAssertTrue($0.localizedDescription.hasPrefix("Not a readable XM or MOD"), $0.localizedDescription)
+            XCTAssertTrue($0.localizedDescription.hasPrefix("Not a readable XM, MOD or S3M"), $0.localizedDescription)
         }
         XCTAssertThrowsError(try SongEditor(data: Data()))
     }

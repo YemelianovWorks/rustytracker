@@ -31,9 +31,13 @@ impl RustyTrackerWasmEngine {
         {
             rustytracker_xm::parse_xm_module(module_bytes)
                 .map_err(|e| JsValue::from_str(&format!("XM parse err: {e:?}")))?
+        } else if rustytracker_s3m::is_s3m(module_bytes) {
+            rustytracker_s3m::parse_s3m_module(module_bytes)
+                .map_err(|e| JsValue::from_str(&format!("This S3M file is damaged ({e})")))?
         } else {
-            rustytracker_mod::parse_mod_module(module_bytes)
-                .map_err(|e| JsValue::from_str(&format!("Not a readable XM or MOD file ({e})")))?
+            rustytracker_mod::parse_mod_module(module_bytes).map_err(|e| {
+                JsValue::from_str(&format!("Not a readable XM, MOD or S3M file ({e})"))
+            })?
         };
 
         let playback = PlaybackState::start_with_settings(

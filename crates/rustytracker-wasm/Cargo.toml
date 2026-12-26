@@ -15,3 +15,4 @@ rustytracker-core = { path = "../rustytracker-core" }
 rustytracker-play = { path = "../rustytracker-play" }
 rustytracker-xm = { path = "../rustytracker-xm" }
 rustytracker-mod = { path = "../rustytracker-mod" }
+rustytracker-s3m = { path = "../rustytracker-s3m" }
