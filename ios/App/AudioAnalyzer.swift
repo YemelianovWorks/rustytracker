@@ -12,8 +12,10 @@ final class AudioAnalyzer {
         private var speed = 0.0
 
         /// Gets to 99 % in 0.3 s and goes a little past it, as the standard for VU meters asks.
-        private static let pull = 13.5
-        private static let damping = 0.81
+        var pull = 13.5
+        var damping = 0.81
+        /// How much of the speed is left after hitting a stop.
+        private static let bounce = 0.28
         private static let step = 0.002
         static let end = 1.48
 
@@ -21,11 +23,40 @@ final class AudioAnalyzer {
             var left = time
             while left > 0 {
                 let step = min(left, Self.step)
-                speed += (Self.pull * Self.pull * (target - place) - 2 * Self.damping * Self.pull * speed) * step
+                speed += (pull * pull * (target - place) - 2 * damping * pull * speed) * step
                 place += speed * step
-                if place < 0 || place > Self.end { (place, speed) = (min(max(place, 0), Self.end), 0) }
+                if place < 0 || place > Self.end { (place, speed) = (min(max(place, 0), Self.end), -speed * Self.bounce) }
                 left -= step
             }
+        }
+    }
+
+    /// An old bulb with a bad contact: now and then it dips for a moment.
+    struct Bulb {
+        private(set) var brightness = 1.0
+        private var wait = Double.random(in: 3...12)
+        /// When each dip of this time starts, and how deep it is.
+        private var dips: [(start: Double, depth: Double)] = []
+        private var time = 0.0
+
+        static let waits = 6.0...24.0
+        static let deepest = 0.5
+        /// Between the starts of dips, so that there are never more than three in
+        /// a second, which can be harmful to some people.
+        static let apart = 0.36
+        private static let length = 0.13
+
+        mutating func move(for elapsed: Double) {
+            time += elapsed
+            if dips.isEmpty, time >= wait {
+                time = 0
+                dips = (0..<Int.random(in: 1...3)).map { (Double($0) * Self.apart + .random(in: 0...0.04), .random(in: 0.2...Self.deepest)) }
+            }
+            guard let last = dips.last else { return }
+            if time > last.start + 1 { (dips, wait, time) = ([], .random(in: Self.waits), 0) }
+            let depth = dips.last { $0.start <= time && time < $0.start + Self.length }?.depth ?? 0
+            // Off at once, but the wire takes a moment to glow again.
+            brightness = depth > 0 ? 1 - depth : min(brightness + elapsed * 3, 1)
         }
     }
 
@@ -49,7 +80,17 @@ final class AudioAnalyzer {
     nonisolated static let bands = 24
     nonisolated static let size = 2048
 
-    private(set) var needles = [Needle(), Needle()]
+    /// No two meters are quite alike.
+    private(set) var needles = [Needle(), Needle(pull: 13.0, damping: 0.76)]
+    /// How bright the bulbs of each meter are. Loud music leaves them less power.
+    var lights: [Double] { bulbs.map { $0.brightness * power } }
+    /// Off for people who asked for less motion.
+    var flickers = true
+    private var bulbs = [Bulb(), Bulb()]
+    private var power = 1.0
+    /// How much stronger everything is shown than it is, in decibels.
+    var sensitivity = 0.0
+    nonisolated static let sensitivities = -12.0...12.0
     /// Whether a side reached full scale a moment ago.
     var peaks: [Bool] { peakTimes.map { $0 > 0 } }
     /// From 0 to 1, from low to high notes.
@@ -104,12 +145,18 @@ final class AudioAnalyzer {
         // The mean, scaled so that a sine shows its effective value.
         let loudness = parts.map { Double(vDSP.meanMagnitude($0)) * 1.11 }
         reference.hear(loudness.max()!, for: elapsed)
+        let gain = pow(10, sensitivity / 20)
         for (side, part) in parts.enumerated() {
-            needles[side].move(to: loudness[side] / reference.level, for: elapsed)
+            needles[side].move(to: loudness[side] / reference.level * gain, for: elapsed)
             peakTimes[side] = vDSP.maximumMagnitude(part) >= 0.98 ? Self.peakHold : peakTimes[side] - elapsed
         }
         let heard = frames == 0 ? [Float](repeating: 0, count: Self.bands)
-            : spectrum.levels(of: vDSP.multiply(0.5, vDSP.add(left, right)), sampleRate: sampleRate)
+            : spectrum.levels(of: vDSP.multiply(Float(gain) * 0.5, vDSP.add(left, right)), sampleRate: sampleRate)
+        let load = min((needles[0].place + needles[1].place) / 2, 1.2)
+        // Slow, and never enough to flash.
+        let wanted = 1 - 0.13 * load - 0.012 * (sin(time * 2.3) + sin(time * 3.7 + 1))
+        power += (wanted - power) * min(elapsed * 6, 1)
+        for side in bulbs.indices { if flickers { bulbs[side].move(for: elapsed) } else { bulbs[side] = Bulb() } }
         let elapsed = Float(elapsed)
         for band in 0..<Self.bands {
             levels[band] = max(heard[band], levels[band] - Self.levelFall * elapsed)

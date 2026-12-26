@@ -11,7 +11,7 @@ final class AudioAnalyzerTests: XCTestCase {
         needle.move(to: 1, for: 2)
         XCTAssertEqual(needle.place, 1, accuracy: 0.001)
         needle.move(to: 9, for: 2)
-        XCTAssertEqual(needle.place, AudioAnalyzer.Needle.end)
+        XCTAssertEqual(needle.place, AudioAnalyzer.Needle.end, accuracy: 0.001)
         needle.move(to: 0, for: 2)
         XCTAssertEqual(needle.place, 0, accuracy: 0.001)
     }
@@ -25,6 +25,28 @@ final class AudioAnalyzerTests: XCTestCase {
             reference.hear(0, for: 10)
             XCTAssertEqual(reference.level, level, "silence changes it")
         }
+    }
+
+    func testANeedleBouncesOffItsStop() {
+        var needle = AudioAnalyzer.Needle()
+        var places: [Double] = []
+        for _ in 0..<200 { needle.move(to: 3, for: 0.002); places.append(needle.place) }
+        let hit = places.firstIndex(of: AudioAnalyzer.Needle.end)!
+        XCTAssertLessThan(places[hit...].min()!, AudioAnalyzer.Needle.end - 0.005)
+    }
+
+    func testBulbsFlickerRarelyAndNeverFast() {
+        var bulb = AudioAnalyzer.Bulb()
+        var dips: [Double] = []
+        for frame in 0..<36_000 {
+            let before = bulb.brightness
+            bulb.move(for: 1.0 / 60)
+            XCTAssertGreaterThanOrEqual(bulb.brightness, 1 - AudioAnalyzer.Bulb.deepest)
+            if bulb.brightness < before { dips.append(Double(frame) / 60) }
+        }
+        XCTAssertGreaterThan(dips.count, 20)
+        XCTAssertLessThan(dips.count, 300)
+        for index in dips.indices.dropLast(3) { XCTAssertGreaterThan(dips[index + 3] - dips[index], 1) }
     }
 
     func testATonePutsItsBandOnTop() {

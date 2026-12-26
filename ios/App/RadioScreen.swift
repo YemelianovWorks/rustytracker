@@ -9,35 +9,45 @@ struct RadioScreen: View {
     @Environment(Favorites.self) private var favorites
     /// Only the picture, until the next tap.
     @State private var isFull = false
+    /// On a wide screen the picture is always full, and a tap shows the controls over it.
+    @State private var showsControls = false
+    @State private var analyzer = AudioAnalyzer()
 
     var body: some View {
         GeometryReader { area in
             let isWide = area.size.width > area.size.height
-            let layout = isWide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
-            VStack(spacing: 0) {
-                if !isFull { header.frame(height: 46) }
-                layout {
-                    VisualizerView(player: player, insets: isFull ? area.safeAreaInsets : EdgeInsets())
-                        .modifier(Sunken())
-                        .contentShape(.rect)
-                        .onTapGesture { withAnimation(.easeInOut(duration: 0.2)) { isFull.toggle() } }
-                        .accessibilityAction(named: isFull ? "Show the controls" : "Fill the screen") { isFull.toggle() }
-                    if !isFull {
+            let isCovered = isWide || isFull
+            ZStack {
+                VStack(spacing: 0) {
+                    if !isCovered { header.frame(height: 46) }
+                    VisualizerView(player: player, analyzer: analyzer, insets: isCovered ? area.safeAreaInsets : EdgeInsets()) {
+                        withAnimation(.easeInOut(duration: 0.2)) { if isWide { showsControls.toggle() } else { isFull.toggle() } }
+                    }
+                    if !isCovered {
                         VStack(spacing: 0) {
+                            SensitivitySlider().frame(height: 40)
                             notes
                             progress.frame(height: 34)
                             controls.frame(height: 56)
                         }
-                        .frame(width: isWide ? min(area.size.width * 0.42, 420) : nil,
-                               height: isWide ? nil : min(area.size.height * 0.42, 420))
+                        .frame(height: min(area.size.height * 0.46, 460))
                     }
                 }
+                .ignoresSafeArea(edges: isCovered ? .all : [])
+                if isWide, showsControls {
+                    VStack(spacing: 0) {
+                        header.frame(height: 46)
+                        Spacer()
+                        HStack(spacing: 0) { progress; SensitivitySlider() }.frame(height: 40)
+                        controls.frame(height: 52)
+                    }
+                    .transition(.opacity)
+                }
             }
-            .ignoresSafeArea(edges: isFull ? .all : [])
+            .statusBarHidden(isCovered)
+            .persistentSystemOverlays(isCovered ? .hidden : .automatic)
         }
         .background(Theme.shade)
-        .statusBarHidden(isFull)
-        .persistentSystemOverlays(isFull ? .hidden : .automatic)
     }
 
     private var header: some View {
