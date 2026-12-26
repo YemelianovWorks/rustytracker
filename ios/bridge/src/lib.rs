@@ -152,6 +152,7 @@ fn same_shape(old: &Module, new: &Module) -> bool {
         && (old.instruments.iter().zip(&new.instruments)).all(|(old, new)| {
             old.volume_envelope == new.volume_envelope
                 && old.panning_envelope == new.panning_envelope
+                && old.pitch_envelope == new.pitch_envelope
         })
         && old.samples.len() == new.samples.len()
         && old.patterns.len() == new.patterns.len()

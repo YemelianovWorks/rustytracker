@@ -250,6 +250,12 @@ fn to_mod(module: &Module) -> Result<(Vec<u8>, String), String> {
         ),
         (
             (instruments.iter()).any(|instrument| {
+                instrument.pitch_envelope.point_count > 0 || instrument.filter.is_some()
+            }),
+            "Filters and pitch envelopes of instruments".to_owned(),
+        ),
+        (
+            (instruments.iter()).any(|instrument| {
                 instrument.sample_slots.iter().flatten().any(|index| {
                     // MOD files read by the engine have the same one in each slot.
                     Some(index) != instrument.sample_slots[0].as_ref()

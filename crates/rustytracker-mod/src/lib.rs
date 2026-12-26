@@ -169,6 +169,8 @@ pub fn parse_mod_module(bytes: &[u8]) -> Result<Module, ModParseError> {
             panning_envelope: Envelope::default(),
             vibrato: rustytracker_core::Vibrato::default(),
             volume_fadeout: SAMPLE_DEFAULT_VOLUME_FADEOUT,
+            pitch_envelope: Envelope::default(),
+            filter: None,
         };
         instruments.push(instrument);
     }

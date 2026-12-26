@@ -1,8 +1,10 @@
+use crate::auto_vibrato::PERIOD_OFFSET_SCALE;
 use crate::channel::{period_for_note, sample_period_for_note, PlaybackChannelState};
 use crate::envelope::{
-    envelope_has_sustain, PLAYBACK_ENVELOPE_DEFAULT_PANNING, PLAYBACK_ENVELOPE_DEFAULT_VOLUME,
+    envelope_has_sustain, envelope_is_active, PLAYBACK_ENVELOPE_DEFAULT_PANNING,
+    PLAYBACK_ENVELOPE_DEFAULT_PITCH, PLAYBACK_ENVELOPE_DEFAULT_VOLUME,
 };
-use rustytracker_core::Module;
+use rustytracker_core::{FrequencyTable, Module, NOTES_PER_OCTAVE};
 
 pub const EFFECT_VIBRATO: u8 = 0x04;
 pub const EFFECT_VIBRATO_VOLSLIDE: u8 = 0x06;
@@ -31,6 +33,8 @@ pub const EFFECT_TONE_PORTAMENTO_VOLSLIDE: u8 = 0x05;
 pub const EFFECT_KEY_OFF: u8 = 0x14;
 pub const EFFECT_ENVELOPE_POSITION: u8 = 0x15;
 pub const EFFECT_MULTI_RETRIG: u8 = 0x1b;
+/// Impulse Tracker's `Zxx`, under the number OpenMPT gives it in an XM.
+pub const EFFECT_FILTER: u8 = 0x23;
 pub const EFFECT_FINE_PORTAMENTO_UP: u8 = 0x31;
 pub const EFFECT_FINE_PORTAMENTO_DOWN: u8 = 0x32;
 pub const EFFECT_FINETUNE: u8 = 0x35;
@@ -131,6 +135,21 @@ impl RowTick {
     }
 }
 
+/// What a pitch envelope adds to `period`, in 256ths, for a value in 65536ths.
+fn pitch_envelope_offset(period: u32, value: i32, table: FrequencyTable) -> i32 {
+    const STEPS_PER_SEMITONE: f64 = 8.0;
+    const LINEAR_PERIODS_PER_SEMITONE: f64 = 64.0;
+    let up = f64::from(value) / 65_536.0 - f64::from(PLAYBACK_ENVELOPE_DEFAULT_PITCH);
+    let semitones = up / STEPS_PER_SEMITONE;
+    let offset = match table {
+        FrequencyTable::Linear => -semitones * LINEAR_PERIODS_PER_SEMITONE,
+        FrequencyTable::Amiga => {
+            f64::from(period) * ((-semitones / f64::from(NOTES_PER_OCTAVE)).exp2() - 1.0)
+        }
+    };
+    (offset * PERIOD_OFFSET_SCALE) as i32
+}
+
 impl PlaybackChannelState {
     pub(crate) fn process_tick_effects(&mut self, module: &Module, row_tick: RowTick) {
         let RowTick {
@@ -178,6 +197,7 @@ impl PlaybackChannelState {
                     let op = remember(&mut self.extra_fine_portamento_down_memory, effect.operand);
                     self.slide_down(u32::from(op), limits);
                 }
+                EFFECT_FILTER if starts_cell => self.filter.apply_effect(effect.operand),
                 _ => {}
             }
         }
@@ -339,14 +359,14 @@ impl PlaybackChannelState {
                     if runs_once {
                         self.retrig_counter = i16::from(interval > 0 && self.cell_has_note);
                         if interval == 0 && !self.cell_has_note {
-                            self.restart_envelopes();
+                            self.restart_envelopes(module);
                             retrigger = true;
                         }
                     }
                     if interval > 0 && tick > 0 {
                         if self.retrig_counter >= interval {
                             self.retrig_counter = 0;
-                            self.restart_envelopes();
+                            self.restart_envelopes(module);
                             retrigger = true;
                         }
                         self.retrig_counter += 1;
@@ -444,6 +464,7 @@ impl PlaybackChannelState {
         let mut volume_envelope_val = PLAYBACK_ENVELOPE_DEFAULT_VOLUME;
         let mut panning_envelope_val = PLAYBACK_ENVELOPE_DEFAULT_PANNING;
         let mut period_offset = 0;
+        let mut filter_settings = None;
 
         if self.active {
             if let Some(ins_idx) = self.envelope_instrument_index {
@@ -468,6 +489,25 @@ impl PlaybackChannelState {
                     self.panning_envelope_state
                         .advance(&ins.panning_envelope, self.keyon);
                     period_offset = self.auto_vibrato_state.advance(&ins.vibrato);
+
+                    let mut filter_envelope = None;
+                    if envelope_is_active(&ins.pitch_envelope) {
+                        let value = self
+                            .pitch_envelope_state
+                            .get_fine_value(&ins.pitch_envelope, PLAYBACK_ENVELOPE_DEFAULT_PITCH);
+                        self.pitch_envelope_state
+                            .advance(&ins.pitch_envelope, self.keyon);
+                        if ins.filter.is_some_and(|filter| filter.has_envelope) {
+                            filter_envelope = Some((value >> 16) as u16);
+                        } else {
+                            let table = module.header.frequency_table;
+                            let bend = pitch_envelope_offset(self.period, value, table);
+                            period_offset = period_offset.saturating_add(bend);
+                        }
+                    }
+                    if ins.filter.is_some() {
+                        filter_settings = self.filter.settings(filter_envelope);
+                    }
                 }
             }
         }
@@ -475,6 +515,7 @@ impl PlaybackChannelState {
         self.volume_envelope_val = volume_envelope_val;
         self.panning_envelope_val = panning_envelope_val;
         self.period_offset = period_offset;
+        self.filter_settings = filter_settings;
     }
 
     fn slide_volume(&mut self, operand: u8) {

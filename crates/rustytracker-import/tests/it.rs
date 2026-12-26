@@ -18,6 +18,8 @@ struct Song {
     channel_volume: u8,
     orders: Vec<u8>,
     cells: Vec<Cell>,
+    /// Bytes put over those of the instrument.
+    instrument: Vec<(usize, Vec<u8>)>,
 }
 
 impl Default for Song {
@@ -29,6 +31,7 @@ impl Default for Song {
             channel_volume: 64,
             orders: vec![0],
             cells: Vec::new(),
+            instrument: Vec::new(),
         }
     }
 }
@@ -63,6 +66,10 @@ impl Song {
         put(INSTRUMENT + 0x20, b"Lead");
         for note in 0..120 {
             put(INSTRUMENT + 0x40 + usize::from(note) * 2, &[note, 1]);
+        }
+
+        for (offset, bytes) in &self.instrument {
+            put(INSTRUMENT + offset, bytes);
         }
 
         let mut rows = Vec::new();
@@ -195,6 +202,67 @@ fn effects_without_a_value_repeat_their_own_last_one() {
     assert_eq!(effects(&module, 2)[0], command(0x0a, 0x02));
     assert_eq!(effects(&module, 3)[1], command(0x01, 0x05));
     assert_eq!(effects(&module, 4)[1], command(0x0d, 0x16));
+}
+
+const FILTER: u8 = 0x23;
+
+#[test]
+fn reads_filters_and_pitch_envelopes() {
+    const FILTER_OFFSET: usize = 0x3a;
+    const PITCH_ENVELOPE: usize = 0x1d4;
+    let read = |flags: u8| {
+        let song = Song {
+            cells: vec![(Some(MIDDLE_C), None, NONE)],
+            instrument: vec![
+                (FILTER_OFFSET, vec![0x80 | 90, 20]),
+                // On, looped between its two points and going on.
+                (PITCH_ENVELOPE, vec![flags | 0x0b, 2, 0, 1, 0, 0]),
+                (PITCH_ENVELOPE + 6, vec![0, 0, 0, 0xf8, 10, 0]),
+            ],
+            ..Song::default()
+        };
+        song.read().instruments[0].clone()
+    };
+    let instrument = read(0);
+    let filter = instrument.filter.unwrap();
+    assert_eq!((filter.cutoff, filter.resonance), (Some(90), None));
+    assert!(!filter.has_envelope);
+    let envelope = instrument.pitch_envelope;
+    let points = envelope
+        .points
+        .iter()
+        .map(|point| (point.frame, point.value));
+    // The end of the loop lasts a tick.
+    assert_eq!(points.collect::<Vec<_>>(), [(0, 128), (10, 96), (11, 128)]);
+    assert_eq!((envelope.loop_start_point, envelope.loop_end_point), (0, 2));
+    assert_eq!(
+        envelope.flags,
+        1 | 4 | rustytracker_core::ENVELOPE_CARRY_FLAG
+    );
+    assert!(read(0x80).filter.unwrap().has_envelope);
+}
+
+#[test]
+fn filter_effects_take_no_others_place() {
+    let module = read(&[
+        (Some(MIDDLE_C), Some(32), effect('Z', 0x40)),
+        (None, None, effect('Z', 0x40)),
+        (None, None, effect('Z', 0x85)),
+        (None, None, effect('E', 0x05)),
+    ]);
+    assert!(module.instruments[0].filter.is_some());
+    assert_eq!(effects(&module, 0)[0].effect, VOLUME);
+    assert_eq!(effects(&module, 0)[1], command(FILTER, 0x40));
+    // Nothing changes, so there is nothing to write.
+    assert_eq!(effects(&module, 1)[1], command(0, 0));
+    assert_eq!(effects(&module, 2)[1], command(FILTER, 0x85));
+    assert_eq!(effects(&module, 3)[1], command(0x02, 0x05));
+
+    let plain = Song {
+        cells: vec![(Some(MIDDLE_C), None, NONE)],
+        ..Song::default()
+    };
+    assert_eq!(plain.read().instruments[0].filter, None);
 }
 
 #[test]

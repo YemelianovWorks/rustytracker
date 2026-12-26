@@ -7,6 +7,7 @@ use crate::effects::{
     EFFECT_PATTERN_DELAY, EFFECT_PATTERN_LOOP,
 };
 use crate::error::PlaybackResult;
+use crate::filter::FilterSettings;
 use crate::{PlaybackClock, PlaybackPosition, TickAdvance};
 use crate::{
     EFFECT_PATTERN_BREAK, EFFECT_POSITION_JUMP, EFFECT_SET_SPEED_BPM, SPEED_BPM_THRESHOLD,
@@ -39,6 +40,7 @@ pub enum SequencerCommand {
         panning_envelope_val: u16,
         fadeout_volume: u32,
         keyon: bool,
+        filter: Option<FilterSettings>,
     },
     Stop {
         channel: u16,
@@ -59,6 +61,7 @@ impl SequencerCommand {
             panning_envelope_val: channel.panning_envelope_val,
             fadeout_volume: channel.fadeout_volume,
             keyon: channel.keyon,
+            filter: channel.filter_settings,
         }
     }
 }
@@ -242,6 +245,10 @@ impl Sequencer {
                             None
                         },
                     });
+                    // A filter already shapes the first tick.
+                    if channel.filter_settings.is_some() {
+                        commands.push(self.update_command(channel));
+                    }
                 }
             }
         }

@@ -1,16 +1,18 @@
-//! Impulse Tracker songs. Filters, pitch envelopes and MIDI are left out.
+//! Impulse Tracker songs. Of the MIDI messages only those to the filter are kept.
 
 mod compress;
 mod convert;
 mod instruments;
+mod macros;
 
 use crate::effects::{off_center, PAN_CENTER};
 use crate::reader::{text, Reader};
 use crate::s3m::sample::{read_data, ADPCM, STEREO_FLAG, UNPACKED, WIDE_FLAG};
 use crate::ImportError;
+use macros::Macros;
 use rustytracker_core::{
-    Envelope, EnvelopePoint, Module, SampleData, SampleLoopKind, Vibrato, DEFAULT_INSTRUMENTS,
-    MAX_PATTERNS,
+    Envelope, EnvelopePoint, Filter, Module, SampleData, SampleLoopKind, Vibrato,
+    DEFAULT_INSTRUMENTS, ENVELOPE_CARRY_FLAG, MAX_PATTERNS,
 };
 
 const SIGNATURE: &[u8] = b"IMPM";
@@ -25,6 +27,10 @@ const MAX_ROWS: usize = 256;
 const EMPTY_ROWS: usize = 64;
 
 const IS_STEREO: u16 = 0x01;
+/// The effects `Zxx` and `\\xx`.
+pub(crate) const MACRO: u8 = 26;
+pub(crate) const SMOOTH_MACRO: u8 = 28;
+
 const HAS_INSTRUMENTS: u16 = 0x04;
 const IS_LINEAR: u16 = 0x08;
 const OLD_EFFECTS: u16 = 0x10;
@@ -57,6 +63,9 @@ pub(crate) struct Song {
     instruments: Vec<Instrument>,
     samples: Vec<Sample>,
     patterns: Vec<Pattern>,
+    macros: Macros,
+    /// Something in the song sets the filter.
+    has_filter: bool,
 }
 
 #[derive(Clone, Default)]
@@ -74,6 +83,8 @@ pub(crate) struct Instrument {
     keys: Vec<(u8, u8)>,
     volume_envelope: Envelope,
     pan_envelope: Envelope,
+    pitch_envelope: Envelope,
+    filter: Filter,
 }
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -124,7 +135,7 @@ fn read_song(bytes: &[u8]) -> Result<Song, ImportError> {
     let mut head = Reader::at(bytes, COUNTS_OFFSET);
     let [orders, instruments, samples, patterns] =
         [head.u16()?, head.u16()?, head.u16()?, head.u16()?].map(usize::from);
-    let [_, format, flags, _] = [head.u16()?, head.u16()?, head.u16()?, head.u16()?];
+    let [_, format, flags, special] = [head.u16()?, head.u16()?, head.u16()?, head.u16()?];
     let has_instruments = flags & HAS_INSTRUMENTS != 0;
     let played = if has_instruments {
         instruments
@@ -147,13 +158,14 @@ fn read_song(bytes: &[u8]) -> Result<Song, ImportError> {
     };
     let (instruments, samples, patterns) =
         (offsets(instruments)?, offsets(samples)?, offsets(patterns)?);
+    let macros = read_macros(&mut lists, special).unwrap_or_default();
 
     let read_instrument = if format < NEW_INSTRUMENTS {
         read_old_instrument
     } else {
         read_new_instrument
     };
-    Ok(Song {
+    let mut song = Song {
         title: text(Reader::at(bytes, TITLE_OFFSET).bytes(NAME_LEN)?),
         orders,
         is_linear: flags & IS_LINEAR != 0,
@@ -185,7 +197,34 @@ fn read_song(bytes: &[u8]) -> Result<Song, ImportError> {
             .iter()
             .map(|&offset| read_pattern(bytes, offset))
             .collect(),
-    })
+        macros,
+        has_filter: false,
+    };
+    song.has_filter = sets_filter(&song);
+    Ok(song)
+}
+
+/// The messages after the lists of offsets, if the song has its own.
+fn read_macros(data: &mut Reader, special: u16) -> Option<Macros> {
+    const HAS_HISTORY: u16 = 0x02;
+    const HISTORY_ENTRY_LEN: usize = 8;
+    const HAS_MACROS: u16 = 0x08;
+    if special & HAS_MACROS == 0 {
+        return None;
+    }
+    if special & HAS_HISTORY != 0 {
+        let entries = usize::from(data.u16().ok()?);
+        data.bytes(entries * HISTORY_ENTRY_LEN).ok()?;
+    }
+    Macros::read(data)
+}
+
+/// Whether anything sets the filter, so that the others need not have one.
+fn sets_filter(song: &Song) -> bool {
+    let is_set = |instrument: &Instrument| instrument.filter != Filter::default();
+    let has_effect = |cell: &Cell| matches!(cell.effect, MACRO | SMOOTH_MACRO);
+    song.instruments.iter().any(is_set)
+        || (song.patterns.iter()).any(|pattern| pattern.cells.iter().any(has_effect))
 }
 
 /// From the 64 places between the sides to 255.
@@ -208,12 +247,24 @@ fn new_note(action: u8) -> NewNote {
 }
 
 fn read_new_instrument(bytes: &[u8], offset: usize) -> Result<Instrument, ImportError> {
+    const FILTER_OFFSET: usize = 0x3a;
+    const IS_SET: u8 = 0x80;
+    const MOVES_FILTER: u8 = 0x80;
     const NAME_OFFSET: usize = 0x20;
     const KEYS_OFFSET: usize = 0x40;
     let mut head = Reader::at(bytes, offset + 0x11);
     let [action, duplicate_check, duplicate_action] = head.array()?;
     let fadeout = head.u16()?;
     let [_, _, volume, place] = head.array()?;
+    let setting = |value: u8| (value & IS_SET != 0).then_some(value & !IS_SET);
+    let [cutoff, resonance] = Reader::at(bytes, offset + FILTER_OFFSET)
+        .array()?
+        .map(setting);
+    let mut filter = Filter {
+        cutoff,
+        resonance,
+        has_envelope: false,
+    };
     let mut data = Reader::at(bytes, offset + KEYS_OFFSET);
     Ok(Instrument {
         name: text(Reader::at(bytes, offset + NAME_OFFSET).bytes(NAME_LEN)?),
@@ -227,8 +278,15 @@ fn read_new_instrument(bytes: &[u8], offset: usize) -> Result<Instrument, Import
         volume: volume.min(128),
         pan: (place < 128).then(|| place_to_pan(place)),
         keys: read_keys(&mut data)?,
-        volume_envelope: read_envelope(&mut data, 0)?,
-        pan_envelope: read_envelope(&mut data, 32)?,
+        volume_envelope: read_envelope(&mut data, 0)?.0,
+        pan_envelope: read_envelope(&mut data, 32)?.0,
+        pitch_envelope: {
+            let (mut envelope, flags) = read_envelope(&mut data, 32)?;
+            envelope.flags |= flags & ENVELOPE_CARRY_FLAG;
+            filter.has_envelope = flags & MOVES_FILTER != 0;
+            envelope
+        },
+        filter,
     })
 }
 
@@ -263,10 +321,13 @@ fn read_old_instrument(bytes: &[u8], offset: usize) -> Result<Instrument, Import
             points,
         ),
         pan_envelope: Envelope::default(),
+        pitch_envelope: Envelope::default(),
+        filter: Filter::default(),
     })
 }
 
-fn read_envelope(data: &mut Reader, center: i8) -> Result<Envelope, ImportError> {
+/// The envelope and its flags.
+fn read_envelope(data: &mut Reader, center: i8) -> Result<(Envelope, u8), ImportError> {
     let [flags, count, loop_start, loop_end, sustain_start, sustain_end] = data.array()?;
     let mut points = Vec::new();
     for _ in 0..ENVELOPE_POINTS {
@@ -275,12 +336,13 @@ fn read_envelope(data: &mut Reader, center: i8) -> Result<Envelope, ImportError>
     }
     let _unused = data.u8()?;
     points.truncate(count.into());
-    Ok(envelope(
+    let envelope = envelope(
         flags,
         [loop_start, loop_end],
         [sustain_start, sustain_end],
         points,
-    ))
+    );
+    Ok((envelope, flags))
 }
 
 fn envelope(flags: u8, looped: [u8; 2], sustained: [u8; 2], points: Vec<(u16, u8)>) -> Envelope {
@@ -316,7 +378,20 @@ fn envelope(flags: u8, looped: [u8; 2], sustained: [u8; 2], points: Vec<(u16, u8
         }
     }
     if let Some([start, end]) = looped {
-        (envelope.loop_start_point, envelope.loop_end_point) = (start, end);
+        // The end lasts a tick of its own, while an XM is back at the start by
+        // then. No note comes to the points after it.
+        let end = usize::from(end);
+        envelope.points.truncate(end + 1);
+        envelope.points.push(EnvelopePoint {
+            frame: envelope.points[end].frame.saturating_add(1),
+            value: envelope.points[usize::from(start)].value,
+        });
+        if usize::from(envelope.sustain_point) > end {
+            envelope.sustain_point = 0;
+            envelope.flags &= !instruments::ENVELOPE_SUSTAINS;
+        }
+        (envelope.loop_start_point, envelope.loop_end_point) = (start, end as u8 + 1);
+        envelope.point_count = envelope.points.len() as u8;
         envelope.flags |= instruments::ENVELOPE_LOOPS;
     }
     envelope
@@ -342,7 +417,13 @@ fn read_sample(bytes: &[u8], offset: usize) -> Result<Sample, ImportError> {
     let [format, place] = head.array()?;
     let [length, loop_start, loop_end, rate] = [head.u32()?, head.u32()?, head.u32()?, head.u32()?];
     let [held_start, held_end, data_offset] = [head.u32()?, head.u32()?, head.u32()?];
-    let [vibrato_speed, vibrato_depth, vibrato_rate, vibrato_wave] = head.array()?;
+    let [vibrato_speed, mut vibrato_depth, vibrato_rate, vibrato_wave] = head.array()?;
+    // Every tick adds the rate in 256ths until the depth is reached.
+    let sweep = (u16::from(vibrato_depth) * 256).checked_div(vibrato_rate.into());
+    if sweep.is_none() {
+        vibrato_depth = 0;
+    }
+    let sweep = sweep.unwrap_or_default();
 
     let mut data = Reader::at(bytes, data_offset as usize);
     let (is_wide, is_stereo) = (flags & IS_WIDE != 0, flags & IS_STEREO != 0);
@@ -407,8 +488,9 @@ fn read_sample(bytes: &[u8], offset: usize) -> Result<Sample, ImportError> {
                 2 => 1,
                 _ => 0,
             },
-            sweep: (u8::MAX - vibrato_rate) / 2,
-            depth: (vibrato_depth / 2).min(15),
+            sweep: sweep.min(255) as u8,
+            // In halves of a 64th of a semitone.
+            depth: vibrato_depth.min(64) * 2,
             rate: vibrato_speed.min(63),
         },
     })

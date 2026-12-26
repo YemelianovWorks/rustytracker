@@ -6,10 +6,11 @@ use crate::effects::{
     EFFECT_VIBRATO_CONTROL, PLAYBACK_EMPTY_PERIOD,
 };
 use crate::envelope::{
-    envelope_is_active, PlaybackEnvelopeState, PLAYBACK_DEFAULT_FADEOUT_VOLUME,
+    envelope_goes_on, envelope_is_active, PlaybackEnvelopeState, PLAYBACK_DEFAULT_FADEOUT_VOLUME,
     PLAYBACK_ENVELOPE_DEFAULT_PANNING, PLAYBACK_ENVELOPE_DEFAULT_VOLUME,
 };
 use crate::error::{PlaybackError, PlaybackResult};
+use crate::filter::{ChannelFilter, FilterSettings};
 use crate::RawMonoPcmFrame;
 use rustytracker_core::{
     EffectCommand, FrequencyTable, Module, Note, PatternCell, Sample, DEFAULT_EFFECT_SLOTS,
@@ -238,10 +239,15 @@ pub struct PlaybackChannelState {
     pub fadeout_volume: u32,
     pub volume_envelope_state: PlaybackEnvelopeState,
     pub panning_envelope_state: PlaybackEnvelopeState,
+    pub pitch_envelope_state: PlaybackEnvelopeState,
+    pub(crate) pitch_envelope_instrument: Option<usize>,
+    pub filter: ChannelFilter,
+    /// What the filter does on this tick, if the instrument has one.
+    pub filter_settings: Option<FilterSettings>,
     pub volume_envelope_val: u16,
     pub panning_envelope_val: u16,
     pub auto_vibrato_state: AutoVibratoState,
-    /// What the instrument's vibrato adds to `period`, in 256ths.
+    /// What the instrument's vibrato and pitch envelope add to `period`, in 256ths.
     pub period_offset: i32,
     pub triggered: Option<Option<usize>>,
     /// An effect played the sample again, so its envelopes may be anywhere.
@@ -310,6 +316,10 @@ impl PlaybackChannelState {
             fadeout_volume: PLAYBACK_DEFAULT_FADEOUT_VOLUME,
             volume_envelope_state: PlaybackEnvelopeState::new(),
             panning_envelope_state: PlaybackEnvelopeState::new(),
+            pitch_envelope_state: PlaybackEnvelopeState::new(),
+            pitch_envelope_instrument: None,
+            filter: ChannelFilter::default(),
+            filter_settings: None,
             volume_envelope_val: PLAYBACK_ENVELOPE_DEFAULT_VOLUME,
             panning_envelope_val: PLAYBACK_ENVELOPE_DEFAULT_PANNING,
             auto_vibrato_state: AutoVibratoState::default(),
@@ -435,7 +445,7 @@ impl PlaybackChannelState {
             self.apply_instrument_defaults(module, plays_note);
         }
         if has_effect(EFFECT_NOTE_DELAY) {
-            self.restart_envelopes();
+            self.restart_envelopes(module);
         }
         Ok(())
     }
@@ -456,11 +466,20 @@ impl PlaybackChannelState {
         self.note = Note::Off;
     }
 
-    pub(crate) fn restart_envelopes(&mut self) {
+    pub(crate) fn restart_envelopes(&mut self, module: &Module) {
         self.keyon = true;
         self.fadeout_volume = PLAYBACK_DEFAULT_FADEOUT_VOLUME;
         self.volume_envelope_state.reset();
         self.panning_envelope_state.reset();
+        // Only within an instrument does the place in the envelope mean the same.
+        let goes_on = self.pitch_envelope_instrument == self.envelope_instrument_index
+            && (self.envelope_instrument_index)
+                .and_then(|index| module.instruments.get(index))
+                .is_some_and(|instrument| envelope_goes_on(&instrument.pitch_envelope));
+        if !goes_on {
+            self.pitch_envelope_state.reset();
+        }
+        self.pitch_envelope_instrument = self.envelope_instrument_index;
         self.volume_envelope_val = PLAYBACK_ENVELOPE_DEFAULT_VOLUME;
         self.panning_envelope_val = PLAYBACK_ENVELOPE_DEFAULT_PANNING;
         self.auto_vibrato_state = AutoVibratoState::default();
@@ -521,7 +540,7 @@ impl PlaybackChannelState {
         if plays_note {
             self.envelope_instrument_index = self.instrument_index;
         }
-        self.restart_envelopes();
+        self.restart_envelopes(module);
     }
 
     /// Vibrato, tremolo and tremor start over with an instrument number, not
@@ -577,6 +596,9 @@ impl PlaybackChannelState {
             });
         };
 
+        if let Some(filter) = &module.instruments[instrument_index].filter {
+            self.filter.start_note(filter);
+        }
         self.active = true;
         self.stopped = false;
         self.triggered = Some(start_offset);
