@@ -7,9 +7,17 @@ struct OnlineSong: Hashable, Identifiable, Sendable {
     let size: Int
 
     var id: String { path }
+    /// The size may be that in the list or of the file.
+    static func == (first: Self, second: Self) -> Bool { first.path == second.path }
+    func hash(into hasher: inout Hasher) { hasher.combine(path) }
     var title: String { (path as NSString).lastPathComponent }
     /// Everything between the format and the file: artists and collections.
     var artist: String { path.split(separator: "/").dropFirst().dropLast().joined(separator: ", ") }
+    /// The artist alone, or nil if nobody knows.
+    var author: String? {
+        let parts = path.split(separator: "/")
+        return parts.count > 2 && !parts[1].hasPrefix("_") ? String(parts[1]) : nil
+    }
     var url: URL { Modland.base.appending(path: "pub/modules/\(path)") }
 }
 

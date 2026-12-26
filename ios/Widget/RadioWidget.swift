@@ -70,7 +70,13 @@ private struct Buttons: View {
     let state: RadioAttributes.ContentState
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 4) {
+            Button(intent: ReplayRadioSong()) {
+                Image(systemName: "backward.fill").frame(width: 36, height: 36)
+            }
+            .disabled(!state.canGoBack)
+            .opacity(state.canGoBack ? 1 : 0.4)
+            .accessibilityLabel("Previous song")
             Button(intent: PlayOrPauseRadio()) {
                 Image(systemName: state.isPlaying ? "pause.fill" : "play.fill").frame(width: 36, height: 36)
             }

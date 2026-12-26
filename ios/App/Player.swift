@@ -22,6 +22,10 @@ final class Player {
     /// Called instead of stopping when a song has ended or cannot be played on.
     /// The audio engine keeps running, silently.
     @ObservationIgnored var onEnd: (() -> Void)?
+    /// How loud everything is, for fading out. Not saved with the song.
+    @ObservationIgnored var loudness: Float = 1 {
+        didSet { if loudness != oldValue { Sound.apply(to: engine, volume: loudness) } }
+    }
     var instrument = 1
     /// The part of the selected cell the cursor stands on.
     var field = CellField.note
@@ -133,7 +137,7 @@ final class Player {
             try AVAudioSession.sharedInstance().setCategory(.playback)
             try AVAudioSession.sharedInstance().setActive(true)
             if node == nil { connect(song) }
-            Sound.apply(to: engine)
+            Sound.apply(to: engine, volume: loudness)
             try engine.start()
             isPlaying = true
         } catch {

@@ -5,6 +5,7 @@ struct RustyTrackerApp: App {
     @State private var player: Player
     @State private var radio: Radio
     @State private var downloads = RadioDownloads()
+    @State private var favorites = Favorites()
 
     init() {
         let player = Player(draft: .standard)
@@ -13,6 +14,6 @@ struct RustyTrackerApp: App {
     }
 
     var body: some Scene {
-        WindowGroup { PlayerView(player: player, radio: radio).environment(downloads) }
+        WindowGroup { PlayerView(player: player, radio: radio).environment(downloads).environment(favorites) }
     }
 }

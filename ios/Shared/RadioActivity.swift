@@ -12,10 +12,11 @@ struct RadioAttributes: ActivityAttributes {
         var time: ClosedRange<Date>
         /// The part already played, for while it is paused.
         var progress: Double
+        var canGoBack: Bool
     }
 }
 
-enum RadioAction { case playOrPause, next }
+enum RadioAction { case playOrPause, play, pause, next, previous }
 
 /// Passes the widget's buttons on to the radio. They run in the app, which sets
 /// this when it starts.
@@ -30,6 +31,16 @@ struct PlayOrPauseRadio: LiveActivityIntent, AudioPlaybackIntent {
 
     @MainActor func perform() async throws -> some IntentResult {
         await RadioRemote.handle(.playOrPause)
+        return .result()
+    }
+}
+
+struct ReplayRadioSong: LiveActivityIntent, AudioPlaybackIntent {
+    static let title: LocalizedStringResource = "Previous Radio Song"
+    static let isDiscoverable = false
+
+    @MainActor func perform() async throws -> some IntentResult {
+        await RadioRemote.handle(.previous)
         return .result()
     }
 }
