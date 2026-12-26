@@ -15,7 +15,7 @@ mod preview;
 
 use editor::RtEditor;
 use rustytracker_core::{Module, Pattern};
-use rustytracker_play::{MixerTrackControl, PlaybackSettings, PlaybackState};
+use rustytracker_play::{MixerTrackControl, PlaybackSettings, PlaybackState, Repeat};
 use rustytracker_xm::XM_HEADER_SIGNATURE;
 use std::cell::UnsafeCell;
 use std::ffi::{c_char, CString};
@@ -80,6 +80,8 @@ pub struct RtSong {
     /// Silenced channels, one bit each, and what the mixer was last told.
     muted: AtomicU32,
     mixed_muted: UnsafeCell<u32>,
+    /// An `RtRepeat`.
+    repeat: AtomicU32,
     title: CString,
     playback: UnsafeCell<PlaybackState>,
     position: AtomicU64,
@@ -103,7 +105,7 @@ impl Drop for RtSong {
 }
 
 impl RtSong {
-    /// Picks up an edited song and muted channels. Audio thread only.
+    /// Picks up an edited song, muted channels and what to repeat. Audio thread only.
     ///
     /// # Safety
     /// No other thread may be rendering.
@@ -117,6 +119,11 @@ impl RtSong {
                     .store(Arc::into_raw(old).cast_mut(), Ordering::Release);
             }
         }
+        playback.set_repeat(match self.repeat.load(Ordering::Relaxed) {
+            1 => Repeat::Song,
+            2 => Repeat::Pattern,
+            _ => Repeat::Off,
+        });
         let muted = self.muted.load(Ordering::Relaxed);
         if muted != *self.mixed_muted.get() {
             *self.mixed_muted.get() = muted;
@@ -192,6 +199,7 @@ fn song(module: Module, playback: PlaybackState) -> RtSong {
         played: AtomicPtr::new(null_mut()),
         muted: AtomicU32::new(0),
         mixed_muted: UnsafeCell::new(0),
+        repeat: AtomicU32::new(0),
         title: CString::new(title).unwrap_or_default(),
         playback: UnsafeCell::new(playback),
         position,
@@ -369,6 +377,13 @@ pub unsafe extern "C" fn rt_song_set_muted(song: *const RtSong, channels: u32) {
 /// # Safety
 /// `song` must be a live song from `rt_song_open`.
 #[no_mangle]
+pub unsafe extern "C" fn rt_song_set_repeat(song: *const RtSong, repeat: u32) {
+    (*song).repeat.store(repeat, Ordering::Relaxed);
+}
+
+/// # Safety
+/// `song` must be a live song from `rt_song_open`.
+#[no_mangle]
 pub unsafe extern "C" fn rt_song_order_pattern(song: *const RtSong, order: u16) -> u8 {
     let module = &*(*song).module.get();
     let pattern = module.orders.get(usize::from(order));
@@ -462,6 +477,35 @@ mod tests {
             assert_eq!(rt_song_position(song).state, RtSongState::Ended);
             assert!(left.iter().chain(&right).all(|sample| *sample == 0.0));
             rt_song_free(song);
+        }
+    }
+
+    #[test]
+    fn repeats_the_song_or_a_pattern() {
+        // The song takes about two seconds.
+        for (repeat, orders) in [(1, 0..=1), (2, 0..=0)] {
+            let song = open_song(&tiny_mod()).unwrap();
+            let (mut left, mut right) = (vec![0.0f32; 512], vec![0.0f32; 512]);
+            let mut wraps = 0;
+            unsafe {
+                rt_song_set_repeat(song, repeat);
+                let mut last = rt_song_position(song);
+                for _ in 0..RATE as usize * 8 / 512 {
+                    rt_song_render(song, RATE, left.as_mut_ptr(), right.as_mut_ptr(), 512);
+                    let now = rt_song_position(song);
+                    assert_eq!(now.state, RtSongState::Playing);
+                    assert!(orders.contains(&now.order));
+                    wraps += u32::from((now.order, now.row) < (last.order, last.row));
+                    last = now;
+                }
+                assert!(wraps >= 3, "{wraps}");
+                rt_song_set_repeat(song, 0);
+                for _ in 0..RATE as usize * 3 / 512 {
+                    rt_song_render(song, RATE, left.as_mut_ptr(), right.as_mut_ptr(), 512);
+                }
+                assert_eq!(rt_song_position(song).state, RtSongState::Ended);
+                rt_song_free(song);
+            }
         }
     }
 

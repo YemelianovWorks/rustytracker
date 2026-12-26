@@ -166,14 +166,59 @@ final class PlayerTests: XCTestCase {
         player.removePosition()
         XCTAssertEqual(player.cursor.order, 1, "stays in the song")
 
-        player.set(title: "My tune", tempo: .init(bpm: 140, speed: 5))
+        player.set(title: "My tune", tempo: .init(bpm: 140, speed: 5), restart: 1)
         let saved = try SongEditor(data: player.xm())
         XCTAssertEqual(try saved.song().title, "My tune")
         XCTAssertEqual(saved.tempo, .init(bpm: 140, speed: 5))
+        XCTAssertEqual(saved.restart, 1)
 
         player.play()
         try await wait(for: player) { $0.cursor.row > 1 }
         XCTAssertNil(player.errorMessage)
+    }
+
+    func testRepeatsThePatternBeingEdited() async throws {
+        let player = Player()
+        await player.open(try write(tinyMod(), "tiny.mod"))
+        player.stop()
+        player.repeats = .pattern
+        player.moveCursor(order: 1)
+        player.play()
+        try await wait(for: player) { $0.cursor.row > 0 }
+        try await wait(for: player) { $0.cursor.row == 0 }
+        XCTAssertTrue(player.isPlaying)
+        XCTAssertEqual(player.cursor.order, 1)
+        player.stop()
+        XCTAssertEqual(player.cursor.order, 1, "stays with the pattern")
+        player.repeats = .off
+        player.stop()
+        XCTAssertEqual(player.cursor.order, 0)
+    }
+
+    func testChangesTheSizeOfPatternAndSong() throws {
+        let player = Player()
+        player.startNewSong()
+        player.moveCursor(row: 63, channel: 7)
+        player.enter(note: 49)
+        player.solo(7)
+        player.moveCursor(row: 63)
+        player.startBlock()
+        player.addChannel(after: 0)
+        XCTAssertEqual(player.song?.channels, 9)
+        XCTAssertEqual(player.cursor.channel, 1)
+        XCTAssertEqual(player.muted, 0, "the channels moved")
+        XCTAssertNil(player.block)
+        XCTAssertEqual(cell(player, 63, 8).prefix(6), "C-4 01")
+        player.removeChannel(1)
+        XCTAssertEqual(player.song?.channels, 8)
+
+        player.set(rows: 16)
+        XCTAssertEqual(player.pattern.rows.count, 16)
+        XCTAssertEqual(player.cursor.row, 15)
+        player.undo()
+        XCTAssertEqual(cell(player, 63, 7).prefix(6), "C-4 01")
+        player.set(rows: 256)
+        XCTAssertEqual(try SongEditor(data: player.xm()).song().patternRows(atOrder: 0).count, 256)
     }
 
     func testRecordsIntoThePlayingSong() async throws {

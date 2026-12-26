@@ -131,6 +131,8 @@ struct PatternView: View {
                 .contextMenu {
                     Button("Solo", systemImage: "headphones") { player.solo(channel) }
                     Button("Unmute all", systemImage: "speaker.wave.2") { player.unmuteAll() }
+                    Divider()
+                    ChannelButtons(player: player, channel: channel)
                 }
                 .accessibilityLabel("Channel \(channel + 1)")
                 .accessibilityValue(isMuted ? "Muted" : "")
@@ -235,5 +237,19 @@ struct PatternView: View {
             }
             draw(row, center)
         }
+    }
+}
+
+/// Changes the number of channels, for menus.
+struct ChannelButtons: View {
+    let player: Player
+    let channel: Int
+
+    var body: some View {
+        let channels = player.song?.channels ?? 0
+        Button("Add channel after \(channel + 1)", systemImage: "plus.rectangle.portrait") { player.addChannel(after: channel) }
+            .disabled(channels >= SongEditor.mostChannels)
+        Button("Delete channel \(channel + 1)", systemImage: "trash", role: .destructive) { player.removeChannel(channel) }
+            .disabled(channels <= 1)
     }
 }

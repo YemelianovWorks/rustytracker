@@ -1,7 +1,7 @@
 use rustytracker_core::{Module, Note, PatternCell};
 
 use crate::channel::{note_delay_ticks, PlaybackChannelState};
-use crate::cursor::{row_cells, PLAYBACK_FIRST_ORDER_INDEX};
+use crate::cursor::{row_cells, PLAYBACK_FIRST_ORDER_INDEX, PLAYBACK_FIRST_ROW};
 use crate::effects::{
     RowTick, EFFECT_GLOBAL_VOLUME, EFFECT_GLOBAL_VOLUME_SLIDE, EFFECT_MEMORY_REUSE_OPERAND,
     EFFECT_PATTERN_DELAY, EFFECT_PATTERN_LOOP,
@@ -79,6 +79,18 @@ fn order_or_restart(module: &Module, order_index: usize) -> usize {
     }
 }
 
+/// What follows the last row of the song, or of the pattern being played.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Repeat {
+    /// The song plays once.
+    #[default]
+    Off,
+    /// The song goes on from its restart position.
+    Song,
+    /// The pattern starts again, whatever position it jumps or breaks to.
+    Pattern,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Sequencer {
     pub clock: PlaybackClock,
@@ -92,11 +104,16 @@ pub struct Sequencer {
     pub row_tick: u16,
     /// Row on which FT2 starts the next pattern after a finished pattern loop.
     pub next_pattern_row: Option<u16>,
+    /// Takes effect from the next row on.
+    pub repeat: Repeat,
 }
 
 impl Sequencer {
     pub fn start_with_config(module: &Module) -> PlaybackResult<Self> {
-        let clock = PlaybackClock::start(module)?;
+        Self::start_from(module, PlaybackClock::start(module)?)
+    }
+
+    pub(crate) fn start_from(module: &Module, clock: PlaybackClock) -> PlaybackResult<Self> {
         let channels = row_cells(module, clock.position(module)?)?
             .map(|(channel, _)| PlaybackChannelState::empty(channel))
             .collect();
@@ -109,6 +126,7 @@ impl Sequencer {
             pattern_delay_ticks: 0,
             row_tick: 0,
             next_pattern_row: None,
+            repeat: Repeat::Off,
         };
         seq.trigger_current_row(module)?;
         Ok(seq)
@@ -347,6 +365,10 @@ impl Sequencer {
         }
 
         if requested_order.is_some() || requested_row.is_some() {
+            if self.repeat == Repeat::Pattern {
+                requested_order = Some(position.order_index);
+                requested_row = None;
+            }
             let target_order = match requested_order {
                 Some(order) => order,
                 None => position.order_index + 1,
@@ -412,7 +434,28 @@ impl Sequencer {
 
         let is_last_row = position.row + 1 >= module.patterns[position.pattern_index].rows();
         let next_order = position.order_index + 1;
-        if jump.is_none() && is_last_row && next_order < module.orders.len() {
+        let again = match self.repeat {
+            Repeat::Off => None,
+            Repeat::Song if next_order < module.orders.len() => None,
+            Repeat::Song => Some((
+                order_or_restart(module, next_order),
+                self.next_pattern_row.unwrap_or_default(),
+            )),
+            Repeat::Pattern => Some((position.order_index, PLAYBACK_FIRST_ROW)),
+        };
+        if let Some((order_index, row)) = again.filter(|_| jump.is_none() && is_last_row) {
+            self.next_pattern_row = None;
+            // The order may stay the same, which would keep the loops.
+            for channel in &mut self.channels {
+                channel.pattern_loop_start = 0;
+                channel.pattern_loop_count = 0;
+            }
+            self.clock.set_jump_target(PlaybackPosition {
+                order_index,
+                pattern_index: usize::from(module.orders[order_index]),
+                row,
+            });
+        } else if jump.is_none() && is_last_row && next_order < module.orders.len() {
             if let Some(row) = self.next_pattern_row.take() {
                 self.clock.set_jump_target(PlaybackPosition {
                     order_index: next_order,

@@ -80,6 +80,7 @@ struct TrackerView: View {
                 if player.isPlaying { player.pause() } else { player.play() }
             }
             .buttonStyle(BevelButtonStyle(isOn: player.isPlaying, minWidth: 56))
+            RepeatMenu(player: player)
         }
     }
 
@@ -182,6 +183,43 @@ private struct NumberControl: View {
     }
 }
 
+/// What follows the last row.
+private struct RepeatMenu: View {
+    @Bindable var player: Player
+
+    var body: some View {
+        Menu {
+            Picker("Repeat", selection: $player.repeats) {
+                ForEach(Song.Repeat.allCases, id: \.self) { Label(name($0), systemImage: icon($0)).tag($0) }
+            }
+        } label: {
+            Image(systemName: icon(player.repeats))
+                .frame(width: 40)
+                .frame(maxHeight: .infinity)
+                .modifier(Bevel(isSunken: player.repeats != .off, fill: player.repeats == .off ? Theme.chrome : Theme.playing))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Repeat")
+        .accessibilityValue(name(player.repeats))
+    }
+
+    private func name(_ repeats: Song.Repeat) -> String {
+        switch repeats {
+        case .off: "Play once"
+        case .song: "Repeat song"
+        case .pattern: "Repeat this pattern"
+        }
+    }
+
+    private func icon(_ repeats: Song.Repeat) -> String {
+        switch repeats {
+        case .off: "arrow.right.to.line"
+        case .song: "repeat"
+        case .pattern: "repeat.1"
+        }
+    }
+}
+
 /// What can be done with a block of cells, or with whole rows.
 private struct BlockMenu: View {
     let player: Player
@@ -212,6 +250,7 @@ private struct BlockMenu: View {
                 Button("Insert row", systemImage: "arrow.down.to.line") { player.insertRow() }
                 Button("Delete row", systemImage: "arrow.up.to.line") { player.deleteRow() }
             }
+            Menu("Channels", systemImage: "rectangle.split.3x1") { ChannelButtons(player: player, channel: player.cursor.channel) }
         } label: {
             Image(systemName: player.block == nil ? "selection.pin.in.out" : "rectangle.dashed.badge.record")
                 .font(.footnote)
@@ -227,6 +266,8 @@ private struct BlockMenu: View {
 private struct OrderList: View {
     let player: Player
     let axis: Axis.Set
+    @State private var askingForLength = false
+    @State private var length = ""
 
     var body: some View {
         let layout = axis == .vertical ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
@@ -239,6 +280,19 @@ private struct OrderList: View {
             }
             .modifier(Bevel(isSunken: true, fill: Theme.ink))
             menu
+        }
+        .alert("Pattern length", isPresented: $askingForLength) {
+            TextField("Rows", text: $length).keyboardType(.numberPad)
+            Button("Cancel", role: .cancel) {}
+            Button("Change") {
+                if let rows = Int(length), SongEditor.patternLengths.contains(rows) {
+                    player.set(rows: rows)
+                } else {
+                    player.errorMessage = "A pattern has 1 to 256 rows."
+                }
+            }
+        } message: {
+            Text("From 1 to 256 rows. Rows past the end are deleted.")
         }
     }
 
@@ -269,6 +323,15 @@ private struct OrderList: View {
             Divider()
             Button("Use next pattern", systemImage: "chevron.right") { player.changePattern(by: 1) }
             Button("Use previous pattern", systemImage: "chevron.left") { player.changePattern(by: -1) }
+            Menu("Pattern length: \(player.pattern.rows.count)", systemImage: "arrow.up.and.down") {
+                ForEach([16, 32, 48, 64, 96, 128, 256], id: \.self) { rows in
+                    Button("\(rows) rows") { player.set(rows: rows) }.disabled(rows == player.pattern.rows.count)
+                }
+                Button("Other…") {
+                    length = "\(player.pattern.rows.count)"
+                    askingForLength = true
+                }
+            }
             Divider()
             Button("Remove position", systemImage: "trash", role: .destructive) { player.removePosition() }
                 .disabled(player.orderPatterns.count == 1)

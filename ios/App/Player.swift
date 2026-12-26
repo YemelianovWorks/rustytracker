@@ -25,6 +25,8 @@ final class Player {
     private(set) var canPaste = false
     /// Silenced channels, one bit each.
     private(set) var muted: UInt32 = 0 { didSet { song?.set(muted: muted) } }
+    /// What follows the last row. It stays set when another song is opened.
+    var repeats = Song.Repeat.off { didSet { song?.set(repeats: repeats) } }
     private var mark: Mark?
     var errorMessage: String?
 
@@ -128,12 +130,13 @@ final class Player {
         refresh()
     }
 
-    /// Stops and goes back to the start of the song.
+    /// Stops and goes back to the start of the song, or of the repeated pattern.
     func stop() {
         guard let editor else { return }
         do {
-            use(try editor.song())
-            moveCursor(order: 0, row: 0)
+            let order = repeats == .pattern ? cursor.order : 0
+            use(try editor.song(order: order))
+            moveCursor(order: order, row: 0)
             songIsStale = false
         } catch {
             errorMessage = error.localizedDescription
@@ -388,10 +391,25 @@ final class Player {
         edit { $0.play(pattern: orderPatterns[cursor.order] + offset, at: cursor.order) }
     }
 
+    /// Changes the length of the pattern on screen, wherever it is played.
+    func set(rows: Int) { edit { $0.set(rows: rows, at: cursor.order) } }
+
+    /// Adds an empty channel to the right of one, and goes there.
+    func addChannel(after channel: Int) {
+        let old = song?.channels
+        edit { $0.insertChannel(channel + 1) }
+        if song?.channels != old { moveCursor(channel: channel + 1) }
+    }
+
+    func removeChannel(_ channel: Int) { edit { $0.removeChannel(channel) } }
+
     func removePosition() { edit { $0.removePosition(cursor.order) } }
 
     var tempo: SongEditor.Tempo { editor?.tempo ?? .init(bpm: 125, speed: 6) }
-    func set(title: String, tempo: SongEditor.Tempo) { edit { $0.set(title: title, tempo: tempo) } }
+    var restart: Int { editor?.restart ?? 0 }
+    func set(title: String, tempo: SongEditor.Tempo, restart: Int) {
+        edit { $0.set(title: title, tempo: tempo, restart: restart) }
+    }
 
     func undo() { edit(changesInstruments: true) { $0.undo() } }
     func redo() { edit(changesInstruments: true) { $0.redo() } }
@@ -462,9 +480,14 @@ final class Player {
             return
         }
         do {
-            use(try editor.song())
+            let new = try editor.song()
+            // The channels have other numbers now.
+            if new.channels != song?.channels { muted = 0; mark = nil }
+            let rows = pattern.rows.count
+            use(new)
             songIsStale = true
             showPattern()
+            if pattern.rows.count != rows { mark = nil }
             // The position or row may be gone.
             moveCursor()
             if wasPlaying { play() }
@@ -485,6 +508,7 @@ final class Player {
         isPlaying = false
         self.song = song
         song.set(muted: muted)
+        song.set(repeats: repeats)
         songIsStale = false
     }
 

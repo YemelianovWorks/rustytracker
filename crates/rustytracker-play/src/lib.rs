@@ -51,7 +51,7 @@ pub use flow::{
 pub use mixer::{Mixer, MixerTrackControl, MixerVoice};
 pub use mode::{Interpolation, PlaybackMixerMode, PlaybackSettings};
 pub use preview::PreviewVoice;
-pub use sequencer::{Sequencer, SequencerCommand};
+pub use sequencer::{Repeat, Sequencer, SequencerCommand};
 pub use state::PlaybackState;
 pub use timing::{
     PlaybackTiming, PLAYBACK_MIN_BPM, PLAYBACK_MIN_TICK_SPEED, PLAYBACK_XM_TICK_NANOS_AT_ONE_BPM,
