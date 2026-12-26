@@ -557,8 +557,29 @@ final class OpenSongTests: XCTestCase {
         answer([app.buttons["Discard and open"]], patience: 3)
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 60), "no song was found")
         XCTAssertTrue(app.descendants(matching: .any)["radio"].firstMatch.exists)
+        XCTAssertFalse(app.descendants(matching: .any)["position"].firstMatch.exists, "the radio looks like the editor")
         sleep(2)
         attach("radio")
+        let picture = app.descendants(matching: .any)["visualizer"].firstMatch
+        assertMoves(picture, "meters")
+        for name in ["spectrum", "wave", "plasma", "tunnel", "stars"] {
+            picture.swipeLeft()
+            sleep(2)
+            assertMoves(picture, name)
+            attach("radio-\(name)")
+        }
+        picture.tap()
+        XCTAssertTrue(app.buttons["Next song"].waitForNonExistence(timeout: 3), "the picture does not fill the screen")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        attach("radio-full")
+        picture.tap()
+        XCTAssertTrue(app.buttons["Next song"].waitForExistence(timeout: 3))
+        for _ in 0..<5 { picture.swipeRight(); sleep(1) }
+        sleep(1)
+        attach("radio-landscape")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(1)
         let first = app.staticTexts["title"].label
         app.buttons["Next song"].tap()
         sleep(6)
@@ -604,7 +625,9 @@ final class OpenSongTests: XCTestCase {
         attach("radio-paused")
         app.activate()
         XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 10), "the widget did not pause the radio")
-        app.buttons["Turn off the radio"].tap()
+        app.buttons["More for the radio"].tap()
+        app.buttons["Open in the editor"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["position"].firstMatch.waitForExistence(timeout: 5), "the song is not in the editor")
         XCTAssertFalse(app.buttons["Next song"].waitForExistence(timeout: 2))
     }
 
@@ -622,6 +645,17 @@ final class OpenSongTests: XCTestCase {
             }
             sleep(1)
         }
+    }
+
+    /// Fails if a picture stays the same while the music plays.
+    @MainActor
+    private func assertMoves(_ picture: XCUIElement, _ name: String) {
+        let first = picture.screenshot().pngRepresentation
+        for _ in 0..<5 {
+            usleep(300_000)
+            if picture.screenshot().pngRepresentation != first { return }
+        }
+        XCTFail("\(name) stands still")
     }
 
     @MainActor

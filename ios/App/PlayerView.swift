@@ -20,7 +20,9 @@ struct PlayerView: View {
 
     var body: some View {
         Group {
-            if let song = player.song {
+            if radio.source != nil {
+                RadioScreen(radio: radio, player: player, openSongs: { choosingSong = true })
+            } else if let song = player.song {
                 TrackerView(player: player, song: song, openSongs: { choosingSong = true },
                             openSettings: { player.pause(); changingSettings = true },
                             openInstrument: { editingInstrument = true }, save: save)
@@ -35,7 +37,6 @@ struct PlayerView: View {
                 }
             }
         }
-        .safeAreaInset(edge: .top, spacing: 0) { RadioBar(radio: radio, player: player) }
         .preferredColorScheme(.dark)
         .tint(Theme.instrument)
         // Another dialog may only follow once the sheet is gone.

@@ -59,6 +59,12 @@ double rt_song_seconds(const RtSong *_Nonnull song);
 bool rt_song_scope(const RtSong *_Nonnull song, uint16_t channel, double seconds,
                    float *_Nonnull points, size_t count);
 
+/// Copies the last `frames` stereo frames rendered, 8192 at most and silence
+/// before them, and returns how many were rendered in all. Safe to call while
+/// another thread renders.
+uint64_t rt_song_heard(const RtSong *_Nonnull song, float *_Nonnull left,
+                       float *_Nonnull right, size_t frames);
+
 /// Silences channels, one bit each, from the next render on.
 void rt_song_set_muted(const RtSong *_Nonnull song, uint32_t channels);
 
