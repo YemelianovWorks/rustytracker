@@ -6,43 +6,71 @@ struct NotesView: View {
     let song: Song
     @State private var busyChannels: [Int] = []
 
-    private static let columnWidth: CGFloat = 40
-    private static let rowHeight: CGFloat = 19
+    @Environment(\.displayScale) private var scale
+
+    private static let columnWidth: CGFloat = 42
+    private static let rowHeight: CGFloat = 23
 
     var body: some View {
         GeometryReader { area in
-            let channels = busyChannels.prefix(max(Int(area.size.width / Self.columnWidth), 1)).sorted()
-            Canvas { context, size in draw(channels, player.pattern.rows, at: player.cursor.row, size, context) }
+            let pitch = DotMatrix.pitch(columnWidth: 9.6, scale: scale)
+            let numbersWidth = pitch.width * 6 * 3
+            let channels = busyChannels.prefix(max(Int((area.size.width - numbersWidth) / Self.columnWidth), 1)).sorted()
+            let width = (area.size.width - numbersWidth) / CGFloat(max(channels.count, 1))
+            let reach = Int(area.size.height / Self.rowHeight / 2) + 1
+            let current = player.cursor.row
+            let rows = player.pattern.rows
+            let shown = (current - reach..<current + reach + 1).map { rows.indices.contains($0) ? Array(rows[$0].utf8) : [] }
+            ZStack {
+                Theme.playing.opacity(0.7).frame(height: Self.rowHeight)
+                HStack(spacing: 0) {
+                    DotMatrix(cells: numbers(rows.count, current, reach), pitch: pitch, rowHeight: Self.rowHeight, left: pitch.width * 3, number: 96)
+                        .equatable().frame(width: numbersWidth)
+                    ForEach(channels, id: \.self) { channel in
+                        let (cells, colors) = notes(shown, channel, reach)
+                        DotMatrix(cells: cells, pitch: pitch, rowHeight: Self.rowHeight, left: (width - pitch.width * 17) / 2, colors: colors, number: channel)
+                            .equatable().frame(width: width)
+                    }
+                }
+            }
         }
         .task(id: player.opened) { busyChannels = SimpleNote.busiest(in: song) }
         .accessibilityElement()
         .accessibilityLabel("Notes")
     }
 
-    private func draw(_ channels: [Int], _ rows: [String], at current: Int, _ size: CGSize, _ context: GraphicsContext) {
-        guard !channels.isEmpty else { return }
-        let width = size.width / CGFloat(channels.count)
-        let middle = size.height / 2
-        let bar = CGRect(x: 0, y: middle - Self.rowHeight / 2, width: size.width, height: Self.rowHeight)
-        context.fill(Path(bar), with: .color(Theme.playing.opacity(0.55)))
-        let around = Int(middle / Self.rowHeight) + 1
-        for row in max(current - around, 0)..<max(min(current + around + 1, rows.count), max(current - around, 0)) {
-            let cells = Array(rows[row].utf8)
-            let y = middle + CGFloat(row - current) * Self.rowHeight
-            let isCurrent = row == current
-            // Fainter towards the edges.
-            let strength = isCurrent ? 1 : max(0.75 - 0.6 * Double(abs(row - current)) / Double(around), 0.1)
-            for (column, channel) in channels.enumerated() {
-                let place = CGPoint(x: (CGFloat(column) + 0.5) * width, y: y)
-                guard let note = SimpleNote(cells, channel) else {
-                    context.fill(Path(ellipseIn: CGRect(x: place.x - 1, y: place.y - 1, width: 2, height: 2)), with: .color(Theme.light.opacity(strength * 0.6)))
-                    continue
-                }
-                let text = Text(note.name).font(.system(size: isCurrent ? 14 : 12, weight: isCurrent ? .bold : .medium, design: .rounded))
-                    .foregroundStyle(isCurrent ? Color.white : Theme.sample(note.instrument).opacity(strength))
-                context.draw(text, at: place)
-            }
+    /// Fainter towards the edges.
+    private static func strength(_ away: Int, _ reach: Int) -> Double { away == 0 ? 1 : max(0.85 - 0.6 * Double(away) / Double(reach), 0.2) }
+
+    private func numbers(_ count: Int, _ current: Int, _ reach: Int) -> DotCells {
+        var cells = DotCells(columns: 2)
+        for row in current - reach...current + reach {
+            cells.add((0..<count).contains(row) ? String(format: "%02X", row) : "  ", .faint, strength: Self.strength(abs(row - current), reach))
         }
+        return cells
+    }
+
+    /// The notes of a channel, each in the colour of its instrument.
+    private func notes(_ rows: [[UInt8]], _ channel: Int, _ reach: Int) -> (DotCells, [Color]) {
+        var cells = DotCells(columns: 3)
+        var colors = [Theme.light, .white]
+        var instruments: [Int: UInt8] = [:]
+        for (index, row) in rows.enumerated() {
+            let strength = Self.strength(abs(index - reach), reach)
+            guard let note = SimpleNote(row, channel) else {
+                cells.add(row.isEmpty ? "   " : " . ", .faint, strength: strength * 0.6)
+                continue
+            }
+            var color: UInt8 = 1
+            if index != reach {
+                // The display has eight colours.
+                color = instruments[note.instrument] ?? UInt8(min(colors.count, 7))
+                if instruments[note.instrument] == nil, colors.count < 8 { colors.append(Theme.sample(note.instrument)) }
+                instruments[note.instrument] = color
+            }
+            for character in row[channel * PatternPage.cellColumns..<channel * PatternPage.cellColumns + 3] { cells.add(character, color, strength: strength) }
+        }
+        return (cells, colors)
     }
 }
 

@@ -99,25 +99,31 @@ half4 cut(float3 rgb, float3 place) {
     return half4(half3(rgb), 1);
 }
 
-/// A moulded key. `lit` is how strongly a lamp behind it shines.
-[[ stitchable ]] half4 plastic(float2 position, half4 color, float2 size, float2 seed, float3 tint, float raised, float radius, float lit) {
+/// A matte moulded key. `lit` is how strongly a lamp shines through all of it, and
+/// `behind` how much light a key that is off lets through around its legend.
+[[ stitchable ]] half4 plastic(float2 position, half4 color, float2 size, float2 seed, float3 tint, float raised, float radius, float lit, float behind) {
     float3 place = inside(position, size, radius);
     float2 p = position + seed;
     // The texture of the mould, and the polish of many fingers in the middle.
     float2 middle = (position - size / 2) / max(size / 2, 1.0);
     float touched = smoothstep(1.0, 0.1, length(middle * float2(0.9, 1.0)));
-    float texture = (roughNoise(p * 1.7) - 0.5) * mix(0.30, 0.11, touched) + (grain(floor(p * 3)) - 0.5) * 0.07;
+    float texture = (roughNoise(p * 1.9) - 0.5) * mix(0.30, 0.20, touched) + (grain(floor(p * 3)) - 0.5) * 0.13;
     float3 rgb = tint * (1 + texture + (roughNoise(p * 0.05) - 0.5) * 0.10);
     // Hollowed a little: darker at the top, lighter below.
     rgb *= 0.86 + 0.26 * smoothstep(-1.0, 1.0, middle.y * raised);
-    rgb += 0.045 * touched * smoothstep(0.7, -0.6, middle.y);
     // Edges have worn paler.
     float rubbed = smoothstep(2.6, 0.4, place.x) * smoothstep(0.45, 0.75, roughNoise(p * 0.16));
     rgb = mix(rgb, rgb * 1.5 + 0.10, rubbed * 0.55);
-    rgb += (scratches(p, 0.5, 0.15) + scratches(p + 50, -0.7, 0.12)) * 0.07;
+    rgb += (scratches(p, 0.5, 0.12) + scratches(p + 50, -0.7, 0.10)) * 0.035;
+    if (behind > 0) {
+        // No two lamps are equally old.
+        float lamp = behind * (0.75 + 0.5 * grain(floor(seed)));
+        float2 from = (position - size / 2) / 15;
+        rgb += float3(1.0, 0.56, 0.22) * lamp * (0.13 * exp(-dot(from, from)) + 0.20 * smoothstep(2.2, 0.2, place.x));
+    }
     if (lit > 0) {
         // The lamp is brightest where it sits.
-        float glow = exp(-1.7 * dot(middle * float2(0.75, 0.9), middle * float2(0.75, 0.9)));
+        float glow = exp(-1.1 * dot(middle * float2(0.75, 0.9), middle * float2(0.75, 0.9)));
         rgb = mix(rgb, tint * (0.62 + 0.75 * glow) + 0.18 * glow * glow, lit) * (1 + texture * 0.7);
     }
     rgb += edgeLight(place, 1.8) * raised * 0.20;

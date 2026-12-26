@@ -15,12 +15,12 @@ enum CellField: Int, CaseIterable {
         }
     }
 
-    var color: Color {
+    var tint: DotCells.Tint {
         switch self {
-        case .note: Theme.note
-        case .instrument: Theme.instrument
-        case .volume: Theme.volume
-        case .effect: Theme.effect
+        case .note: .note
+        case .instrument: .instrument
+        case .volume: .volume
+        case .effect: .effect
         }
     }
 
@@ -30,44 +30,37 @@ enum CellField: Int, CaseIterable {
     }
 }
 
-/// One pattern, ready to draw. Styling text is slow, so a row is styled when it
-/// first comes into view and then kept.
-@MainActor
+/// One pattern as text.
 struct PatternPage {
-    nonisolated static let cellColumns = Int(RT_CELL_COLUMNS)
+    static let cellColumns = Int(RT_CELL_COLUMNS)
 
     let rows: [String]
-    private let styled = StyledRows()
+    private let characters: [[UInt8]]
 
-    init(rows: [String]) { self.rows = rows }
-
-    func line(_ row: Int) -> AttributedString {
-        if let line = styled.lines[row] { return line }
-        let line = Self.style(rows[row])
-        styled.lines[row] = line
-        return line
+    init(rows: [String]) {
+        self.rows = rows
+        characters = rows.map { Array($0.utf8) }
     }
 
-    private final class StyledRows {
-        var lines: [Int: AttributedString] = [:]
-    }
-
-    private static func style(_ row: String) -> AttributedString {
-        let characters = Array(row)
-        var line = AttributedString()
-        for start in stride(from: 0, to: characters.count, by: cellColumns) {
+    /// What the display of a channel shows for these rows; places for rows outside the pattern are dark.
+    func cells(_ shown: Range<Int>, channel: Int) -> DotCells {
+        var cells = DotCells(columns: Self.cellColumns)
+        for row in shown {
+            let start = channel * Self.cellColumns
+            let text = characters.indices.contains(row) && characters[row].count >= start + Self.cellColumns ? characters[row][start..<start + Self.cellColumns] : nil
             var column = 0
             for field in CellField.allCases {
-                line += AttributedString(String(characters[start + column..<start + field.columns.lowerBound]))
-                let text = String(characters[start + field.columns.lowerBound..<start + field.columns.upperBound])
-                var part = AttributedString(text)
-                part.foregroundColor = text.allSatisfy { $0 == "." } ? Theme.light.opacity(0.55) : field.color
-                line += part
+                cells.addGap(field.columns.lowerBound - column)
+                let part = text.map { $0[start + field.columns.lowerBound..<start + field.columns.upperBound] }
+                let isEmpty = part?.allSatisfy { $0 == UInt8(ascii: ".") } ?? true
+                for place in field.columns {
+                    cells.add(part?[start + place] ?? UInt8(ascii: " "), (isEmpty ? .faint : field.tint).rawValue, strength: isEmpty ? 0.55 : 1)
+                }
                 column = field.columns.upperBound
             }
-            line += AttributedString(String(characters[start + column..<start + cellColumns]))
+            cells.addGap(Self.cellColumns - column)
         }
-        return line
+        return cells
     }
 }
 
@@ -82,18 +75,16 @@ struct PatternView: View {
 
     private var page: PatternPage { player.pattern }
     private var cursor: SongEditor.Cell { player.cursor }
-    private var font: Font { .system(size: fontSize, weight: .medium, design: .monospaced) }
-    /// Every glyph of the system's monospaced font has the same advance.
-    private var columnWidth: CGFloat {
-        ("0" as NSString).size(withAttributes: [.font: UIFont.monospacedSystemFont(ofSize: fontSize, weight: .medium)]).width
-    }
+    @Environment(\.displayScale) private var scale
+    private var pitch: CGSize { DotMatrix.pitch(columnWidth: fontSize * 0.62, scale: scale) }
+    private var columnWidth: CGFloat { pitch.width * 6 }
     private var cellWidth: CGFloat { columnWidth * CGFloat(PatternPage.cellColumns) }
-    private var rowHeight: CGFloat { (fontSize * 1.5).rounded() }
+    private var rowHeight: CGFloat { max((fontSize * 1.5).rounded(), (pitch.height * 10).rounded()) }
     private let headerHeight: CGFloat = 26
 
     var body: some View {
         HStack(spacing: 0) {
-            rowNumbers.frame(width: columnWidth * 3.5)
+            rowNumbers.frame(width: columnWidth * 3)
             ScrollViewReader { scroll in
                 ScrollView(.horizontal, showsIndicators: false) {
                     VStack(spacing: 0) {
@@ -143,11 +134,10 @@ struct PatternView: View {
     private var rowNumbers: some View {
         VStack(spacing: 0) {
             Color.clear.frame(height: headerHeight).modifier(Key())
-            Canvas { context, size in
-                drawRows(context, size) { row, center in
-                    let text = Text(String(format: "%02X", row)).font(font).foregroundStyle(row % 4 == 0 || row == cursor.row ? Theme.note : Theme.light)
-                    context.draw(text, at: CGPoint(x: size.width / 2, y: center))
-                }
+            GeometryReader { area in
+                let shown = shownRows(area.size.height)
+                Canvas { context, size in drawRows(context, size) { _, _ in } }
+                    .overlay { DotMatrix(cells: numbers(shown), pitch: pitch, rowHeight: rowHeight, left: columnWidth / 2, number: 96).equatable() }
             }
         }
         .accessibilityHidden(true)
@@ -182,7 +172,18 @@ struct PatternView: View {
 
     private var cells: some View {
         GeometryReader { area in
-            canvas.gesture(SpatialTapGesture().onEnded { tap in
+            let shown = shownRows(area.size.height)
+            canvas.overlay {
+                // Only the channels in view are drawn.
+                LazyHStack(spacing: 0) {
+                    ForEach(0..<channels, id: \.self) { channel in
+                        DotMatrix(cells: page.cells(shown, channel: channel), pitch: pitch, rowHeight: rowHeight, left: columnWidth, number: channel)
+                            .equatable()
+                            .frame(width: cellWidth)
+                    }
+                }
+            }
+            .gesture(SpatialTapGesture().onEnded { tap in
                 let row = cursor.row + Int(((tap.location.y - area.size.height / 2) / rowHeight).rounded())
                 // Text starts one column into the cell.
                 let column = Int(tap.location.x / columnWidth)
@@ -213,7 +214,6 @@ struct PatternView: View {
                     context.fill(Path(field), with: .color(Theme.cursor.opacity(0.45)))
                     context.stroke(Path(field.insetBy(dx: 0.5, dy: 0.5)), with: .color(Theme.cursor))
                 }
-                context.draw(Text(page.line(row)).font(font), at: CGPoint(x: columnWidth, y: center), anchor: .leading)
             }
             for channel in 1..<max(channels, 2) {
                 let border = CGRect(x: CGFloat(channel) * cellWidth - 0.5, y: 0, width: 1, height: size.height)
@@ -222,10 +222,24 @@ struct PatternView: View {
         }
     }
 
+    /// An odd number of rows, with the current one in the middle.
+    private func shownRows(_ height: CGFloat) -> Range<Int> {
+        let reach = Int(height / rowHeight / 2) + 1
+        return cursor.row - reach..<cursor.row + reach + 1
+    }
+
+    private func numbers(_ shown: Range<Int>) -> DotCells {
+        var cells = DotCells(columns: 2)
+        for row in shown {
+            let text = page.rows.indices.contains(row) ? String(format: "%02X", row) : "  "
+            cells.add(text, row % 4 == 0 || row == cursor.row ? .note : .faint, strength: 0.9)
+        }
+        return cells
+    }
+
     /// Calls `draw` for the rows that fit, after filling in their backgrounds.
     private func drawRows(_ context: GraphicsContext, _ size: CGSize, draw: (Int, CGFloat) -> Void) {
-        let reach = Int(size.height / rowHeight / 2) + 1
-        for row in page.rows.indices.clamped(to: cursor.row - reach..<cursor.row + reach + 1) {
+        for row in page.rows.indices.clamped(to: shownRows(size.height)) {
             let center = size.height / 2 + CGFloat(row - cursor.row) * rowHeight
             let band = Path(CGRect(x: 0, y: center - rowHeight / 2, width: size.width, height: rowHeight))
             if row == cursor.row {

@@ -1,0 +1,155 @@
+import SwiftUI
+
+/// What a dot matrix display shows: a character and its look for every place.
+struct DotCells: Equatable {
+    /// The colours of `DotMatrix`, in order.
+    enum Tint: UInt8, CaseIterable { case faint, note, instrument, volume, effect, bright }
+
+    let columns: Int
+    private(set) var bytes = Data()
+
+    init(columns: Int) { self.columns = columns }
+
+    var rows: Int { columns == 0 ? 0 : bytes.count / 2 / columns }
+
+    mutating func add(_ character: UInt8, _ color: UInt8, strength: Double = 1) {
+        bytes.append(character)
+        bytes.append(color << 5 | UInt8(min(max(strength, 0), 1) * 31))
+    }
+
+    mutating func add(_ text: String, _ tint: Tint, strength: Double = 1) {
+        for character in text.utf8 { add(character, tint.rawValue, strength: strength) }
+    }
+
+    /// A place without lamps, as between two parts of a cell.
+    mutating func addGap(_ count: Int = 1) { for _ in 0..<count { add(0, 0, strength: 0) } }
+}
+
+/// Characters made of lamps. The lamps stay where they are, with their faults,
+/// while the text moves through them.
+struct DotMatrix: View, Equatable {
+    let cells: DotCells
+    let pitch: CGSize
+    let rowHeight: CGFloat
+    var left: CGFloat = 0
+    var colors = Self.colors
+    /// Makes displays next to each other differ.
+    var number = 0
+
+    static let colors = [Theme.light, Theme.note, Theme.instrument, Theme.volume, Theme.effect, .white]
+
+    nonisolated static func == (one: DotMatrix, other: DotMatrix) -> Bool {
+        one.cells == other.cells && one.pitch == other.pitch && one.rowHeight == other.rowHeight && one.left == other.left && one.number == other.number
+            && one.colors == other.colors
+    }
+
+    /// The lamps of a text about as wide as one of `columnWidth`, on whole pixels so that all look alike.
+    static func pitch(columnWidth: CGFloat, scale: CGFloat) -> CGSize {
+        let across = max((columnWidth * scale / 6).rounded(), 2)
+        return CGSize(width: across / scale, height: (across * 1.25).rounded() / scale)
+    }
+
+    var body: some View {
+        GeometryReader { area in
+            Rectangle().colorEffect(ShaderLibrary.default.dotMatrix(
+                .float2(area.size), .float2(pitch), .float(rowHeight), .float(left), .float(CGFloat(cells.columns)), .float(CGFloat(cells.rows)),
+                .float2(CGFloat(number % 97) * 131, CGFloat(number / 97) * 57), .data(cells.bytes), .colorArray(colors)))
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// One line of lamps, as large as its text.
+struct DotText: View {
+    let cells: DotCells
+    let dot: CGFloat
+    var number = 0
+
+    var body: some View {
+        let pitch = CGSize(width: dot, height: dot * 1.25)
+        DotMatrix(cells: cells, pitch: pitch, rowHeight: pitch.height * 9, number: number)
+            .equatable()
+            .frame(width: CGFloat(cells.columns) * dot * 6 - dot, height: pitch.height * 9)
+    }
+}
+
+/// Numbers of seven glowing segments, with those that are off just visible.
+struct Segments: View, Equatable {
+    /// Hex digits, spaces, and "/" for a gap with a stroke.
+    let text: String
+    let color: Color
+    var height: CGFloat = 15
+
+    /// Top, upper right, lower right, bottom, lower left, upper left, middle.
+    private static let digits: [Character: [Bool]] = [
+        "0": 0b1111110, "1": 0b0110000, "2": 0b1101101, "3": 0b1111001, "4": 0b0110011, "5": 0b1011011, "6": 0b1011111, "7": 0b1110000,
+        "8": 0b1111111, "9": 0b1111011, "A": 0b1110111, "B": 0b0011111, "C": 0b1001110, "D": 0b0111101, "E": 0b1001111, "F": 0b1000111, " ": 0,
+    ].mapValues { (bits: Int) in (0..<7).map { bits >> (6 - $0) & 1 == 1 } }
+
+    private var advance: CGFloat { height * 0.68 }
+
+    var body: some View {
+        Canvas { context, size in
+            var lit = Path(), weak = Path(), dark = Path()
+            // The digits lean a little.
+            context.concatenate(CGAffineTransform(a: 1, b: 0, c: -0.09, d: 1, tx: height * 0.11, ty: (size.height - height) / 2))
+            for (place, character) in text.enumerated() {
+                let x = CGFloat(place) * advance
+                guard let isOn = Self.digits[character] else {
+                    var stroke = Path()
+                    stroke.move(to: CGPoint(x: x + advance * 0.55, y: height * 0.15))
+                    stroke.addLine(to: CGPoint(x: x + advance * 0.2, y: height * 0.85))
+                    context.stroke(stroke, with: .color(Theme.light), lineWidth: 1)
+                    continue
+                }
+                for segment in 0..<7 {
+                    let shape = Self.shape(segment, x, height)
+                    if !isOn[segment] {
+                        dark.addPath(shape)
+                    } else if (place * 7 + segment) % 19 == 5 {
+                        // Always the same ones have aged.
+                        weak.addPath(shape)
+                    } else {
+                        lit.addPath(shape)
+                    }
+                }
+            }
+            context.fill(dark, with: .color(color.opacity(0.09)))
+            context.drawLayer { halo in
+                halo.addFilter(.blur(radius: height * 0.16))
+                halo.fill(lit, with: .color(color.opacity(0.85)))
+                halo.fill(weak, with: .color(color.opacity(0.4)))
+            }
+            context.fill(weak, with: .color(color.opacity(0.55)))
+            context.fill(lit, with: .color(color))
+            context.stroke(lit, with: .color(.white.opacity(0.18)), lineWidth: 0.4)
+        }
+        .frame(width: CGFloat(text.count) * advance + height * 0.06, height: height * 1.4)
+        .accessibilityHidden(true)
+    }
+
+    private static func shape(_ segment: Int, _ x: CGFloat, _ height: CGFloat) -> Path {
+        let thick = height * 0.115, width = height * 0.5, half = height / 2, gap = height * 0.02
+        func across(_ y: CGFloat) -> [CGPoint] {
+            let from = x + thick / 2 + gap, to = x + width - thick / 2 - gap
+            return [.init(x: from, y: y), .init(x: from + thick / 2, y: y - thick / 2), .init(x: to - thick / 2, y: y - thick / 2),
+                    .init(x: to, y: y), .init(x: to - thick / 2, y: y + thick / 2), .init(x: from + thick / 2, y: y + thick / 2)]
+        }
+        func down(_ x: CGFloat, _ top: CGFloat) -> [CGPoint] {
+            let from = top + thick / 2 + gap, to = top + half - thick / 2 - gap
+            return [.init(x: x, y: from), .init(x: x + thick / 2, y: from + thick / 2), .init(x: x + thick / 2, y: to - thick / 2),
+                    .init(x: x, y: to), .init(x: x - thick / 2, y: to - thick / 2), .init(x: x - thick / 2, y: from + thick / 2)]
+        }
+        let left = x + thick / 2, right = x + width - thick / 2
+        let points = switch segment {
+        case 0: across(thick / 2)
+        case 1: down(right, 0)
+        case 2: down(right, half)
+        case 3: across(height - thick / 2)
+        case 4: down(left, half)
+        case 5: down(left, 0)
+        default: across(half)
+        }
+        return Path { $0.addLines(points); $0.closeSubpath() }
+    }
+}

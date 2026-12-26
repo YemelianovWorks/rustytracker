@@ -3,7 +3,7 @@ import SwiftUI
 
 /// A piece of what the app is made of, drawn by a shader.
 struct Surface: View, Equatable {
-    enum Kind: Equatable { case aluminium, anodised, walnut, plastic, ivory, ebony, lamp, display, glass }
+    enum Kind: Equatable { case aluminium, anodised, walnut, plastic, key, ivory, ebony, lamp, display, glass }
 
     let kind: Kind
     var isSunken = false
@@ -31,14 +31,15 @@ struct Surface: View, Equatable {
         let library = ShaderLibrary.default
         let size = Shader.Argument.float2(size), seed = Shader.Argument.float2(seed)
         let raised = Shader.Argument.float(isSunken ? -1 : 1), radius = Shader.Argument.float(radius)
-        func plastic(_ red: Double, _ green: Double, _ blue: Double, lit: Double = 0) -> Shader {
-            library.plastic(size, seed, .float3(red, green, blue), raised, radius, .float(lit))
+        func plastic(_ red: Double, _ green: Double, _ blue: Double, lit: Double = 0, behind: Double = 0) -> Shader {
+            library.plastic(size, seed, .float3(red, green, blue), raised, radius, .float(lit), .float(behind))
         }
         return switch kind {
         case .aluminium: library.aluminium(size, seed, .float3(0.77, 0.775, 0.775), raised, radius)
         case .anodised: library.aluminium(size, seed, .float3(0.165, 0.17, 0.18), raised, radius)
         case .walnut: library.walnut(size, seed)
         case .plastic: plastic(0.175, 0.17, 0.165)
+        case .key: plastic(0.135, 0.13, 0.125, behind: 1)
         case .ivory: plastic(0.90, 0.855, 0.745)
         case .ebony: plastic(0.085, 0.08, 0.078)
         case .lamp: plastic(0.93, 0.47, 0.11, lit: 1)
@@ -48,14 +49,17 @@ struct Surface: View, Equatable {
     }
 }
 
-/// A key of a machine: plastic, sunk while pressed, and lit from behind while on.
+/// A key of matte plastic. The lamp behind it shows through the legend, and
+/// through the whole key while it is on.
 struct Key: ViewModifier {
     var isOn = false
     var isPressed = false
 
     func body(content: Content) -> some View {
         content
-            .background { Surface(kind: isOn ? .lamp : .plastic, isSunken: isPressed || isOn, radius: 3).equatable().padding(1) }
+            .foregroundStyle(isOn ? Theme.engraving : Theme.legend)
+            .shadow(color: isOn ? .clear : Theme.effect.opacity(isPressed ? 0.95 : 0.6), radius: 3.5)
+            .background { Surface(kind: isOn ? .lamp : .key, isSunken: isPressed || isOn, radius: 3).equatable().padding(1) }
             .contentShape(.rect)
     }
 }
@@ -103,12 +107,10 @@ struct KeyStyle: ButtonStyle {
         configuration.label
             .labelStyle(.iconOnly)
             .lineLimit(1)
-            .printed(isOn ? 0 : 0.75)
             .opacity(isEnabled ? 1 : 0.35)
             .offset(y: configuration.isPressed ? 1 : 0)
             .padding(.horizontal, fills ? 0 : 6)
             .frame(minWidth: minWidth, maxWidth: fills ? .infinity : nil, maxHeight: .infinity)
-            .foregroundStyle(isOn ? Theme.engraving : Theme.note)
             .modifier(Key(isOn: isOn, isPressed: configuration.isPressed))
             .contentShape(.rect)
     }
@@ -126,9 +128,6 @@ extension View {
             .shadow(color: .white.opacity(0.75), radius: 0, y: 0.8)
             .shadow(color: .black.opacity(0.25), radius: 0.3, y: -0.4)
     }
-
-    /// Paint in the letters moulded into a key.
-    func printed(_ depth: Double = 0.75) -> some View { shadow(color: .black.opacity(depth), radius: 0, y: -0.7) }
 }
 
 /// Text sprayed through a stencil. The bridges that would hold the stencil

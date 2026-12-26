@@ -23,6 +23,8 @@ struct RadioScreen: View {
                     VisualizerView(player: player, analyzer: analyzer, insets: isCovered ? area.safeAreaInsets : EdgeInsets()) {
                         withAnimation(.easeInOut(duration: 0.2)) { if isWide { showsControls.toggle() } else { isFull.toggle() } }
                     }
+                    // Two meters side by side; the notes get the rest.
+                    .frame(height: isCovered ? nil : min(area.size.width * 0.42, area.size.height * 0.4))
                     if !isCovered {
                         VStack(spacing: 0) {
                             SensitivitySlider().frame(height: 40)
@@ -30,7 +32,7 @@ struct RadioScreen: View {
                             progress.frame(height: 34)
                             controls.frame(height: 56)
                         }
-                        .frame(height: min(area.size.height * 0.46, 460))
+                        .frame(maxHeight: .infinity)
                     }
                 }
                 .ignoresSafeArea(edges: isCovered ? .all : [])

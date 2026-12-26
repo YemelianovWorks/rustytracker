@@ -118,9 +118,13 @@ struct TrackerView: View {
     }
 
     private func reading(_ name: String, _ value: String) -> some View {
-        (Text(name + " ").foregroundStyle(Theme.light) + Text(value).foregroundStyle(Theme.volume))
-            .font(.footnote.monospaced())
-            .minimumScaleFactor(0.7)
+        HStack(spacing: 4) {
+            Text(name).font(.panel(10, relativeTo: .caption2)).foregroundStyle(Theme.light).fixedSize()
+            Segments(text: value, color: Theme.volume).equatable()
+        }
+        .accessibilityElement()
+        .accessibilityLabel("\(name) \(value)")
+        .accessibilityAddTraits(.isStaticText)
     }
 
     // MARK: Tools
@@ -176,11 +180,10 @@ private struct NumberControl: View {
     var body: some View {
         HStack(spacing: 0) {
             Button("Less", systemImage: "minus") { value -= 1 }.disabled(value == range.lowerBound)
-            Text("\(name) \(value)")
-                .font(.caption.monospaced())
-                .foregroundStyle(Theme.effect)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+            HStack(spacing: 3) {
+                Text(name).font(.panel(10, relativeTo: .caption2)).foregroundStyle(Theme.light).fixedSize()
+                Segments(text: String(format: "%2d", value), color: Theme.effect, height: 14).equatable()
+            }
                 .frame(width: 46)
                 .frame(maxHeight: .infinity)
                 .modifier(Display())
@@ -318,13 +321,19 @@ private struct OrderList: View {
         }
     }
 
+    private func cells(_ order: Int, _ pattern: Int, _ isCurrent: Bool) -> DotCells {
+        var cells = DotCells(columns: 5)
+        cells.add(String(format: "%02X", order), isCurrent ? .note : .faint)
+        cells.addGap()
+        cells.add(String(format: "%02X", pattern), .effect)
+        return cells
+    }
+
     private var positions: some View {
         ForEach(Array(player.orderPatterns.enumerated()), id: \.offset) { order, pattern in
             let isCurrent = order == player.cursor.order
             Button { player.jump(to: order) } label: {
-                (Text(String(format: "%02X ", order)).foregroundStyle(isCurrent ? Theme.note : Theme.light)
-                    + Text(String(format: "%02X", pattern)).foregroundStyle(Theme.effect))
-                    .font(.footnote.monospaced())
+                DotText(cells: cells(order, pattern, isCurrent), dot: 4 / 3, number: 200 + order)
                     .frame(maxWidth: .infinity)
                     .frame(width: 62)
                     .frame(height: axis == .vertical ? 28 : 34)

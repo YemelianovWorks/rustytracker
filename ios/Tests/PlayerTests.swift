@@ -69,11 +69,13 @@ final class SongTests: XCTestCase {
         XCTAssertEqual(song.patternRows(atOrder: -1), [])
     }
 
-    @MainActor
-    func testStylingKeepsTheText() throws {
+    func testTheDisplayShowsTheText() throws {
         let rows = try SongEditor(data: tinyMod()).song().patternRows(atOrder: 0)
-        let page = PatternPage(rows: rows)
-        XCTAssertEqual(rows.indices.map { String(page.line($0).characters) }, rows)
+        let cells = PatternPage(rows: rows).cells(-1..<rows.count, channel: 1)
+        XCTAssertEqual(cells.rows, rows.count + 1)
+        let text = stride(from: 0, to: cells.bytes.count, by: 2).map { cells.bytes[$0] == 0 ? " " : String(UnicodeScalar(cells.bytes[$0])) }.joined()
+        let width = PatternPage.cellColumns
+        XCTAssertEqual(text, String(repeating: " ", count: width) + rows.map { $0.dropFirst(width).prefix(width) }.joined())
     }
 
     func testExplainsAnUnreadableFile() {

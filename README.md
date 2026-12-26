@@ -246,6 +246,8 @@ turned phone makes them fill the screen.
 The app looks like a machine: brushed aluminium with cut letters, walnut, moulded keys with
 lamps behind them, and displays under scratched glass. Shaders compute all of it from the
 place on the screen, so there are no pictures and no two pieces are alike.
+Patterns are shown by lamps, 5 by 7 for each character. They stay in place with their faults
+while the text moves through them, and the numbers above have seven segments.
 It needs Xcode, `xcodegen` and the `aarch64-apple-ios-sim` Rust target, and tests
 run muted in a simulator.
 
