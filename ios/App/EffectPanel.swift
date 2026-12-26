@@ -9,22 +9,18 @@ struct VolumeEditor: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack {
-                Text(player.volume.map { "Volume \($0) of \(SongEditor.maxVolume)" } ?? "No volume")
+                Text(player.volume.map { "Volume \($0) of \(SongEditor.maxVolume)" } ?? "No volume").font(.panel(17)).engraved()
                 Spacer()
                 Button("Clear") { player.set(volume: nil) }.disabled(player.volume == nil)
             }
             .monospacedDigit()
             .frame(height: 32)
-            Slider(value: Binding(get: { dragged ?? Double(player.volume ?? SongEditor.maxVolume) }, set: { dragged = $0 }),
-                   in: 0...Double(SongEditor.maxVolume), step: 1) { isDragging in
-                if !isDragging {
-                    // A slider let go where it was still sets a missing volume.
-                    player.set(volume: dragged.map { Int($0) } ?? player.volume ?? SongEditor.maxVolume)
-                    dragged = nil
-                }
+            Fader(name: "Volume", value: Binding(get: { dragged ?? Double(player.volume ?? SongEditor.maxVolume) }, set: { dragged = $0 }),
+                  range: 0...Double(SongEditor.maxVolume)) { end in
+                // A fader let go where it was still sets a missing volume.
+                player.set(volume: Int(end))
+                dragged = nil
             }
-            .tint(Theme.volume)
-            .accessibilityLabel("Volume")
         }
     }
 }
@@ -50,10 +46,8 @@ struct EffectEditor: View {
     var body: some View {
         VStack(spacing: 8) {
             HStack {
-                Menu {
-                    Picker("Effect", selection: Binding(get: { number }, set: choose)) {
-                        ForEach(Self.names, id: \.number) { Text(Self.label($0.number)).tag($0.number) }
-                    }
+                PanelMenu {
+                    MenuChoice(choices: Self.names.map(\.number), chosen: Binding(get: { number }, set: choose), name: Self.label)
                 } label: {
                     HStack {
                         Text(Self.label(number)).lineLimit(1)
@@ -62,7 +56,7 @@ struct EffectEditor: View {
                     .foregroundStyle(Theme.effect)
                     .padding(.horizontal, 8)
                     .frame(maxHeight: .infinity)
-                    .modifier(Bevel())
+                    .modifier(Key())
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("effect")
@@ -70,6 +64,9 @@ struct EffectEditor: View {
                 Text(player.effect.map { "\(Self.letter($0.number))\(String(format: "%02X", $0.operand))" } ?? "...")
                     .monospaced()
                     .foregroundStyle(Theme.effect)
+                    .padding(.horizontal, 10)
+                    .frame(maxHeight: .infinity)
+                    .modifier(Display())
                 Button("Clear") { player.set(effect: nil) }.disabled(player.effect == nil)
             }
             .frame(height: 30)

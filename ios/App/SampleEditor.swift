@@ -24,14 +24,14 @@ struct SampleEditor: View {
             VStack(spacing: 0) {
                 if let sample {
                     let shown = zoom ?? 0..<sample.length
-                    Waveform(player: player, slot: slot, sample: sample, shown: shown, selection: $selection)
-                    Text(caption(sample)).font(.caption2.monospaced()).foregroundStyle(Theme.light).lineLimit(1)
+                    Waveform(player: player, slot: slot, sample: sample, shown: shown, selection: $selection).modifier(Display())
+                    Text(caption(sample)).font(.panel(12, relativeTo: .caption2)).engraved().lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 8).frame(height: 20)
                         .accessibilityIdentifier("sample")
                 } else {
                     Text(recorder.isRecording ? "Recording" : "No sample yet. Load a sound or record one.")
-                        .font(.footnote).foregroundStyle(Theme.light)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.ink)
+                        .font(.panel(13, relativeTo: .footnote)).foregroundStyle(Theme.light)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity).modifier(Display())
                         .accessibilityIdentifier("sample")
                 }
                 HStack(spacing: 0) { tools(sample) }.frame(height: 40)
@@ -76,32 +76,32 @@ struct SampleEditor: View {
 
     @ViewBuilder private func tools(_ sample: SongEditor.Sample?) -> some View {
         Group {
-            Button("Load a sound", systemImage: "folder") { choosingFile = true }.buttonStyle(BevelButtonStyle(fills: true))
+            Button("Load a sound", systemImage: "folder") { choosingFile = true }.buttonStyle(KeyStyle(fills: true))
                 .disabled(recorder.isRecording)
             Button(recorder.isRecording ? "Stop recording" : "Record", systemImage: recorder.isRecording ? "stop.circle.fill" : "mic.fill", action: record)
-                .buttonStyle(BevelButtonStyle(isOn: recorder.isRecording, fills: true))
+                .buttonStyle(KeyStyle(isOn: recorder.isRecording, fills: true))
         }
         menu("Change sample", "wand.and.stars") {
-            ControlGroup {
+            MenuKeys {
                 Button("Copy", systemImage: "doc.on.doc") { if let sample { copy(sample) } }.disabled(sample == nil)
                 Button("Paste", systemImage: "doc.on.clipboard") { paste(sample, mixing: false) }.disabled(!canPaste)
                 Button("Mix in", systemImage: "arrow.triangle.merge") { paste(sample, mixing: true) }.disabled(!canPaste || sample == nil)
             }
             if let sample {
                 if selection != nil {
-                    ControlGroup {
+                    MenuKeys {
                         Button("Keep only this", systemImage: "crop") { change(.crop, sample) }
                         Button("Cut out", systemImage: "scissors") { copy(sample); change(.cut, sample) }
                     }
                 }
-                Menu("Loudness", systemImage: "speaker.wave.2") {
+                MenuFold(title: "Loudness", image: "speaker.wave.2") {
                     Button("Normalize", systemImage: "waveform") { change(.normalize, sample) }
                     toolButton(.volume, "slider.horizontal.3", sample)
                     Button("Fade in", systemImage: "chevron.left") { change(.fadeIn, sample) }
                     Button("Fade out", systemImage: "chevron.right") { change(.fadeOut, sample) }
                     Button("Silence", systemImage: "speaker.slash") { change(.silence, sample) }
                 }
-                Menu("Effects", systemImage: "sparkles") {
+                MenuFold(title: "Effects", image: "sparkles") {
                     toolButton(.lowPass, "line.diagonal.arrow", sample)
                     toolButton(.highPass, "line.diagonal", sample)
                     toolButton(.equalizer, "slider.vertical.3", sample)
@@ -119,10 +119,12 @@ struct SampleEditor: View {
         if let sample {
             Group {
                 menu("Loop", "repeat") {
-                    Picker("Loop", selection: Binding(get: { sample.loop }, set: { loop($0, sample, over: sample.loopRange) })) {
-                        Text("No loop").tag(SongEditor.Sample.Loop.none)
-                        Text("Forward").tag(SongEditor.Sample.Loop.forward)
-                        Text("Back and forth").tag(SongEditor.Sample.Loop.pingPong)
+                    MenuChoice(choices: [.none, .forward, .pingPong], chosen: Binding(get: { sample.loop }, set: { loop($0, sample, over: sample.loopRange) })) {
+                        switch $0 {
+                        case .none: "No loop"
+                        case .forward: "Forward"
+                        case .pingPong: "Back and forth"
+                        }
                     }
                     if let selection {
                         Button("Loop the selection", systemImage: "repeat") { loop(sample.loop == .none ? .forward : sample.loop, sample, over: selection) }
@@ -132,7 +134,7 @@ struct SampleEditor: View {
                 Button(zoom == nil ? "Zoom to selection" : "Show all", systemImage: zoom == nil ? "plus.magnifyingglass" : "minus.magnifyingglass") {
                     zoom = zoom == nil ? selection : nil
                 }
-                .buttonStyle(BevelButtonStyle(isOn: zoom != nil, fills: true))
+                .buttonStyle(KeyStyle(isOn: zoom != nil, fills: true))
                 .disabled(zoom == nil && selection == nil)
             }
             .disabled(recorder.isRecording)
@@ -140,10 +142,11 @@ struct SampleEditor: View {
         let slots = player.sampleSlots
         if !slots.isEmpty {
             menu("Samples", "square.stack") {
-                Picker("Samples", selection: Binding(get: { slot }, set: pick)) {
-                    ForEach(slots, id: \.self) { slot in Text("\(slot + 1) \(player.read { $0.sampleName(slot, of: $1) } ?? "")").tag(slot) }
+                MenuChoice(choices: slots, chosen: Binding(get: { slot }, set: pick)) { slot in
+                    "\(slot + 1) \(player.read { $0.sampleName(slot, of: $1) } ?? "")"
                 }
-                Section {
+                MenuLine()
+                Group {
                     if let free = (0..<SongEditor.sampleSlots).first(where: { !slots.contains($0) }) {
                         Button("Add a sample", systemImage: "plus") { pick(free) }
                     }
@@ -171,9 +174,9 @@ struct SampleEditor: View {
         zoom = nil
     }
 
-    private func menu(_ name: String, _ image: String, @ViewBuilder _ content: () -> some View) -> some View {
-        Menu(content: content) {
-            Image(systemName: image).frame(maxWidth: .infinity, maxHeight: .infinity).modifier(Bevel())
+    private func menu(_ name: String, _ image: String, @ViewBuilder _ content: @escaping () -> some View) -> some View {
+        PanelMenu(content: content) {
+            Image(systemName: image).frame(maxWidth: .infinity, maxHeight: .infinity).modifier(Key())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(name)
@@ -274,7 +277,7 @@ private struct Waveform: View {
         GeometryReader { area in
             let width = max(area.size.width, 1)
             ZStack(alignment: .topLeading) {
-                Theme.ink
+                Color.clear
                 if sample.loop != .none { mark(sample.loopRange, Theme.volume, width) }
                 Wave(player: player, instrument: player.instrument, slot: slot, shown: shown)
                 if let selection { mark(selection, Theme.cursor, width) }

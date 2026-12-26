@@ -25,7 +25,7 @@ struct LEDSpectrum: View {
             }
             .frame(width: size.width, height: size.height)
             .padding(2)
-            .modifier(Bevel(isSunken: true, fill: .black))
+            .background { Surface(kind: .display).equatable() }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(insets)
         }

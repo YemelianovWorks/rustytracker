@@ -36,10 +36,13 @@ struct RadioScreen: View {
                 .ignoresSafeArea(edges: isCovered ? .all : [])
                 if isWide, showsControls {
                     VStack(spacing: 0) {
-                        header.frame(height: 46)
+                        header.frame(height: 46).background { Surface(kind: .aluminium).equatable() }
                         Spacer()
-                        HStack(spacing: 0) { progress; SensitivitySlider() }.frame(height: 40)
-                        controls.frame(height: 52)
+                        VStack(spacing: 0) {
+                            HStack(spacing: 0) { progress; SensitivitySlider() }.frame(height: 40)
+                            controls.frame(height: 52)
+                        }
+                        .background { Surface(kind: .aluminium).equatable() }
                     }
                     .transition(.opacity)
                 }
@@ -47,39 +50,38 @@ struct RadioScreen: View {
             .statusBarHidden(isCovered)
             .persistentSystemOverlays(isCovered ? .hidden : .automatic)
         }
-        .background(Theme.shade)
+        .background { Chassis() }
+        .modifier(MenuHost())
     }
 
     private var header: some View {
         HStack(spacing: 0) {
             Button("Songs", systemImage: "music.note.list", action: openSongs)
             VStack(alignment: .leading, spacing: 1) {
-                Text(radio.pick?.name ?? "Finding a song…")
-                    .font(.subheadline.bold())
-                    .foregroundStyle(Theme.note)
+                StencilText(text: radio.pick?.name ?? "Finding a song…", size: 20)
                     .accessibilityIdentifier("title")
                 if let source = radio.source {
                     Text([source.name, radio.pick?.info.artist].compactMap(\.self).joined(separator: ": "))
-                        .font(.caption)
-                        .foregroundStyle(Theme.instrument)
+                        .font(.panel(12, relativeTo: .caption))
+                        .engraved()
                         .accessibilityIdentifier("radio")
                 }
             }
             .lineLimit(1)
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .modifier(Bevel())
-            if radio.isChanging { ProgressView().controlSize(.small).frame(width: 38).frame(maxHeight: .infinity).modifier(Bevel()) }
+            .modifier(Plate())
+            if radio.isChanging { ProgressView().controlSize(.small).tint(Theme.effect).frame(width: 38).frame(maxHeight: .infinity).modifier(Key()) }
             Button("Turn off the radio", systemImage: "xmark") { radio.turnOff(); player.pause() }
         }
-        .buttonStyle(BevelButtonStyle(minWidth: 46))
+        .buttonStyle(KeyStyle(minWidth: 46))
     }
 
     @ViewBuilder private var notes: some View {
         if radio.pick != nil, let song = player.song {
-            NotesView(player: player, song: song).modifier(Sunken())
+            NotesView(player: player, song: song).modifier(Display())
         } else {
-            Theme.ink.modifier(Sunken())
+            Color.clear.modifier(Display())
         }
     }
 
@@ -90,19 +92,19 @@ struct RadioScreen: View {
                 Text(Self.clock(played))
                 GeometryReader { area in
                     ZStack(alignment: .leading) {
-                        Theme.ink
+                        Color.clear
                         Theme.volume.frame(width: area.size.width * (seconds > 0 ? min(played / seconds, 1) : 0))
                     }
                 }
                 .frame(height: 6)
-                .modifier(Sunken())
+                .modifier(Display())
                 Text(Self.clock(seconds))
             }
-            .font(.caption.monospacedDigit())
-            .foregroundStyle(Theme.note)
+            .font(.panel(13, relativeTo: .caption).monospacedDigit())
+            .engraved()
             .padding(.horizontal, 12)
             .frame(maxHeight: .infinity)
-            .modifier(Bevel())
+            .modifier(Plate())
             .accessibilityElement()
             .accessibilityLabel("\(Self.clock(played)) of \(Self.clock(seconds))")
         }
@@ -124,11 +126,11 @@ struct RadioScreen: View {
             more
         }
         .font(.title3)
-        .buttonStyle(BevelButtonStyle(fills: true))
+        .buttonStyle(KeyStyle(fills: true))
     }
 
     private var more: some View {
-        Menu {
+        PanelMenu {
             if let author = radio.pick?.info.author, radio.source != .artist(author) {
                 Button("Radio with \(author)", systemImage: "person") { radio.start(.artist(author)) }
             }
@@ -138,7 +140,7 @@ struct RadioScreen: View {
             if let time = radio.sleepsAt {
                 Button("Do not stop at \(time.formatted(date: .omitted, time: .shortened))", systemImage: "moon.zzz") { radio.sleep(after: nil) }
             }
-            Menu("Stop after", systemImage: "moon.zzz") {
+            MenuFold(title: "Stop after", image: "moon.zzz") {
                 ForEach(Radio.sleepMinutes, id: \.self) { minutes in
                     Button("\(minutes) minutes") { radio.sleep(after: minutes) }
                 }
@@ -146,7 +148,7 @@ struct RadioScreen: View {
         } label: {
             Image(systemName: radio.sleepsAt == nil ? "ellipsis" : "moon.zzz.fill")
                 .foregroundStyle(radio.sleepsAt == nil ? Theme.note : Theme.volume)
-                .frame(maxWidth: .infinity, maxHeight: .infinity).modifier(Bevel())
+                .frame(maxWidth: .infinity, maxHeight: .infinity).modifier(Key())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("More for the radio")
@@ -154,12 +156,5 @@ struct RadioScreen: View {
 
     private static func clock(_ seconds: Double) -> String {
         Duration.seconds(seconds.rounded(.down)).formatted(.time(pattern: .minuteSecond))
-    }
-}
-
-/// An edge around something set into the metal.
-private struct Sunken: ViewModifier {
-    func body(content: Content) -> some View {
-        content.padding(1).modifier(Bevel(isSunken: true, fill: Theme.ink)).clipped()
     }
 }

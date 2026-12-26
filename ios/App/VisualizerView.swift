@@ -166,19 +166,17 @@ struct SensitivitySlider: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: "dial.medium").foregroundStyle(Theme.light).accessibilityHidden(true)
-            Slider(value: $sensitivity, in: AudioAnalyzer.sensitivities, step: 1) { Text("Sensitivity") }
-                .tint(Theme.effect)
-                .accessibilityValue(value)
+            Image(systemName: "dial.medium").engraved().accessibilityHidden(true)
+            Fader(name: "Sensitivity", value: $sensitivity, range: AudioAnalyzer.sensitivities, spokenValue: value)
             Button(value) { sensitivity = 0 }
                 .buttonStyle(.plain)
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(Theme.note)
+                .font(.panel(13, relativeTo: .caption).monospacedDigit())
+                .engraved()
                 .frame(width: 48, alignment: .trailing)
                 .accessibilityLabel("Reset the sensitivity")
         }
         .padding(.horizontal, 12)
         .frame(maxHeight: .infinity)
-        .modifier(Bevel())
+        .modifier(Plate())
     }
 }

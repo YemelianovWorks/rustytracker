@@ -14,7 +14,7 @@ struct LibraryView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            PanelList {
                 Section {
                     Button("New song", systemImage: "plus") { choose(.new) }
                     Button("Open from Files", systemImage: "folder") { choice = .files; dismiss() }
@@ -54,7 +54,7 @@ private struct OnlineView: View {
     @State private var attempt = 0
 
     var body: some View {
-        List {
+        PanelList {
             if let problem {
                 Section {
                     Text(problem)
@@ -111,28 +111,27 @@ struct OnlineSongRows: View {
 
     var body: some View {
         ForEach(songs) { song in
-            Button { downloading = song } label: {
+            Group {
                 HStack {
                     VStack(alignment: .leading) {
                         Text(song.title)
-                        Text(song.artist).font(.caption).foregroundStyle(.secondary)
+                        Text(song.artist).font(.panel(12, relativeTo: .caption)).foregroundStyle(.secondary)
                     }
                     Spacer()
                     if favorites.contains(song) { Image(systemName: "heart.fill").foregroundStyle(Theme.cursor).accessibilityLabel("Favorite") }
                     if downloading == song {
                         ProgressView()
                     } else if song.size > 0 {
-                        Text(song.size.formatted(.byteCount(style: .file))).font(.caption).foregroundStyle(.secondary)
+                        Text(song.size.formatted(.byteCount(style: .file))).font(.panel(12, relativeTo: .caption)).foregroundStyle(.secondary)
                     }
                 }
             }
-            .foregroundStyle(.primary)
-            .contextMenu {
+            .modifier(HeldMenu(name: "Song menu", tapped: { downloading = song }) {
                 FavoriteButton(song: song)
                 if let author = song.author {
                     Button("Radio with \(author)", systemImage: "radio") { open(.radio(.artist(author))) }
                 }
-            }
+            })
             .swipeActions { FavoriteButton(song: song).tint(Theme.cursor) }
         }
     }

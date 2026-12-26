@@ -26,7 +26,6 @@ struct ScopesView: View {
                 }
             }
         }
-        .background(Theme.ink)
         .overlay {
             // One button for each, to tap and for VoiceOver.
             Grid(horizontalSpacing: 0, verticalSpacing: 0) {
@@ -40,6 +39,7 @@ struct ScopesView: View {
                 }
             }
         }
+        .modifier(Display())
     }
 
     private func button(_ channel: Int) -> some View {

@@ -17,7 +17,6 @@ struct InputPanel: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.shade)
     }
 }
 
@@ -34,7 +33,7 @@ private struct InstrumentGrid: View {
                             .font(.footnote.monospaced())
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .buttonStyle(BevelButtonStyle(isOn: number == player.instrument))
+                    .buttonStyle(KeyStyle(isOn: number == player.instrument))
                     .frame(height: 36)
                 }
             }
@@ -81,12 +80,12 @@ struct Piano: View {
         let note = (octave + step) * 12 + semitone + 1
         let name = "\(Self.names[semitone])\(octave + step)"
         Button { enter(UInt8(note)) } label: {
-            UnevenRoundedRectangle(bottomLeadingRadius: 4, bottomTrailingRadius: 4)
-                .fill(isBlack ? Theme.ink : Theme.note)
-                .strokeBorder(Theme.shade, lineWidth: 1)
+            Surface(kind: isBlack ? .ebony : .ivory, radius: 4).equatable()
+                .shadow(color: .black.opacity(isBlack ? 0.6 : 0), radius: 2, y: 2)
+                .contentShape(.rect)
                 .overlay(alignment: .bottom) {
                     if semitone == 0 {
-                        Text(name).font(.caption).foregroundStyle(Theme.shade).padding(.bottom, 6)
+                        Text(name).font(.panel(12, relativeTo: .caption)).foregroundStyle(Theme.engraving).padding(.bottom, 6)
                     }
                 }
         }
@@ -102,7 +101,7 @@ private struct PianoKeyStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .overlay { if configuration.isPressed { UnevenRoundedRectangle(bottomLeadingRadius: 4, bottomTrailingRadius: 4).fill(Theme.cursor.opacity(0.5)) } }
+            .overlay { if configuration.isPressed { UnevenRoundedRectangle(bottomLeadingRadius: 4, bottomTrailingRadius: 4).fill(Theme.effect.opacity(0.55)) } }
             .opacity(isEnabled ? 1 : 0.3)
             .onChange(of: configuration.isPressed) { pressed(configuration.isPressed) }
     }

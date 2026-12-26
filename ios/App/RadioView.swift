@@ -9,7 +9,7 @@ struct RadioView: View {
     @Environment(Favorites.self) private var favorites
 
     var body: some View {
-        List {
+        PanelList {
             if let progress = downloads.progress {
                 Section { DownloadProgress(progress: progress, cancel: downloads.cancel) }
             }
@@ -48,7 +48,7 @@ private struct FavoritesView: View {
     @State private var problem: String?
 
     var body: some View {
-        List {
+        PanelList {
             if let problem { Section { Text(problem) } }
             OnlineSongRows(songs: favorites.songs, downloading: $downloading, open: open)
         }
@@ -78,7 +78,7 @@ private struct StationDownloadView: View {
     @State private var isRemoving = false
 
     var body: some View {
-        List {
+        PanelList {
             if let problem = downloads.problem ?? problem { Section { Text(problem) } }
             if let progress = downloads.progress {
                 Section { DownloadProgress(progress: progress, cancel: downloads.cancel) } footer: {

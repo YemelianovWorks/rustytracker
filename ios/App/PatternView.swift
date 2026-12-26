@@ -107,8 +107,7 @@ struct PatternView: View {
         }
         .simultaneousGesture(dragRows, isEnabled: !player.isPlaying)
         .simultaneousGesture(pinch)
-        .background(Theme.ink)
-        .clipped()
+        .modifier(Display(keys: headerHeight))
     }
 
     // MARK: Channels
@@ -117,7 +116,7 @@ struct PatternView: View {
         HStack(spacing: 0) {
             ForEach(0..<channels, id: \.self) { channel in
                 let isMuted = player.isMuted(channel)
-                Button { player.toggleMute(channel) } label: {
+                Group {
                     HStack(spacing: 4) {
                         Text("\(channel + 1)").bold()
                         if isMuted { Image(systemName: "speaker.slash.fill").imageScale(.small) }
@@ -125,15 +124,14 @@ struct PatternView: View {
                     .font(.footnote.monospacedDigit())
                     .foregroundStyle(isMuted ? Theme.light : Theme.note)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .modifier(Bevel(isSunken: isMuted, fill: isMuted ? Theme.shade : Theme.chrome))
+                    .modifier(Key(isPressed: isMuted))
                 }
-                .buttonStyle(.plain)
-                .contextMenu {
+                .modifier(HeldMenu(name: "Channel menu", tapped: { player.toggleMute(channel) }) {
                     Button("Solo", systemImage: "headphones") { player.solo(channel) }
                     Button("Unmute all", systemImage: "speaker.wave.2") { player.unmuteAll() }
-                    Divider()
+                    MenuLine()
                     ChannelButtons(player: player, channel: channel)
-                }
+                })
                 .accessibilityLabel("Channel \(channel + 1)")
                 .accessibilityValue(isMuted ? "Muted" : "")
                 .frame(width: cellWidth)
@@ -144,7 +142,7 @@ struct PatternView: View {
 
     private var rowNumbers: some View {
         VStack(spacing: 0) {
-            Color.clear.frame(height: headerHeight).modifier(Bevel())
+            Color.clear.frame(height: headerHeight).modifier(Key())
             Canvas { context, size in
                 drawRows(context, size) { row, center in
                     let text = Text(String(format: "%02X", row)).font(font).foregroundStyle(row % 4 == 0 || row == cursor.row ? Theme.note : Theme.light)

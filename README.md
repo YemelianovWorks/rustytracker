@@ -242,6 +242,10 @@ earlier songs, and can stop after a while. Stations can be downloaded for offlin
 Its screen has no editor, only the notes and pictures to swipe through: worn analogue VU meters,
 an LED spectrum, the wave, plasma, a tunnel and stars. Their sensitivity can be set, and a tap or a
 turned phone makes them fill the screen.
+
+The app looks like a machine: brushed aluminium with cut letters, walnut, moulded keys with
+lamps behind them, and displays under scratched glass. Shaders compute all of it from the
+place on the screen, so there are no pictures and no two pieces are alike.
 It needs Xcode, `xcodegen` and the `aarch64-apple-ios-sim` Rust target, and tests
 run muted in a simulator.
 

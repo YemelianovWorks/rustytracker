@@ -20,7 +20,7 @@ struct EnvelopeEditor: View {
         let envelope = dragged ?? player.read { $0.envelope(kind, of: $1) } ?? .init()
         let layout = isWide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
         layout {
-            graph(envelope)
+            graph(envelope).modifier(Display())
             ScrollView { controls(envelope).padding(8) }
                 .frame(maxWidth: isWide ? 360 : .infinity, maxHeight: isWide ? .infinity : 150)
         }
@@ -41,7 +41,6 @@ struct EnvelopeEditor: View {
             let frame = CGRect(origin: .zero, size: area.size).insetBy(dx: 14, dy: 14)
             Canvas { context, size in
                 func place(_ point: SongEditor.Envelope.Point) -> CGPoint { Self.place(point, span, frame) }
-                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.ink))
                 for part in 0...4 {
                     let y = frame.minY + frame.height * CGFloat(part) / 4
                     context.fill(Path(CGRect(x: frame.minX, y: y, width: frame.width, height: 1)), with: .color(Theme.chrome))
@@ -112,7 +111,7 @@ struct EnvelopeEditor: View {
             HStack(spacing: 0) {
                 Text(picked.flatMap { envelope.points.indices.contains($0) ? "Tick \(envelope.points[$0].tick), value \(value(envelope.points[$0].value))" : nil }
                     ?? (envelope.points.isEmpty ? "Tap above to add a point" : "Pick a point to change it"))
-                    .font(.footnote).foregroundStyle(Theme.light).lineLimit(1)
+                    .font(.panel(13, relativeTo: .footnote)).engraved().lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("point")
                 Button("No loop", systemImage: "repeat") { change(envelope) { $0.loop = nil } }.disabled(envelope.loop == nil)
@@ -136,8 +135,8 @@ struct EnvelopeEditor: View {
     }
 
     private func toggle(_ name: String, _ isOn: Bool, enabled: Bool? = nil, _ change: @escaping (inout SongEditor.Envelope) -> Void) -> some View {
-        Button { self.change(dragged ?? player.read { $0.envelope(kind, of: $1) } ?? .init(), change) } label: { Text(name).font(.footnote) }
-            .buttonStyle(BevelButtonStyle(isOn: isOn, fills: true))
+        Button { self.change(dragged ?? player.read { $0.envelope(kind, of: $1) } ?? .init(), change) } label: { Text(name).font(.panel(13, relativeTo: .footnote)) }
+            .buttonStyle(KeyStyle(isOn: isOn, fills: true))
             .disabled(!(enabled ?? (picked != nil)))
             .accessibilityAddTraits(isOn ? .isSelected : [])
     }

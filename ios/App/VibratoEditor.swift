@@ -17,7 +17,7 @@ struct VibratoEditor: View {
         let vibrato = player.read { $0.vibrato(of: $1) } ?? .init()
         let layout = isWide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
         layout {
-            graph(dragged ?? vibrato)
+            graph(dragged ?? vibrato).modifier(Display())
             ScrollView { controls(vibrato).padding(8) }
                 .frame(maxWidth: isWide ? 360 : .infinity, maxHeight: isWide ? .infinity : 170)
         }
@@ -25,7 +25,6 @@ struct VibratoEditor: View {
 
     private func graph(_ vibrato: SongEditor.Vibrato) -> some View {
         Canvas { context, size in
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.ink))
             let middle = size.height / 2
             context.fill(Path(CGRect(x: 0, y: middle, width: size.width, height: 1)), with: .color(Theme.chrome))
             let reach = middle - 14
@@ -58,8 +57,8 @@ struct VibratoEditor: View {
     }
 
     private func shape(_ name: String, _ shape: SongEditor.Vibrato.Shape, _ vibrato: SongEditor.Vibrato) -> some View {
-        Button { set(vibrato) { $0.shape = shape } } label: { Text(name).font(.footnote) }
-            .buttonStyle(BevelButtonStyle(isOn: vibrato.shape == shape, fills: true))
+        Button { set(vibrato) { $0.shape = shape } } label: { Text(name).font(.panel(13, relativeTo: .footnote)) }
+            .buttonStyle(KeyStyle(isOn: vibrato.shape == shape, fills: true))
             .accessibilityAddTraits(vibrato.shape == shape ? .isSelected : [])
     }
 

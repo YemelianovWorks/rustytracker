@@ -332,7 +332,7 @@ struct VUMeters: View {
                 ForEach(0..<2, id: \.self) { side in
                     VUMeter(side: side == 0 ? "Left" : "Right", needle: needles[side], isPeak: peaks[side], light: lights[side])
                         .padding(5)
-                        .modifier(Bevel(fill: Color(white: 0.09)))
+                        .background { Surface(kind: .anodised, radius: 3).equatable() }
                         .frame(width: size.width, height: size.height)
                 }
             }

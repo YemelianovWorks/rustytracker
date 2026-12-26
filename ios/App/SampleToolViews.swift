@@ -40,18 +40,12 @@ struct WaveView: View {
 
     var body: some View {
         ToolSheet(title: "Make a wave", target: target, action: "Make") {
-            Picker("Wave", selection: $wave) {
-                ForEach(SongEditor.Wave.allCases, id: \.self) { Text($0.name).tag($0) }
-            }
-            .pickerStyle(.segmented)
+            KeyRow(choices: Array(SongEditor.Wave.allCases), chosen: $wave) { $0.name }
             if wave != .noise {
                 ValueSlider(name: "Cycles", value: cycles, range: 1...64) { cycles = $0 }
             }
             if isNew {
-                Picker("Length", selection: $length) {
-                    ForEach([32, 64, 128, 256, 1_024, 4_096, 16_384], id: \.self) { Text("\($0) frames").tag($0) }
-                }
-                .pickerStyle(.menu)
+                MenuPicker(name: "Length", choices: [32, 64, 128, 256, 1_024, 4_096, 16_384], chosen: $length) { "\($0.formatted()) frames" }
             }
         } act: {
             make(wave, cycles, length)
@@ -74,10 +68,11 @@ struct ToolSheet<Controls: View>: View {
             ScrollView {
                 VStack(spacing: 12) {
                     controls
-                    Text(target).font(.footnote).foregroundStyle(.secondary)
+                    Text(target).font(.panel(13, relativeTo: .footnote)).engraved()
                 }
                 .padding()
             }
+            .background { Chassis() }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -85,6 +80,9 @@ struct ToolSheet<Controls: View>: View {
                 ToolbarItem(placement: .confirmationAction) { Button(action) { if act() { dismiss() } } }
             }
         }
+        .modifier(MenuHost())
+        .preferredColorScheme(.dark)
+        .tint(Theme.effect)
         .presentationDetents([.medium])
     }
 }
