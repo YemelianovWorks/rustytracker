@@ -15,7 +15,7 @@ final class RadioTests: XCTestCase {
         let songs = [
             Self.info("Protracker/A/techno-beat.mod"), Self.info("Protracker/A/entrance.mod"), Self.info("Fasttracker 2/A/Goa Trance.xm"),
             Self.info("Protracker/Trance/ballad.mod"), Self.info("Protracker/A/tiny.mod", 9_000), Self.info("Fasttracker 2/A/the raven.xm"),
-            Self.info("Protracker/A/razor keygen 3.mod"), Self.info("Protracker/A/drum'n'bass.mod"),
+            Self.info("Protracker/A/razor keygen 3.mod"), Self.info("Protracker/A/drum'n'bass.mod"), Self.info("Screamtracker 3/A/ice.s3m"),
         ]
         func titles(_ station: Station) -> [String] { station.songs(from: songs).map(\.title) }
         XCTAssertEqual(titles(.everything).count, songs.count)
@@ -26,6 +26,7 @@ final class RadioTests: XCTestCase {
         XCTAssertEqual(titles(.keygen), ["razor keygen 3.mod"])
         XCTAssertEqual(titles(.jungle), ["drum'n'bass.mod"])
         XCTAssertEqual(titles(.fastTracker), ["Goa Trance.xm", "the raven.xm"])
+        XCTAssertEqual(titles(.screamTracker), ["ice.s3m"])
         XCTAssertEqual(titles(.amiga).count, 6)
         for station in Station.allCases where station != .everything { XCTAssertLessThan(titles(station).count, songs.count) }
     }
@@ -205,7 +206,7 @@ final class RadioTests: XCTestCase {
         let modland = Modland(folder: .temporaryDirectory.appending(path: "radio-\(UUID().uuidString)"))
         defer { try? FileManager.default.removeItem(at: modland.folder) }
         let paths = ["Fasttracker 2/A/broken.xm", "Fasttracker 2/A/jingle.xm", "Fasttracker 2/B/søng.xm"]
-        try Data(paths.map { "100\t\($0)" }.joined(separator: "\n").utf8).writeCreating(modland.folder.appending(path: "songs.txt"))
+        try Data(paths.map { "100\t\($0)" }.joined(separator: "\n").utf8).writeCreating(modland.folder.appending(path: "songs-s3m.txt"))
         try Data("broken".utf8).writeCreating(modland.folder.appending(path: paths[0]))
         let editor = SongEditor()
         try editor.xm().writeCreating(modland.folder.appending(path: paths[1]))
@@ -241,7 +242,7 @@ final class RadioTests: XCTestCase {
         }
         let paths = (0..<20).map { "Fasttracker 2/Å & B/calm piano \($0).xm" } + (0..<5).map { "Fasttracker 2/C/jingle piano \($0).xm" }
             + ["Fasttracker 2/C/loud.xm"]
-        try Data(paths.map { "100\t\($0)" }.joined(separator: "\n").utf8).writeCreating(root.appending(path: "cache/songs.txt"))
+        try Data(paths.map { "100\t\($0)" }.joined(separator: "\n").utf8).writeCreating(root.appending(path: "cache/songs-s3m.txt"))
         let downloads = RadioDownloads(modland: modland)
         downloads.start(.calm, count: 8)
         XCTAssertEqual(downloads.progress, .init(station: .calm, wanted: 8))
@@ -280,7 +281,7 @@ final class RadioTests: XCTestCase {
         let root = URL.temporaryDirectory.appending(path: "offline-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         let list = (0..<40).map { "100\tProtracker/A/song \($0).mod" }.joined(separator: "\n")
-        try Data(list.utf8).writeCreating(root.appending(path: "songs.txt"))
+        try Data(list.utf8).writeCreating(root.appending(path: "songs-s3m.txt"))
         let connection = Connection()
         let downloads = RadioDownloads(modland: Modland(folder: root) { _ in
             try await connection.use()

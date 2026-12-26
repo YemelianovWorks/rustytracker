@@ -1,6 +1,6 @@
 use rustytracker_core::{
-    EffectCommand, Envelope, EnvelopePoint, Module, Note, Pattern, PatternCell, SampleData,
-    SampleLoopKind,
+    EffectCommand, Envelope, EnvelopePoint, FrequencyTable, Module, Note, Pattern, PatternCell,
+    SampleData, SampleLoopKind,
 };
 use rustytracker_play::{
     MixerTrackControl, PlaybackMixerMode, PlaybackSettings, PlaybackState, PreviewVoice,
@@ -110,4 +110,16 @@ fn instrument_preview_preserves_sample_panning() {
     let (left, right) = preview.render_stereo_frame(&module, 44_100).unwrap();
     assert!(left > 0);
     assert_eq!(right, 0);
+}
+
+#[test]
+fn songs_on_amiga_periods_keep_the_panning_of_samples() {
+    // 128 is the center, which leaves the first channel on the left like a MOD.
+    for (panning, is_right) in [(255, true), (128, false)] {
+        let mut module = sounding_module(panning);
+        module.header.frequency_table = FrequencyTable::Amiga;
+        let mut playback = PlaybackState::start(&module).unwrap();
+        let (left, right) = playback.render_raw_stereo_frame(&module, 44_100).unwrap();
+        assert_eq!(right > left, is_right, "{panning}: {left} {right}");
+    }
 }

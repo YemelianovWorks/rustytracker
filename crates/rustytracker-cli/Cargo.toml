@@ -15,6 +15,7 @@ rustytracker-core = { path = "../rustytracker-core" }
 rustytracker-play = { path = "../rustytracker-play" }
 rustytracker-xm = { path = "../rustytracker-xm" }
 rustytracker-mod = { path = "../rustytracker-mod" }
+rustytracker-s3m = { path = "../rustytracker-s3m" }
 rustytracker-edit = { path = "../rustytracker-edit" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

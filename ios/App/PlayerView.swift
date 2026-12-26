@@ -62,7 +62,7 @@ struct PlayerView: View {
             Text("This will be lost:\n\(file.losses)\n\nSave as XM too, to keep everything.")
         }
         .fullScreenCover(isPresented: $editingInstrument) { InstrumentView(player: player) }
-        // XM and MOD have no system file type, so any file can be picked and
+        // XM, MOD and S3M have no system file type, so any file can be picked and
         // the engine says whether it is a song.
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.data]) { result in
             switch result {

@@ -1413,6 +1413,7 @@ fn load_module_from_params(params: &ApiParams) -> Result<(Module, &'static str),
     let (module, format) = match format_hint.as_deref() {
         Some("xm") => parse_module_xm(&bytes)?,
         Some("mod") => parse_module_mod(&bytes)?,
+        Some("s3m") => parse_module_s3m(&bytes)?,
         Some(other) => {
             return Err((
                 "invalid_request".to_string(),
@@ -1424,6 +1425,8 @@ fn load_module_from_params(params: &ApiParams) -> Result<(Module, &'static str),
                 && &bytes[..XM_HEADER_SIGNATURE_LENGTH] == XM_HEADER_SIGNATURE
             {
                 parse_module_xm(&bytes)?
+            } else if rustytracker_s3m::is_s3m(&bytes) {
+                parse_module_s3m(&bytes)?
             } else {
                 parse_module_mod(&bytes).map_err(|(code, message)| {
                     (code, format!("no XM signature, so read as MOD: {message}"))
@@ -1442,6 +1445,18 @@ fn parse_module_xm(bytes: &[u8]) -> Result<(Module, &'static str), (String, Stri
             (
                 "module_load_failed".to_string(),
                 format!("xm parse failed: {error:?}"),
+            )
+        })
+}
+
+/// Converted while reading, so it is an XM from here on.
+fn parse_module_s3m(bytes: &[u8]) -> Result<(Module, &'static str), (String, String)> {
+    rustytracker_s3m::parse_s3m_module(bytes)
+        .map(|module| (module, "xm"))
+        .map_err(|error| {
+            (
+                "module_load_failed".to_string(),
+                format!("s3m parse failed: {error}"),
             )
         })
 }

@@ -686,9 +686,11 @@ fn linear_period_for_note(note: u8, relative_note: i8, finetune: i8) -> u32 {
     period.max(0) as u32
 }
 
+/// Songs on Amiga periods are spread like a MOD, unless the sample says where it is.
 fn panning_for_triggered_sample(table: FrequencyTable, channel: u16, sample: &Sample) -> u8 {
     match table {
         FrequencyTable::Linear => sample.panning,
+        FrequencyTable::Amiga if sample.panning != SAMPLE_DEFAULT_PANNING => sample.panning,
         FrequencyTable::Amiga => match channel & 3 {
             0 | 3 => AMIGA_PANNING_LEFT,
             1 | 2 => AMIGA_PANNING_RIGHT,

@@ -14,11 +14,11 @@ final class ModlandTests: XCTestCase {
 
     func testKeepsSongsTheAppOpens() {
         let songs = Modland.parse(Data(Self.list.utf8))
-        XCTAssertEqual(songs.map(\.title), ["elysium.mod", "unreal superhero.xm", "50% #1?.xm"])
+        XCTAssertEqual(songs.map(\.title), ["elysium.mod", "unreal superhero.xm", "ice frontier.s3m", "50% #1?.xm"])
         XCTAssertEqual(songs[0].size, 129_430)
-        XCTAssertEqual(songs[2].artist, "Björn, coop-Tip")
+        XCTAssertEqual(songs[3].artist, "Björn, coop-Tip")
         XCTAssertEqual(songs[1].url.absoluteString, "https://ftp.modland.com/pub/modules/Fasttracker%202/Radix/unreal%20superhero.xm")
-        XCTAssertTrue(songs[2].url.absoluteString.hasSuffix("50%25%20%231%3F.xm"), songs[2].url.absoluteString)
+        XCTAssertTrue(songs[3].url.absoluteString.hasSuffix("50%25%20%231%3F.xm"), songs[3].url.absoluteString)
     }
 
     func testFindsEveryWordInAnyCase() {
@@ -41,9 +41,9 @@ final class ModlandTests: XCTestCase {
         let modland = Modland(folder: .temporaryDirectory.appending(path: "modland-\(UUID().uuidString)"))
         defer { try? FileManager.default.removeItem(at: modland.folder) }
         try FileManager.default.createDirectory(at: modland.folder.appending(path: "Protracker/Jester"), withIntermediateDirectories: true)
-        try Data(Self.list.utf8).write(to: modland.folder.appending(path: "songs.txt"))
+        try Data(Self.list.utf8).write(to: modland.folder.appending(path: "songs-s3m.txt"))
         let songs = try await modland.songs()
-        XCTAssertEqual(songs.count, 3)
+        XCTAssertEqual(songs.count, 4)
         try Data("song".utf8).write(to: modland.folder.appending(path: songs[0].path))
         let file = try await modland.file(for: songs[0])
         XCTAssertEqual(try Data(contentsOf: file), Data("song".utf8))

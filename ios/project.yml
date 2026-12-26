@@ -32,7 +32,7 @@ targets:
         # Songs can be put into the app's own folder in Files.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
-        # Lets Files offer the app for songs. Neither format has a system type.
+        # Lets Files offer the app for songs. None of the formats has a system type.
         UTImportedTypeDeclarations:
           - UTTypeIdentifier: works.yemelianov.rustytracker.xm
             UTTypeDescription: XM song
@@ -42,6 +42,10 @@ targets:
             UTTypeDescription: MOD song
             UTTypeConformsTo: [public.data, public.audio]
             UTTypeTagSpecification: {public.filename-extension: [mod]}
+          - UTTypeIdentifier: works.yemelianov.rustytracker.s3m
+            UTTypeDescription: S3M song
+            UTTypeConformsTo: [public.data, public.audio]
+            UTTypeTagSpecification: {public.filename-extension: [s3m]}
           - UTTypeIdentifier: works.yemelianov.rustytracker.xi
             UTTypeDescription: XI instrument
             UTTypeConformsTo: [public.data]
@@ -50,7 +54,7 @@ targets:
           - CFBundleTypeName: Tracker song
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
-            LSItemContentTypes: [works.yemelianov.rustytracker.xm, works.yemelianov.rustytracker.mod]
+            LSItemContentTypes: [works.yemelianov.rustytracker.xm, works.yemelianov.rustytracker.mod, works.yemelianov.rustytracker.s3m]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
     settings:

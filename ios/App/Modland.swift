@@ -37,7 +37,7 @@ struct Modland: Sendable {
         "Fasttracker 2/Dubmood/elimination keygen 1.xm",
     ].map { OnlineSong(path: $0, size: 0) }
 
-    private static let formats = [("Protracker/", ".mod"), ("Fasttracker 2/", ".xm")]
+    private static let formats = [("Protracker/", ".mod"), ("Fasttracker 2/", ".xm"), ("Screamtracker 3/", ".s3m")]
     private static let keptFor: TimeInterval = 30 * 24 * 3600
 
     /// Where the list and the downloads are kept.
@@ -55,7 +55,8 @@ struct Modland: Sendable {
         self.fetch = fetch
     }
 
-    private var list: URL { folder.appending(path: "songs.txt") }
+    /// Lists of the name used before have no S3M songs.
+    private var list: URL { folder.appending(path: "songs-s3m.txt") }
 
     /// The songs the app can open. Downloads the list once a month, and falls
     /// back on the old one without a connection.

@@ -33,9 +33,9 @@ const FORMAT_FLAG: &str = "--format";
 const JSON_FORMAT: &str = "json";
 const ROWS_FLAG: &str = "--rows";
 pub(crate) const USAGE: &str = concat!(
-    "usage: rustytracker dump <module.xm|module.mod> --format json\n",
-    "       rustytracker play-state <module.xm|module.mod> --rows <count>\n",
-    "       rustytracker export-wav <module.xm|module.mod> <output.wav> ",
+    "usage: rustytracker dump <module.xm|module.mod|module.s3m> --format json\n",
+    "       rustytracker play-state <module.xm|module.mod|module.s3m> --rows <count>\n",
+    "       rustytracker export-wav <module.xm|module.mod|module.s3m> <output.wav> ",
     "[--sample-rate <rate>] [--mixer <hifi|rustysynth|amiga|protracker>]",
     "\n       rustytracker api [--request-file <path>|--request-json <json>]"
 );
@@ -213,6 +213,9 @@ pub fn load_module_from_file(path: &Path) -> Result<(Module, &'static str), Dump
     {
         let module = rustytracker_xm::parse_xm_module(&bytes)?;
         Ok((module, "xm"))
+    } else if rustytracker_s3m::is_s3m(&bytes) {
+        // Converted while reading, so it is an XM from here on.
+        Ok((rustytracker_s3m::parse_s3m_module(&bytes)?, "xm"))
     } else {
         let module = rustytracker_mod::parse_mod_module(&bytes)?;
         Ok((module, "mod"))

@@ -17,6 +17,7 @@ enum Station: String, CaseIterable, Identifiable, Sendable {
     case christmas = "Christmas"
     case amiga = "Amiga MOD"
     case fastTracker = "FastTracker XM"
+    case screamTracker = "Scream Tracker S3M"
 
     var id: Self { self }
 
@@ -39,13 +40,14 @@ enum Station: String, CaseIterable, Identifiable, Sendable {
         case .christmas: "snowflake"
         case .amiga: "desktopcomputer"
         case .fastTracker: "pc"
+        case .screamTracker: "waveform"
         }
     }
 
     /// What the names of its songs have in them, as a regular expression.
     private var words: String? {
         switch self {
-        case .everything, .chiptune, .amiga, .fastTracker: nil
+        case .everything, .chiptune, .amiga, .fastTracker, .screamTracker: nil
         case .keygen: "keygen|crack|\\bkg\\b|intro(?!duc|spec|vert)"
         case .techno: "te(ch|k)no(?!lo)|\\bacid|\\brave(?!n)"
         case .trance: "(?<!en)trance|\\bgoa\\b"
@@ -66,6 +68,7 @@ enum Station: String, CaseIterable, Identifiable, Sendable {
         case .chiptune: return songs.filter { $0.size < Self.chiptuneSize }
         case .amiga: return songs.filter { $0.path.hasPrefix("Protracker/") }
         case .fastTracker: return songs.filter { $0.path.hasPrefix("Fasttracker 2/") }
+        case .screamTracker: return songs.filter { $0.path.hasPrefix("Screamtracker 3/") }
         default:
             guard let words, let pattern = try? NSRegularExpression(pattern: words, options: .caseInsensitive) else { return [] }
             return songs.filter {
