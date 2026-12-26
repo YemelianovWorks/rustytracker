@@ -24,10 +24,14 @@ struct CueWheel: View {
                     .updating($isTurning) { _, isTurning, _ in isTurning = true }
                     .onChanged { drag in
                         // At the very middle a small move would be half a turn.
-                        guard hypot(drag.location.x - middle.x, drag.location.y - middle.y) > 8 else { return last = nil }
-                        let now = atan2(drag.location.y - middle.y, drag.location.x - middle.x)
-                        if let last { turn(by: remainder(now - last, 2 * .pi)) }
-                        last = now
+                        func angle(_ place: CGPoint) -> Double? {
+                            let (x, y) = (place.x - middle.x, place.y - middle.y)
+                            return hypot(x, y) > 8 ? atan2(y, x) : nil
+                        }
+                        // A quick turn is well on its way when it is first noticed.
+                        let before = cue == nil ? angle(drag.startLocation) : last
+                        last = angle(drag.location)
+                        if let before, let last { turn(by: remainder(last - before, 2 * .pi)) }
                     })
         }
         // Also when something else takes the finger away.

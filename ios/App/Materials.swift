@@ -78,8 +78,10 @@ struct Display: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            // Keys are not behind the glass; what is below them sinks by itself.
+            .sunken(keys == 0 ? Recess.display : 0)
             .background { Surface(kind: .display, radius: 3).equatable() }
-            .overlay { Surface(kind: .glass).equatable().padding(.top, keys) }
+            .overlay { ZStack { Recess(); Surface(kind: .glass).equatable() }.padding(.top, keys) }
             .clipShape(.rect(cornerRadius: 3))
             .padding(1)
     }

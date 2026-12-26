@@ -164,18 +164,36 @@ half4 cut(float3 rgb, float3 place) {
     return cut(rgb, place);
 }
 
-/// Glass in front of something: reflection, scratches and dust, and clear otherwise.
+/// The walls of a recess and the reflection on the glass over it. `lean` says
+/// from where it is seen: what is inside has moved by `depth` times as much.
+[[ stitchable ]] half4 recess(float2 position, half4 color, float2 size, float2 lean, float depth, float shines) {
+    float reach = min(size.x, size.y * 1.6);
+    float across = position.x + position.y * 0.42 + (lean.x + lean.y * 0.42) * reach * 0.28;
+    float shine = shines * (0.055 * smoothstep(reach * 0.62, reach * 0.60, across) * (1 - 0.7 * position.y / size.y)
+                + 0.03 * smoothstep(reach * 0.70, reach * 0.71, across) * smoothstep(reach * 0.79, reach * 0.78, across));
+    // How far each point is inside the wall that is seen.
+    float2 wall = lean * depth;
+    float side = wall.x > 0 ? wall.x - position.x : position.x - size.x - wall.x;
+    float level = wall.y > 0 ? wall.y - position.y : position.y - size.y - wall.y;
+    float inSide = abs(wall.x) > 0.01 ? smoothstep(-0.6, 0.2, side) : 0;
+    float inLevel = abs(wall.y) > 0.01 ? smoothstep(-0.6, 0.2, level) : 0;
+    float covered = max(inSide, inLevel);
+    // Light comes from above, so the lower wall is lit and the upper one is not.
+    float grey = inLevel > inSide ? (wall.y > 0 ? 0.015 : 0.20) : 0.07;
+    // The wall also shades what lies next to it.
+    float shade = 0.30 * max(abs(wall.x) > 0.01 ? smoothstep(-depth, 0.0, side) : 0.0, wall.y > 0.01 ? smoothstep(-depth, 0.0, level) : 0.0);
+    float alpha = max(max(covered, shade), shine);
+    return half4(half3(mix(shine, grey, covered)), alpha);
+}
+
+/// Glass in front of something: scratches and dust, and clear otherwise.
 [[ stitchable ]] half4 glass(float2 position, half4 color, float2 size, float2 seed) {
     float2 p = position + seed;
-    float lean = position.x + position.y * 0.42;
-    float reach = min(size.x, size.y * 1.6);
-    float shine = 0.055 * smoothstep(reach * 0.62, reach * 0.60, lean) * (1 - 0.7 * position.y / size.y)
-                + 0.03 * smoothstep(reach * 0.70, reach * 0.71, lean) * smoothstep(reach * 0.79, reach * 0.78, lean);
     float scratch = scratches(p, 0.45, 0.14) * 0.09 + scratches(p + 200, -0.35, 0.12) * 0.07;
     float2 cell = floor(p / 7);
     float dust = grain(cell + 3) > 0.965 ? smoothstep(0.7, 0.2, length(fract(p / 7) * 7 - 1 - 5 * float2(grain(cell), grain(cell + 9)))) * 0.18 : 0;
     float smudge = 0.018 * smoothstep(0.58, 0.8, roughNoise(p * 0.02 + 30));
-    float alpha = min(shine + scratch + dust + smudge, 0.5);
+    float alpha = min(scratch + dust + smudge, 0.5);
     return half4(half3(alpha), alpha);
 }
 

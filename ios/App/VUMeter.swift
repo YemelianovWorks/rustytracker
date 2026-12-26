@@ -12,26 +12,43 @@ struct VUMeter: View {
     /// Two millimetres on an iPhone.
     private static let tip: CGFloat = 12
 
+    /// How far the paper is behind the glass, the needle and the lamp less so,
+    /// as parts of the width.
+    private static let paper = 0.030, middle = 0.014, near = 0.007
+
     var body: some View {
-        ZStack {
-            VUFace(side: side)
+        GeometryReader { area in layers(area.size) }
+            .clipped()
+            .accessibilityElement()
+            .accessibilityLabel("VU meter, \(side.lowercased())")
+    }
+
+    private func layers(_ size: CGSize) -> some View {
+        let lean = Tilt.shared.lean
+        func shift(_ depth: Double) -> CGPoint { CGPoint(x: lean.width * depth * size.width, y: lean.height * depth * size.width) }
+        let paper = shift(Self.paper), middle = shift(Self.middle), near = shift(Self.near)
+        return ZStack {
+            VUFace(side: side, margin: size.width * Self.paper).padding(-size.width * Self.paper).offset(x: paper.x, y: paper.y)
             Canvas { context, size in
                 let dial = Dial(size)
                 context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(red: 0.16, green: 0.07, blue: 0).opacity(1 - light)))
 
                 let line = Self.needle(dial, at: dial.angle(needle), width: max(size.width / 95, 1.8))
-                var shadow = context
-                shadow.translateBy(x: size.width * 0.014, y: size.height * 0.022)
+                func layer(_ place: CGPoint) -> GraphicsContext {
+                    var layer = context
+                    layer.translateBy(x: place.x, y: place.y)
+                    return layer
+                }
+                // It falls on the paper, and moves with that.
+                var shadow = layer(CGPoint(x: paper.x + size.width * 0.014, y: paper.y + size.height * 0.022))
                 shadow.addFilter(.blur(radius: 1.6))
                 shadow.fill(line, with: .color(.black.opacity(0.32)))
-                context.fill(line, with: .color(Color(red: 0.12, green: 0.08, blue: 0.07)))
+                layer(middle).fill(line, with: .color(Color(red: 0.12, green: 0.08, blue: 0.07)))
                 // The glass reflects it faintly.
-                var ghost = context
-                ghost.translateBy(x: -size.width * 0.012, y: -size.height * 0.008)
-                ghost.fill(line, with: .color(.white.opacity(0.10)))
-                dial.drawCover(context)
+                layer(CGPoint(x: -middle.x - size.width * 0.012, y: -middle.y - size.height * 0.008)).fill(line, with: .color(.white.opacity(0.10)))
+                dial.drawCover(layer(near))
 
-                let lamp = CGRect(x: size.width * 0.865, y: size.height * 0.655, width: size.width * 0.085, height: size.height * 0.10)
+                let lamp = CGRect(x: size.width * 0.865 + paper.x, y: size.height * 0.655 + paper.y, width: size.width * 0.085, height: size.height * 0.10)
                 let shape = Path(roundedRect: lamp, cornerRadius: 2)
                 if isPeak {
                     var glow = context
@@ -44,11 +61,10 @@ struct VUMeter: View {
                 Reflector.draw(in: lamp, cell: CGSize(width: lamp.width / 4, height: lamp.height / 2), strength: isPeak ? 1.1 : 0.7, lens)
                 context.stroke(shape, with: .color(.black.opacity(0.7)))
             }
+            Recess(depth: size.width * Self.paper, shines: false)
+            Reflection(strength: 0.20, width: side == "Left" ? 0.41 : 0.45, slant: 0.24)
             VUGlass(side: side)
         }
-        .clipped()
-        .accessibilityElement()
-        .accessibilityLabel("VU meter, \(side.lowercased())")
     }
 
     /// A blade that ends in a hair.
@@ -79,7 +95,8 @@ private struct Dial {
 
     init(_ size: CGSize) {
         self.size = size
-        radius = min(size.width * 0.56, size.height * 0.78)
+        // The last number must not go behind the frame when it is seen from the side.
+        radius = min(size.width * 0.54, size.height * 0.78)
         pivot = CGPoint(x: size.width / 2, y: size.height * 0.28 + radius)
     }
 
@@ -126,6 +143,8 @@ struct Wear: RandomNumberGenerator {
 /// drawn once.
 private struct VUFace: View {
     let side: String
+    /// Paper around what the meter shows, which comes into view from the side.
+    let margin: CGFloat
 
     private static let ink = Color(red: 0.16, green: 0.12, blue: 0.09)
     private static let red = Color(red: 0.80, green: 0.10, blue: 0.09)
@@ -136,9 +155,12 @@ private struct VUFace: View {
 
     var body: some View {
         Canvas { context, size in
+            var context = context
+            let whole = Path(CGRect(x: -margin, y: -margin, width: size.width, height: size.height))
+            context.translateBy(x: margin, y: margin)
+            let size = CGSize(width: size.width - margin * 2, height: size.height - margin * 2)
             var wear = Wear(side)
             let dial = Dial(size)
-            let whole = Path(CGRect(origin: .zero, size: size))
             context.fill(whole, with: .color(Color(red: 0.76, green: 0.58, blue: 0.33)))
             // Two bulbs behind the paper, one of them weaker by now.
             for (place, strength) in [(wear.number(0.24...0.32), wear.number(0.75...1)), (wear.number(0.66...0.76), wear.number(0.6...0.9))] {
@@ -254,8 +276,30 @@ private enum Reflector {
     }
 }
 
-/// The glass over it all: a reflection, scratches and dust, and moulded acrylic
-/// along the bottom. Also drawn once.
+/// Light on glass. It moves against what is behind the glass.
+struct Reflection: View {
+    let strength: Double
+    /// Of the glass, how much is lit on top, and how much less at the bottom.
+    let width: CGFloat
+    let slant: CGFloat
+
+    var body: some View {
+        let lean = Tilt.shared.lean
+        GeometryReader { area in
+            let size = area.size
+            // Starts far outside, so that its end never comes into view.
+            Path { $0.addLines([CGPoint(x: -size.width, y: 0), CGPoint(x: size.width * width, y: 0),
+                                CGPoint(x: size.width * (width - slant), y: size.height), CGPoint(x: -size.width, y: size.height)]) }
+                .fill(LinearGradient(colors: [.white.opacity(strength), .white.opacity(strength * 0.15)], startPoint: .top, endPoint: .bottom))
+                .offset(x: -(lean.width + lean.height * 0.4) * size.width * 0.22)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The glass over it all: scratches and dust, and moulded acrylic along the
+/// bottom. Also drawn once.
 private struct VUGlass: View {
     let side: String
 
@@ -267,12 +311,6 @@ private struct VUGlass: View {
                                                       startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
             context.fill(whole, with: .linearGradient(Gradient(stops: [.init(color: .black.opacity(0.25), location: 0), .init(color: .clear, location: 0.05)]),
                                                       startPoint: .zero, endPoint: CGPoint(x: size.width, y: 0)))
-            let lean = size.width * wear.number(0.40...0.46)
-            var shine = Path()
-            shine.addLines([.zero, CGPoint(x: lean, y: 0), CGPoint(x: lean - size.width * 0.24, y: size.height), CGPoint(x: 0, y: size.height)])
-            context.fill(shine, with: .linearGradient(Gradient(colors: [.white.opacity(0.20), .white.opacity(0.03)]),
-                                                      startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
-
             let strip = CGRect(x: 0, y: size.height * 0.865, width: size.width, height: size.height * 0.135)
             var acrylic = context
             acrylic.clip(to: Path(strip))

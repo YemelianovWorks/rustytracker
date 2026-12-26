@@ -141,7 +141,9 @@ private struct SoundWaveView: View {
                 })
             }
         }
+        .sunken(Recess.tube)
         .background { Surface(kind: .phosphor).equatable() }
+        .overlay { Recess(depth: Recess.tube) }
     }
 }
 

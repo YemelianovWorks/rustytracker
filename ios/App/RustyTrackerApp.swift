@@ -14,6 +14,6 @@ struct RustyTrackerApp: App {
     }
 
     var body: some Scene {
-        WindowGroup { PlayerView(player: player, radio: radio).environment(downloads).environment(favorites) }
+        WindowGroup { PlayerView(player: player, radio: radio).environment(downloads).environment(favorites).modifier(FollowsTilt()) }
     }
 }

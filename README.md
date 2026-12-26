@@ -250,6 +250,8 @@ Patterns are shown by lamps, 5 by 7 for each character. They stay in place with 
 while the text moves through them, and numbers have seven segments. Only what never changes is cut into the metal.
 Samples, envelopes and vibrato are drawn on the green phosphor of an oscilloscope. While a sample
 sounds, a beam shows where in it each note is.
+Meters and displays lie behind the panel: the gyroscope shows them from the side as the phone
+is turned, unless Reduce Motion is on.
 It needs Xcode, `xcodegen` and the `aarch64-apple-ios-sim` Rust target, and tests
 run muted in a simulator.
 

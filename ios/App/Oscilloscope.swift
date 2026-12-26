@@ -4,8 +4,10 @@ import SwiftUI
 struct Tube: ViewModifier {
     func body(content: Content) -> some View {
         content
+            // The grid is cut into the glass, the phosphor is behind it.
+            .sunken(Recess.tube)
             .background { Surface(kind: .phosphor, radius: 9).equatable() }
-            .overlay { Surface(kind: .glass).equatable() }
+            .overlay { ZStack { Recess(depth: Recess.tube); Surface(kind: .glass).equatable() } }
             .clipShape(.rect(cornerRadius: 9))
             .padding(3)
             .background { Surface(kind: .plastic, isSunken: true, radius: 4).equatable().padding(1) }

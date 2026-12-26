@@ -146,7 +146,9 @@ struct PatternView: View {
                 let shown = shownRows
                 Canvas { context, size in drawRows(context, size) { _, _ in } }
                     .overlay { DotMatrix(cells: numbers(shown), pitch: pitch, rowHeight: rowHeight, left: columnWidth / 2, number: 96).equatable() }
+                    .sunken()
             }
+            .clipped()
         }
         .accessibilityHidden(true)
     }
@@ -191,6 +193,7 @@ struct PatternView: View {
                     }
                 }
             }
+            .sunken()
             .gesture(SpatialTapGesture().onEnded { tap in
                 let row = cursor.row + Int(((tap.location.y - area.size.height / 2) / rowHeight).rounded())
                 // Text starts one column into the cell.
@@ -199,6 +202,8 @@ struct PatternView: View {
                 player.moveCursor(row: row, channel: column / PatternPage.cellColumns)
             })
         }
+        // Not over the keys above.
+        .clipped()
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cellsHeight = $0 }
         .accessibilityElement()
         .accessibilityIdentifier("pattern")

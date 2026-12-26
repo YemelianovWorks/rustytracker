@@ -104,6 +104,28 @@ final class SongTests: XCTestCase {
         XCTAssertTrue(player.places(of: 0).isEmpty)
     }
 
+    func testDeepThingsFollowTheEye() {
+        var turn = Turn()
+        XCTAssertEqual(turn.lean, .zero)
+        // The right side goes down, so the eye is more to the left.
+        for _ in 0..<30 { turn.move(x: 0, y: 0.8, for: 1 / 60) }
+        XCTAssertLessThan(turn.lean.width, -0.5)
+        XCTAssertEqual(turn.lean.height, 0)
+        for _ in 0..<1_200 { turn.move(x: 0, y: 0, for: 1 / 60) }
+        XCTAssertEqual(turn.lean, .zero, "a phone held still shows the middle")
+        // The top goes away from the user, who then looks from below.
+        for _ in 0..<30 { turn.move(x: -0.8, y: 0, for: 1 / 60) }
+        XCTAssertGreaterThan(turn.lean.height, 0.5)
+        for _ in 0..<600 { turn.move(x: 9, y: 9, for: 1 / 60) }
+        XCTAssertGreaterThanOrEqual(min(turn.lean.width, turn.lean.height), -1)
+
+        let right = CGSize(width: 1, height: 0)
+        XCTAssertEqual(Turn.onScreen(right, .portrait), right)
+        XCTAssertEqual(Turn.onScreen(right, .landscapeRight), CGSize(width: 0, height: -1))
+        XCTAssertEqual(Turn.onScreen(right, .landscapeLeft), CGSize(width: 0, height: 1))
+        XCTAssertEqual(Turn.onScreen(right, .portraitUpsideDown), CGSize(width: -1, height: 0))
+    }
+
     @MainActor
     func testRowsFillTheDisplay() {
         for height in stride(from: 20.0, to: 900, by: 7) {
