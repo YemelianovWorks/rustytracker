@@ -14,7 +14,6 @@ struct NotesView: View {
             let channels = busyChannels.prefix(max(Int(area.size.width / Self.columnWidth), 1)).sorted()
             Canvas { context, size in draw(channels, player.pattern.rows, at: player.cursor.row, size, context) }
         }
-        .background(Theme.ink)
         .task(id: player.opened) { busyChannels = SimpleNote.busiest(in: song) }
         .accessibilityElement()
         .accessibilityLabel("Notes")

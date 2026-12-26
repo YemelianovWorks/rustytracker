@@ -18,9 +18,10 @@ struct KeyMapEditor: View {
             KeyGrid(keys: shown(keys, picked), dragged: $dragged) { range in
                 if let picked { player.editInstrument { $0.map(keys: range, to: picked, of: $1) } }
             }
+            .modifier(Display())
             .disabled(picked == nil)
             VStack(spacing: 0) {
-                Text(hint(samples)).font(.footnote).foregroundStyle(Theme.light).lineLimit(2)
+                Text(hint(samples)).font(.panel(13, relativeTo: .footnote)).engraved().lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(8)
                 ScrollView {
                     VStack(spacing: 0) {
@@ -28,9 +29,9 @@ struct KeyMapEditor: View {
                     }
                 }
                 Button { if let picked { player.editInstrument { $0.map(keys: 0...SongEditor.keys - 1, to: picked, of: $1) } } } label: {
-                    Text("All keys to this sample").font(.footnote)
+                    Text("All keys to this sample").font(.panel(13, relativeTo: .footnote))
                 }
-                .buttonStyle(BevelButtonStyle(fills: true))
+                .buttonStyle(KeyStyle(fills: true))
                 .frame(height: 36)
                 .disabled(picked == nil)
             }
@@ -58,13 +59,13 @@ struct KeyMapEditor: View {
             HStack(spacing: 8) {
                 Text("\(sample + 1)").font(.footnote.monospaced().bold()).foregroundStyle(Theme.ink)
                     .frame(width: 26, height: 22).background(Theme.sample(sample), in: .rect(cornerRadius: 3))
-                Text(player.read { $0.sampleName(sample, of: $1) } ?? "").font(.footnote).lineLimit(1)
+                Text(player.read { $0.sampleName(sample, of: $1) } ?? "").font(.panel(13, relativeTo: .footnote)).lineLimit(1)
                 Spacer(minLength: 4)
                 Text("\(count) \(count == 1 ? "key" : "keys")").font(.footnote.monospaced())
             }
             .padding(.horizontal, 8)
         }
-        .buttonStyle(BevelButtonStyle(isOn: isPicked, fills: true))
+        .buttonStyle(KeyStyle(isOn: isPicked, fills: true))
         .frame(height: 36)
         .accessibilityLabel("Sample \(sample + 1)")
         .accessibilityValue("\(count) keys")
@@ -87,7 +88,6 @@ private struct KeyGrid: View {
             let cell = CGSize(width: (area.size.width - Self.numbers) / 12, height: area.size.height / CGFloat(Self.octaves))
             let (keys, dragged) = (keys, dragged)
             Canvas { context, size in
-                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.ink))
                 for octave in 0..<SongEditor.keys / 12 {
                     let y = CGFloat(SongEditor.keys / 12 - 1 - octave) * cell.height
                     context.draw(Text("\(octave)").font(.caption.monospaced()).foregroundStyle(Theme.light), at: CGPoint(x: 14, y: y + cell.height / 2))

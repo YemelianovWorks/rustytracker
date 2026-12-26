@@ -93,7 +93,7 @@ targets:
       - Tests
       - Shared
       - path: App
-        excludes: [RustyTrackerApp.swift, PlayerView.swift, TrackerView.swift, InputPanel.swift, EffectPanel.swift, InstrumentView.swift, SampleEditor.swift, EnvelopeEditor.swift, VibratoEditor.swift, KeyMapEditor.swift, LibraryView.swift, RadioView.swift, RadioScreen.swift, VisualizerView.swift, VUMeter.swift, LEDSpectrum.swift, Visualizers.metal, SongSettings.swift, ExportView.swift, SampleToolViews.swift, SongToolViews.swift, ScopesView.swift, Songs, Assets.xcassets, Info.plist]
+        excludes: [RustyTrackerApp.swift, PlayerView.swift, TrackerView.swift, InputPanel.swift, EffectPanel.swift, InstrumentView.swift, SampleEditor.swift, EnvelopeEditor.swift, VibratoEditor.swift, KeyMapEditor.swift, LibraryView.swift, RadioView.swift, RadioScreen.swift, VisualizerView.swift, VUMeter.swift, LEDSpectrum.swift, Visualizers.metal, Materials.metal, SongSettings.swift, ExportView.swift, SampleToolViews.swift, SongToolViews.swift, ScopesView.swift, Songs, Assets.xcassets, Info.plist]
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

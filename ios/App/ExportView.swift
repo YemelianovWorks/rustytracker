@@ -21,27 +21,32 @@ struct ExportView: View {
                 switch result {
                 case nil:
                     ProgressView(value: progress) { Text("Making the file") }
+                        .foregroundStyle(Theme.note).padding().modifier(Display())
                 case .success(let export):
-                    Label(export.url.lastPathComponent, systemImage: "waveform").font(.headline)
+                    Label(export.url.lastPathComponent, systemImage: "waveform").font(.panel(19, relativeTo: .headline))
                     Text("\(Duration.seconds(export.seconds).formatted(.time(pattern: .minuteSecond))), \(export.bytes.formatted(.byteCount(style: .file)))")
-                        .foregroundStyle(.secondary)
                         .accessibilityIdentifier("export details")
-                    ShareLink("Share or save", item: export.url).buttonStyle(.borderedProminent)
+                    ShareLink(item: export.url) { Text("Share or save").padding(.horizontal, 14) }.buttonStyle(KeyStyle()).frame(height: 46)
                 case .failure(let error):
                     Text("The file could not be made: \(error.localizedDescription)")
                 }
                 if leavesOutChannels {
-                    Text("Muted channels are left out.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Muted channels are left out.").font(.panel(13, relativeTo: .footnote))
                 }
             }
+            .font(.panel(15))
+            .engraved()
             .padding()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background { Chassis() }
             .navigationTitle("Export as WAV")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(result == nil ? "Cancel" : "Close") { dismiss() } }
             }
         }
+        .preferredColorScheme(.dark)
+        .tint(Theme.effect)
         .presentationDetents([.medium])
         .task { await export() }
         .onDisappear {

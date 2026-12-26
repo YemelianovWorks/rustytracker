@@ -40,10 +40,7 @@ struct NoteToolView: View {
 
     var body: some View {
         ToolSheet(title: tool.rawValue, target: problem ?? "Undo brings everything back.", action: "Apply") {
-            Picker("Where", selection: $area) {
-                ForEach(areas, id: \.self) { Text($0.rawValue).tag($0) }
-            }
-            .pickerStyle(.segmented)
+            KeyRow(choices: areas, chosen: $area) { $0.rawValue }
             switch tool {
             case .transpose:
                 ValueSlider(name: "Semitones", value: semitones, range: -24...24, text: { String(format: "%+d", $0) }) { semitones = $0 }
@@ -68,15 +65,11 @@ struct NoteToolView: View {
 
     private func picker(_ name: String, _ choice: Binding<Int>, withAll: Bool = false) -> some View {
         HStack {
-            Text(name).font(.footnote)
+            Text(name).font(.panel(15)).engraved()
             Spacer()
-            Picker(name, selection: choice) {
-                if withAll { Text("All instruments").tag(0) }
-                ForEach(Array(player.instruments.enumerated()), id: \.offset) { index, instrument in
-                    Text("\(String(format: "%02X", index + 1)) \(instrument)").tag(index + 1)
-                }
+            MenuPicker(name: name, choices: (withAll ? [0] : []) + Array(1...max(player.instruments.count, 1)), chosen: choice) {
+                $0 == 0 ? "All instruments" : player.instrumentLabel($0)
             }
-            .pickerStyle(.menu)
         }
     }
 }
@@ -87,7 +80,7 @@ struct CleanUpView: View {
     @State private var parts: SongEditor.Unused = [.patterns, .instruments, .samples, .tails]
 
     var body: some View {
-        Form {
+        PanelForm {
             Section {
                 row("Unused patterns", .patterns, \.patterns)
                 row("Unused instruments", .instruments, \.instruments)

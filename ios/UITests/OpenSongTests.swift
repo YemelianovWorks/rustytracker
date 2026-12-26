@@ -3,6 +3,12 @@ import XCTest
 /// Drives the real file picker. `scripts/ios.sh test <song>` puts the song into
 /// the app's folder first.
 final class OpenSongTests: XCTestCase {
+    /// Faders are the app's own, which XCTest cannot adjust: the cap goes where it is touched.
+    @MainActor
+    private func slide(_ fader: XCUIElement, to place: CGFloat) {
+        fader.coordinate(withNormalizedOffset: CGVector(dx: place, dy: 0.5)).tap()
+    }
+
     /// A test that failed may leave the device on its side.
     override func setUp() async throws {
         continueAfterFailure = false
@@ -49,13 +55,13 @@ final class OpenSongTests: XCTestCase {
 
         // Give the cell below a volume and an effect.
         for _ in 0..<2 { app.buttons["Right"].tap() }
-        app.sliders["Volume"].adjust(toNormalizedSliderPosition: 0.5)
+        slide(app.sliders["Volume"], to: 0.5)
         let volume = /C[1-3][0-9A-F]/ // the slider is not placed exactly
         XCTAssertNotNil((pattern.value as? String ?? "").firstMatch(of: volume), "the volume was not set")
         attach("volume")
         app.buttons["Right"].tap()
         app.buttons["effect"].tap()
-        app.collectionViews.buttons["A Volume slide"].tap()
+        app.descendants(matching: .any)["menu"].buttons["A Volume slide"].tap()
         app.buttons["digit-0"].tap()
         app.buttons["digit-4"].tap()
         attach("effect")
@@ -452,8 +458,8 @@ final class OpenSongTests: XCTestCase {
         let curve = app.otherElements["Vibrato"]
         XCTAssertEqual(curve.value as? String, "Off")
         app.buttons["Falling"].tap()
-        app.sliders["Depth"].adjust(toNormalizedSliderPosition: 0.6)
-        app.sliders["Speed"].adjust(toNormalizedSliderPosition: 0.2)
+        slide(app.sliders["Depth"], to: 0.6)
+        slide(app.sliders["Speed"], to: 0.2)
         let vibrates = expectation(for: NSPredicate(format: "value BEGINSWITH 'Depth'"), evaluatedWith: curve)
         wait(for: [vibrates], timeout: 5)
         XCTAssertTrue(app.buttons["Falling"].isSelected)
@@ -589,7 +595,7 @@ final class OpenSongTests: XCTestCase {
         attach("radio-landscape")
         picture.tap()
         XCTAssertTrue(app.buttons["Next song"].waitForExistence(timeout: 3))
-        app.sliders.firstMatch.adjust(toNormalizedSliderPosition: 0.9)
+        slide(app.sliders.firstMatch, to: 0.9)
         sleep(1)
         attach("radio-landscape-controls")
         app.buttons["Reset the sensitivity"].tap()

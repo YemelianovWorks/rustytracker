@@ -48,9 +48,10 @@ struct TrackerView: View {
                 }
             }
         }
-        .background(Theme.shade)
+        .background { Chassis() }
+        .modifier(MenuHost())
         .foregroundStyle(Theme.note)
-        .buttonStyle(BevelButtonStyle())
+        .buttonStyle(KeyStyle())
         .defersSystemGestures(on: .bottom)
     }
 
@@ -60,12 +61,12 @@ struct TrackerView: View {
         Group {
             Button("Songs", systemImage: "music.note.list", action: openSongs)
             Button("Song settings", systemImage: "slider.horizontal.3", action: openSettings)
-            Menu {
+            PanelMenu {
                 Button("Save as XM", systemImage: "square.and.arrow.down") { save(.xm) }
                 Button("Save as MOD", systemImage: "square.and.arrow.down") { save(.mod) }
                 Button("Export as WAV", systemImage: "waveform") { save(.wav) }
             } label: {
-                Image(systemName: "square.and.arrow.down").frame(width: 44).frame(maxHeight: .infinity).modifier(Bevel())
+                Image(systemName: "square.and.arrow.down").frame(width: 44).frame(maxHeight: .infinity).modifier(Key())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Save or export")
@@ -74,18 +75,17 @@ struct TrackerView: View {
 
     private var title: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(song.title.isEmpty ? "Untitled" : song.title)
-                .font(.subheadline.bold())
+            StencilText(text: song.title.isEmpty ? "Untitled" : song.title, size: 18)
                 .accessibilityIdentifier("title")
             Text("\(song.format), \(song.channels) channels\(player.hasUnsavedChanges ? ", Edited" : "")")
-                .font(.caption2)
-                .foregroundStyle(player.hasUnsavedChanges ? Theme.effect : Theme.light)
+                .font(.panel(11, relativeTo: .caption2))
+                .engraved(player.hasUnsavedChanges ? Theme.paint : Theme.engraving)
                 .accessibilityIdentifier("details")
         }
         .lineLimit(1)
         .padding(.horizontal, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .modifier(Bevel())
+        .modifier(Plate())
     }
 
     private var transport: some View {
@@ -94,7 +94,7 @@ struct TrackerView: View {
             Button(player.isPlaying ? "Pause" : "Play", systemImage: player.isPlaying ? "pause.fill" : "play.fill") {
                 if player.isPlaying { player.pause() } else { player.play() }
             }
-            .buttonStyle(BevelButtonStyle(isOn: player.isPlaying, minWidth: 56))
+            .buttonStyle(KeyStyle(isOn: player.isPlaying, minWidth: 56))
             RepeatMenu(player: player)
         }
     }
@@ -114,7 +114,7 @@ struct TrackerView: View {
         .padding(.horizontal, 8)
         .frame(maxHeight: .infinity)
         .frame(maxWidth: .infinity)
-        .modifier(Bevel(isSunken: true, fill: Theme.ink))
+        .modifier(Display())
     }
 
     private func reading(_ name: String, _ value: String) -> some View {
@@ -127,10 +127,8 @@ struct TrackerView: View {
 
     @ViewBuilder private var sound: some View {
         @Bindable var player = player
-        Menu {
-            Picker("Instrument", selection: $player.instrument) {
-                ForEach(player.instruments.indices, id: \.self) { Text(player.instrumentLabel($0 + 1)).tag($0 + 1) }
-            }
+        PanelMenu {
+            MenuChoice(choices: Array(1...max(player.instruments.count, 1)), chosen: $player.instrument) { player.instrumentLabel($0) }
         } label: {
             Text(player.instrumentLabel(player.instrument))
                 .font(.footnote.monospaced())
@@ -138,7 +136,7 @@ struct TrackerView: View {
                 .lineLimit(1)
                 .padding(.horizontal, 8)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                .modifier(Bevel())
+                .modifier(Key())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Instrument")
@@ -159,12 +157,12 @@ struct TrackerView: View {
         fill(Button("Note off", systemImage: "nosign") { player.enter(note: SongEditor.noteOff) })
         fill(Button("Erase", systemImage: "delete.left") { player.erase() })
         fill(Button(showsInput ? "Hide keyboard" : "Show keyboard", systemImage: "pianokeys") { showsInput.toggle() }
-            .buttonStyle(BevelButtonStyle(isOn: showsInput, minWidth: 28, fills: true)))
+            .buttonStyle(KeyStyle(isOn: showsInput, minWidth: 28, fills: true)))
     }
 
     /// Shares the width of the row evenly.
     private func fill(_ button: some View) -> some View {
-        button.buttonStyle(BevelButtonStyle(minWidth: 28, fills: true)).font(.footnote)
+        button.buttonStyle(KeyStyle(minWidth: 28, fills: true)).font(.panel(13, relativeTo: .footnote))
     }
 }
 
@@ -180,15 +178,16 @@ private struct NumberControl: View {
             Button("Less", systemImage: "minus") { value -= 1 }.disabled(value == range.lowerBound)
             Text("\(name) \(value)")
                 .font(.caption.monospaced())
+                .foregroundStyle(Theme.effect)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(width: 46)
                 .frame(maxHeight: .infinity)
-                .modifier(Bevel(isSunken: true, fill: Theme.ink))
+                .modifier(Display())
             Button("More", systemImage: "plus") { value += 1 }.disabled(value == range.upperBound)
         }
-        .buttonStyle(BevelButtonStyle(minWidth: 30))
-        .font(.footnote)
+        .buttonStyle(KeyStyle(minWidth: 30))
+        .font(.panel(13, relativeTo: .footnote))
         .accessibilityElement()
         .accessibilityLabel(spokenName)
         .accessibilityValue("\(value)")
@@ -203,15 +202,14 @@ private struct RepeatMenu: View {
     @Bindable var player: Player
 
     var body: some View {
-        Menu {
-            Picker("Repeat", selection: $player.repeats) {
-                ForEach(Song.Repeat.allCases, id: \.self) { Label(name($0), systemImage: icon($0)).tag($0) }
-            }
+        PanelMenu {
+            MenuChoice(choices: Song.Repeat.allCases, chosen: $player.repeats, name: name)
         } label: {
             Image(systemName: icon(player.repeats))
+                .foregroundStyle(player.repeats == .off ? Theme.note : Theme.engraving)
                 .frame(width: 40)
                 .frame(maxHeight: .infinity)
-                .modifier(Bevel(isSunken: player.repeats != .off, fill: player.repeats == .off ? Theme.chrome : Theme.playing))
+                .modifier(Key(isOn: player.repeats != .off))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Repeat")
@@ -241,9 +239,9 @@ private struct BlockMenu: View {
     @State private var tool: NoteTool?
 
     var body: some View {
-        Menu {
+        PanelMenu {
             // The three used most share a row, so the menu fits a phone on its side.
-            ControlGroup {
+            MenuKeys {
                 Button("Cut", systemImage: "scissors") { player.cutBlock() }.disabled(player.block == nil)
                 Button("Copy", systemImage: "doc.on.doc") { player.copyBlock() }.disabled(player.block == nil)
                 Button("Paste", systemImage: "doc.on.clipboard") { player.paste() }.disabled(!player.canPaste)
@@ -255,29 +253,30 @@ private struct BlockMenu: View {
             } else {
                 Button("Unmark", systemImage: "xmark") { player.unmark() }
                 Button("Clear block", systemImage: "eraser") { player.clearBlock() }
-                Menu("Transpose", systemImage: "arrow.up.arrow.down") {
+                MenuFold(title: "Transpose", image: "arrow.up.arrow.down") {
                     Button("Octave up") { player.transposeBlock(by: 12) }
                     Button("Semitone up") { player.transposeBlock(by: 1) }
                     Button("Semitone down") { player.transposeBlock(by: -1) }
                     Button("Octave down") { player.transposeBlock(by: -12) }
                 }
             }
-            Menu("Tools", systemImage: "wand.and.stars") {
+            MenuFold(title: "Tools", image: "wand.and.stars") {
                 Button("Transpose…", systemImage: "arrow.up.arrow.down") { tool = .transpose }
                 Button("Change instrument…", systemImage: "arrow.triangle.swap") { tool = .instrument }
                 Button("Fade volume…", systemImage: "speaker.wave.2") { tool = .fade }
                 Button("Fill in steps", systemImage: "stairs") { player.fillBlock() }.disabled(player.block == nil)
             }
-            Menu("Rows", systemImage: "list.number") {
+            MenuFold(title: "Rows", image: "list.number") {
                 Button("Insert row", systemImage: "arrow.down.to.line") { player.insertRow() }
                 Button("Delete row", systemImage: "arrow.up.to.line") { player.deleteRow() }
             }
-            Menu("Channels", systemImage: "rectangle.split.3x1") { ChannelButtons(player: player, channel: player.cursor.channel) }
+            MenuFold(title: "Channels", image: "rectangle.split.3x1") { ChannelButtons(player: player, channel: player.cursor.channel) }
         } label: {
             Image(systemName: player.block == nil ? "selection.pin.in.out" : "rectangle.dashed.badge.record")
-                .font(.footnote)
+                .font(.panel(13, relativeTo: .footnote))
+                .foregroundStyle(player.block == nil ? Theme.note : Theme.engraving)
                 .frame(minWidth: 28, maxWidth: .infinity, maxHeight: .infinity)
-                .modifier(Bevel(isSunken: player.block != nil, fill: player.block == nil ? Theme.chrome : Theme.playing))
+                .modifier(Key(isOn: player.block != nil))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Block")
@@ -301,7 +300,7 @@ private struct OrderList: View {
                 }
                 .onChange(of: player.cursor.order, initial: true) { scroll.scrollTo(player.cursor.order, anchor: .center) }
             }
-            .modifier(Bevel(isSunken: true, fill: Theme.ink))
+            .modifier(Display())
             menu
         }
         .alert("Pattern length", isPresented: $askingForLength) {
@@ -339,14 +338,14 @@ private struct OrderList: View {
     }
 
     private var menu: some View {
-        Menu {
+        PanelMenu {
             Button("Add empty pattern", systemImage: "plus") { player.addPattern(copying: false) }
             Button("Add copy of pattern", systemImage: "plus.square.on.square") { player.addPattern(copying: true) }
             Button("Repeat pattern", systemImage: "repeat") { player.repeatPattern() }
-            Divider()
+            MenuLine()
             Button("Use next pattern", systemImage: "chevron.right") { player.changePattern(by: 1) }
             Button("Use previous pattern", systemImage: "chevron.left") { player.changePattern(by: -1) }
-            Menu("Pattern length: \(player.pattern.rows.count)", systemImage: "arrow.up.and.down") {
+            MenuFold(title: "Pattern length: \(player.pattern.rows.count)", image: "arrow.up.and.down") {
                 ForEach([16, 32, 48, 64, 96, 128, 256], id: \.self) { rows in
                     Button("\(rows) rows") { player.set(rows: rows) }.disabled(rows == player.pattern.rows.count)
                 }
@@ -359,13 +358,13 @@ private struct OrderList: View {
                     askingForLength = true
                 }
             }
-            Divider()
+            MenuLine()
             Button("Remove position", systemImage: "trash", role: .destructive) { player.removePosition() }
                 .disabled(player.orderPatterns.count == 1)
         } label: {
             Image(systemName: "ellipsis")
                 .frame(maxWidth: axis == .vertical ? .infinity : 44, maxHeight: axis == .vertical ? 34 : .infinity)
-                .modifier(Bevel())
+                .modifier(Key())
         }
         .buttonStyle(.plain)
         .disabled(player.isPlaying)

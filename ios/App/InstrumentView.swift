@@ -45,7 +45,7 @@ struct InstrumentView: View {
                 HStack(spacing: 0) {
                     VStack(spacing: 0) {
                         Button("Octave up", systemImage: "chevron.up") { octave += 1 }.disabled(octave == 7)
-                        Text("\(octave)").font(.caption.monospaced()).frame(height: 24)
+                        Text("\(octave)").font(.panel(14, relativeTo: .caption)).engraved().frame(height: 24)
                         Button("Octave down", systemImage: "chevron.down") { octave -= 1 }.disabled(octave == 0)
                     }
                     Piano(octave: octave, octaves: min(max(Int(area.size.width / 308), 1), 4), enter: { _ in }, press: player.press, letGo: player.letGo)
@@ -54,9 +54,10 @@ struct InstrumentView: View {
                 .frame(height: isShort ? 96 : 150)
             }
         }
-        .background(Theme.shade)
+        .background { Chassis() }
+        .modifier(MenuHost())
         .foregroundStyle(Theme.note)
-        .buttonStyle(BevelButtonStyle())
+        .buttonStyle(KeyStyle())
         .preferredColorScheme(.dark)
         .tint(Theme.instrument)
         .defersSystemGestures(on: .bottom)
@@ -97,15 +98,13 @@ struct InstrumentView: View {
     }
 
     private var done: some View {
-        Button { dismiss() } label: { Text("Done").font(.subheadline.bold()) }.buttonStyle(BevelButtonStyle(minWidth: 56))
+        Button { dismiss() } label: { Text("Done").font(.panel(15, relativeTo: .subheadline)) }.buttonStyle(KeyStyle(minWidth: 56))
     }
 
     private var picker: some View {
         @Bindable var player = player
-        return Menu {
-            Picker("Instrument", selection: $player.instrument) {
-                ForEach(player.instruments.indices, id: \.self) { Text(player.instrumentLabel($0 + 1)).tag($0 + 1) }
-            }
+        return PanelMenu {
+            MenuChoice(choices: Array(1...max(player.instruments.count, 1)), chosen: $player.instrument) { player.instrumentLabel($0) }
         } label: {
             Text(player.instrumentLabel(player.instrument))
                 .font(.footnote.monospaced())
@@ -113,7 +112,7 @@ struct InstrumentView: View {
                 .lineLimit(1)
                 .padding(.horizontal, 8)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                .modifier(Bevel())
+                .modifier(Key())
         }
         .buttonStyle(.plain)
         .disabled(recorder.isRecording)
@@ -124,8 +123,8 @@ struct InstrumentView: View {
     private var pages: some View {
         HStack(spacing: 0) {
             ForEach(Page.allCases, id: \.self) { choice in
-                Button { page = choice } label: { Text(choice.rawValue).font(.footnote) }
-                    .buttonStyle(BevelButtonStyle(isOn: page == choice, fills: true))
+                Button { page = choice } label: { Text(choice.rawValue).font(.panel(13, relativeTo: .footnote)) }
+                    .buttonStyle(KeyStyle(isOn: page == choice, fills: true))
                     .accessibilityAddTraits(page == choice ? .isSelected : [])
             }
         }
@@ -139,16 +138,17 @@ struct InstrumentView: View {
             Button(player.isPlaying ? "Pause" : "Play", systemImage: player.isPlaying ? "pause.fill" : "play.fill") {
                 if player.isPlaying { player.pause() } else { player.play() }
             }
-            Menu {
+            PanelMenu {
                 Button("New instrument", systemImage: "plus") { player.addInstrument() }
                 Button("Copy to a new instrument", systemImage: "plus.square.on.square") { player.duplicateInstrument() }
-                Menu("Swap number with", systemImage: "arrow.up.arrow.down") {
+                MenuFold(title: "Swap number with", image: "arrow.up.arrow.down") {
                     ForEach(player.instruments.indices.filter { $0 + 1 != player.instrument }, id: \.self) { index in
                         Button(player.instrumentLabel(index + 1)) { player.swapInstrument(with: index + 1) }
                     }
                 }
                 Button("Rename", systemImage: "pencil") { newName = name }
-                Section {
+                MenuLine()
+                Group {
                     Button("Replace with XI file", systemImage: "folder") { choosingFile = true }
                     Button("Save as XI file", systemImage: "square.and.arrow.down") {
                         do { fileToSave = InstrumentFile(data: try player.xi()) } catch { problem = error.localizedDescription }
@@ -156,7 +156,7 @@ struct InstrumentView: View {
                 }
                 Button("Delete", systemImage: "trash", role: .destructive) { isDeleting = true }.disabled(player.instruments.count < 2)
             } label: {
-                Image(systemName: "ellipsis").frame(width: 44).frame(maxHeight: .infinity).modifier(Bevel())
+                Image(systemName: "ellipsis").frame(width: 44).frame(maxHeight: .infinity).modifier(Key())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Change instruments")
@@ -195,22 +195,19 @@ struct ValueSlider: View {
     var body: some View {
         let shown = dragged.map { Int($0) } ?? value
         HStack(spacing: 6) {
-            Text(name).font(.footnote).frame(width: 76, alignment: .leading)
+            Text(name).font(.panel(13, relativeTo: .footnote)).engraved().frame(width: 76, alignment: .leading)
             Button("Less \(name)", systemImage: "minus") { set(max(value - 1, range.lowerBound)) }.disabled(value <= range.lowerBound)
-            Slider(value: Binding(get: { dragged ?? Double(min(max(value, range.lowerBound), range.upperBound)) }, set: { dragged = $0; whileDragging(Int($0)) }),
-                   in: Double(range.lowerBound)...Double(range.upperBound), step: 1) { isDragging in
-                guard !isDragging, let end = dragged else { return }
+            Fader(name: name, value: Binding(get: { dragged ?? Double(min(max(value, range.lowerBound), range.upperBound)) }, set: { dragged = $0; whileDragging(Int($0)) }),
+                  range: Double(range.lowerBound)...Double(range.upperBound), spokenValue: text(shown)) { end in
                 dragged = nil
                 whileDragging(nil)
                 set(Int(end))
             }
-            .accessibilityLabel(name)
-            .accessibilityValue(text(shown))
             Button("More \(name)", systemImage: "plus") { set(min(value + 1, range.upperBound)) }.disabled(value >= range.upperBound)
-            Text(text(shown)).font(.footnote.monospaced()).frame(width: 58, alignment: .trailing)
+            Text(text(shown)).font(.panel(13, relativeTo: .footnote)).engraved().frame(width: 58, alignment: .trailing)
         }
-        .buttonStyle(BevelButtonStyle(minWidth: 32))
-        .frame(height: 32)
+        .buttonStyle(KeyStyle(minWidth: 32))
+        .frame(height: 34)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
     }
