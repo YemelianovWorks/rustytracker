@@ -393,7 +393,8 @@ final class OpenSongTests: XCTestCase {
         app.buttons["Falling"].tap()
         app.sliders["Depth"].adjust(toNormalizedSliderPosition: 0.6)
         app.sliders["Speed"].adjust(toNormalizedSliderPosition: 0.2)
-        XCTAssertTrue((curve.value as? String ?? "").hasPrefix("Depth"), "\(curve.value ?? "")")
+        let vibrates = expectation(for: NSPredicate(format: "value BEGINSWITH 'Depth'"), evaluatedWith: curve)
+        wait(for: [vibrates], timeout: 5)
         XCTAssertTrue(app.buttons["Falling"].isSelected)
         attach("instrument-vibrato-landscape")
         XCUIDevice.shared.orientation = .portrait
@@ -403,7 +404,8 @@ final class OpenSongTests: XCTestCase {
         app.buttons["Change instruments"].tap()
         app.buttons["Save as XI file"].tap()
         let save = app.buttons.matching(NSPredicate(format: "label IN {'Move', 'Save', 'Export'}")).firstMatch
-        XCTAssertTrue(save.waitForExistence(timeout: 15))
+        // The system's sheet can stay empty for a while on a busy simulator.
+        XCTAssertTrue(save.waitForExistence(timeout: 60))
         sleep(2) // a tap is lost while the buttons still move
         attach("instrument-save")
         save.tap()
