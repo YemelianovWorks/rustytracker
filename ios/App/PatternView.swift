@@ -249,6 +249,10 @@ struct ChannelButtons: View {
         let channels = player.song?.channels ?? 0
         Button("Add channel after \(channel + 1)", systemImage: "plus.rectangle.portrait") { player.addChannel(after: channel) }
             .disabled(channels >= SongEditor.mostChannels)
+        Button("Move channel \(channel + 1) left", systemImage: "arrow.left") { player.moveChannel(channel, by: -1) }
+            .disabled(channel == 0)
+        Button("Move channel \(channel + 1) right", systemImage: "arrow.right") { player.moveChannel(channel, by: 1) }
+            .disabled(channel + 1 >= channels)
         Button("Delete channel \(channel + 1)", systemImage: "trash", role: .destructive) { player.removeChannel(channel) }
             .disabled(channels <= 1)
     }

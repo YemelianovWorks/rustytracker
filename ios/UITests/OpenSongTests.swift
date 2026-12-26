@@ -194,6 +194,63 @@ final class OpenSongTests: XCTestCase {
         XCTAssertFalse(app.alerts.firstMatch.exists)
     }
 
+    /// Changes notes over a pattern and the song, and cleans the song up.
+    @MainActor
+    func testUsesSongTools() throws {
+        let app = XCUIApplication()
+        app.launchEnvironment["RUSTYTRACKER_MUTED"] = "1"
+        app.launch()
+        startNewSong(app)
+        app.buttons["C-4"].tap()
+        let pattern = app.otherElements["pattern"]
+        func choose(_ tool: String) {
+            app.buttons["Block"].tap()
+            app.buttons["Tools"].tap()
+            app.buttons[tool].tap()
+            XCTAssertTrue(app.buttons["Apply"].waitForExistence(timeout: 5))
+        }
+        choose("Transpose…")
+        attach("song-transpose")
+        app.buttons["Song"].tap()
+        app.buttons["Apply"].tap()
+        XCTAssertTrue(app.buttons["Apply"].waitForNonExistence(timeout: 5))
+        app.buttons["Up"].tap()
+        XCTAssertTrue((pattern.value as? String ?? "").hasPrefix("C-5 01"), "\(pattern.value ?? "")")
+
+        choose("Change instrument…")
+        attach("song-instrument")
+        app.buttons["Apply"].tap()
+        XCTAssertTrue(app.buttons["Apply"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue((pattern.value as? String ?? "").hasPrefix("C-5 02"), "\(pattern.value ?? "")")
+
+        choose("Fade volume…")
+        attach("song-fade")
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["Apply"].waitForNonExistence(timeout: 5))
+
+        app.buttons["Change positions"].tap()
+        app.buttons["Pattern length: 64"].tap()
+        app.buttons["Twice as long, spread out"].tap()
+        app.buttons["Change positions"].tap()
+        XCTAssertTrue(app.buttons["Pattern length: 128"].waitForExistence(timeout: 5))
+        app.buttons["Pattern length: 128"].tap()
+        app.buttons["Half as long, every other row"].tap()
+
+        app.buttons["Channel 1"].press(forDuration: 1)
+        app.buttons["Move channel 1 right"].tap()
+
+        app.buttons["Song settings"].tap()
+        app.buttons["Clean up"].tap()
+        let clean = app.buttons["Clean up"].firstMatch
+        XCTAssertTrue(app.switches.firstMatch.waitForExistence(timeout: 5))
+        attach("song-clean")
+        app.swipeUp()
+        app.collectionViews.buttons["Clean up"].firstMatch.tap()
+        XCTAssertTrue(clean.exists)
+        attach("song-cleaned")
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+    }
+
     /// Copies, resamples and filters a sample, and makes one from a wave.
     @MainActor
     func testUsesSampleTools() throws {

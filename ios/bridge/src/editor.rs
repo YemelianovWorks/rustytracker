@@ -79,7 +79,7 @@ impl RtEditor {
         self.0.module()
     }
 
-    fn pattern(&self, order: u16) -> Option<usize> {
+    pub(crate) fn pattern(&self, order: u16) -> Option<usize> {
         let index = usize::from(*self.0.module().orders.get(usize::from(order))?);
         (index < self.0.module().patterns.len()).then_some(index)
     }
@@ -122,7 +122,7 @@ impl RtEditor {
     }
 
     /// The pattern a block lies in, if all of the block does.
-    fn block_pattern(&self, block: RtBlock) -> Option<usize> {
+    pub(crate) fn block_pattern(&self, block: RtBlock) -> Option<usize> {
         let index = self.pattern(block.order)?;
         let pattern = &self.module().patterns[index];
         let fits = block.first_row <= block.last_row

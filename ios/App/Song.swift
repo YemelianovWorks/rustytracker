@@ -203,6 +203,54 @@ final class SongEditor: @unchecked Sendable {
     func paste(at cell: Cell) -> Bool { rt_editor_paste(handle, cell.engineCell) }
     func clear(_ block: Block) -> Bool { rt_editor_clear_block(handle, block.engineBlock) }
     func transpose(_ block: Block, by semitones: Int) -> Bool { rt_editor_transpose(handle, block.engineBlock, Int8(clamping: semitones)) }
+    /// Moves the notes of one instrument, or of all if it is 0. Returns how many
+    /// would leave the range; if there are any, nothing changes.
+    func transpose(_ block: Block, wholeSong: Bool, instrument: Int, by semitones: Int) -> (changed: Bool, outside: Int) {
+        var outside: UInt32 = 0
+        let changed = rt_editor_transpose_area(handle, block.engineBlock, wholeSong, UInt8(clamping: instrument), Int8(clamping: semitones), &outside)
+        return (changed, Int(outside))
+    }
+
+    func replaceInstrument(_ old: Int, with new: Int, in block: Block, wholeSong: Bool) -> Bool {
+        rt_editor_replace_instrument(handle, block.engineBlock, wholeSong, UInt8(clamping: old), UInt8(clamping: new))
+    }
+
+    /// Multiplies volumes by percentages that change from row to row.
+    func fade(_ block: Block, from: Int, to: Int) -> Bool { rt_editor_fade(handle, block.engineBlock, Float(from), Float(to)) }
+    /// Fills in the steps between volumes and between effects of the same kind.
+    func fill(_ block: Block) -> Bool { rt_editor_fill(handle, block.engineBlock) }
+
+    /// Spreads the rows of a pattern over twice as many, or keeps every other one.
+    func stretch(patternAt order: Int, longer: Bool) -> Bool { rt_editor_stretch(handle, UInt16(clamping: order), longer) }
+    func swapChannels(_ first: Int, _ second: Int) -> Bool { rt_editor_swap_channels(handle, UInt16(clamping: first), UInt16(clamping: second)) }
+
+    /// What a song can do without.
+    struct Unused: OptionSet {
+        let rawValue: UInt8
+        static let patterns = Unused(rawValue: UInt8(RT_CLEAN_PATTERNS))
+        static let instruments = Unused(rawValue: UInt8(RT_CLEAN_INSTRUMENTS))
+        static let samples = Unused(rawValue: UInt8(RT_CLEAN_SAMPLES))
+        static let tails = Unused(rawValue: UInt8(RT_CLEAN_TAILS))
+        static let sixteenBits = Unused(rawValue: UInt8(RT_CLEAN_SIXTEEN_BITS))
+    }
+
+    struct UnusedCount: Equatable {
+        var patterns = 0
+        var instruments = 0
+        var samples = 0
+        var tails = 0
+        var sixteenBits = 0
+        var isEmpty: Bool { self == UnusedCount() }
+    }
+
+    func unused(_ parts: Unused) -> UnusedCount {
+        let count = rt_editor_count_unused(handle, parts.rawValue)
+        return UnusedCount(patterns: Int(count.patterns), instruments: Int(count.instruments), samples: Int(count.samples),
+                           tails: Int(count.tails), sixteenBits: Int(count.sixteen_bits))
+    }
+
+    func clean(_ parts: Unused) -> Bool { rt_editor_clean(handle, parts.rawValue) }
+
     func insertRow(at cell: Cell) -> Bool { rt_editor_insert_row(handle, cell.engineCell.order, cell.engineCell.row) }
     func deleteRow(at cell: Cell) -> Bool { rt_editor_delete_row(handle, cell.engineCell.order, cell.engineCell.row) }
     func play(pattern: Int, at order: Int) -> Bool {

@@ -233,6 +233,7 @@ private struct RepeatMenu: View {
 /// What can be done with a block of cells, or with whole rows.
 private struct BlockMenu: View {
     let player: Player
+    @State private var tool: NoteTool?
 
     var body: some View {
         Menu {
@@ -256,6 +257,12 @@ private struct BlockMenu: View {
                     Button("Octave down") { player.transposeBlock(by: -12) }
                 }
             }
+            Menu("Tools", systemImage: "wand.and.stars") {
+                Button("Transpose…", systemImage: "arrow.up.arrow.down") { tool = .transpose }
+                Button("Change instrument…", systemImage: "arrow.triangle.swap") { tool = .instrument }
+                Button("Fade volume…", systemImage: "speaker.wave.2") { tool = .fade }
+                Button("Fill in steps", systemImage: "stairs") { player.fillBlock() }.disabled(player.block == nil)
+            }
             Menu("Rows", systemImage: "list.number") {
                 Button("Insert row", systemImage: "arrow.down.to.line") { player.insertRow() }
                 Button("Delete row", systemImage: "arrow.up.to.line") { player.deleteRow() }
@@ -269,6 +276,7 @@ private struct BlockMenu: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Block")
+        .sheet(item: $tool) { NoteToolView(player: player, tool: $0) }
     }
 }
 
@@ -337,6 +345,10 @@ private struct OrderList: View {
                 ForEach([16, 32, 48, 64, 96, 128, 256], id: \.self) { rows in
                     Button("\(rows) rows") { player.set(rows: rows) }.disabled(rows == player.pattern.rows.count)
                 }
+                Button("Twice as long, spread out") { player.stretchPattern(longer: true) }
+                    .disabled(player.pattern.rows.count * 2 > SongEditor.patternLengths.upperBound)
+                Button("Half as long, every other row") { player.stretchPattern(longer: false) }
+                    .disabled(player.pattern.rows.count < 2)
                 Button("Other…") {
                     length = "\(player.pattern.rows.count)"
                     askingForLength = true
