@@ -100,13 +100,12 @@ pub(crate) fn load_module_file(path: &Path) -> Result<Module, String> {
         && &bytes[..XM_HEADER_SIGNATURE_LENGTH] == XM_HEADER_SIGNATURE
     {
         rustytracker_xm::parse_xm_module(&bytes).map_err(|e| format!("{e:?}"))
-    } else if rustytracker_s3m::is_s3m(&bytes) {
-        rustytracker_s3m::parse_s3m_module(&bytes)
-            .map_err(|e| format!("This S3M file is damaged ({e})"))
+    } else if let Some(imported) = rustytracker_import::import(&bytes) {
+        imported.map_err(|e| format!("This song is damaged ({e})"))
     } else {
         // Without the XM signature a damaged XM ends up here too.
         rustytracker_mod::parse_mod_module(&bytes)
-            .map_err(|e| format!("Not a readable XM, MOD or S3M file ({e})"))
+            .map_err(|e| format!("Not a readable XM, MOD, S3M or IT file ({e})"))
     }
 }
 

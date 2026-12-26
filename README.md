@@ -6,7 +6,7 @@ The rewrite is intentionally test-first. The C++ MilkyTracker tree is treated as
 the behavioral reference, while RustyTracker gets a smaller, typed core:
 
 - module model
-- XM/MOD load and save, S3M load (converted to XM)
+- XM/MOD load and save, S3M/IT load (converted to XM)
 - pattern and instrument editing
 - playback and offline rendering
 - desktop editor and browser playback using the shared engine
@@ -211,7 +211,7 @@ cargo install --locked wasm-bindgen-cli --version 0.2.123
 python3 -m http.server 8080
 ```
 
-Open `http://localhost:8080/web/` and load an XM, MOD or S3M file.
+Open `http://localhost:8080/web/` and load an XM, MOD, S3M or IT file.
 
 ## iPhone and iPad Prototype
 
@@ -232,7 +232,9 @@ samples can share an instrument, each with keys of its own.
 Unsaved changes are kept if iOS closes the app. Songs come from Files, from the few
 in the app ([sources](ios/SONGS.md)), from the [Modland](https://ftp.modland.com/)
 archive, or start empty with a small set of computed instruments.
-S3M songs open as XM: AdLib instruments stay silent, and speeds stop at 31.
+S3M and IT songs open as XM: AdLib instruments stay silent, and speeds stop at
+31. IT songs play without resonant filters, pitch envelopes, panbrello and MIDI
+macros, and with at most 32 notes at a time.
 A radio plays random songs from Modland: all of them, one style, one artist, a search or
 your favorites. It shows itself on the Lock Screen and in the Dynamic Island, goes back to
 earlier songs, and can stop after a while. Stations can be downloaded for offline.

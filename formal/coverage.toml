@@ -6596,7 +6596,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "CODEC-09"
@@ -6613,7 +6613,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "CODEC-09"
@@ -6630,7 +6630,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "CODEC-09"
@@ -6647,7 +6647,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "CODEC-09"
@@ -6664,7 +6664,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "CODEC-09"
@@ -6681,7 +6681,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "CODEC-09"
@@ -6698,7 +6698,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "CODEC-09"
@@ -6715,7 +6715,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "CODEC-09"
@@ -6732,7 +6732,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "CODEC-09"
@@ -6749,7 +6749,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "CODEC-09"
@@ -6766,7 +6766,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "CODEC-09"
@@ -6783,7 +6783,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "CODEC-09"
@@ -6800,7 +6800,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "CODEC-09"
@@ -6817,7 +6817,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "CODEC-09"
@@ -6834,7 +6834,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat model with modular integer wrapping", target = "platform-independent binary decoding/encoding" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m4-codecs-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/Codec/Conversion.lean", sha256 = "da0ce22849b14f7cdc76be61b2d6f0afff01692c3cd34bd9c0f6f6f1bd44d97a" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "CODEC-10"
@@ -9709,7 +9709,7 @@ build_settings = { arithmetic = "Nat/Int integer and rational model", target = "
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
 # Also fingerprints modules of planned families whose theorems are all auxiliary.
-sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }, { origin = "repo", path = "formal/Tracker/API/Persistence.lean", sha256 = "ecfb21ecd908fd59b6b6bfeac9628ee78513f9021940a62a3ba2bf950748b541" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }, { origin = "repo", path = "formal/Tracker/API/Persistence.lean", sha256 = "ecfb21ecd908fd59b6b6bfeac9628ee78513f9021940a62a3ba2bf950748b541" }]
 
 [[proofs]]
 id = "API-02"
@@ -9726,7 +9726,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-02"
@@ -9743,7 +9743,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-02"
@@ -9760,7 +9760,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-02"
@@ -9777,7 +9777,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-02"
@@ -9794,7 +9794,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-02"
@@ -9811,7 +9811,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-02"
@@ -9828,7 +9828,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-02"
@@ -9845,7 +9845,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-02"
@@ -9862,7 +9862,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-02"
@@ -9879,7 +9879,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-02"
@@ -9896,7 +9896,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-02"
@@ -9913,7 +9913,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-02"
@@ -9930,7 +9930,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-02"
@@ -9947,7 +9947,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Protocol.lean", sha256 = "4995c0b858e33dd2d3a9099caaa4c97ad47e8d05131a07fa995833b8931deff1" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-03"
@@ -9964,7 +9964,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-03"
@@ -9981,7 +9981,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-03"
@@ -9998,7 +9998,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-03"
@@ -10015,7 +10015,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-03"
@@ -10032,7 +10032,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-03"
@@ -10049,7 +10049,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-03"
@@ -10066,7 +10066,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-03"
@@ -10083,7 +10083,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-03"
@@ -10100,7 +10100,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-03"
@@ -10117,7 +10117,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-03"
@@ -10134,7 +10134,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Render.lean", sha256 = "444b780eb5336a8ed6f415152ce24753e9ed3b2ecb73f129f6686e7efaae1b7c" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-04"
@@ -10151,7 +10151,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Launch.lean", sha256 = "71376e599f718325026b3d972b8f1dd185b2c12fd6db739148fb25be731083b4" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/main.rs", sha256 = "9d0ac782d4b0ef5c7895bfa6fdf20a6ea71cf8546f793f247d5a491771427f0b" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Launch.lean", sha256 = "71376e599f718325026b3d972b8f1dd185b2c12fd6db739148fb25be731083b4" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/main.rs", sha256 = "9d0ac782d4b0ef5c7895bfa6fdf20a6ea71cf8546f793f247d5a491771427f0b" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-04"
@@ -10168,7 +10168,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Launch.lean", sha256 = "71376e599f718325026b3d972b8f1dd185b2c12fd6db739148fb25be731083b4" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/main.rs", sha256 = "9d0ac782d4b0ef5c7895bfa6fdf20a6ea71cf8546f793f247d5a491771427f0b" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Launch.lean", sha256 = "71376e599f718325026b3d972b8f1dd185b2c12fd6db739148fb25be731083b4" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/main.rs", sha256 = "9d0ac782d4b0ef5c7895bfa6fdf20a6ea71cf8546f793f247d5a491771427f0b" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-04"
@@ -10185,7 +10185,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Launch.lean", sha256 = "71376e599f718325026b3d972b8f1dd185b2c12fd6db739148fb25be731083b4" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/main.rs", sha256 = "9d0ac782d4b0ef5c7895bfa6fdf20a6ea71cf8546f793f247d5a491771427f0b" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Launch.lean", sha256 = "71376e599f718325026b3d972b8f1dd185b2c12fd6db739148fb25be731083b4" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/main.rs", sha256 = "9d0ac782d4b0ef5c7895bfa6fdf20a6ea71cf8546f793f247d5a491771427f0b" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-04"
@@ -10202,7 +10202,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Launch.lean", sha256 = "71376e599f718325026b3d972b8f1dd185b2c12fd6db739148fb25be731083b4" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/main.rs", sha256 = "9d0ac782d4b0ef5c7895bfa6fdf20a6ea71cf8546f793f247d5a491771427f0b" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Launch.lean", sha256 = "71376e599f718325026b3d972b8f1dd185b2c12fd6db739148fb25be731083b4" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/main.rs", sha256 = "9d0ac782d4b0ef5c7895bfa6fdf20a6ea71cf8546f793f247d5a491771427f0b" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-04"
@@ -10219,7 +10219,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Launch.lean", sha256 = "71376e599f718325026b3d972b8f1dd185b2c12fd6db739148fb25be731083b4" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/main.rs", sha256 = "9d0ac782d4b0ef5c7895bfa6fdf20a6ea71cf8546f793f247d5a491771427f0b" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Launch.lean", sha256 = "71376e599f718325026b3d972b8f1dd185b2c12fd6db739148fb25be731083b4" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/main.rs", sha256 = "9d0ac782d4b0ef5c7895bfa6fdf20a6ea71cf8546f793f247d5a491771427f0b" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-04"
@@ -10236,7 +10236,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Launch.lean", sha256 = "71376e599f718325026b3d972b8f1dd185b2c12fd6db739148fb25be731083b4" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/main.rs", sha256 = "9d0ac782d4b0ef5c7895bfa6fdf20a6ea71cf8546f793f247d5a491771427f0b" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Launch.lean", sha256 = "71376e599f718325026b3d972b8f1dd185b2c12fd6db739148fb25be731083b4" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/main.rs", sha256 = "9d0ac782d4b0ef5c7895bfa6fdf20a6ea71cf8546f793f247d5a491771427f0b" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-04"
@@ -10253,7 +10253,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Launch.lean", sha256 = "71376e599f718325026b3d972b8f1dd185b2c12fd6db739148fb25be731083b4" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/main.rs", sha256 = "9d0ac782d4b0ef5c7895bfa6fdf20a6ea71cf8546f793f247d5a491771427f0b" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Launch.lean", sha256 = "71376e599f718325026b3d972b8f1dd185b2c12fd6db739148fb25be731083b4" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/main.rs", sha256 = "9d0ac782d4b0ef5c7895bfa6fdf20a6ea71cf8546f793f247d5a491771427f0b" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-04"
@@ -10270,7 +10270,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Launch.lean", sha256 = "71376e599f718325026b3d972b8f1dd185b2c12fd6db739148fb25be731083b4" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/main.rs", sha256 = "9d0ac782d4b0ef5c7895bfa6fdf20a6ea71cf8546f793f247d5a491771427f0b" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Launch.lean", sha256 = "71376e599f718325026b3d972b8f1dd185b2c12fd6db739148fb25be731083b4" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/main.rs", sha256 = "9d0ac782d4b0ef5c7895bfa6fdf20a6ea71cf8546f793f247d5a491771427f0b" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "API-04"
@@ -10287,7 +10287,7 @@ toolchain = "leanprover/lean4:v4.34.1"
 build_settings = { arithmetic = "Nat/Int integer and rational model", target = "platform-independent tracker integration and runtime model" }
 extraction = { tool = "none" }
 evidence = ["docs/formal/m7-integration-evidence.md"]
-sources = [{ origin = "repo", path = "formal/Tracker/API/Launch.lean", sha256 = "71376e599f718325026b3d972b8f1dd185b2c12fd6db739148fb25be731083b4" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/main.rs", sha256 = "9d0ac782d4b0ef5c7895bfa6fdf20a6ea71cf8546f793f247d5a491771427f0b" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "891dd85af803c00b0d58eb2ba75b61ada3a18343ef7635cea7c485d324b0012c" }]
+sources = [{ origin = "repo", path = "formal/Tracker/API/Launch.lean", sha256 = "71376e599f718325026b3d972b8f1dd185b2c12fd6db739148fb25be731083b4" }, { origin = "repo", path = "formal/Tracker/API/Proofs.lean", sha256 = "b065282ae42417a01c8d446d9ce575c18a87517db5ea3b25bd97befb84ac0955" }, { origin = "repo", path = "crates/rustytracker-cli/src/main.rs", sha256 = "9d0ac782d4b0ef5c7895bfa6fdf20a6ea71cf8546f793f247d5a491771427f0b" }, { origin = "repo", path = "crates/rustytracker-cli/src/api.rs", sha256 = "049f903ee3d97e2036675bbae062eb48835747c7eceab7836fa9cde6fd85518d" }]
 
 [[proofs]]
 id = "RT-01"

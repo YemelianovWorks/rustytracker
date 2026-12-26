@@ -460,7 +460,7 @@ mod tests {
         for bytes in [&b"Extended Modul"[..], &[0; 4096][..]] {
             std::fs::write(&path, bytes).unwrap();
             let message = io::load_module_file(&path).unwrap_err();
-            assert!(message.contains("XM, MOD or S3M"), "{message}");
+            assert!(message.contains("XM, MOD, S3M or IT"), "{message}");
         }
         std::fs::remove_file(&path).unwrap();
     }

@@ -1,56 +1,13 @@
-use crate::{FILE_CHANNELS, PAN_CENTER, PAN_NIBBLE_SCALE, ROWS};
+use super::{FILE_CHANNELS, ROWS};
+use crate::effects::*;
 use rustytracker_core::{
-    EffectCommand, Instrument, Module, Note, Pattern, PatternCell, Sample, DEFAULT_EFFECT_SLOTS,
-    DEFAULT_INSTRUMENTS, EDITOR_PATTERN_CHANNELS, MAX_XM_NOTES, NOTES_PER_OCTAVE,
-    SAMPLES_PER_INSTRUMENT, SAMPLE_DEFAULT_PANNING,
+    EffectCommand, Instrument, Note, Pattern, PatternCell, Sample, DEFAULT_EFFECT_SLOTS,
+    DEFAULT_INSTRUMENTS, MAX_XM_NOTES, NOTES_PER_OCTAVE, SAMPLES_PER_INSTRUMENT,
 };
 use std::collections::HashMap;
 
-/// Higher speeds would set the tempo in an XM.
-pub(crate) const MAX_SPEED: u8 = 0x1f;
-const MAX_VOLUME: u8 = 64;
 const NOTE_CUT: u8 = 254;
-const LOW: u8 = 0x0f;
 const SURROUND: u8 = 0xa4;
-
-const PORTAMENTO_UP: u8 = 0x01;
-const PORTAMENTO_DOWN: u8 = 0x02;
-const TONE_PORTAMENTO: u8 = 0x03;
-const VIBRATO: u8 = 0x04;
-const TONE_PORTAMENTO_VOLUME_SLIDE: u8 = 0x05;
-const VIBRATO_VOLUME_SLIDE: u8 = 0x06;
-const TREMOLO: u8 = 0x07;
-const PANNING: u8 = 0x08;
-const SAMPLE_OFFSET: u8 = 0x09;
-const VOLUME_SLIDE: u8 = 0x0a;
-const POSITION_JUMP: u8 = 0x0b;
-const VOLUME: u8 = 0x0c;
-const PATTERN_BREAK: u8 = 0x0d;
-const SPEED_OR_TEMPO: u8 = 0x0f;
-const GLOBAL_VOLUME: u8 = 0x10;
-const GLOBAL_VOLUME_SLIDE: u8 = 0x11;
-const MULTI_RETRIG: u8 = 0x1b;
-const TREMOR: u8 = 0x1d;
-const ARPEGGIO: u8 = 0x20;
-const FINE_PORTAMENTO_UP: u8 = 0x31;
-const FINE_PORTAMENTO_DOWN: u8 = 0x32;
-const GLISSANDO: u8 = 0x33;
-const VIBRATO_WAVE: u8 = 0x34;
-const FINETUNE: u8 = 0x35;
-const PATTERN_LOOP: u8 = 0x36;
-const TREMOLO_WAVE: u8 = 0x37;
-const FINE_VOLUME_UP: u8 = 0x3a;
-const FINE_VOLUME_DOWN: u8 = 0x3b;
-const CUT_NOTE: u8 = 0x3c;
-const DELAY_NOTE: u8 = 0x3d;
-const PATTERN_DELAY: u8 = 0x3e;
-const EXTRA_FINE_PORTAMENTO_UP: u8 = 0x41;
-const EXTRA_FINE_PORTAMENTO_DOWN: u8 = 0x42;
-
-const NONE: EffectCommand = EffectCommand {
-    effect: 0,
-    operand: 0,
-};
 
 /// A cell as the file has it. Effects count from A = 1.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -226,7 +183,7 @@ impl Converter {
             // An instrument brings its panning along, which this channel may not have.
             if sample.panning != memory.pan {
                 // The volume column has 16 places, the center among them.
-                let nibble = (0..=LOW).find(|&nibble| self::pan(nibble) == memory.pan);
+                let nibble = (0..=LOW).find(|&nibble| crate::effects::pan(nibble) == memory.pan);
                 if let Some(nibble) = nibble.filter(|_| effects[0] == NONE) {
                     let place = match nibble {
                         LOW => u8::MAX,
@@ -371,66 +328,6 @@ impl Converter {
     }
 }
 
-/// After a loop, an XM starts the next pattern at the row the loop started at.
-/// A break in the last row prevents that.
-fn leave_loops(pattern: &mut Pattern) {
-    let last = pattern.rows() - 1;
-    let effects = |row: u16| -> Vec<EffectCommand> {
-        let cells = (0..pattern.channels()).filter_map(|channel| pattern.cell(channel, row).ok());
-        cells.map(|cell| cell.effects[1]).collect()
-    };
-    let loops = (1..last).any(|row| effects(row).contains(&command(PATTERN_LOOP, 0)));
-    let is_flow = |effect: &EffectCommand| {
-        matches!(effect.effect, PATTERN_LOOP | PATTERN_BREAK | POSITION_JUMP)
-    };
-    if !loops || effects(last).iter().any(is_flow) {
-        return;
-    }
-    if let Some(channel) = effects(last).iter().position(|effect| *effect == NONE) {
-        let channel = channel as u16;
-        let mut cell = pattern
-            .cell(channel, last)
-            .expect("the channel exists")
-            .clone();
-        cell.effects[1] = command(PATTERN_BREAK, 0);
-        pattern
-            .set_cell(channel, last, cell)
-            .expect("the channel exists");
-    }
-}
-
-/// Fine slides do not work together with other effects.
-fn plain_slide(high: u8, low: u8) -> u8 {
-    match (high, low) {
-        (up, 0) => up << 4,
-        (0, down) => down,
-        (_, LOW) | (LOW, _) => 0,
-        (_, down) => down,
-    }
-}
-
-fn command(effect: u8, operand: u8) -> EffectCommand {
-    EffectCommand { effect, operand }
-}
-
-/// The panning for one of 16 places.
-pub(crate) fn pan(nibble: u8) -> u8 {
-    // An XM reads the last place as the edge.
-    match nibble {
-        LOW => u8::MAX,
-        _ => off_center(nibble * PAN_NIBBLE_SCALE),
-    }
-}
-
-/// The very center would mean the panning of a MOD channel.
-fn off_center(pan: u8) -> u8 {
-    if pan == SAMPLE_DEFAULT_PANNING {
-        PAN_CENTER
-    } else {
-        pan
-    }
-}
-
 /// The note, and how many octaves it is above those an XM has.
 fn convert_note(note: u8) -> (Note, u8) {
     let (octave, key) = (note >> 4, note & LOW);
@@ -440,52 +337,4 @@ fn convert_note(note: u8) -> (Note, u8) {
     let highest = MAX_XM_NOTES / NOTES_PER_OCTAVE - 1;
     let note = octave.min(highest) * NOTES_PER_OCTAVE + key + 1;
     (Note::Key(note), octave.saturating_sub(highest).min(2))
-}
-
-/// From 64 steps to 255, so that XM files keep it exactly.
-pub(crate) fn volume_255(volume: u8) -> u8 {
-    let volume = u32::from(volume.min(MAX_VOLUME));
-    ((volume * 261_120 + 65_535) >> 16) as u8
-}
-
-/// An XM always starts at full volume, so a song that does not says so in its
-/// first row, in a channel of its own if the others are taken.
-pub(crate) fn set_global_volume(module: &mut Module, volume: u8) {
-    if volume >= MAX_VOLUME {
-        return;
-    }
-    let first = usize::from(module.orders[0]);
-    let channels = module.header.channel_count;
-    let cell = |channel| module.patterns[first].cell(channel, 0).ok();
-    let sets_volume = |channel| cell(channel).is_some_and(|c| c.effects[1].effect == GLOBAL_VOLUME);
-    if (0..channels).any(sets_volume) {
-        return;
-    }
-    let is_free = |channel: &u16| cell(*channel).is_some_and(|cell| cell.effects[1] == NONE);
-    let free = (0..channels).find(is_free);
-    let channel = match free {
-        Some(channel) => channel,
-        None if channels < EDITOR_PATTERN_CHANNELS => {
-            for pattern in &mut module.patterns {
-                pattern
-                    .insert_channel(channels)
-                    .expect("there is room for a channel");
-            }
-            module.header.channel_count += 1;
-            channels
-        }
-        None => {
-            module.header.main_volume = volume_255(volume).into();
-            return;
-        }
-    };
-    let pattern = &mut module.patterns[first];
-    let mut cell = pattern
-        .cell(channel, 0)
-        .expect("the channel exists")
-        .clone();
-    cell.effects[1] = command(GLOBAL_VOLUME, volume_255(volume));
-    pattern
-        .set_cell(channel, 0, cell)
-        .expect("the channel exists");
 }

@@ -14,14 +14,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustytracker-import"
+version = "0.1.0"
+dependencies = [
+ "rustytracker-core",
+]
+
+[[package]]
 name = "rustytracker-ios"
 version = "0.1.0"
 dependencies = [
  "rustytracker-core",
  "rustytracker-edit",
+ "rustytracker-import",
  "rustytracker-mod",
  "rustytracker-play",
- "rustytracker-s3m",
  "rustytracker-xm",
 ]
 
@@ -34,13 +41,6 @@ dependencies = [
 
 [[package]]
 name = "rustytracker-play"
-version = "0.1.0"
-dependencies = [
- "rustytracker-core",
-]
-
-[[package]]
-name = "rustytracker-s3m"
 version = "0.1.0"
 dependencies = [
  "rustytracker-core",

@@ -29,11 +29,11 @@ impl RustyTrackerApp {
     pub(crate) fn render_menu_bar(&mut self, ui: &mut Ui) {
         egui::menu::bar(ui, |ui| {
             ui.menu_button("File", |ui| {
-                if ui.button("Open Module (XM/MOD/S3M)...").clicked() {
+                if ui.button("Open Module (XM/MOD/S3M/IT)...").clicked() {
                     if let Some(path) = rfd::FileDialog::new()
                         .add_filter(
-                            "Tracker Modules (*.xm, *.mod, *.s3m)",
-                            &["xm", "mod", "s3m"],
+                            "Tracker Modules (*.xm, *.mod, *.s3m, *.it)",
+                            &["xm", "mod", "s3m", "it"],
                         )
                         .pick_file()
                     {

@@ -167,12 +167,11 @@ fn read_module(bytes: &[u8]) -> Result<Module, String> {
     if bytes.starts_with(XM_HEADER_SIGNATURE) {
         rustytracker_xm::parse_xm_module(bytes)
             .map_err(|error| format!("This XM file is damaged ({error:?})"))
-    } else if rustytracker_s3m::is_s3m(bytes) {
-        rustytracker_s3m::parse_s3m_module(bytes)
-            .map_err(|error| format!("This S3M file is damaged ({error})"))
+    } else if let Some(imported) = rustytracker_import::import(bytes) {
+        imported.map_err(|error| format!("This song is damaged ({error})"))
     } else {
         rustytracker_mod::parse_mod_module(bytes)
-            .map_err(|error| format!("Not a readable XM, MOD or S3M file ({error})"))
+            .map_err(|error| format!("Not a readable XM, MOD, S3M or IT file ({error})"))
     }
 }
 
@@ -536,7 +535,7 @@ mod tests {
     fn unreadable_files_give_a_reason() {
         assert!(open_song(b"not a song")
             .unwrap_err()
-            .starts_with("Not a readable XM, MOD or S3M"));
+            .starts_with("Not a readable XM, MOD, S3M or IT"));
         let mut xm = XM_HEADER_SIGNATURE.to_vec();
         xm.push(0);
         assert!(open_song(&xm)
