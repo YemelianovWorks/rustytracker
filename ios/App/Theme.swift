@@ -12,6 +12,10 @@ enum Theme {
     static let volume = Color(red: 0.45, green: 0.86, blue: 0.62)
     static let effect = Color(red: 1.0, green: 0.72, blue: 0.40)
     static let cursor = Color(red: 1.0, green: 0.42, blue: 0.52)
+    /// Neighbouring samples get colours far apart.
+    static func sample(_ slot: Int) -> Color {
+        Color(hue: (0.58 + Double(slot) * 0.382).truncatingRemainder(dividingBy: 1), saturation: 0.5, brightness: 0.95)
+    }
     static let playing = Color(red: 0.36, green: 0.39, blue: 0.68)
 }
 

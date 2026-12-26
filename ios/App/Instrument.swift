@@ -137,6 +137,36 @@ extension SongEditor {
         return rt_editor_set_envelope(handle, instrument, kind == .panning, new)
     }
 
+    static let keys = Int(RT_KEYS)
+
+    /// The slot of the sample that each key plays, from C-0.
+    func keyMap(of instrument: Int) -> [Int?] {
+        var slots = [UInt8](repeating: 0, count: Self.keys)
+        rt_editor_key_map(handle, instrument, &slots)
+        return slots.map { $0 == RT_NO_SAMPLE ? nil : Int($0) }
+    }
+
+    func map(keys: ClosedRange<Int>, to slot: Int, of instrument: Int) -> Bool {
+        rt_editor_map_keys(handle, instrument, keys.lowerBound, keys.upperBound + 1, slot)
+    }
+
+    /// The keys of the sample go to the first one that is left.
+    func removeSample(_ slot: Int, of instrument: Int) -> Bool { rt_editor_remove_sample(handle, instrument, slot) }
+
+    /// A key map in words, such as "Sample 1 from C-0 to B-3, sample 2 from C-4 to B-7".
+    static func describe(keys: [Int?]) -> String {
+        let names = ["C-", "C#", "D-", "D#", "E-", "F-", "F#", "G-", "G#", "A-", "A#", "B-"]
+        func name(_ key: Int) -> String { "\(names[key % 12])\(key / 12)" }
+        var parts: [String] = [], start = 0
+        while start < keys.count {
+            let end = keys[start...].firstIndex { $0 != keys[start] } ?? keys.count
+            if let sample = keys[start] { parts.append("sample \(sample + 1) from \(name(start)) to \(name(end - 1))") }
+            start = end
+        }
+        guard let first = parts.first else { return "No samples" }
+        return ([first.prefix(1).uppercased() + first.dropFirst()] + parts.dropFirst()).joined(separator: ", ")
+    }
+
     func vibrato(of instrument: Int) -> Vibrato {
         let vibrato = rt_editor_vibrato(handle, instrument)
         return Vibrato(shape: .init(rawValue: vibrato.waveform), depth: Int(vibrato.depth), speed: Int(vibrato.rate), sweep: Int(vibrato.sweep))

@@ -251,6 +251,17 @@ bool rt_editor_set_envelope(RtEditor *_Nonnull editor, size_t instrument, bool p
 uint16_t rt_editor_fadeout(const RtEditor *_Nonnull editor, size_t instrument);
 bool rt_editor_set_fadeout(RtEditor *_Nonnull editor, size_t instrument, uint16_t fadeout);
 
+#define RT_KEYS 96
+#define RT_NO_SAMPLE 255
+
+/// The slot of the sample that each key plays, from the lowest key, or RT_NO_SAMPLE.
+void rt_editor_key_map(const RtEditor *_Nonnull editor, size_t instrument, uint8_t *_Nonnull slots);
+/// Gives the keys from `first` up to `last` to the sample in a slot.
+bool rt_editor_map_keys(RtEditor *_Nonnull editor, size_t instrument, size_t first, size_t last,
+                        size_t slot);
+/// Empties a slot. Its keys go to the first sample that is left.
+bool rt_editor_remove_sample(RtEditor *_Nonnull editor, size_t instrument, size_t slot);
+
 #define RT_VIBRATO_SINE 0
 #define RT_VIBRATO_SQUARE 1
 #define RT_VIBRATO_RAMP_DOWN 2

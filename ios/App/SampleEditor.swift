@@ -4,9 +4,9 @@ import SwiftUI
 struct SampleEditor: View {
     let player: Player
     let recorder: SampleRecorder
+    @Binding var slot: Int
     let isWide: Bool
 
-    @State private var slot = 0
     @State private var selection: Range<Int>?
     /// The part on screen, or nil for all of it.
     @State private var zoom: Range<Int>?
@@ -39,7 +39,7 @@ struct SampleEditor: View {
         }
         // The sample may have become shorter, by undo as well.
         .onChange(of: sample?.length) { selection = nil; zoom = nil }
-        .onAppear { slot = slots.first ?? 0 }
+        .onAppear { if !player.sampleSlots.contains(slot) { slot = player.sampleSlots.first ?? 0 } }
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.audio]) { result in
             do { load(try result.get()) } catch { problem = error.localizedDescription }
         }
@@ -48,11 +48,6 @@ struct SampleEditor: View {
         } message: {
             Text(problem ?? "")
         }
-    }
-
-    /// The slots that hold a sample. Songs made elsewhere can use several, each for some of the keys.
-    private var slots: [Int] {
-        player.read { editor, instrument in (0..<SongEditor.sampleSlots).filter { editor.sample($0, of: instrument) != nil } } ?? []
     }
 
     private func caption(_ sample: SongEditor.Sample) -> String {
@@ -100,16 +95,35 @@ struct SampleEditor: View {
                 }
                 .buttonStyle(BevelButtonStyle(isOn: zoom != nil, fills: true))
                 .disabled(zoom == nil && selection == nil)
-                if slots.count > 1 {
-                    menu("Sample", "square.stack") {
-                        Picker("Sample", selection: Binding(get: { slot }, set: { slot = $0; selection = nil; zoom = nil })) {
-                            ForEach(slots, id: \.self) { slot in Text("\(slot + 1) \(player.read { $0.sampleName(slot, of: $1) } ?? "")").tag(slot) }
+            }
+            .disabled(recorder.isRecording)
+        }
+        let slots = player.sampleSlots
+        if !slots.isEmpty {
+            menu("Samples", "square.stack") {
+                Picker("Samples", selection: Binding(get: { slot }, set: pick)) {
+                    ForEach(slots, id: \.self) { slot in Text("\(slot + 1) \(player.read { $0.sampleName(slot, of: $1) } ?? "")").tag(slot) }
+                }
+                Section {
+                    if let free = (0..<SongEditor.sampleSlots).first(where: { !slots.contains($0) }) {
+                        Button("Add a sample", systemImage: "plus") { pick(free) }
+                    }
+                    if sample != nil {
+                        Button("Remove this sample", systemImage: "trash", role: .destructive) {
+                            player.editInstrument { $0.removeSample(slot, of: $1) }
+                            pick(player.sampleSlots.first ?? 0)
                         }
                     }
                 }
             }
             .disabled(recorder.isRecording)
         }
+    }
+
+    private func pick(_ new: Int) {
+        slot = new
+        selection = nil
+        zoom = nil
     }
 
     private func menu(_ name: String, _ image: String, @ViewBuilder _ content: () -> some View) -> some View {

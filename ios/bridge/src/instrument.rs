@@ -26,6 +26,9 @@ const RATE_AT_C4: f64 = 8_363.0;
 const MAX_VIBRATO_DEPTH: u8 = 0x7f;
 const VIBRATO_WAVEFORMS: u8 = 4;
 
+const KEYS: usize = 96;
+const NO_SAMPLE: u8 = 0xff;
+
 const CROP: u8 = 0;
 const CUT: u8 = 1;
 const REVERSE: u8 = 2;
@@ -289,6 +292,41 @@ impl RtEditor {
             }
             if owner.name.as_str().trim().is_empty() {
                 owner.name = InstrumentName::new(name);
+            }
+            true
+        })
+    }
+
+    /// Gives keys, counted from the lowest, to the sample in a slot.
+    fn map_keys(&mut self, instrument: usize, keys: Range<usize>, slot: usize) -> bool {
+        let Some(sample) = self.sample_index(instrument, slot) else {
+            return false;
+        };
+        self.change_instrument(instrument, |owner| {
+            let keys = owner.note_sample_map.get_mut(keys);
+            keys.map(|keys| keys.fill(Some(sample))).is_some()
+        })
+    }
+
+    /// Empties a slot. Its keys go to the first sample that is left.
+    fn remove_sample(&mut self, instrument: usize, slot: usize) -> bool {
+        let Some(removed) = self.sample_index(instrument, slot) else {
+            return false;
+        };
+        let left = (0..self.module().instruments[instrument].sample_slots.len())
+            .filter(|other| *other != slot)
+            .find_map(|other| self.sample_index(instrument, other));
+        self.change(|module| {
+            let owner = &mut module.instruments[instrument];
+            owner.sample_slots[slot] = None;
+            for key in &mut owner.note_sample_map {
+                if *key == Some(removed) {
+                    *key = left;
+                }
+            }
+            let mut slots = module.instruments.iter().flat_map(|one| &one.sample_slots);
+            if !slots.any(|other| *other == Some(removed)) {
+                module.samples[removed] = Sample::default();
             }
             true
         })
@@ -620,6 +658,50 @@ pub unsafe extern "C" fn rt_editor_set_fadeout(
 }
 
 /// # Safety
+/// `editor` must be a live editor, and `slots` must point to 96 writable bytes.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_key_map(
+    editor: *const RtEditor,
+    instrument: usize,
+    slots: *mut u8,
+) {
+    let slots = std::slice::from_raw_parts_mut(slots, KEYS);
+    slots.fill(NO_SAMPLE);
+    let Some(owner) = (*editor).module().instruments.get(instrument) else {
+        return;
+    };
+    for (slot, key) in slots.iter_mut().zip(&owner.note_sample_map) {
+        let place = key.and_then(|key| owner.sample_slots.iter().position(|one| *one == Some(key)));
+        let place = place.filter(|place| (*editor).sample_index(instrument, *place).is_some());
+        *slot = place.map_or(NO_SAMPLE, |place| place as u8);
+    }
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_map_keys(
+    editor: *mut RtEditor,
+    instrument: usize,
+    first: usize,
+    last: usize,
+    slot: usize,
+) -> bool {
+    first < last && last <= KEYS && (*editor).map_keys(instrument, first..last, slot)
+}
+
+/// # Safety
+/// `editor` must be a live editor that nothing else is using.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_remove_sample(
+    editor: *mut RtEditor,
+    instrument: usize,
+    slot: usize,
+) -> bool {
+    (*editor).remove_sample(instrument, slot)
+}
+
+/// # Safety
 /// `editor` must be a live editor.
 #[no_mangle]
 pub unsafe extern "C" fn rt_editor_vibrato(
@@ -809,6 +891,61 @@ mod tests {
                 rt_editor_instrument_count(editor.saved().0),
                 MAX_INSTRUMENTS
             );
+        }
+    }
+
+    #[test]
+    fn keys_are_split_between_samples() {
+        let editor = Editor::new();
+        let keys = |editor: &Editor, instrument| {
+            let mut slots = [0; KEYS];
+            unsafe { rt_editor_key_map(editor.0, instrument, slots.as_mut_ptr()) };
+            slots
+        };
+        let load = |slot, frames: &[i16]| unsafe {
+            let (data, length) = (frames.as_ptr(), frames.len());
+            rt_editor_load_sample(editor.0, 0, slot, data, length, 8_363, c"Next".as_ptr())
+        };
+        let frames_at = |editor: &Editor, slot| unsafe {
+            (*editor.0).sample(0, slot).map(|one| frames(&one.data))
+        };
+        let first = editor.frames(0);
+        assert_eq!(keys(&editor, 0), [0; KEYS]);
+        assert_eq!(keys(&editor, 99), [NO_SAMPLE; KEYS]);
+        unsafe {
+            assert!(!rt_editor_map_keys(editor.0, 0, 48, 96, 1), "no sample");
+            assert!(load(1, &[7, 8]));
+            assert_eq!(keys(&editor, 0), [0; KEYS], "keys stay where they are");
+            assert!(rt_editor_map_keys(editor.0, 0, 48, 96, 1));
+            assert!(!rt_editor_map_keys(editor.0, 0, 48, 96, 1), "no change");
+            assert!(!rt_editor_map_keys(editor.0, 0, 48, 97, 0));
+            assert!(!rt_editor_map_keys(editor.0, 0, 9, 9, 1));
+            let mut split = [0; KEYS];
+            split[48..].fill(1);
+            assert_eq!(keys(&editor, 0), split);
+            let saved = editor.saved();
+            assert_eq!(keys(&saved, 0), split);
+            assert_eq!(frames_at(&saved, 1).unwrap(), [7, 8]);
+
+            // The keys of a sample that goes away play one that is left.
+            assert!(rt_editor_remove_sample(editor.0, 0, 0));
+            assert!(!rt_editor_remove_sample(editor.0, 0, 0));
+            assert_eq!(keys(&editor, 0), [1; KEYS]);
+            assert_eq!(keys(&editor.saved(), 0), [1; KEYS]);
+            assert_eq!(editor.frames(1), Editor::new().frames(1));
+            assert!(load(0, &[3]));
+            assert_eq!(keys(&editor, 0), [1; KEYS]);
+            assert!(rt_editor_remove_sample(editor.0, 0, 1));
+            assert_eq!(keys(&editor, 0), [0; KEYS]);
+            assert!(rt_editor_remove_sample(editor.0, 0, 0));
+            assert_eq!(keys(&editor, 0), [NO_SAMPLE; KEYS]);
+            assert!(load(0, &[4]));
+            assert_eq!(keys(&editor, 0), [0; KEYS]);
+            for _ in 0..5 {
+                editor.undo();
+            }
+            assert_eq!(keys(&editor, 0), split);
+            assert_eq!(frames_at(&editor, 0).unwrap(), first);
         }
     }
 
