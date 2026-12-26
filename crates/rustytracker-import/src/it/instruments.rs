@@ -5,7 +5,7 @@ use super::{Song, MIDDLE_C, NOTES};
 use crate::effects::{volume_255, PAN_CENTER};
 use crate::s3m::sample::tuning as amiga_tuning;
 use rustytracker_core::{
-    Envelope, EnvelopePoint, Instrument, InstrumentName, Sample, SampleData, SampleName,
+    Envelope, EnvelopePoint, Filter, Instrument, InstrumentName, Sample, SampleData, SampleName,
     DEFAULT_INSTRUMENTS, DEFAULT_SAMPLE_COUNT, MAX_XM_NOTES, NOTES_PER_OCTAVE,
     SAMPLES_PER_INSTRUMENT,
 };
@@ -241,6 +241,7 @@ impl<'a> Banks<'a> {
         if let Some(sample) = first {
             instrument.vibrato = sample.vibrato;
         }
+        instrument.filter = self.song.has_filter.then(Filter::default);
         let Some(source) = self.song.instruments.get(bank.source) else {
             let sample = &self.song.samples[bank.source];
             instrument.name = InstrumentName::new(&sample.name);
@@ -250,6 +251,8 @@ impl<'a> Banks<'a> {
         instrument.name = InstrumentName::new(&source.name);
         instrument.volume_fadeout = source.fadeout.saturating_mul(FADE_SCALE);
         instrument.volume_envelope = simplify(ending(&source.volume_envelope, source.fadeout));
+        instrument.filter = self.song.has_filter.then_some(source.filter);
+        instrument.pitch_envelope = source.pitch_envelope.clone();
         if self.song.is_stereo {
             instrument.panning_envelope = simplify(source.pan_envelope.clone());
         }

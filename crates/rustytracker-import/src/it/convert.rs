@@ -3,12 +3,15 @@
 //! own, so notes of one channel can move between several.
 
 use super::instruments::{key_for_note, Banks, Voice};
-use super::{place_to_pan, Cell, NewNote, Song, FILE_CHANNELS, MIDDLE_C, NOTES};
+use super::macros::FilterChange;
+use super::{
+    place_to_pan, Cell, NewNote, Song, FILE_CHANNELS, MACRO, MIDDLE_C, NOTES, SMOOTH_MACRO,
+};
 use crate::effects::*;
 use crate::orders::playable_orders;
 use rustytracker_core::{
-    EffectCommand, FrequencyTable, Module, ModuleHeader, ModuleTitle, Note, Pattern, PatternCell,
-    DEFAULT_BPM, DEFAULT_EFFECT_SLOTS, DEFAULT_MAIN_VOLUME, DEFAULT_TICK_SPEED,
+    EffectCommand, Filter, FrequencyTable, Module, ModuleHeader, ModuleTitle, Note, Pattern,
+    PatternCell, DEFAULT_BPM, DEFAULT_EFFECT_SLOTS, DEFAULT_MAIN_VOLUME, DEFAULT_TICK_SPEED,
     EDITOR_PATTERN_CHANNELS, MAX_PATTERNS,
 };
 use std::collections::HashMap;
@@ -53,6 +56,32 @@ struct Track {
     /// The panning the XM has there.
     heard_pan: u8,
     memory: Memory,
+    filter: ChannelFilter,
+    /// Which message `Z00` to `Z7F` send.
+    macro_choice: u8,
+}
+
+/// The filter of a channel: what it lets through, and its resonance.
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct ChannelFilter {
+    cutoff: u8,
+    resonance: u8,
+}
+
+impl Default for ChannelFilter {
+    fn default() -> Self {
+        Self {
+            cutoff: 127,
+            resonance: 0,
+        }
+    }
+}
+
+impl ChannelFilter {
+    fn start_note(&mut self, own: Filter) {
+        self.cutoff = own.cutoff.unwrap_or(self.cutoff);
+        self.resonance = own.resonance.unwrap_or(self.resonance);
+    }
 }
 
 /// The last values of effects, for those that have none.
@@ -78,6 +107,8 @@ struct Memory {
 #[derive(Clone)]
 struct State {
     tracks: Vec<Track>,
+    /// The filter each channel of the XM is left with.
+    filters: [ChannelFilter; CHANNELS],
     /// When each channel of the XM falls silent.
     ends: [u64; CHANNELS],
     speed: u8,
@@ -119,6 +150,8 @@ pub(crate) fn convert(song: &Song) -> Module {
         pan: song.places[channel].unwrap_or(PAN_CENTER),
         heard_pan: PAN_CENTER,
         memory: Memory::default(),
+        filter: ChannelFilter::default(),
+        macro_choice: 0,
     };
     let speed = match song.speed {
         0 => DEFAULT_TICK_SPEED as u8,
@@ -130,6 +163,7 @@ pub(crate) fn convert(song: &Song) -> Module {
     };
     let state = State {
         tracks: channels.iter().enumerate().map(track).collect(),
+        filters: [ChannelFilter::default(); CHANNELS],
         ends: [0; CHANNELS],
         speed,
         tempo,
@@ -311,8 +345,11 @@ impl Converter<'_> {
             }
         }
         for effect in shared {
-            let free = cells.iter_mut().find(|cell| cell.effects[1] == NONE);
-            if let Some(cell) = free {
+            let is_free = |cell: &PatternCell| cell.effects[1] == NONE;
+            let is_filter = |cell: &PatternCell| cell.effects[1].effect == FILTER;
+            let place = cells.iter().position(is_free);
+            let place = place.or_else(|| cells.iter().position(is_filter));
+            if let Some(cell) = place.map(|index| &mut cells[index]) {
                 cell.effects[1] = effect;
             }
         }
@@ -368,6 +405,7 @@ impl Converter<'_> {
         volume = volume.or(default);
 
         let mut brings_volume = false;
+        let mut starts = None;
         let mut place = heard.map(|sounding| sounding.channel);
         match (raw.note, voice) {
             (Some(note), Some(voice)) if usize::from(note) < NOTES => {
@@ -386,6 +424,7 @@ impl Converter<'_> {
                 } else {
                     effects.drop_slide_to_note();
                     let sounding = self.start(index, voice, heard, row);
+                    starts = Some(voice);
                     let track = &mut self.state.tracks[index];
                     place = Some(sounding.channel);
                     brings_volume = is_default && track.channel_volume == MAX_VOLUME;
@@ -447,9 +486,22 @@ impl Converter<'_> {
         }
         track.volume = effects.volume_after(track.volume, self.state.speed);
         effects.scale_slides(track.channel_volume);
+        let own = starts.and_then(|voice| self.song.instruments.get(voice.source));
+        let own = own.map(|instrument| instrument.filter).unwrap_or_default();
+        track.filter.start_note(own);
+        match effects.filter {
+            Some(FilterChange::Cutoff(cutoff)) => track.filter.cutoff = cutoff,
+            Some(FilterChange::Resonance(resonance)) => track.filter.resonance = resonance,
+            None => {}
+        }
         let Some(channel) = place.or(track.home) else {
             return;
         };
+        if self.song.has_filter {
+            let filter = track.filter;
+            self.state.filters[channel].start_note(own);
+            self.set_filter(channel, filter, &mut effects);
+        }
         for (slot, effect) in effects.slots.into_iter().enumerate() {
             if cell.effects[slot] == NONE {
                 cell.effects[slot] = effect;
@@ -458,6 +510,21 @@ impl Converter<'_> {
         // Another channel may have released a note here.
         if row[channel].note == Note::Empty || cell.note != Note::Empty {
             row[channel] = cell;
+        }
+    }
+
+    /// Brings the filter of the XM's channel to that of the song's.
+    fn set_filter(&mut self, channel: usize, filter: ChannelFilter, effects: &mut Effects) {
+        let heard = &mut self.state.filters[channel];
+        if heard.cutoff != filter.cutoff && effects.put_filter(command(FILTER, filter.cutoff)) {
+            heard.cutoff = filter.cutoff;
+        }
+        // An XM has only 16 steps.
+        let step = filter.resonance.div_ceil(8).min(15);
+        if heard.resonance.div_ceil(8).min(15) != step
+            && effects.put_filter(command(FILTER, 0x80 | step))
+        {
+            heard.resonance = step * 8;
         }
     }
 
@@ -665,6 +732,10 @@ impl Converter<'_> {
             *memory
         };
         let letter = match raw.effect {
+            MACRO | SMOOTH_MACRO => {
+                effects.filter = self.song.macros.change(track.macro_choice, raw.operand);
+                return;
+            }
             0 | 27.. => return,
             effect => char::from(b'A' + effect - 1),
         };
@@ -887,6 +958,7 @@ impl Converter<'_> {
             0xc => effects.put(command(CUT_NOTE, low.max(1))),
             0xd => effects.put(command(DELAY_NOTE, low.max(1))),
             0xe => shared.push(command(PATTERN_DELAY, low)),
+            0xf => self.state.tracks[index].macro_choice = low,
             _ => {}
         }
     }
@@ -915,9 +987,27 @@ struct Effects {
     pan_after: Option<u8>,
     slides_to_note: bool,
     channel_volume: bool,
+    filter: Option<FilterChange>,
 }
 
 impl Effects {
+    /// Puts a filter effect where it takes no other's place, in the song or in
+    /// a saved XM, which only has it in the second slot.
+    fn put_filter(&mut self, effect: EffectCommand) -> bool {
+        // These count on from where they were in the same slot.
+        let stays = |effect: EffectCommand| {
+            matches!(effect.effect, VIBRATO | VIBRATO_VOLUME_SLIDE | TREMOLO)
+        };
+        if self.slots[1] != NONE {
+            if self.slots[0] != NONE || stays(self.slots[1]) {
+                return false;
+            }
+            self.slots.swap(0, 1);
+        }
+        self.slots[1] = effect;
+        true
+    }
+
     fn put(&mut self, effect: EffectCommand) {
         let slot = usize::from(!fits_volume_column(effect));
         if effect == NONE {

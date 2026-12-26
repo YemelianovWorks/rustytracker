@@ -20,6 +20,8 @@ const POSITION_ROW_MASK: u64 = (1 << POSITION_ROW_BITS) - 1;
 const METER_SCALE: f32 = 1_000.0;
 const METER_MAX: u32 = METER_SCALE as u32;
 
+// The audio callback would have to free a box, which can take too long there.
+#[allow(clippy::large_enum_variant)]
 pub(crate) enum AudioCommand {
     Play,
     Pause,

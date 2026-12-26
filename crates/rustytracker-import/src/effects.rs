@@ -30,6 +30,8 @@ pub(crate) const SPEED_OR_TEMPO: u8 = 0x0f;
 pub(crate) const GLOBAL_VOLUME: u8 = 0x10;
 pub(crate) const GLOBAL_VOLUME_SLIDE: u8 = 0x11;
 pub(crate) const PAN_SLIDE: u8 = 0x19;
+/// What OpenMPT writes for `Zxx`. The engine only follows it in instruments with a filter.
+pub(crate) const FILTER: u8 = 0x23;
 pub(crate) const MULTI_RETRIG: u8 = 0x1b;
 pub(crate) const TREMOR: u8 = 0x1d;
 pub(crate) const ARPEGGIO: u8 = 0x20;

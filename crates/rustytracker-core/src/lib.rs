@@ -490,6 +490,19 @@ pub struct Vibrato {
     pub rate: u8,
 }
 
+/// In the flags of a pitch envelope: a new note does not start it over.
+pub const ENVELOPE_CARRY_FLAG: u8 = 0x08;
+
+/// The low-pass filter of an instrument from Impulse Tracker. An XM has none.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Filter {
+    /// What a note sets, up to 127, or `None` to keep what the channel has.
+    pub cutoff: Option<u8>,
+    pub resonance: Option<u8>,
+    /// The pitch envelope moves the cutoff instead of the pitch.
+    pub has_envelope: bool,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum SampleLoopKind {
     #[default]
@@ -507,6 +520,11 @@ pub struct Instrument {
     pub panning_envelope: Envelope,
     pub vibrato: Vibrato,
     pub volume_fadeout: u16,
+    /// Bends the pitch, or moves the cutoff of `filter`. 128 is the middle, and
+    /// 8 are a semitone. With `ENVELOPE_CARRY_FLAG` it goes on from note to
+    /// note. An XM has no such envelope.
+    pub pitch_envelope: Envelope,
+    pub filter: Option<Filter>,
 }
 
 impl Instrument {
@@ -519,6 +537,8 @@ impl Instrument {
             panning_envelope: Envelope::default(),
             vibrato: Vibrato::default(),
             volume_fadeout: SAMPLE_DEFAULT_VOLUME_FADEOUT,
+            pitch_envelope: Envelope::default(),
+            filter: None,
         }
     }
 
@@ -536,6 +556,8 @@ impl Instrument {
             panning_envelope: Envelope::default(),
             vibrato: Vibrato::default(),
             volume_fadeout: SAMPLE_DEFAULT_VOLUME_FADEOUT,
+            pitch_envelope: Envelope::default(),
+            filter: None,
         }
     }
 }

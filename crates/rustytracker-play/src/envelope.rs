@@ -1,4 +1,4 @@
-use rustytracker_core::{Envelope, EnvelopePoint};
+use rustytracker_core::{Envelope, EnvelopePoint, ENVELOPE_CARRY_FLAG};
 
 const XM_ENVELOPE_ENABLED_FLAG: u8 = 0x01;
 const XM_ENVELOPE_SUSTAIN_FLAG: u8 = 0x02;
@@ -9,6 +9,7 @@ const PLAYBACK_ENVELOPE_INTERPOLATION_SHIFT: u32 = 16;
 const PLAYBACK_ENVELOPE_INTERPOLATION_SCALE: i32 = 1_i32 << PLAYBACK_ENVELOPE_INTERPOLATION_SHIFT;
 pub(crate) const PLAYBACK_ENVELOPE_DEFAULT_VOLUME: u16 = 256;
 pub(crate) const PLAYBACK_ENVELOPE_DEFAULT_PANNING: u16 = 128;
+pub(crate) const PLAYBACK_ENVELOPE_DEFAULT_PITCH: u16 = 128;
 
 /// Points in use. XM files store a fixed-size table, so `points` can be longer.
 fn active_points(env: &Envelope) -> &[EnvelopePoint] {
@@ -17,6 +18,10 @@ fn active_points(env: &Envelope) -> &[EnvelopePoint] {
 
 pub(crate) fn envelope_has_sustain(env: &Envelope) -> bool {
     (env.flags & XM_ENVELOPE_SUSTAIN_FLAG) != 0
+}
+
+pub(crate) fn envelope_goes_on(env: &Envelope) -> bool {
+    (env.flags & ENVELOPE_CARRY_FLAG) != 0
 }
 
 pub(crate) fn envelope_is_active(env: &Envelope) -> bool {
@@ -125,8 +130,14 @@ impl PlaybackEnvelopeState {
     }
 
     pub fn get_value(&self, env: &Envelope, default_val: u16) -> u16 {
+        (self.get_fine_value(env, default_val) >> PLAYBACK_ENVELOPE_INTERPOLATION_SHIFT) as u16
+    }
+
+    /// The value in 65536ths, for a pitch that moves without steps.
+    pub(crate) fn get_fine_value(&self, env: &Envelope, default_val: u16) -> i32 {
+        let whole = |value: u16| i32::from(value) << PLAYBACK_ENVELOPE_INTERPOLATION_SHIFT;
         if !envelope_is_active(env) {
-            return default_val;
+            return whole(default_val);
         }
 
         let points = active_points(env);
@@ -135,14 +146,14 @@ impl PlaybackEnvelopeState {
         let idx_b = self.b.min(num - 1);
 
         if idx_a == idx_b {
-            return points[idx_a].value;
+            return whole(points[idx_a].value);
         }
 
         let p_a = points[idx_a];
         let p_b = points[idx_b];
 
         if self.step <= p_a.frame {
-            return p_a.value;
+            return whole(p_a.value);
         }
 
         let mut dx = p_b.frame as i32 - p_a.frame as i32;
@@ -154,8 +165,7 @@ impl PlaybackEnvelopeState {
         let y0 = p_a.value as i32;
         let y1 = p_b.value as i32;
 
-        let y = (y0 * t) + (y1 * (PLAYBACK_ENVELOPE_INTERPOLATION_SCALE - t));
-        (y >> PLAYBACK_ENVELOPE_INTERPOLATION_SHIFT) as u16
+        (y0 * t) + (y1 * (PLAYBACK_ENVELOPE_INTERPOLATION_SCALE - t))
     }
 }
 

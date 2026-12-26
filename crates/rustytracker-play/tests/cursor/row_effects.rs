@@ -547,3 +547,107 @@ fn slides_stop_at_the_ends_of_the_scale() {
     assert_eq!(slide(true, 0x02), 856 * 4);
     assert_eq!(slide(false, 0x01), 50);
 }
+
+/// 128 is the middle, and 8 are a semitone.
+fn pitch_envelope(points: &[(u16, u16)], flags: u8) -> Envelope {
+    let point = |&(frame, value): &(u16, u16)| EnvelopePoint { frame, value };
+    Envelope {
+        point_count: points.len() as u8,
+        points: points.iter().map(point).collect(),
+        flags,
+        ..Envelope::default()
+    }
+}
+
+#[test]
+fn a_pitch_envelope_bends_the_heard_pitch_only() {
+    let mut module = song(false, &[(0, note_fx(KEY, 1, 0, 0))]);
+    module.instruments[0].pitch_envelope = pitch_envelope(&[(0, 128), (4, 136)], 1);
+    let semitone = 64 * 256;
+    let offsets = |module: &Module| -> Vec<_> {
+        let states = play(module, 6);
+        assert!(states.iter().all(|state| state.period == states[0].period));
+        states.iter().map(|state| state.period_offset).collect()
+    };
+    assert_eq!(
+        offsets(&module),
+        [0, 1, 2, 3, 4, 4].map(|quarters| -semitone / 4 * quarters)
+    );
+    // Amiga periods are twice as short an octave higher.
+    module.header.frequency_table = FrequencyTable::Amiga;
+    module.instruments[0].pitch_envelope = pitch_envelope(&[(0, 224)], 1);
+    let states = play(&module, 1);
+    assert_eq!(states[0].period_offset, -(states[0].period as i32) * 128);
+}
+
+#[test]
+fn a_pitch_envelope_can_go_on_from_note_to_note() {
+    let cells = [(0, note_fx(KEY, 1, 0, 0)), (1, note_fx(KEY, 1, 0, 0))];
+    let mut module = song(false, &cells);
+    let mut offset_of_second_note = |flags| {
+        module.instruments[0].pitch_envelope = pitch_envelope(&[(0, 128), (64, 192)], flags);
+        play(&module, 7)[6].period_offset
+    };
+    assert_eq!(offset_of_second_note(1), 0);
+    assert_eq!(
+        offset_of_second_note(1 | rustytracker_core::ENVELOPE_CARRY_FLAG),
+        -6 * 8 * 256
+    );
+}
+
+#[test]
+fn notes_effects_and_envelopes_set_the_filter() {
+    let mut module = song(
+        false,
+        &[
+            (0, note_fx(KEY, 1, 0, 0)),
+            (1, fx(0x23, 0x20)),
+            (2, fx(0x23, 0x84)),
+        ],
+    );
+    let settings = |module: &Module| -> Vec<_> {
+        let states = play(module, 13);
+        let settings = |tick: usize| states[tick].filter_settings;
+        [0, 6, 12]
+            .map(|tick| settings(tick).map(|filter| (filter.cutoff, filter.resonance)))
+            .to_vec()
+    };
+    // The effect means nothing to an instrument without a filter.
+    assert_eq!(settings(&module), [None; 3]);
+    module.instruments[0].filter = Some(rustytracker_core::Filter {
+        cutoff: Some(100),
+        ..Default::default()
+    });
+    assert_eq!(
+        settings(&module),
+        [Some((200, 0)), Some((64, 0)), Some((64, 32))]
+    );
+    module.instruments[0].filter = Some(rustytracker_core::Filter {
+        has_envelope: true,
+        ..Default::default()
+    });
+    module.instruments[0].pitch_envelope = pitch_envelope(&[(0, 128)], 1);
+    assert_eq!(
+        settings(&module),
+        [Some((127, 0)), Some((32, 0)), Some((32, 32))]
+    );
+}
+
+#[test]
+fn a_filter_changes_the_sound() {
+    let mut module = song(false, &[(0, note_fx(KEY, 1, 0, 0))]);
+    let render = |module: &Module| -> Vec<_> {
+        let mut state = PlaybackState::start(module).unwrap();
+        (0..2_000)
+            .map(|_| state.render_raw_stereo_frame(module, 44_100).unwrap())
+            .collect()
+    };
+    let plain = render(&module);
+    module.instruments[0].filter = Some(rustytracker_core::Filter::default());
+    assert_eq!(render(&module), plain);
+    module.instruments[0].filter = Some(rustytracker_core::Filter {
+        cutoff: Some(30),
+        ..Default::default()
+    });
+    assert_ne!(render(&module), plain);
+}

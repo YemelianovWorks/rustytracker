@@ -6,6 +6,7 @@ use crate::channel::{
     PLAYBACK_SAMPLE_START_FRAME,
 };
 use crate::error::{PlaybackError, PlaybackResult};
+use crate::filter::VoiceFilter;
 use crate::sample::{get_sample_value, period_to_frequency, sample_value_at_frame};
 use crate::warmth::MasterWarmth;
 use crate::{
@@ -173,6 +174,7 @@ impl MixerVoice {
         sample_rate: u32,
         mixer_mode: PlaybackMixerMode,
         channels: &[PlaybackChannelState],
+        filter: &mut VoiceFilter,
     ) -> PlaybackResult<Option<(f64, u8)>> {
         if !self.active {
             return Ok(None);
@@ -206,6 +208,7 @@ impl MixerVoice {
             sample,
             mixer_mode,
         );
+        let sample_val = filter.process(sample_val, sample_rate);
 
         let vol_factor = (self.volume as f64 / 255.0)
             * (self.volume_envelope_val as f64 / 256.0)
@@ -281,6 +284,7 @@ impl MixerVoice {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Mixer {
     pub voices: Vec<MixerVoice>,
+    filters: Vec<VoiceFilter>,
     track_controls: Vec<MixerTrackControl>,
     warmth: MasterWarmth,
 }
@@ -292,6 +296,7 @@ impl Mixer {
             .collect();
         Self {
             voices,
+            filters: vec![VoiceFilter::default(); channel_count],
             track_controls: vec![MixerTrackControl::default(); channel_count],
             warmth: MasterWarmth::new(),
         }
@@ -384,6 +389,7 @@ impl Mixer {
                         continue;
                     }
 
+                    self.filters[channel as usize] = VoiceFilter::default();
                     let voice = &mut self.voices[channel as usize];
                     voice.active = true;
                     voice.sample_index = Some(sample_index);
@@ -415,6 +421,7 @@ impl Mixer {
                     panning_envelope_val,
                     fadeout_volume,
                     keyon,
+                    filter,
                 } => {
                     let res = {
                         let control = Self::track_control_or_default(&self.track_controls, channel);
@@ -434,6 +441,7 @@ impl Mixer {
                     voice.panning_envelope_val = panning_envelope_val;
                     voice.fadeout_volume = fadeout_volume;
                     voice.keyon = keyon;
+                    self.filters[channel as usize].set(filter);
                 }
                 SequencerCommand::Stop { channel } => {
                     let voice = &mut self.voices[channel as usize];
@@ -467,9 +475,9 @@ impl Mixer {
         let track_controls = self.track_controls.as_slice();
         let has_any_solo = Self::has_any_solo(track_controls);
 
-        for voice in &mut self.voices {
+        for (voice, filter) in self.voices.iter_mut().zip(&mut self.filters) {
             if let Some((channel_mono_pcm, pan)) =
-                voice.render_sample(module, sample_rate, mixer_mode, channels)?
+                voice.render_sample(module, sample_rate, mixer_mode, channels, filter)?
             {
                 if Self::channel_is_muted_by_controls(track_controls, has_any_solo, voice.channel) {
                     continue;
@@ -510,9 +518,9 @@ impl Mixer {
         let track_controls = self.track_controls.as_slice();
         let has_any_solo = Self::has_any_solo(track_controls);
 
-        for voice in &mut self.voices {
+        for (voice, filter) in self.voices.iter_mut().zip(&mut self.filters) {
             if let Some((channel_mono_pcm, _)) =
-                voice.render_sample(module, sample_rate, mixer_mode, channels)?
+                voice.render_sample(module, sample_rate, mixer_mode, channels, filter)?
             {
                 if Self::channel_is_muted_by_controls(track_controls, has_any_solo, voice.channel) {
                     continue;

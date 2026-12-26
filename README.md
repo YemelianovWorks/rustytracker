@@ -233,8 +233,9 @@ Unsaved changes are kept if iOS closes the app. Songs come from Files, from the 
 in the app ([sources](ios/SONGS.md)), from the [Modland](https://ftp.modland.com/)
 archive, or start empty with a small set of computed instruments.
 S3M and IT songs open as XM: AdLib instruments stay silent, and speeds stop at
-31. IT songs play without resonant filters, pitch envelopes, panbrello and MIDI
-macros, and with at most 32 notes at a time.
+31. IT songs play without panbrello, and with at most 32 notes at a time. Their
+resonant filters and pitch envelopes are lost when a song is saved, since an XM
+has none.
 A radio plays random songs from Modland: all of them, one style, one artist, a search or
 your favorites. It shows itself on the Lock Screen and in the Dynamic Island, goes back to
 earlier songs, and can stop after a while. Stations can be downloaded for offline.

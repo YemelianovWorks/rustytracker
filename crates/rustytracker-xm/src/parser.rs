@@ -489,6 +489,8 @@ pub(crate) fn convert_instrument_to_core(instrument: &XmInstrument) -> Instrumen
         volume_fadeout: instrument
             .volume_fadeout
             .unwrap_or(SAMPLE_DEFAULT_VOLUME_FADEOUT),
+        pitch_envelope: CoreEnvelope::default(),
+        filter: None,
     }
 }
 
