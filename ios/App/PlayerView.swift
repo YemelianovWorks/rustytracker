@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 
 struct PlayerView: View {
     @Bindable var player: Player
+    let radio: Radio
     @Environment(\.scenePhase) private var scenePhase
     @State private var choosingFile = false
     @State private var choosingSong = false
@@ -34,6 +35,7 @@ struct PlayerView: View {
                 }
             }
         }
+        .safeAreaInset(edge: .top, spacing: 0) { RadioBar(radio: radio, player: player) }
         .preferredColorScheme(.dark)
         .tint(Theme.instrument)
         // Another dialog may only follow once the sheet is gone.
@@ -48,7 +50,7 @@ struct PlayerView: View {
             LibraryView(choice: $choice)
         }
         .sheet(isPresented: $changingSettings) {
-            SongSettings(player: player, title: player.song?.title ?? "", tempo: player.tempo, restart: player.restart)
+            SongSettings(player: player, title: player.song?.title ?? "", tempo: player.tempo, restart: player.restart, isLinear: player.isLinear)
         }
         .sheet(item: $songToExport) { song in
             ExportView(song: song, name: player.fileName, leavesOutChannels: player.muted != 0)
@@ -69,7 +71,11 @@ struct PlayerView: View {
             }
         }
         .onOpenURL { open(.file($0)) }
-        .onChange(of: scenePhase) { if scenePhase != .active { player.keepDraft() } }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active { radio.returned() } else { player.keepDraft() }
+            // Only the radio can be controlled from outside.
+            if scenePhase == .background, radio.station == nil { player.pause() }
+        }
         .fileExporter(isPresented: isSaving, document: fileToSave, contentType: fileToSave?.type ?? .xmSong, defaultFilename: player.fileName) { result in
             switch result {
             // A MOD that lost something does not replace the song.
@@ -102,6 +108,7 @@ struct PlayerView: View {
     private func show(_ song: NextSong) {
         switch song {
         case .new: player.startNewSong()
+        case .radio(let station): radio.start(station)
         case .file(let url): Task { await player.open(url) }
         }
     }

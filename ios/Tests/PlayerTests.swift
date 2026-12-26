@@ -314,6 +314,69 @@ final class PlayerTests: XCTestCase {
         XCTAssertGreaterThan(player.instruments.count, 1)
     }
 
+    @MainActor
+    func testHeldKeysRecordTheirLength() async throws {
+        let player = Player()
+        let before = player.recordsNoteOffs
+        defer { player.recordsNoteOffs = before }
+        player.recordsNoteOffs = true
+        player.startNewSong()
+        player.press(note: 49)
+        player.letGo()
+        XCTAssertTrue(player.pattern.rows.allSatisfy { !$0.contains("C-4") }, "paused, only the tap writes")
+        player.enter(note: 49)
+        XCTAssertTrue(player.pattern.rows[0].hasPrefix("C-4 01"))
+
+        player.moveCursor(row: 0, channel: 1)
+        player.repeats = .pattern
+        player.play()
+        try await wait(for: player) { $0.cursor.row > 1 }
+        player.press(note: 52)
+        let start = player.cursor.row
+        try await wait(for: player) { $0.cursor.row > start + 1 }
+        player.letGo()
+        player.enter(note: 52)
+        player.stop()
+        let cells = player.pattern.rows.map { $0.dropFirst(PatternPage.cellColumns).prefix(3) }
+        XCTAssertEqual(cells.filter { $0 == "D#4" }.count, 1)
+        XCTAssertEqual(cells.filter { $0 == "===" }.count, 1)
+        let on = try XCTUnwrap(cells.firstIndex(of: "D#4")), off = try XCTUnwrap(cells.firstIndex(of: "==="))
+        XCTAssertGreaterThan(off, on)
+    }
+
+    @MainActor
+    func testInstrumentsAreCopiedAndSwapped() throws {
+        let player = Player()
+        player.startNewSong()
+        player.enter(note: 49)
+        let count = player.instruments.count
+        let (first, second) = (player.instruments[0], player.instruments[1])
+        player.duplicateInstrument()
+        XCTAssertEqual(player.instrument, count + 1)
+        XCTAssertEqual(player.instruments.last, first)
+        player.instrument = 1
+        player.swapInstrument(with: 2)
+        XCTAssertEqual(player.instrument, 2)
+        XCTAssertEqual(player.instruments.prefix(2), [second, first])
+        XCTAssertTrue(player.pattern.rows[0].hasPrefix("C-4 02"))
+        XCTAssertTrue(player.isLinear)
+        player.set(title: "Amiga", tempo: player.tempo, restart: 0, isLinear: false)
+        XCTAssertFalse(player.isLinear)
+        XCTAssertFalse(try SongEditor(data: player.xm()).isLinear)
+    }
+
+    func testScopesShowWhatChannelsPlay() throws {
+        let editor = SongEditor()
+        XCTAssertTrue(editor.setNote(49, instrument: 1, at: .init(order: 0, row: 0, channel: 1)))
+        let song = try editor.song()
+        var left = [Float](repeating: 0, count: 512), right = left
+        song.render(sampleRate: 48_000, left: &left, right: &right, frames: left.count)
+        XCTAssertNil(song.scope(0, seconds: 0.016, points: 40))
+        let points = try XCTUnwrap(song.scope(1, seconds: 0.016, points: 40))
+        XCTAssertEqual(points.count, 40)
+        XCTAssertTrue(points.contains { $0 > 0.05 } && points.contains { $0 < -0.05 })
+    }
+
     func testRecordsIntoThePlayingSong() async throws {
         let player = Player()
         await player.open(try write(tinyMod(short: false), "long.mod"))
