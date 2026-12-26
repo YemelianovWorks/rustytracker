@@ -8,6 +8,7 @@
 
 mod editor;
 mod effects;
+mod export;
 mod instrument;
 mod new_song;
 mod pattern_text;

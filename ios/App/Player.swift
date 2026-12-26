@@ -417,6 +417,16 @@ final class Player {
     /// The song as an XM file.
     func xm() throws -> Data { try editor?.xm() ?? Data() }
 
+    func mod() throws -> (data: Data, losses: String) { try editor?.mod() ?? (Data(), "") }
+
+    /// A copy of the song to play into a file, without the muted channels.
+    func songToExport() throws -> Song? {
+        let song = try editor?.song()
+        song?.set(muted: muted)
+        return song
+    }
+
+    /// Nothing is lost any more if the app closes.
     func saved() { discardDraft() }
 
     // MARK: Draft

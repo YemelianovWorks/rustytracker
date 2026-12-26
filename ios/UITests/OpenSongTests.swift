@@ -71,6 +71,7 @@ final class OpenSongTests: XCTestCase {
         XCTAssertTrue(app.buttons["Play"].exists)
         attach("restored")
 
+        app.buttons["Save or export"].tap()
         app.buttons["Save as XM"].tap()
         let save = app.buttons.matching(NSPredicate(format: "label IN {'Move', 'Save', 'Export'}")).firstMatch
         XCTAssertTrue(save.waitForExistence(timeout: 20), "no save dialog")
@@ -155,6 +156,41 @@ final class OpenSongTests: XCTestCase {
         XCTAssertTrue(app.buttons["Pause"].exists, "the pattern did not repeat")
         attach("repeating")
         app.buttons["Stop"].tap()
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+    }
+
+    /// Saves a MOD after a warning, and makes a WAV.
+    @MainActor
+    func testExports() throws {
+        let app = XCUIApplication()
+        app.launchEnvironment["RUSTYTRACKER_MUTED"] = "1"
+        app.launch()
+        startNewSong(app)
+        XCTAssertTrue(app.staticTexts["title"].waitForExistence(timeout: 10))
+        app.buttons["C-4"].tap()
+
+        app.buttons["Save or export"].tap()
+        attach("save-menu")
+        app.buttons["Export as WAV"].tap()
+        XCTAssertTrue(app.buttons["Share or save"].waitForExistence(timeout: 30), "no file")
+        XCTAssertTrue(app.staticTexts["export details"].label.hasPrefix("0:0"), app.staticTexts["export details"].label)
+        attach("wav")
+        app.buttons["Close"].tap()
+
+        app.buttons["Save or export"].tap()
+        app.buttons["Save as MOD"].tap()
+        let warning = app.alerts.firstMatch
+        XCTAssertTrue(warning.waitForExistence(timeout: 10), "no warning")
+        attach("mod-losses")
+        warning.buttons["Save anyway"].tap()
+        let save = app.buttons.matching(NSPredicate(format: "label IN {'Move', 'Save', 'Export'}")).firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 20), "no save dialog")
+        sleep(2)
+        attach("mod-saving")
+        save.tap()
+        answerReplace(app)
+        XCTAssertTrue(save.waitForNonExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["details"].label.contains("Edited"), "a lossy MOD is not the song")
         XCTAssertFalse(app.alerts.firstMatch.exists)
     }
 

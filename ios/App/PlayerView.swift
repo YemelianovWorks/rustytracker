@@ -10,6 +10,10 @@ struct PlayerView: View {
     @State private var changingSettings = false
     @State private var editingInstrument = false
     @State private var fileToSave: SongFile?
+    /// A MOD file waiting for the user to accept what it loses.
+    @State private var lossyFile: SongFile?
+    @State private var lostSomething = false
+    @State private var songToExport: Song?
     /// A song waiting for the user to give up unsaved changes.
     @State private var nextSong: NextSong?
 
@@ -46,6 +50,15 @@ struct PlayerView: View {
         .sheet(isPresented: $changingSettings) {
             SongSettings(player: player, title: player.song?.title ?? "", tempo: player.tempo, restart: player.restart)
         }
+        .sheet(item: $songToExport) { song in
+            ExportView(song: song, name: player.fileName, leavesOutChannels: player.muted != 0)
+        }
+        .alert("MOD holds less than XM", isPresented: isAskingToLose, presenting: lossyFile) { file in
+            Button("Save anyway") { save(file) }
+            Button("Cancel", role: .cancel) {}
+        } message: { file in
+            Text("This will be lost:\n\(file.losses)\n\nSave as XM too, to keep everything.")
+        }
         .fullScreenCover(isPresented: $editingInstrument) { InstrumentView(player: player) }
         // XM and MOD have no system file type, so any file can be picked and
         // the engine says whether it is a song.
@@ -57,9 +70,10 @@ struct PlayerView: View {
         }
         .onOpenURL { open(.file($0)) }
         .onChange(of: scenePhase) { if scenePhase != .active { player.keepDraft() } }
-        .fileExporter(isPresented: isSaving, document: fileToSave, contentType: .xmSong, defaultFilename: player.fileName) { result in
+        .fileExporter(isPresented: isSaving, document: fileToSave, contentType: fileToSave?.type ?? .xmSong, defaultFilename: player.fileName) { result in
             switch result {
-            case .success: player.saved()
+            // A MOD that lost something does not replace the song.
+            case .success: if !lostSomething { player.saved() }
             case .failure(let error): player.errorMessage = error.localizedDescription
             }
         }
@@ -92,16 +106,34 @@ struct PlayerView: View {
         }
     }
 
-    private func save() {
+    private func save(_ format: SaveFormat) {
         do {
-            fileToSave = SongFile(data: try player.xm())
+            switch format {
+            case .xm: save(SongFile(data: try player.xm()))
+            case .mod:
+                let (data, losses) = try player.mod()
+                let file = SongFile(data: data, type: .modSong, losses: losses)
+                if losses.isEmpty { save(file) } else { lossyFile = file }
+            case .wav:
+                player.pause()
+                songToExport = try player.songToExport()
+            }
         } catch {
             player.errorMessage = error.localizedDescription
         }
     }
 
+    private func save(_ file: SongFile) {
+        lostSomething = !file.losses.isEmpty
+        fileToSave = file
+    }
+
     private var isSaving: Binding<Bool> {
         Binding(get: { fileToSave != nil }, set: { if !$0 { fileToSave = nil } })
+    }
+
+    private var isAskingToLose: Binding<Bool> {
+        Binding(get: { lossyFile != nil }, set: { if !$0 { lossyFile = nil } })
     }
 
     private var isAskingToDiscard: Binding<Bool> {
@@ -115,14 +147,23 @@ struct PlayerView: View {
 
 extension UTType {
     static let xmSong = UTType(importedAs: "works.yemelianov.rustytracker.xm")
+    static let modSong = UTType(importedAs: "works.yemelianov.rustytracker.mod")
 }
 
-/// An XM file on its way to where the user wants it.
+/// A song file on its way to where the user wants it.
 struct SongFile: FileDocument {
-    static let readableContentTypes: [UTType] = [.xmSong]
+    static let readableContentTypes: [UTType] = [.xmSong, .modSong]
     let data: Data
+    var type = UTType.xmSong
+    /// What the file cannot hold, a line for each.
+    var losses = ""
 
-    init(data: Data) { self.data = data }
+    init(data: Data, type: UTType = .xmSong, losses: String = "") {
+        self.data = data
+        self.type = type
+        self.losses = losses
+    }
+
     init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }

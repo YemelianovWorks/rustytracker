@@ -10,7 +10,7 @@ struct SongError: LocalizedError {
 ///
 /// `render` belongs to the audio thread and everything else may be called from
 /// any thread, which is what the engine's C interface allows.
-final class Song: @unchecked Sendable {
+final class Song: Identifiable, @unchecked Sendable {
     enum State { case playing, ended, failed }
 
     struct Position: Equatable {
@@ -66,6 +66,10 @@ final class Song: @unchecked Sendable {
     func update(from editor: SongEditor) -> Bool { rt_song_update(handle, editor.handle) }
 
     /// Silences channels, one bit each.
+    /// How long the song plays until it ends or starts over. This takes a while,
+    /// and the song must not be updated meanwhile.
+    var seconds: Double { rt_song_seconds(handle) }
+
     func set(muted: UInt32) { rt_song_set_muted(handle, muted) }
 
     enum Repeat: CaseIterable { case off, song, pattern }
@@ -236,6 +240,15 @@ final class SongEditor: @unchecked Sendable {
     var canRedo: Bool { rt_editor_can_redo(handle) }
     func undo() -> Bool { rt_editor_undo(handle) }
     func redo() -> Bool { rt_editor_redo(handle) }
+
+    /// The song as a MOD file, and what that cannot hold, a line for each.
+    func mod() throws -> (data: Data, losses: String) {
+        var length = 0
+        var losses = [CChar](repeating: 0, count: 1024)
+        let bytes = try withReason { rt_editor_write_mod(handle, &length, &losses, losses.count, $0, $1) }
+        defer { rt_bytes_free(bytes, length) }
+        return (Data(bytes: bytes, count: length), losses.withUnsafeBufferPointer { String(cString: $0.baseAddress!) })
+    }
 
     func xm() throws -> Data {
         var length = 0

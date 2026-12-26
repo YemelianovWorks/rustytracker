@@ -17,6 +17,47 @@ final class SongTests: XCTestCase {
         XCTAssertEqual(song.position.state, .ended)
     }
 
+    func testWritesAWavFile() throws {
+        let url = URL.temporaryDirectory.appending(path: "test.wav")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let song = try SongEditor(data: tinyMod()).song()
+        let seconds = try WAVFile.write(song, to: url) { _ in }
+        let file = try AVAudioFile(forReading: url)
+        XCTAssertEqual(file.fileFormat.sampleRate, 48_000)
+        XCTAssertEqual(file.fileFormat.channelCount, 2)
+        XCTAssertEqual(Double(file.length), seconds * 48_000, accuracy: 1)
+        let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: 48_000))
+        try file.read(into: buffer)
+
+        let again = try SongEditor(data: tinyMod()).song()
+        var left = [Float](repeating: 0, count: 48_000), right = left
+        again.render(sampleRate: 48_000, left: &left, right: &right, frames: left.count)
+        XCTAssertTrue(left.contains { $0 != 0 })
+        let read = try XCTUnwrap(buffer.floatChannelData)
+        for frame in 0..<48_000 where read[0][frame] != left[frame] || read[1][frame] != right[frame] {
+            return XCTFail("frame \(frame) differs")
+        }
+    }
+
+    func testACancelledExportLeavesNoFile() async throws {
+        let url = URL.temporaryDirectory.appending(path: "cancelled.wav")
+        let song = try SongEditor(data: tinyMod()).song()
+        let work = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return try WAVFile.write(song, to: url) { _ in }
+        }
+        let result = await work.result
+        XCTAssertThrowsError(try result.get())
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+    }
+
+    func testSavesAMod() throws {
+        let (data, losses) = try SongEditor(data: tinyMod()).mod()
+        XCTAssertEqual(losses, "")
+        XCTAssertEqual(try SongEditor(data: data).song().format, "MOD")
+        XCTAssertFalse(try SongEditor().mod().losses.isEmpty)
+    }
+
     func testGivesThePatternOfEachOrder() throws {
         let song = try SongEditor(data: tinyMod()).song()
         let rows = song.patternRows(atOrder: 1)
