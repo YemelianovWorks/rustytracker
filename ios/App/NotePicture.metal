@@ -156,6 +156,75 @@ struct Notes {
     return half4(half3(min(light * cover, 1.0) * 1.0), max(alpha, cover * min(max(light.r, max(light.g, light.b)), 1.0f)));
 }
 
+/// The same notes on a vacuum fluorescent display. More segments light up the louder
+/// a note is, and a white one stands where its pitch is. Every segment has aged
+/// differently, and the grid and the glowing wires are in front of them.
+[[ stitchable ]] half4 noteSegments(float2 position, half4 color, float2 size, float rowHeight, float rows, float channels, float now, float fine,
+                                    device const uchar *bytes, int byteCount, device const float *ranges, int rangeCount) {
+    float line = (position.y - size.y / 2) / rowHeight + rows / 2;
+    float laneWidth = size.x / channels;
+    int row = int(floor(line)), channel = clamp(int(position.x / laneWidth), 0, int(channels) - 1);
+    if (row < 0 || row >= int(rows) || byteCount < int(rows * channels) * 8) { return half4(0); }
+    Notes notes { bytes, int(rows), int(channels) };
+    Heard note = notes.at(row, channel), last = notes.at(row - 1, channel);
+
+    // Segments in a row, and across the lane.
+    float lines = fine > 0 ? 4 : 1, bars = fine > 0 ? 11 : laneWidth < 7 ? 1 : 3;
+    // Wide lanes do not stretch them.
+    float2 pitch = float2(fine > 0 ? min(laneWidth * 0.88 / bars, rowHeight * 0.30) : laneWidth * 0.82 / bars, rowHeight / lines);
+    int step = min(int((line - row) * lines), int(lines) - 1);
+    float down = (step + 0.5) / lines;
+    float x = (position.x - (channel + 0.5) * laneWidth) / pitch.x + bars / 2;
+    int bar = int(floor(x));
+    if (bar < 0 || bar >= int(bars)) { return half4(0); }
+    float2 gap = min(float2(0.55, 0.7), pitch * 0.16);
+    float2 out = abs(float2(fract(x) - 0.5, fract((line - row) * lines) - 0.5) * pitch) - pitch / 2 + gap;
+    float distance = length(max(out, 0.0)) + min(max(out.x, out.y), 0.0);
+    float segment = smoothstep(0.35, -0.25, distance);
+    float halo = exp(-max(distance, 0.0) * 0.9) * (1 - segment);
+
+    // What is off can still be made out.
+    float3 light = float3(0.026, 0.036, 0.034) * segment * fine;
+    bool isOn = !note.isSilent() && !(note.begins() && down < note.delay);
+    if (!note.begins() && !last.isSilent()) { note.start = last.end; }
+    float level = mix(note.start, note.end, down);
+    if (isOn && level > 0.02) {
+        float away = line - now - 0.5;
+        float heat = now < 0 ? 1.0 : row == int(now) ? 1.7 : away < -0.5 ? 0.42 + 0.50 * exp((away + 0.5) * 0.55) : 0.95 - 0.35 * smoothstep(0.0, rows * 0.5, away);
+        float age = 0.84 + 0.32 * speck(float2(bar + channel * 31, row * 4 + step));
+        float power = 1.25 * heat * age * (0.55 + 0.45 * level) * (note.flags & isReleased ? 0.6 : 1.0);
+        float3 phosphor = mix(glassTint(note.instrument), float3(0.30, 1.0, 0.82), 0.12);
+
+        float middle = (bars - 1) / 2, reach = abs(bar - middle);
+        bool isLit = reach <= max(floor(level * (bars + 1) / 2 - 0.01), 0.0);
+        // A note starts with a notch, and a shorter one if it starts inside its sample.
+        if (fine > 0 && note.begins() && down - note.delay < 1 / lines) { isLit = isLit && reach <= (note.flags & isCut ? 1 : 3); }
+        if (note.flags & repeats && step % 2 == 1) { isLit = false; }
+        // The name of the note stands in front of its first row.
+        float behind = fine > 0 && note.begins() ? 0.45 : 1.0;
+        if (isLit) { light += phosphor * (0.35 + 0.65 * phosphor) * power * behind * (segment * 0.9 + halo * 0.35); }
+
+        if (fine > 0) {
+            float low = ranges[channel * 2], high = ranges[channel * 2 + 1];
+            float place = high > low ? (mix(note.pitch, note.pitchEnd, down) - low) / (high - low) * 2 - 1 : 0;
+            place = place * 0.85 * middle;
+            if (note.flags & wavers) { place += sin((row * lines + step) * 1.57) * (1 + 1.5 * note.depth); }
+            if (note.flags & steps) { place += (step % 3 - 1) * 2; }
+            bool isMark = bar == int(clamp(round(place + middle), 0.0, bars - 1));
+            bool isOpposite = note.flags & surrounds && bar == int(clamp(round(middle - place), 0.0, bars - 1));
+            if (isMark || isOpposite) { light += mix(phosphor, float3(0.92, 1.0, 0.95), 0.7) * power * behind * (segment * 1.1 + halo * 0.5); }
+        }
+    }
+    if (fine > 0) {
+        float2 p = position * 0.9;
+        float grid = smoothstep(0.42, 0.5, abs(fract(p.x + p.y) - 0.5)) + smoothstep(0.42, 0.5, abs(fract(p.x - p.y) - 0.5));
+        light *= 1 - 0.13 * grid;
+        light += float3(0.13, 0.04, 0.01) * exp(-pow(fmod(position.y, 61.0) - 30, 2.0) * 6);
+    }
+    light /= 1 + 0.28 * max(light.r, max(light.g, light.b));
+    return half4(half3(light), min(max(light.r, max(light.g, light.b)) * 1.3, 1.0));
+}
+
 /// The whole song as the disc of a musical box: a ring for each channel, once
 /// around from start to end, with light falling through the slots. `turn` is how much of it has
 /// been played, which is at the top under the comb. `song` has the angle across and the rings down.

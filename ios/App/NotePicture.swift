@@ -45,7 +45,7 @@ struct SongPicture: Equatable, Sendable {
         disc = Self.disc(channels, marks.count, cells).map { Image(decorative: $0, scale: 1) }
     }
 
-    /// The rows of a position for `noteTubes`. Rows that are not played are empty.
+    /// The rows of a position for `NoteLanes`. Rows that are not played are empty.
     func rows(_ rows: Range<Int>, at order: Int, in channels: [Int]) -> Data {
         var data = Data(capacity: rows.count * channels.count * Self.cellBytes)
         let played = places[order] ?? [:]
@@ -127,8 +127,15 @@ struct SongPicture: Equatable, Sendable {
     }
 }
 
-/// Rows of a song as glass tubes, a lane for each channel.
-struct NoteTubes: View, Equatable {
+/// What notes are drawn as.
+enum NoteLook: String, CaseIterable {
+    case segments = "Segments", tubes = "Glass"
+    static let key = "noteLook"
+}
+
+/// Rows of a song as segments of a display or glass tubes, a lane for each channel.
+struct NoteLanes: View, Equatable {
+    let look: NoteLook
     let cells: Data
     let ranges: [Float]
     let rows: Int
@@ -140,7 +147,8 @@ struct NoteTubes: View, Equatable {
 
     var body: some View {
         GeometryReader { area in
-            Rectangle().colorEffect(ShaderLibrary.default.noteTubes(
+            let shader = look == .segments ? ShaderLibrary.default.noteSegments : ShaderLibrary.default.noteTubes
+            Rectangle().colorEffect(shader(
                 .float2(area.size), .float(rowHeight), .float(CGFloat(rows)), .float(CGFloat(ranges.count / 2)), .float(CGFloat(now ?? -1)), .float(isFine ? 1 : 0),
                 .data(cells), .floatArray(ranges)))
         }
@@ -148,18 +156,19 @@ struct NoteTubes: View, Equatable {
     }
 }
 
-/// A whole pattern as a narrow ribbon of tubes, with a line at the current row.
+/// A whole pattern as a narrow ribbon, with a line at the current row.
 struct PatternRibbon: View {
     let picture: SongPicture
     let order: Int
     let row: Int
     let rows: Int
     let isPlaying: Bool
+    @AppStorage(NoteLook.key) private var look = NoteLook.segments
 
     var body: some View {
         GeometryReader { area in
             let rowHeight = area.size.height / CGFloat(max(rows, 1))
-            NoteTubes(cells: picture.rows(0..<rows, at: order, in: picture.playing), ranges: picture.ranges(of: picture.playing), rows: rows,
+            NoteLanes(look: look, cells: picture.rows(0..<rows, at: order, in: picture.playing), ranges: picture.ranges(of: picture.playing), rows: rows,
                       rowHeight: rowHeight, now: isPlaying ? row : nil, isFine: false)
                 .equatable()
             Theme.cursor.frame(height: 1).offset(y: (CGFloat(row) + 0.5) * rowHeight)
