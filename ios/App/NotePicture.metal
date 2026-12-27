@@ -159,14 +159,14 @@ struct Notes {
 /// The whole song as the disc of a musical box: a ring for each channel, once
 /// around from start to end, with light falling through the slots. `turn` is how much of it has
 /// been played, which is at the top under the comb. `song` has the angle across and the rings down.
-[[ stitchable ]] half4 songDisc(float2 position, half4 color, float2 size, float2 middle, float radius, float turn, float rings, float3 beat,
+[[ stitchable ]] half4 songDisc(float2 position, half4 color, float2 size, float2 middle, float radius, float turn, float rings,
                                 texture2d<half> song) {
     constexpr sampler along(filter::linear, address::repeat);
     float2 from = position - middle;
     float away = length(from) / radius;
     float3 rgb = float3(0.026, 0.024, 0.022) * (1 + 0.5 * (cloud(position * 0.03) - 0.5));
     // Light under the disc shows at its edge.
-    rgb += float3(0.30, 0.16, 0.06) * exp(-max(away - 1, 0.0) * 16) * (0.35 + 0.5 * beat.x);
+    rgb += float3(0.30, 0.16, 0.06) * exp(-max(away - 1, 0.0) * 16) * 0.5;
     float angle = atan2(from.x, -from.y) / (2 * M_PI_F);
     float place = fract(angle + turn);
     float edge = 1.2 / radius;
@@ -186,7 +186,10 @@ struct Notes {
             // The first channel is on the outside, where there is most room.
             float ring = rings - 1 - floor(across), part = fract(across);
             float2 where = float2(place, (ring + 0.5) / rings);
-            float3 light = float3(song.sample(along, where).rgb);
+            // Near the middle a pixel covers several notes, which would sparkle as they pass.
+            float covered = 0.5 / (2 * M_PI_F * away * radius);
+            float3 light = 0;
+            for (int i = 0; i < 4; i++) { light += float3(song.sample(along, where + float2((i - 1.5) / 4 * covered, 0)).rgb) / 4; }
             float level = max(light.r, max(light.g, light.b));
             float thick = radius * (outer - inner) / rings;
             float slot = smoothstep(0.42, 0.42 - min(1.1 / thick, 0.3), abs(part - 0.5) / (0.55 + 0.45 * sqrt(level)));

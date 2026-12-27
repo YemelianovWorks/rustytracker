@@ -679,6 +679,14 @@ final class OpenSongTests: XCTestCase {
             XCTAssertTrue(meter.waitForNonExistence(timeout: 3), "a swipe up does not lead to \(name)")
             assertMoves(picture, name)
             attach("radio-\(name)")
+            if name == "disc" {
+                let before = Self.seconds(wheel.value)
+                picture.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.25))
+                    .press(forDuration: 0.05, thenDragTo: picture.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.25)))
+                sleep(1)
+                XCTAssertGreaterThan(Self.seconds(wheel.value), before + 4, "the disc does not wind the song")
+                attach("radio-disc-turned")
+            }
         }
         picture.tap()
         XCTAssertTrue(app.buttons["Next song"].waitForNonExistence(timeout: 3), "the picture does not fill the screen")

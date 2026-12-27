@@ -5,19 +5,22 @@ import SwiftUI
 struct DiscView: View {
     let player: Player
     @State private var picture: SongPicture?
-    /// Where the disc is held while a finger turns it.
-    @State private var held: Double?
-    /// How far around the finger was a moment ago.
-    @State private var lastAngle: Double?
+    @State private var grip: DiscGrip?
+    @State private var motion = DiscMotion()
+    /// Runs on until the disc has come to rest.
+    @State private var isMoving = false
     @Environment(\.dismiss) private var dismiss
 
     private var turn: Double { picture?.turn(order: player.cursor.order, row: player.cursor.row) ?? 0 }
-    private var place: Song.Mark? { held.flatMap { picture?.mark(at: $0) } }
+    private var place: Song.Mark? { grip.flatMap { picture?.mark(at: $0.turn) } }
 
     var body: some View {
         VStack(spacing: 0) {
             GeometryReader { area in
-                SongDisc(picture: picture, turn: held ?? turn)
+                TimelineView(.animation(minimumInterval: 1 / 60, paused: !player.isPlaying && !isMoving)) { timeline in
+                    let moving = motion.turn(picture, order: player.cursor.order, row: player.cursor.row, isPlaying: player.isPlaying, at: timeline.date)
+                    SongDisc(picture: picture, turn: grip?.turn ?? moving)
+                }
                     .contentShape(.rect)
                     .gesture(touch(in: area.size))
             }
@@ -48,6 +51,11 @@ struct DiscView: View {
         // Turning it down must not close it.
         .interactiveDismissDisabled()
         .task { picture = await player.drawn() }
+        .task(id: [player.cursor.order, player.cursor.row, player.isPlaying ? 1 : 0]) {
+            isMoving = true
+            try? await Task.sleep(for: .seconds(1.5))
+            if !Task.isCancelled { isMoving = false }
+        }
     }
 
     private func reading(_ name: String, _ value: Int) -> some View {
@@ -65,30 +73,21 @@ struct DiscView: View {
     private func touch(in size: CGSize) -> some Gesture {
         DragGesture(minimumDistance: 0)
             .onChanged { drag in
-                let angle = Self.angle(of: drag.location, in: size)
-                if held == nil, hypot(drag.translation.width, drag.translation.height) > 8 {
-                    held = turn
-                    lastAngle = angle
+                if grip == nil, hypot(drag.translation.width, drag.translation.height) > 8 {
+                    grip = DiscGrip(turn: turn, at: drag.location, in: size)
                 }
-                guard let held, let lastAngle else { return }
-                var moved = angle - lastAngle
-                moved -= moved.rounded()
-                // The ends of the song do not meet.
-                self.held = min(max(held - moved, 0), 0.9999)
-                self.lastAngle = angle
+                grip?.move(to: drag.location, in: size)
             }
             .onEnded { drag in
                 let (middle, radius) = SongDisc.place(in: size)
                 let isOnDisc = hypot(drag.location.x - middle.x, drag.location.y - middle.y) <= radius
-                if let held { go(to: held) } else if isOnDisc { go(to: turn + Self.angle(of: drag.location, in: size)) }
-                held = nil
-                lastAngle = nil
+                if let grip {
+                    motion.leave(at: grip.turn, of: picture)
+                    go(to: grip.turn)
+                } else if isOnDisc {
+                    go(to: turn + SongDisc.angle(of: drag.location, in: size))
+                }
+                grip = nil
             }
-    }
-
-    /// How far around the disc a point is, clockwise from the top, from -0.5 to 0.5.
-    static func angle(of point: CGPoint, in size: CGSize) -> Double {
-        let middle = SongDisc.place(in: size).middle
-        return atan2(point.x - middle.x, middle.y - point.y) / (2 * .pi)
     }
 }

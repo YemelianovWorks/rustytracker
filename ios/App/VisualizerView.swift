@@ -11,16 +11,23 @@ struct VisualizerView: View {
     let player: Player
     let analyzer: AudioAnalyzer
     let song: SongPicture?
+    /// Goes on from a row.
+    let seek: (Song.Mark) -> Void
     /// What the edges of the screen cover, where only backgrounds go.
     let insets: EdgeInsets
     let tapped: () -> Void
-    @AppStorage("visualizer") private var chosen = Visualizer.meters
+    @AppStorage(Self.chosenKey) private var chosen = Visualizer.meters
     @AppStorage(Self.sensitivityKey) private var sensitivity = 0.0
     /// Runs until the pictures have come to rest.
     @State private var settling: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
     @GestureState(resetTransaction: Transaction(animation: .snappy(duration: 0.3))) private var drag: CGFloat = 0
 
+    @State private var motion = DiscMotion()
+    /// The disc while a finger that went sideways turns it.
+    @State private var grip: DiscGrip?
+
+    static let chosenKey = "visualizer"
     static let sensitivityKey = "visualizerSensitivity"
 
     private var place: Int { Visualizer.allCases.firstIndex(of: chosen) ?? 0 }
@@ -44,10 +51,21 @@ struct VisualizerView: View {
             .contentShape(.rect)
             .gesture(DragGesture(minimumDistance: 12)
                 .updating($drag) { value, drag, _ in
+                    guard grip == nil, !isSideways(value) else { return }
                     let isOutside = value.translation.height > 0 ? place == 0 : place == Visualizer.allCases.count - 1
                     drag = value.translation.height * (isOutside ? 0.2 : 1)
                 }
+                .onChanged { value in
+                    if grip == nil, drag == 0, isSideways(value) { grip = DiscGrip(turn: turn, at: value.location, in: area.size) }
+                    grip?.move(to: value.location, in: area.size)
+                }
                 .onEnded { value in
+                    if let grip {
+                        motion.leave(at: grip.turn, of: song)
+                        if let mark = song?.mark(at: grip.turn) { seek(mark) }
+                        self.grip = nil
+                        return
+                    }
                     // A flick is as long on a large screen as on a small one.
                     let enough = min(height / 3, 110)
                     let end = value.predictedEndTranslation.height
@@ -64,7 +82,15 @@ struct VisualizerView: View {
         .accessibilityAction(named: "Previous picture") { move(by: -1) }
     }
 
+    private var turn: Double { song?.turn(order: player.cursor.order, row: player.cursor.row) ?? 0 }
+
+    /// Such a drag turns the disc; the others change the picture.
+    private func isSideways(_ drag: DragGesture.Value) -> Bool {
+        chosen == .disc && song != nil && abs(drag.translation.width) > abs(drag.translation.height)
+    }
+
     private func move(by steps: Int) {
+        grip = nil
         settling?.cancel()
         settling = Task {
             try? await Task.sleep(for: .milliseconds(450))
@@ -105,8 +131,8 @@ struct VisualizerView: View {
         switch visualizer {
         case .meters: VUMeters(needles: analyzer.needles.map(\.place), peaks: analyzer.peaks, lights: analyzer.lights, insets: insets)
         case .disc:
-            SongDisc(picture: song, turn: song?.turn(order: player.cursor.order, row: player.cursor.row) ?? 0,
-                     beat: (analyzer.bass, analyzer.middle, analyzer.treble))
+            let moving = motion.turn(song, order: player.cursor.order, row: player.cursor.row, isPlaying: player.isPlaying, at: date)
+            SongDisc(picture: song, turn: grip?.turn ?? moving)
         case .spectrum: LEDSpectrum(levels: analyzer.levels, caps: analyzer.caps, insets: insets)
         case .wave: SoundWaveView(left: analyzer.left, right: analyzer.right, gain: Float(pow(10, sensitivity / 20)), date: date)
         case .plasma: shader(ShaderLibrary.plasma)

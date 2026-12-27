@@ -113,7 +113,7 @@ struct PatternView: View {
     private var columnWidth: CGFloat { pitch.width * 6 }
     private var cellWidth: CGFloat { columnWidth * CGFloat(page.cellColumns) }
     /// Among tubes only the channel with the cursor has its figures.
-    static let narrowColumns = 5
+    nonisolated static let narrowColumns = 5
     static let picturesKey = "showsNotePictures"
     private var narrowWidth: CGFloat { columnWidth * CGFloat(Self.narrowColumns) }
     private func isNarrow(_ channel: Int) -> Bool { showsPicture && channel != cursor.channel }

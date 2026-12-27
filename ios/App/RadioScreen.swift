@@ -12,6 +12,7 @@ struct RadioScreen: View {
     /// On a wide screen the picture is always full, and a tap shows the controls over it.
     @State private var showsControls = false
     @State private var analyzer = AudioAnalyzer()
+    @AppStorage(VisualizerView.chosenKey) private var visualizer = Visualizer.meters
 
     /// Where the wheel is being turned to.
     @State private var cue: Double?
@@ -23,11 +24,14 @@ struct RadioScreen: View {
             ZStack {
                 VStack(spacing: 0) {
                     if !isCovered { header.frame(height: 46) }
-                    VisualizerView(player: player, analyzer: analyzer, song: radio.pick?.picture, insets: isCovered ? area.safeAreaInsets : EdgeInsets()) {
+                    VisualizerView(player: player, analyzer: analyzer, song: radio.pick?.picture, seek: { radio.seek(to: $0.seconds) },
+                                   insets: isCovered ? area.safeAreaInsets : EdgeInsets()) {
                         withAnimation(.easeInOut(duration: 0.2)) { if isWide { showsControls.toggle() } else { isFull.toggle() } }
                     }
-                    // Two meters side by side; the notes get the rest.
-                    .frame(height: isCovered ? nil : min(area.size.width * 0.42, area.size.height * 0.4))
+                    // Two meters side by side, or a whole disc; the notes get the rest.
+                    .frame(height: isCovered ? nil : visualizer == .disc ? min(area.size.width * 0.9, area.size.height * 0.48)
+                        : min(area.size.width * 0.42, area.size.height * 0.4))
+                    .animation(.snappy(duration: 0.3), value: visualizer)
                     if !isCovered {
                         VStack(spacing: 0) {
                             SensitivitySlider().frame(height: 40)
