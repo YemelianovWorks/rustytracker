@@ -21,8 +21,7 @@ struct KeyMapEditor: View {
             .modifier(Display())
             .disabled(picked == nil)
             VStack(spacing: 0) {
-                Text(hint(samples)).font(.panel(13, relativeTo: .footnote)).engraved().lineLimit(2)
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(8)
+                Text(hint(samples)).font(.panel(13, relativeTo: .footnote)).lineLimit(2).displayed()
                 ScrollView {
                     VStack(spacing: 0) {
                         ForEach(samples, id: \.self) { sample in row(sample, keys, isPicked: sample == picked) }

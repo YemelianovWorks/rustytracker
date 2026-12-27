@@ -134,27 +134,16 @@ private struct SoundWaveView: View {
                 start = frame
                 break
             }
-            var grid = Path()
-            for column in 1..<10 {
-                let x = size.width * CGFloat(column) / 10
-                grid.move(to: CGPoint(x: x, y: 0)); grid.addLine(to: CGPoint(x: x, y: size.height))
-            }
-            for row in 1..<8 {
-                let y = size.height * CGFloat(row) / 8
-                grid.move(to: CGPoint(x: 0, y: y)); grid.addLine(to: CGPoint(x: size.width, y: y))
-            }
-            context.stroke(grid, with: .color(Theme.light.opacity(0.16)), lineWidth: 0.5)
-            for (side, color, middle) in [(left, Theme.volume, 0.27), (right, Theme.instrument, 0.73)] {
-                var line = Path()
-                for frame in stride(from: 0, to: shown, by: 2) {
-                    let place = CGPoint(x: size.width * CGFloat(frame) / CGFloat(shown - 2),
-                                        y: size.height * (middle - CGFloat(min(max(side[start + frame] * gain, -1), 1)) * 0.25))
-                    if frame == 0 { line.move(to: place) } else { line.addLine(to: place) }
-                }
-                context.stroke(line, with: .color(color.opacity(0.25)), lineWidth: 5)
-                context.stroke(line, with: .color(color), lineWidth: 1.5)
+            for (side, middle) in [(left, 0.25), (right, 0.75)] {
+                context.beam(stride(from: 0, to: shown, by: 2).map { frame in
+                    CGPoint(x: size.width * CGFloat(frame) / CGFloat(shown - 2),
+                            y: size.height * (middle - CGFloat(min(max(side[start + frame] * gain, -1), 1)) * 0.23))
+                })
             }
         }
+        .sunken(Recess.tube)
+        .background { Surface(kind: .phosphor).equatable() }
+        .overlay { Recess(depth: Recess.tube) }
     }
 }
 
@@ -164,16 +153,20 @@ struct SensitivitySlider: View {
 
     private var value: String { sensitivity == 0 ? "0 dB" : String(format: "%+.0f dB", sensitivity) }
 
+    /// The sign, then two places for the number.
+    private var digits: String {
+        let number = Int(sensitivity.rounded())
+        return (number == 0 ? " " : number < 0 ? "-" : "+") + String(format: "%2d", abs(number))
+    }
+
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "dial.medium").engraved().accessibilityHidden(true)
             Fader(name: "Sensitivity", value: $sensitivity, range: AudioAnalyzer.sensitivities, spokenValue: value)
-            Button(value) { sensitivity = 0 }
+            Button { sensitivity = 0 } label: { Readout(text: digits).contentShape(.rect) }
                 .buttonStyle(.plain)
-                .font(.panel(13, relativeTo: .caption).monospacedDigit())
-                .engraved()
-                .frame(width: 48, alignment: .trailing)
                 .accessibilityLabel("Reset the sensitivity")
+            Text("dB").font(.panel(13, relativeTo: .caption)).engraved().accessibilityHidden(true)
         }
         .padding(.horizontal, 12)
         .frame(maxHeight: .infinity)

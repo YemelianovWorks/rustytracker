@@ -53,6 +53,18 @@ RtSongPosition rt_song_position(const RtSong *_Nonnull song);
 /// not on a song being updated.
 double rt_song_seconds(const RtSong *_Nonnull song);
 
+/// When a row is played for the first time.
+typedef struct {
+    float seconds;
+    uint16_t order;
+    uint16_t row;
+} RtMark;
+
+/// As rt_song_seconds, which it writes to `length`, and writes when each row is
+/// played for the first time. Returns how many were written.
+size_t rt_song_timeline(const RtSong *_Nonnull song, RtMark *_Nonnull marks,
+                        size_t capacity, double *_Nonnull length);
+
 /// Fills `points`, from -1 to 1, with what a channel plays over the next
 /// `seconds`, for drawing. Returns false if it is silent. Safe to call while
 /// another thread renders.
@@ -430,6 +442,26 @@ void rt_preview_free(RtPreview *_Nullable preview);
 /// Starts a note in place of the last one; note 0 is silence. Safe to call
 /// while another thread renders.
 void rt_preview_note(const RtPreview *_Nonnull preview, uint8_t instrument, uint8_t note);
+
+/// Where a sample is being played, in frames, frames a second and from 0 to 1.
+typedef struct {
+    uint32_t frame;
+    float speed;
+    float level;
+} RtPlace;
+
+/// Writes where the sample in `slot` is being played, and returns how many
+/// places there are. Safe to call while another thread renders.
+size_t rt_song_sample_places(const RtSong *_Nonnull song, const RtEditor *_Nonnull editor,
+                             size_t instrument, size_t slot, RtPlace *_Nonnull places,
+                             size_t capacity);
+size_t rt_preview_sample_places(const RtPreview *_Nonnull preview,
+                                const RtEditor *_Nonnull editor, size_t instrument,
+                                size_t slot, RtPlace *_Nonnull places, size_t capacity);
+
+/// As rt_song_scope.
+bool rt_preview_scope(const RtPreview *_Nonnull preview, double seconds,
+                      float *_Nonnull points, size_t count);
 
 /// As rt_song_render.
 void rt_preview_render(RtPreview *_Nonnull preview, uint32_t sample_rate,

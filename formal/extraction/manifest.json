@@ -22,7 +22,7 @@
     "crates/rustytracker-play/src/lib.rs": "c7ec95de099a5dcc6453a969bc3750602f49c6d8848fa088677eb4a32b30cd54",
     "crates/rustytracker-play/src/mixer.rs": "dfd5ede5fa966c32fa68422a3440ec8a46bd137e57b1e84eab0852fcf976d7d0",
     "crates/rustytracker-play/src/mode.rs": "a2e0d1025251ed58f67a4b314b16f06dd7c0a7c31bce43ce99c421b286b4c768",
-    "crates/rustytracker-play/src/preview.rs": "b9c4383b696c8f42903ced33e042092be84a9e2cddc31a73993dbb346c734bb1",
+    "crates/rustytracker-play/src/preview.rs": "717ee92072d7a0e27319c2bff34a576589bade35c568ed1d8e17fb5be98d82bd",
     "crates/rustytracker-play/src/sample.rs": "06fd54dc968319cb5550fbbf344d49496365a85c4a6104ed43bbae12740c7853",
     "crates/rustytracker-play/src/sequencer.rs": "9b182ec9e721c56e8a59140fa2abec40295cfe431bb901ed26023051412b1fa3",
     "crates/rustytracker-play/src/state.rs": "861617e2e1601d186161af5f177c258a7340dd3f8a0bfff82a574004575abea0",

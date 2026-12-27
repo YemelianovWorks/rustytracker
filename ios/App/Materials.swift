@@ -1,9 +1,8 @@
-import CoreText
 import SwiftUI
 
 /// A piece of what the app is made of, drawn by a shader.
 struct Surface: View, Equatable {
-    enum Kind: Equatable { case aluminium, anodised, walnut, plastic, ivory, ebony, lamp, display, glass }
+    enum Kind: Equatable { case aluminium, anodised, walnut, plastic, key, ivory, ebony, lamp, display, phosphor, glass }
 
     let kind: Kind
     var isSunken = false
@@ -31,31 +30,36 @@ struct Surface: View, Equatable {
         let library = ShaderLibrary.default
         let size = Shader.Argument.float2(size), seed = Shader.Argument.float2(seed)
         let raised = Shader.Argument.float(isSunken ? -1 : 1), radius = Shader.Argument.float(radius)
-        func plastic(_ red: Double, _ green: Double, _ blue: Double, lit: Double = 0) -> Shader {
-            library.plastic(size, seed, .float3(red, green, blue), raised, radius, .float(lit))
+        func plastic(_ red: Double, _ green: Double, _ blue: Double, lit: Double = 0, behind: Double = 0) -> Shader {
+            library.plastic(size, seed, .float3(red, green, blue), raised, radius, .float(lit), .float(behind))
         }
         return switch kind {
         case .aluminium: library.aluminium(size, seed, .float3(0.77, 0.775, 0.775), raised, radius)
         case .anodised: library.aluminium(size, seed, .float3(0.165, 0.17, 0.18), raised, radius)
         case .walnut: library.walnut(size, seed)
         case .plastic: plastic(0.175, 0.17, 0.165)
+        case .key: plastic(0.135, 0.13, 0.125, behind: 1)
         case .ivory: plastic(0.90, 0.855, 0.745)
         case .ebony: plastic(0.085, 0.08, 0.078)
         case .lamp: plastic(0.93, 0.47, 0.11, lit: 1)
         case .display: library.display(size, seed, radius)
+        case .phosphor: library.phosphor(size, seed, radius)
         case .glass: library.glass(size, seed)
         }
     }
 }
 
-/// A key of a machine: plastic, sunk while pressed, and lit from behind while on.
+/// A key of matte plastic. The lamp behind it shows through the legend, and
+/// through the whole key while it is on.
 struct Key: ViewModifier {
     var isOn = false
     var isPressed = false
 
     func body(content: Content) -> some View {
         content
-            .background { Surface(kind: isOn ? .lamp : .plastic, isSunken: isPressed || isOn, radius: 3).equatable().padding(1) }
+            .foregroundStyle(isOn ? Theme.engraving : Theme.legend)
+            .shadow(color: isOn ? .clear : Theme.effect.opacity(isPressed ? 0.6 : 0.28), radius: 2.5)
+            .background { Surface(kind: isOn ? .lamp : .key, isSunken: isPressed || isOn, radius: 3).equatable().padding(1) }
             .contentShape(.rect)
     }
 }
@@ -74,8 +78,10 @@ struct Display: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            // Keys are not behind the glass; what is below them sinks by itself.
+            .sunken(keys == 0 ? Recess.display : 0)
             .background { Surface(kind: .display, radius: 3).equatable() }
-            .overlay { Surface(kind: .glass).equatable().padding(.top, keys) }
+            .overlay { ZStack { Recess(); Surface(kind: .glass).equatable() }.padding(.top, keys) }
             .clipShape(.rect(cornerRadius: 3))
             .padding(1)
     }
@@ -103,12 +109,10 @@ struct KeyStyle: ButtonStyle {
         configuration.label
             .labelStyle(.iconOnly)
             .lineLimit(1)
-            .printed(isOn ? 0 : 0.75)
             .opacity(isEnabled ? 1 : 0.35)
             .offset(y: configuration.isPressed ? 1 : 0)
             .padding(.horizontal, fills ? 0 : 6)
             .frame(minWidth: minWidth, maxWidth: fills ? .infinity : nil, maxHeight: .infinity)
-            .foregroundStyle(isOn ? Theme.engraving : Theme.note)
             .modifier(Key(isOn: isOn, isPressed: configuration.isPressed))
             .contentShape(.rect)
     }
@@ -125,69 +129,6 @@ extension View {
         foregroundStyle(color)
             .shadow(color: .white.opacity(0.75), radius: 0, y: 0.8)
             .shadow(color: .black.opacity(0.25), radius: 0.3, y: -0.4)
-    }
-
-    /// Paint in the letters moulded into a key.
-    func printed(_ depth: Double = 0.75) -> some View { shadow(color: .black.opacity(depth), radius: 0, y: -0.7) }
-}
-
-/// Text sprayed through a stencil. The bridges that would hold the stencil
-/// together are cut out of every letter with a hole.
-struct StencilText: View {
-    let text: String
-    var size: CGFloat = 20
-    var color = Theme.engraving
-
-    private static let closed = Set("ABDOPQRabdegopq04689&@%")
-
-    var body: some View {
-        let (letters, width) = Self.letters(text, size)
-        Canvas { context, area in
-            // Longer names are squeezed, then cut off.
-            let squeeze = min(max(area.width / max(width, 1), 0.72), 1)
-            context.scaleBy(x: squeeze, y: 1)
-            context.translateBy(x: 0, y: area.height / 2 + size * 0.36)
-            context.fill(letters, with: .color(color.opacity(0.92)))
-            // Paint is thinner in places.
-            var thin = context
-            thin.clip(to: letters)
-            for spot in 0..<Int(width / 3) {
-                let x = CGFloat((spot * 73) % 101) / 101 * width, y = -CGFloat((spot * 37) % 89) / 89 * size * 0.8
-                let reach = 0.5 + CGFloat(spot % 5) * 0.28
-                thin.fill(Path(ellipseIn: CGRect(x: x, y: y, width: reach, height: reach)), with: .color(.white.opacity(0.35)))
-            }
-        }
-        .frame(maxWidth: width, minHeight: size * 1.15, maxHeight: size * 1.15, alignment: .leading)
-        .accessibilityElement()
-        .accessibilityLabel(text)
-        .accessibilityAddTraits(.isStaticText)
-    }
-
-    private static func letters(_ text: String, _ size: CGFloat) -> (Path, CGFloat) {
-        let font = CTFontCreateWithName("DINAlternate-Bold" as CFString, size, nil)
-        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.init(kCTFontAttributeName as String): font]))
-        let all = CGMutablePath()
-        let characters = text as NSString
-        for run in CTLineGetGlyphRuns(line) as? [CTRun] ?? [] {
-            let count = CTRunGetGlyphCount(run)
-            var glyphs = [CGGlyph](repeating: 0, count: count), places = [CGPoint](repeating: .zero, count: count), indices = [CFIndex](repeating: 0, count: count)
-            CTRunGetGlyphs(run, CFRange(), &glyphs)
-            CTRunGetPositions(run, CFRange(), &places)
-            CTRunGetStringIndices(run, CFRange(), &indices)
-            // Letters DIN lacks come from another font.
-            let attributes = CTRunGetAttributes(run) as NSDictionary
-            let used = attributes[kCTFontAttributeName as String].map { $0 as! CTFont } ?? font
-            for index in 0..<count {
-                guard var glyph = CTFontCreatePathForGlyph(used, glyphs[index], nil) else { continue }
-                if let letter = characters.substring(with: characters.rangeOfComposedCharacterSequence(at: indices[index])).first, closed.contains(letter) {
-                    let box = glyph.boundingBoxOfPath
-                    let bridge = CGRect(x: box.midX - size * 0.035, y: box.minY - 1, width: size * 0.07, height: box.height + 2)
-                    glyph = glyph.subtracting(CGPath(rect: bridge, transform: nil))
-                }
-                all.addPath(glyph, transform: CGAffineTransform(translationX: places[index].x, y: places[index].y))
-            }
-        }
-        return (Path(all).applying(CGAffineTransform(scaleX: 1, y: -1)), ceil(CTLineGetTypographicBounds(line, nil, nil, nil)))
     }
 }
 
@@ -309,12 +250,17 @@ struct KeyRow<Choice: Hashable>: View {
 /// A number set with two keys.
 struct KeyStepper: View {
     let title: String
+    /// What the number counts.
+    var unit = ""
     @Binding var value: Int
     let range: ClosedRange<Int>
+    var format = "%3d"
 
     var body: some View {
         HStack(spacing: 0) {
             Text(title).frame(maxWidth: .infinity, alignment: .leading)
+            Text(unit).fixedSize().padding(.trailing, 8)
+            Readout(text: String(format: format, value), height: 18).padding(.trailing, 4)
             Button("Less", systemImage: "minus") { value -= 1 }.disabled(value <= range.lowerBound)
             Button("More", systemImage: "plus") { value += 1 }.disabled(value >= range.upperBound)
         }
@@ -322,7 +268,7 @@ struct KeyStepper: View {
         .buttonStyle(KeyStyle(minWidth: 46))
         .frame(height: 36)
         .accessibilityElement()
-        .accessibilityLabel(title)
+        .accessibilityLabel("\(title): \(String(format: format, value).trimmingCharacters(in: .whitespaces)) \(unit)".trimmingCharacters(in: .whitespaces))
         .accessibilityAdjustableAction { direction in
             value = min(max(value + (direction == .increment ? 1 : -1), range.lowerBound), range.upperBound)
         }

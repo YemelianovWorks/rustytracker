@@ -2,6 +2,7 @@
 //! are entered. The main thread asks for a note through an atomic and the
 //! audio thread picks the request up at its next buffer.
 
+use crate::scope::Scopes;
 use crate::{normalize, RtEditor};
 use rustytracker_core::{Module, FIRST_XM_NOTE_VALUE, MAX_XM_NOTES};
 use rustytracker_play::{PlaybackSettings, PreviewVoice};
@@ -10,7 +11,8 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 pub struct RtPreview {
     /// The song's instruments, without its patterns.
-    module: Module,
+    pub(crate) module: Module,
+    pub(crate) scopes: Scopes,
     /// Touched by `rt_preview_render` only.
     voice: UnsafeCell<Voice>,
     request: AtomicU32,
@@ -35,6 +37,7 @@ pub unsafe extern "C" fn rt_preview_new(editor: *const RtEditor) -> *mut RtPrevi
     module.orders = Vec::new();
     Box::into_raw(Box::new(RtPreview {
         module,
+        scopes: Scopes::default(),
         voice: UnsafeCell::new(Voice {
             preview: PreviewVoice::new(),
             handled: 0,
@@ -74,6 +77,7 @@ pub unsafe extern "C" fn rt_preview_render(
 ) {
     let RtPreview {
         module,
+        scopes,
         voice,
         request,
     } = &*preview;
@@ -106,6 +110,7 @@ pub unsafe extern "C" fn rt_preview_render(
         *left = normalize(frame.0);
         *right = normalize(frame.1);
     }
+    scopes.note_preview(&voice.preview, module);
 }
 
 #[cfg(test)]

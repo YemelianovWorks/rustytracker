@@ -11,6 +11,7 @@ final class Radio {
         let editor: SongEditor
         let song: Song
         let seconds: Double
+        var marks: [Song.Mark] = []
 
         var name: String { (info.title as NSString).deletingPathExtension }
     }
@@ -152,6 +153,15 @@ final class Radio {
                 player.errorMessage = "The radio stopped: \(error.localizedDescription)"
             }
         }
+    }
+
+    /// Plays on from the row nearest before a time.
+    func seek(to seconds: Double) {
+        guard let pick, player.opened == opened, let mark = pick.marks.last(where: { $0.seconds <= seconds }) ?? pick.marks.first else { return }
+        player.jump(to: mark)
+        played = mark.seconds
+        updateVolume()
+        show()
     }
 
     /// Pauses after a while, or never.
@@ -297,7 +307,7 @@ final class Radio {
     nonisolated static func measure(_ info: OnlineSong, _ file: URL) throws -> Pick? {
         let editor = try SongEditor(data: Data(contentsOf: file))
         let song = try editor.song()
-        let seconds = song.seconds
-        return seconds < shortest ? nil : Pick(info: info, editor: editor, song: song, seconds: seconds)
+        let (seconds, marks) = song.timeline()
+        return seconds < shortest ? nil : Pick(info: info, editor: editor, song: song, seconds: seconds, marks: marks)
     }
 }

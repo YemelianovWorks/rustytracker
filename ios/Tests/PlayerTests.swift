@@ -69,11 +69,71 @@ final class SongTests: XCTestCase {
         XCTAssertEqual(song.patternRows(atOrder: -1), [])
     }
 
-    @MainActor
-    func testStylingKeepsTheText() throws {
+    func testTheDisplayShowsTheText() throws {
         let rows = try SongEditor(data: tinyMod()).song().patternRows(atOrder: 0)
-        let page = PatternPage(rows: rows)
-        XCTAssertEqual(rows.indices.map { String(page.line($0).characters) }, rows)
+        let cells = PatternPage(rows: rows).cells(-1..<rows.count, channel: 1)
+        XCTAssertEqual(cells.rows, rows.count + 1)
+        let text = stride(from: 0, to: cells.bytes.count, by: 2).map { cells.bytes[$0] == 0 ? " " : String(UnicodeScalar(cells.bytes[$0])) }.joined()
+        let width = PatternPage.cellColumns
+        XCTAssertEqual(text, String(repeating: " ", count: width) + rows.map { $0.dropFirst(width).prefix(width) }.joined())
+    }
+
+    @MainActor
+    func testLongTextRunsAround() {
+        let text = Lamps.characters("abcdef")
+        func seen(_ places: Int, _ steps: Int) -> String { String(decoding: Lamps.window(text, places, steps: steps), as: UTF8.self) }
+        XCTAssertEqual(seen(6, 50), "ABCDEF", "it fits")
+        XCTAssertEqual((0...8).map { seen(3, $0) }, Array(repeating: "ABC", count: 9), "time to read the start")
+        XCTAssertEqual((9...18).map { seen(3, $0) }, ["BCD", "CDE", "DEF", "EF ", "F  ", "   ", "   ", "  A", " AB", "ABC"])
+        XCTAssertEqual(Lamps.characters("Žluťoučký…"), Array("ZLUTOUCKY...".utf8))
+    }
+
+    @MainActor
+    func testANoteMovesThroughItsSample() async throws {
+        let player = Player()
+        player.startNewSong()
+        XCTAssertTrue(player.places(of: 0).isEmpty)
+        player.press(note: 49)
+        for _ in 0..<100 where player.places(of: 0).isEmpty { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertEqual(player.places(of: 0).count, 1)
+        XCTAssertGreaterThan(player.places(of: 0).first?.speed ?? 0, 0)
+        XCTAssertNotNil(player.previewScope(seconds: 0.01, points: 50))
+        player.letGo()
+        for _ in 0..<100 where player.isPreviewing { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertFalse(player.isPreviewing)
+        XCTAssertTrue(player.places(of: 0).isEmpty)
+    }
+
+    func testDeepThingsFollowTheEye() {
+        var turn = Turn()
+        XCTAssertEqual(turn.lean, .zero)
+        // The right side goes down, so the eye is more to the left.
+        for _ in 0..<30 { turn.move(x: 0, y: 0.8, for: 1 / 60) }
+        XCTAssertLessThan(turn.lean.width, -0.5)
+        XCTAssertEqual(turn.lean.height, 0)
+        for _ in 0..<1_200 { turn.move(x: 0, y: 0, for: 1 / 60) }
+        XCTAssertEqual(turn.lean, .zero, "a phone held still shows the middle")
+        // The top goes away from the user, who then looks from below.
+        for _ in 0..<30 { turn.move(x: -0.8, y: 0, for: 1 / 60) }
+        XCTAssertGreaterThan(turn.lean.height, 0.5)
+        for _ in 0..<600 { turn.move(x: 9, y: 9, for: 1 / 60) }
+        XCTAssertGreaterThanOrEqual(min(turn.lean.width, turn.lean.height), -1)
+
+        let right = CGSize(width: 1, height: 0)
+        XCTAssertEqual(Turn.onScreen(right, .portrait), right)
+        XCTAssertEqual(Turn.onScreen(right, .landscapeRight), CGSize(width: 0, height: -1))
+        XCTAssertEqual(Turn.onScreen(right, .landscapeLeft), CGSize(width: 0, height: 1))
+        XCTAssertEqual(Turn.onScreen(right, .portraitUpsideDown), CGSize(width: -1, height: 0))
+    }
+
+    @MainActor
+    func testRowsFillTheDisplay() {
+        for height in stride(from: 20.0, to: 900, by: 7) {
+            let count = PatternView.rowCount(height, 18)
+            XCTAssertEqual(count % 2, 1, "the current row is in the middle")
+            XCTAssertGreaterThanOrEqual(height / CGFloat(count), 18)
+            XCTAssertLessThan(height / CGFloat(count + 2), 18)
+        }
     }
 
     func testExplainsAnUnreadableFile() {

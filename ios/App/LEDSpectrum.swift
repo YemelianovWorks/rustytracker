@@ -8,6 +8,8 @@ struct LEDSpectrum: View {
     let caps: [Float]
     /// Only the metal goes there.
     let insets: EdgeInsets
+    /// How far the diodes are behind the acrylic.
+    private static let depth: CGFloat = 4
 
     var body: some View {
         GeometryReader { area in
@@ -21,9 +23,13 @@ struct LEDSpectrum: View {
                 }
                 .drawingGroup()
                 .colorEffect(ShaderLibrary.wornDiodes(.float2(grid.pitch), .float2(grid.gap), .float(size.height - LEDGrid.labelHeight)))
+                .sunken(Self.depth)
+                Reflection(strength: 0.085, width: 0.52, slant: 0.26)
                 LEDCover()
+                Recess(depth: Self.depth, shines: false)
             }
             .frame(width: size.width, height: size.height)
+            .clipped()
             .padding(2)
             .background { Surface(kind: .display).equatable() }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -154,15 +160,11 @@ private struct UnlitLEDs: View {
     }
 }
 
-/// Smoked acrylic with a reflection and fine scratches, also drawn once.
+/// Smoked acrylic with fine scratches, also drawn once.
 private struct LEDCover: View {
     var body: some View {
         Canvas { context, size in
             var wear = Wear("smoked")
-            var shine = Path()
-            shine.addLines([.zero, CGPoint(x: size.width * 0.52, y: 0), CGPoint(x: size.width * 0.26, y: size.height), CGPoint(x: 0, y: size.height)])
-            context.fill(shine, with: .linearGradient(Gradient(colors: [.white.opacity(0.085), .white.opacity(0.01)]),
-                                                      startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
             for _ in 0..<18 {
                 let place = wear.point(size)
                 let length = size.width * wear.number(0.03...0.16)

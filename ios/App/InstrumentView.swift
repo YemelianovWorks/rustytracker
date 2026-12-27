@@ -45,7 +45,7 @@ struct InstrumentView: View {
                 HStack(spacing: 0) {
                     VStack(spacing: 0) {
                         Button("Octave up", systemImage: "chevron.up") { octave += 1 }.disabled(octave == 7)
-                        Text("\(octave)").font(.panel(14, relativeTo: .caption)).engraved().frame(height: 24)
+                        Readout(text: "\(octave)").frame(height: 26)
                         Button("Octave down", systemImage: "chevron.down") { octave -= 1 }.disabled(octave == 0)
                     }
                     Piano(octave: octave, octaves: min(max(Int(area.size.width / 308), 1), 4), enter: { _ in }, press: player.press, letGo: player.letGo)
@@ -106,13 +106,11 @@ struct InstrumentView: View {
         return PanelMenu {
             MenuChoice(choices: Array(1...max(player.instruments.count, 1)), chosen: $player.instrument) { player.instrumentLabel($0) }
         } label: {
-            Text(player.instrumentLabel(player.instrument))
-                .font(.footnote.monospaced())
-                .foregroundStyle(Theme.instrument)
-                .lineLimit(1)
+            Lamps(text: player.instrumentLabel(player.instrument), color: Theme.instrument)
                 .padding(.horizontal, 8)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                .modifier(Key())
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .modifier(Display())
+                .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .disabled(recorder.isRecording)
@@ -204,7 +202,8 @@ struct ValueSlider: View {
                 set(Int(end))
             }
             Button("More \(name)", systemImage: "plus") { set(min(value + 1, range.upperBound)) }.disabled(value >= range.upperBound)
-            Text(text(shown)).font(.panel(13, relativeTo: .footnote)).engraved().frame(width: 58, alignment: .trailing)
+            Lamps(text: text(shown), color: Theme.effect, dot: 1, isTrailing: true)
+                .padding(.horizontal, 4).frame(width: 64).frame(maxHeight: .infinity).modifier(Display()).accessibilityHidden(true)
         }
         .buttonStyle(KeyStyle(minWidth: 32))
         .frame(height: 34)

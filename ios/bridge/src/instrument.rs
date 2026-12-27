@@ -205,7 +205,7 @@ fn tuning(rate: u32) -> (i8, i8) {
 }
 
 impl RtEditor {
-    fn sample_index(&self, instrument: usize, slot: usize) -> Option<usize> {
+    pub(crate) fn sample_index(&self, instrument: usize, slot: usize) -> Option<usize> {
         let index = (*self
             .module()
             .instruments

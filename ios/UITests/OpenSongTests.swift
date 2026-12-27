@@ -533,6 +533,11 @@ final class OpenSongTests: XCTestCase {
         answer(hosts.map { $0.buttons["Replace"].firstMatch })
     }
 
+    /// Reads "1:05".
+    private static func seconds(_ clock: Any?) -> Int {
+        ((clock as? String) ?? "").split(separator: ":").reduce(0) { $0 * 60 + (Int($1) ?? 0) }
+    }
+
     /// Turns the radio on, and controls it from outside the app. Uses the
     /// network, so it only runs when RUSTYTRACKER_ONLINE is set.
     @MainActor
@@ -566,6 +571,15 @@ final class OpenSongTests: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["position"].firstMatch.exists, "the radio looks like the editor")
         sleep(2)
         attach("radio")
+        let wheel = app.descendants(matching: .any)["Cue wheel"].firstMatch
+        let turned = wheel.value as? String
+        // Around the right side, half a turn.
+        for places in [(0.5, 0.15, 0.85, 0.5), (0.85, 0.5, 0.5, 0.85)] {
+            wheel.coordinate(withNormalizedOffset: CGVector(dx: places.0, dy: places.1))
+                .press(forDuration: 0.05, thenDragTo: wheel.coordinate(withNormalizedOffset: CGVector(dx: places.2, dy: places.3)))
+        }
+        XCTAssertGreaterThanOrEqual(Self.seconds(wheel.value), Self.seconds(turned) + 7, "the wheel does not wind the song")
+        attach("radio-wound")
         let picture = app.descendants(matching: .any)["visualizer"].firstMatch
         let opening = app.staticTexts["title"].label
         let meter = app.descendants(matching: .any)["VU meter, left"].firstMatch

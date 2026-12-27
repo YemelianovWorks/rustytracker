@@ -16,8 +16,10 @@ struct ScopesView: View {
     static func height(channels: Int) -> CGFloat { channels > 16 ? rowHeight * 1.5 : rowHeight }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: !player.isPlaying)) { _ in
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: !player.isPlaying && !player.isPreviewing)) { time in
             Canvas { context, size in
+                // A canvas that does not use the time is not drawn again.
+                _ = time.date
                 let cell = CGSize(width: size.width / CGFloat(perRow), height: size.height / CGFloat(rows))
                 for channel in 0..<song.channels {
                     let frame = CGRect(x: CGFloat(channel % perRow) * cell.width, y: CGFloat(channel / perRow) * cell.height,
@@ -53,7 +55,11 @@ struct ScopesView: View {
         let isMuted = player.isMuted(channel)
         let inner = frame.insetBy(dx: 1, dy: 2)
         var line = Path()
-        if player.isPlaying, !isMuted, let points = song.scope(channel, seconds: Self.seconds, points: max(Int(inner.width), 2)) {
+        let count = max(Int(inner.width), 2)
+        // A note played by itself is heard at the cursor.
+        let points = player.isPlaying && !isMuted ? song.scope(channel, seconds: Self.seconds, points: count)
+            : !player.isPlaying && channel == player.cursor.channel ? player.previewScope(seconds: Self.seconds, points: count) : nil
+        if let points {
             for (index, point) in points.enumerated() {
                 let place = CGPoint(x: inner.minX + inner.width * CGFloat(index) / CGFloat(points.count - 1),
                                     y: inner.midY - CGFloat(min(max(point, -1), 1)) * inner.height / 2)
@@ -63,7 +69,9 @@ struct ScopesView: View {
             line.move(to: CGPoint(x: inner.minX, y: inner.midY))
             line.addLine(to: CGPoint(x: inner.maxX, y: inner.midY))
         }
-        context.stroke(line, with: .color(isMuted ? Theme.light.opacity(0.4) : Theme.volume), lineWidth: 1)
+        // Drawn often, so with a simpler glow than `beam`.
+        if !isMuted { context.stroke(line, with: .color(Theme.phosphor.opacity(0.22)), lineWidth: 4) }
+        context.stroke(line, with: .color(Theme.phosphor.opacity(isMuted ? 0.25 : 1)), lineWidth: 1)
         context.stroke(Path(frame), with: .color(Theme.chrome), lineWidth: 0.5)
         let number = Text("\(channel + 1)").font(.system(size: 9, design: .monospaced)).foregroundStyle(isMuted ? Theme.cursor : Theme.light)
         context.draw(number, at: CGPoint(x: frame.minX + 3, y: frame.minY + 2), anchor: .topLeading)

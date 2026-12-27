@@ -24,9 +24,8 @@ struct SampleEditor: View {
             VStack(spacing: 0) {
                 if let sample {
                     let shown = zoom ?? 0..<sample.length
-                    Waveform(player: player, slot: slot, sample: sample, shown: shown, selection: $selection).modifier(Display())
-                    Text(caption(sample)).font(.panel(12, relativeTo: .caption2)).engraved().lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 8).frame(height: 20)
+                    Waveform(player: player, slot: slot, sample: sample, shown: shown, selection: $selection).modifier(Tube())
+                    Lamps(text: caption(sample), color: Theme.volume, dot: 1).padding(.horizontal, 6).frame(height: 20).modifier(Display())
                         .accessibilityIdentifier("sample")
                 } else {
                     Text(recorder.isRecording ? "Recording" : "No sample yet. Load a sound or record one.")
@@ -278,9 +277,9 @@ private struct Waveform: View {
             let width = max(area.size.width, 1)
             ZStack(alignment: .topLeading) {
                 Color.clear
-                if sample.loop != .none { mark(sample.loopRange, Theme.volume, width) }
+                if sample.loop != .none { mark(sample.loopRange, width, strength: 0.10, dash: [3, 4]) }
                 Wave(player: player, instrument: player.instrument, slot: slot, shown: shown)
-                if let selection { mark(selection, Theme.cursor, width) }
+                if let selection { mark(selection, width, strength: 0.22) }
             }
             .clipped()
             .contentShape(.rect)
@@ -299,15 +298,12 @@ private struct Waveform: View {
         .accessibilityValue(selection.map { "Selected \($0.count) of \(sample.length) frames" } ?? "Nothing selected")
     }
 
-    /// A tinted part with a line at either end.
-    private func mark(_ range: Range<Int>, _ color: Color, _ width: CGFloat) -> some View {
-        let (start, end) = (place(of: range.lowerBound, width), place(of: range.upperBound, width))
-        return color.opacity(0.22)
-            .overlay(alignment: .leading) { color.frame(width: 1) }
-            .overlay(alignment: .trailing) { color.frame(width: 1) }
-            .frame(width: max(end - start, 1))
-            .offset(x: start)
-            .allowsHitTesting(false)
+    /// A lit part with a line at either end.
+    private func mark(_ range: Range<Int>, _ width: CGFloat, strength: Double, dash: [CGFloat] = []) -> some View {
+        Canvas { context, size in
+            context.band(place(of: range.lowerBound, width), place(of: range.upperBound, width), size.height, strength: strength, dash: dash)
+        }
+        .allowsHitTesting(false)
     }
 
     private func place(of frame: Int, _ width: CGFloat) -> CGFloat {
@@ -334,22 +330,78 @@ private struct Wave: View {
     let slot: Int
     let shown: Range<Int>
 
+    /// The way of the beam: up and down through all that is played in each column.
+    private static func path(_ peaks: [ClosedRange<Float>], _ height: CGFloat) -> [CGPoint] {
+        let middle = height / 2, reach = middle - 8
+        var points: [CGPoint] = []
+        points.reserveCapacity(peaks.count * 2)
+        for (x, peak) in peaks.enumerated() {
+            let top = CGPoint(x: CGFloat(x) + 0.5, y: middle - CGFloat(peak.upperBound) * reach)
+            let bottom = CGPoint(x: CGFloat(x) + 0.5, y: middle - CGFloat(peak.lowerBound) * reach)
+            if bottom.y - top.y < 0.5 { points.append(top); continue }
+            // The nearer end first.
+            let last = points.last?.y ?? middle
+            points += abs(last - top.y) < abs(last - bottom.y) ? [top, bottom] : [bottom, top]
+        }
+        return points
+    }
+
+    private var isLive: Bool { player.isPlaying || player.isPreviewing }
+
     var body: some View {
         GeometryReader { area in
             let columns = Int(area.size.width)
             let peaks = player.read { $0.peaks(slot, of: $1, in: shown, columns: columns) } ?? []
+            let points = Self.path(peaks, area.size.height)
+            Trace(points: points, strength: isLive ? 0.6 : 1, width: 1.3)
+                .overlay { LiveBeam(player: player, slot: slot, shown: shown, points: points, isLive: isLive) }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// The beam where the sample is being played, with what it passed still glowing.
+private struct LiveBeam: View {
+    let player: Player
+    let slot: Int
+    let shown: Range<Int>
+    let points: [CGPoint]
+    let isLive: Bool
+
+    /// How long the phosphor glows on, in seconds.
+    private static let glow = 0.12
+    private static let parts = 6
+
+    var body: some View {
+        TimelineView(.animation(paused: !isLive)) { time in
             Canvas { context, size in
-                let middle = size.height / 2
-                var line = Path()
-                for (x, peak) in peaks.enumerated() {
-                    let top = middle - CGFloat(peak.upperBound) * middle
-                    let bottom = middle - CGFloat(peak.lowerBound) * middle
-                    line.move(to: CGPoint(x: CGFloat(x) + 0.5, y: min(top, middle - 0.5)))
-                    line.addLine(to: CGPoint(x: CGFloat(x) + 0.5, y: max(bottom, middle + 0.5)))
+                // A canvas that does not use the time is not drawn again.
+                _ = time.date
+                guard isLive, !points.isEmpty else { return }
+                for place in player.places(of: slot) {
+                    let scale = size.width / CGFloat(max(shown.count, 1))
+                    let x = CGFloat(place.frame - Double(shown.lowerBound)) * scale
+                    let strength = 0.35 + 0.65 * min(place.level.squareRoot() * 1.4, 1)
+                    let reach = CGFloat(place.speed * Self.glow) * scale
+                    if reach > size.width * 1.5 {
+                        // Too quick to follow: all of it glows, as on a real one.
+                        context.beam(points, strength: strength, width: 2)
+                        // A strobe shows it slowed down, one round a second.
+                        let round = time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1)
+                        context.spot(points[min(Int(round * Double(points.count)), points.count - 1)], isPicked: false, strength: strength)
+                        continue
+                    }
+                    for part in 0..<Self.parts {
+                        let (from, to) = (x - reach * CGFloat(part + 1) / CGFloat(Self.parts), x - reach * CGFloat(part) / CGFloat(Self.parts))
+                        context.beam(points.filter { $0.x >= from - 1 && $0.x <= to + 1 }, strength: strength * (1 - Double(part) / Double(Self.parts)), width: 2)
+                    }
+                    if let spot = points.min(by: { abs($0.x - x) < abs($1.x - x) }), (0...size.width).contains(x) {
+                        context.spot(spot, isPicked: false, strength: strength)
+                    }
                 }
-                context.stroke(line, with: .color(Theme.instrument))
             }
         }
         .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

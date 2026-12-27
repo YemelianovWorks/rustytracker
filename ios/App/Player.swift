@@ -6,6 +6,9 @@ import Observation
 final class Player {
     private(set) var song: Song?
     private(set) var isPlaying = false
+    /// Whether a single note sounds, or did a moment ago.
+    private(set) var isPreviewing = false
+    @ObservationIgnored private var previewEnd: Task<Void, Never>?
     /// The pattern on screen: the one being played, or the one at the cursor.
     private(set) var pattern = PatternPage(rows: [])
     /// The selected cell. It follows the song while it plays.
@@ -206,6 +209,24 @@ final class Player {
         if wasPlaying { play() }
     }
 
+    /// Goes to a row, and plays on from there if the song is playing.
+    func jump(to mark: Song.Mark) {
+        let wasPlaying = isPlaying
+        pause()
+        moveCursor(order: mark.order, row: mark.row)
+        if wasPlaying { play() }
+    }
+
+    /// Where a sample of the picked instrument is being played.
+    func places(of slot: Int) -> [SamplePlace] {
+        guard let editor else { return [] }
+        return (isPlaying ? song?.places(of: slot, instrument: instrument, in: editor) ?? [] : [])
+            + (isPreviewing ? preview?.voice.places(of: slot, instrument: instrument, in: editor) ?? [] : [])
+    }
+
+    /// What the note played by itself looks like.
+    func previewScope(seconds: Double, points: Int) -> [Float]? { isPreviewing ? preview?.voice.scope(seconds: seconds, points: points) : nil }
+
     /// Moves through the parts of a cell and on to the next channel.
     func moveField(by offset: Int) {
         guard let song else { return }
@@ -252,11 +273,17 @@ final class Player {
         wroteOnPress = held != nil
         if preview == nil { preview = NotePreview(voice: editor.previewVoice()) }
         // The note is still entered if it cannot be heard, for example during a call.
-        try? preview?.press(note: note, instrument: instrument)
+        previewEnd?.cancel()
+        if (try? preview?.press(note: note, instrument: instrument)) != nil { isPreviewing = true }
     }
 
     func letGo() {
         preview?.letGo()
+        previewEnd = Task { [weak self] in
+            // The shortest note, and time for what it drew to fade.
+            try? await Task.sleep(for: .seconds(1))
+            if !Task.isCancelled { self?.isPreviewing = false }
+        }
         guard let start = held else { return }
         held = nil
         guard isPlaying else { return }

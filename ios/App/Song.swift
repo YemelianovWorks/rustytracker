@@ -70,6 +70,27 @@ final class Song: Identifiable, @unchecked Sendable {
     /// and the song must not be updated meanwhile.
     var seconds: Double { rt_song_seconds(handle) }
 
+    /// When a row is played for the first time.
+    struct Mark: Equatable, Sendable {
+        var seconds: Double
+        var order: Int
+        var row: Int
+    }
+
+    /// As `seconds`, with the time of every row.
+    func timeline() -> (seconds: Double, marks: [Mark]) {
+        var seconds = 0.0
+        let marks = [RtMark](unsafeUninitializedCapacity: 1 << 16) { buffer, count in
+            count = rt_song_timeline(handle, buffer.baseAddress!, buffer.count, &seconds)
+        }
+        return (seconds, marks.map { Mark(seconds: Double($0.seconds), order: Int($0.order), row: Int($0.row)) })
+    }
+
+    /// Where a sample of the song being edited is played now.
+    func places(of slot: Int, instrument: Int, in editor: SongEditor) -> [SamplePlace] {
+        SamplePlace.read { rt_song_sample_places(handle, editor.handle, instrument - 1, slot, $0, $1) }
+    }
+
     func set(muted: UInt32) { rt_song_set_muted(handle, muted) }
 
     /// What a channel plays over the next `seconds`, from -1 to 1, or nil if it is silent.
@@ -97,6 +118,18 @@ final class Song: Identifiable, @unchecked Sendable {
 
     func render(sampleRate: UInt32, left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>, frames: Int) {
         rt_song_render(handle, sampleRate, left, right, frames)
+    }
+}
+
+/// Where a sample is being played: the frame, frames a second and how loud.
+struct SamplePlace {
+    let frame: Double
+    let speed: Double
+    let level: Double
+
+    fileprivate static func read(_ write: (UnsafeMutablePointer<RtPlace>, Int) -> Int) -> [SamplePlace] {
+        [RtPlace](unsafeUninitializedCapacity: 32) { buffer, count in count = write(buffer.baseAddress!, buffer.count) }
+            .map { SamplePlace(frame: Double($0.frame), speed: Double($0.speed), level: Double($0.level)) }
     }
 }
 
@@ -332,6 +365,15 @@ final class PreviewVoice: @unchecked Sendable {
 
     func play(note: UInt8, instrument: Int) { rt_preview_note(handle, UInt8(clamping: instrument), note) }
     func silence() { rt_preview_note(handle, 0, 0) }
+
+    func places(of slot: Int, instrument: Int, in editor: SongEditor) -> [SamplePlace] {
+        SamplePlace.read { rt_preview_sample_places(handle, editor.handle, instrument - 1, slot, $0, $1) }
+    }
+
+    func scope(seconds: Double, points count: Int) -> [Float]? {
+        var points = [Float](repeating: 0, count: count)
+        return rt_preview_scope(handle, seconds, &points, count) ? points : nil
+    }
 
     func render(sampleRate: UInt32, left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>, frames: Int) {
         rt_preview_render(handle, sampleRate, left, right, frames)

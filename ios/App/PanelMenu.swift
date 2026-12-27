@@ -315,10 +315,11 @@ struct MenuPicker<Choice: Hashable>: View {
                 Image(systemName: "chevron.up.chevron.down").imageScale(.small).foregroundStyle(Theme.effect)
             }
             .font(.panel(15))
-            .foregroundStyle(Theme.note)
+            .foregroundStyle(Theme.effect)
             .padding(.horizontal, 12)
             .frame(height: 36)
-            .modifier(Key())
+            .modifier(Display())
+            .contentShape(.rect)
         }
         .accessibilityLabel(name)
         .accessibilityValue(text(chosen))

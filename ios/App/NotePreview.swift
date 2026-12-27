@@ -10,7 +10,7 @@ final class NotePreview {
     private static let idleTime = Duration.seconds(3)
 
     private let engine = AVAudioEngine()
-    private let voice: PreviewVoice
+    let voice: PreviewVoice
     private var pressedAt = ContinuousClock.now
     private var release: Task<Void, Never>?
 

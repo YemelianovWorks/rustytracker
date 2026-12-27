@@ -68,7 +68,7 @@ struct ToolSheet<Controls: View>: View {
             ScrollView {
                 VStack(spacing: 12) {
                     controls
-                    Text(target).font(.panel(13, relativeTo: .footnote)).engraved()
+                    Text(target).font(.panel(13, relativeTo: .footnote)).displayed()
                 }
                 .padding()
             }
