@@ -561,7 +561,7 @@ final class PlayerTests: XCTestCase {
         first.stop()
         first.keepDraft()
         XCTAssertNil(draft.file, "nothing was changed yet")
-        first.enter(note: 49)
+        first.enter(note: 51)
         for _ in 0..<60 where draft.file == nil { try await Task.sleep(for: .milliseconds(50)) }
 
         let second = Player(draft: draft)
@@ -569,16 +569,16 @@ final class PlayerTests: XCTestCase {
         XCTAssertEqual(second.fileName, "my song")
         XCTAssertTrue(second.hasUnsavedChanges)
         XCTAssertFalse(second.isPlaying)
-        XCTAssertEqual(cell(second, 0, 0).prefix(6), "C-4 01")
+        XCTAssertEqual(cell(second, 0, 0).prefix(6), "D-4 01")
         XCTAssertTrue(second.canUndo)
         XCTAssertFalse(second.canRedo)
         second.undo()
-        XCTAssertNotEqual(cell(second, 0, 0).prefix(6), "C-4 01", "the note can still be taken back")
+        XCTAssertNotEqual(cell(second, 0, 0).prefix(6), "D-4 01", "the note can still be taken back")
         second.keepDraft()
         let third = Player(draft: draft)
         XCTAssertTrue(third.canRedo)
         third.redo()
-        XCTAssertEqual(cell(third, 0, 0).prefix(6), "C-4 01")
+        XCTAssertEqual(cell(third, 0, 0).prefix(6), "D-4 01")
 
         await second.open(try write(Data("not a song".utf8), "bad.xm"))
         XCTAssertNotNil(draft.file, "a file that cannot be opened costs nothing")

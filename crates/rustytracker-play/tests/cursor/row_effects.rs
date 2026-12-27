@@ -651,3 +651,60 @@ fn a_filter_changes_the_sound() {
     });
     assert_ne!(render(&module), plain);
 }
+
+#[test]
+fn a_kept_note_goes_on_in_the_background() {
+    const KEEP_NOTE: u8 = 0xf0;
+    const SAME_KEY_ENDS: u8 = 0x10;
+    let start = |operand: u8| {
+        let mut module = song(false, &[]);
+        module.header.tick_speed = 1;
+        module.patterns[0] = Pattern::new(8, PLAY_TEST_CHANNELS, 4);
+        for (row, key) in [49, 52, 49].into_iter().enumerate() {
+            let mut cell = PatternCell {
+                note: Note::Key(key),
+                instrument: 1,
+                effects: vec![EffectCommand::default(); 4],
+            };
+            if row > 0 {
+                cell.effects[3] = EffectCommand {
+                    effect: KEEP_NOTE,
+                    operand,
+                };
+            }
+            module.patterns[0].set_cell(0, row as u16, cell).unwrap();
+        }
+        let playback = PlaybackState::start(&module).unwrap();
+        (module, playback)
+    };
+    let kept = |playback: &PlaybackState| {
+        let notes = playback.background().iter().filter(|note| note.active);
+        notes.filter_map(|note| note.key).collect::<Vec<_>>()
+    };
+
+    let (module, mut playback) = start(0);
+    assert!(kept(&playback).is_empty());
+    playback.advance_tick(&module).unwrap();
+    assert_eq!(kept(&playback), [49]);
+    playback.advance_tick(&module).unwrap();
+    assert_eq!(kept(&playback), [49, 52]);
+
+    // The first note is like the third one, so it makes room.
+    let (module, mut playback) = start(SAME_KEY_ENDS);
+    playback.advance_tick(&module).unwrap();
+    playback.advance_tick(&module).unwrap();
+    assert_eq!(kept(&playback), [52]);
+}
+
+#[test]
+fn panbrello_moves_the_panning_until_the_next_note() {
+    let note = note_fx(KEY, 1, 0, 0);
+    let module = song(false, &[(0, fx(0x22, 0x4f)), (2, note)]);
+    let states = play(&module, 13);
+    let offsets: Vec<_> = states.iter().map(|state| state.panning_offset).collect();
+    assert_eq!(offsets[0], 0);
+    let rises = offsets[..6].windows(2).all(|pair| pair[0] < pair[1]);
+    assert!(rises, "{offsets:?}");
+    assert!(offsets[6..12].iter().all(|offset| *offset == offsets[5]));
+    assert_eq!(offsets[12], 0);
+}

@@ -30,6 +30,8 @@ pub(crate) const SPEED_OR_TEMPO: u8 = 0x0f;
 pub(crate) const GLOBAL_VOLUME: u8 = 0x10;
 pub(crate) const GLOBAL_VOLUME_SLIDE: u8 = 0x11;
 pub(crate) const PAN_SLIDE: u8 = 0x19;
+/// What OpenMPT writes for `Yxx`.
+pub(crate) const PANBRELLO: u8 = 0x22;
 /// What OpenMPT writes for `Zxx`. The engine only follows it in instruments with a filter.
 pub(crate) const FILTER: u8 = 0x23;
 pub(crate) const MULTI_RETRIG: u8 = 0x1b;
@@ -49,6 +51,13 @@ pub(crate) const DELAY_NOTE: u8 = 0x3d;
 pub(crate) const PATTERN_DELAY: u8 = 0x3e;
 pub(crate) const EXTRA_FINE_PORTAMENTO_UP: u8 = 0x41;
 pub(crate) const EXTRA_FINE_PORTAMENTO_DOWN: u8 = 0x42;
+
+/// The engine's own: the note before goes on in the background. The high half of
+/// the operand says which older notes end, the low half what becomes of this one.
+pub(crate) const KEEP_NOTE: u8 = 0xf0;
+pub(crate) const KEEP_RELEASED: u8 = 0x01;
+pub(crate) const KEEP_CHECK_SHIFT: u8 = 4;
+pub(crate) const KEEP_RELEASES_SAME: u8 = 0x40;
 
 pub(crate) const NONE: EffectCommand = EffectCommand {
     effect: 0,

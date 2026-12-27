@@ -29,6 +29,12 @@ const BREAK: u8 = 3;
 const SPECIAL: u8 = 19;
 const TEMPO: u8 = 20;
 
+/// The effects of a cell while it is made: the two of an XM, one that has no place
+/// there, and what the note before does. Only songs that need them keep the last two.
+const SLOTS: usize = 4;
+const EXTRA: usize = 2;
+const KEEP: usize = 3;
+
 type Row = Vec<PatternCell>;
 
 /// A note that is heard.
@@ -98,6 +104,7 @@ struct Memory {
     pan_slide: u8,
     retrigger: u8,
     tremolo: u8,
+    panbrello: u8,
     special: u8,
     global_slide: u8,
     tempo: u8,
@@ -187,16 +194,18 @@ pub(crate) fn convert(song: &Song) -> Module {
     let used = |row: &Row| row.iter().rposition(|cell| *cell != empty_cell());
     let rows = converter.patterns.iter().flatten();
     let channel_count = rows.filter_map(used).max().unwrap_or(0) + 1;
+    let cells = converter.patterns.iter().flatten().flatten();
+    let slots = cells.filter_map(|cell| cell.effects.iter().rposition(|effect| *effect != NONE));
+    let slots = slots.max().unwrap_or(0) + 1;
+    let slots = slots.max(DEFAULT_EFFECT_SLOTS.into());
     let patterns = converter.patterns.iter().map(|rows| {
-        let mut pattern = Pattern::new(
-            rows.len() as u16,
-            channel_count as u16,
-            DEFAULT_EFFECT_SLOTS,
-        );
+        let mut pattern = Pattern::new(rows.len() as u16, channel_count as u16, slots as u8);
         for (index, row) in rows.iter().enumerate() {
             for (channel, cell) in row.iter().take(channel_count).enumerate() {
+                let mut cell = cell.clone();
+                cell.effects.truncate(slots);
                 pattern
-                    .set_cell(channel as u16, index as u16, cell.clone())
+                    .set_cell(channel as u16, index as u16, cell)
                     .expect("the cell is in the pattern");
             }
         }
@@ -248,7 +257,7 @@ fn used_channels(song: &Song) -> Vec<usize> {
 
 fn empty_cell() -> PatternCell {
     PatternCell {
-        effects: vec![NONE; DEFAULT_EFFECT_SLOTS.into()],
+        effects: vec![NONE; SLOTS],
         ..PatternCell::default()
     }
 }
@@ -350,7 +359,12 @@ impl Converter<'_> {
             let place = cells.iter().position(is_free);
             let place = place.or_else(|| cells.iter().position(is_filter));
             if let Some(cell) = place.map(|index| &mut cells[index]) {
+                if cell.effects[1] != NONE && cell.effects[EXTRA] == NONE {
+                    cell.effects[EXTRA] = cell.effects[1];
+                }
                 cell.effects[1] = effect;
+            } else if let Some(cell) = cells.iter_mut().find(|cell| cell.effects[EXTRA] == NONE) {
+                cell.effects[EXTRA] = effect;
             }
         }
         // A loop starts and ends in the same channel, wherever the notes are.
@@ -423,7 +437,8 @@ impl Converter<'_> {
                     cell.note = Note::Key(key.clamp(1, 96) as u8);
                 } else {
                     effects.drop_slide_to_note();
-                    let sounding = self.start(index, voice, heard, row);
+                    let (sounding, keep) = self.start(index, voice, heard, row);
+                    cell.effects[KEEP] = keep;
                     starts = Some(voice);
                     let track = &mut self.state.tracks[index];
                     place = Some(sounding.channel);
@@ -535,7 +550,7 @@ impl Converter<'_> {
         voice: Voice,
         heard: Option<Sounding>,
         row: &mut [PatternCell],
-    ) -> Sounding {
+    ) -> (Sounding, EffectCommand) {
         self.end_duplicates(index, voice, row);
         let new_note = self.song.instruments.get(voice.source).map(|i| i.new_note);
         let goes_on = heard.filter(|heard| {
@@ -543,6 +558,7 @@ impl Converter<'_> {
         });
         let home = self.state.tracks[index].home;
         let mut channel = heard.map(|heard| heard.channel).or(home);
+        let mut keep = NONE;
         if goes_on.is_some() || channel.is_none() {
             let free = self.free_channel(index);
             let free = free.or_else(|| channel.map_or_else(|| self.oldest_tail(), |_| None));
@@ -555,6 +571,8 @@ impl Converter<'_> {
                     }
                     self.state.tracks[index].tails.push(tail);
                 }
+            } else if let Some(tail) = goes_on {
+                keep = self.keep(tail);
             }
         } else if let Some(home) = home.filter(|&home| self.state.ends[home] <= self.state.now) {
             channel = Some(home);
@@ -567,7 +585,26 @@ impl Converter<'_> {
         };
         self.state.ends[sounding.channel] = self.state.now.saturating_add(self.length(voice));
         self.state.tracks[index].sounding = Some(sounding);
-        sounding
+        (sounding, keep)
+    }
+
+    /// Lets the engine play the rest of a note that no channel is left for.
+    fn keep(&self, tail: Sounding) -> EffectCommand {
+        let instrument = self.song.instruments.get(tail.voice.source);
+        let same = instrument.map_or(0, |instrument| {
+            let releases = instrument.duplicate_action != NewNote::Cut;
+            match instrument.duplicate_check {
+                check @ 1..=3 => {
+                    check << KEEP_CHECK_SHIFT | if releases { KEEP_RELEASES_SAME } else { 0 }
+                }
+                _ => 0,
+            }
+        });
+        let is_released = tail.new_note == NewNote::Release || tail.is_released;
+        command(
+            KEEP_NOTE,
+            same | if is_released { KEEP_RELEASED } else { 0 },
+        )
     }
 
     /// Some instruments end older notes that are like the new one.
@@ -889,6 +926,13 @@ impl Converter<'_> {
                 let operand = recall(&mut memory.tremolo);
                 effects.put(command(TREMOLO, operand));
             }
+            'Y' => {
+                let keep = |new: u8, old: u8| if new == 0 { old } else { new };
+                let high = keep(raw.operand >> 4, memory.panbrello >> 4);
+                let low = keep(raw.operand & LOW, memory.panbrello & LOW);
+                memory.panbrello = high << 4 | low;
+                effects.put(command(PANBRELLO, memory.panbrello));
+            }
             'S' => {
                 let operand = recall(&mut memory.special);
                 self.special(index, operand, effects, row, shared);
@@ -981,7 +1025,7 @@ fn slid(volume: u8, operand: u8, speed: u8, most: u8) -> u8 {
 /// The effects of a cell, first the one for the volume column.
 #[derive(Clone, Default)]
 struct Effects {
-    slots: [EffectCommand; 2],
+    slots: [EffectCommand; EXTRA + 1],
     pan: Option<u8>,
     /// Where a slide leads.
     pan_after: Option<u8>,
@@ -1000,7 +1044,11 @@ impl Effects {
         };
         if self.slots[1] != NONE {
             if self.slots[0] != NONE || stays(self.slots[1]) {
-                return false;
+                let has_room = self.slots[EXTRA] == NONE;
+                if has_room {
+                    self.slots[EXTRA] = effect;
+                }
+                return has_room;
             }
             self.slots.swap(0, 1);
         }
@@ -1020,7 +1068,12 @@ impl Effects {
             self.slots[1] = effect;
         } else if effect.effect == VOLUME && self.slots[0].effect != VOLUME {
             // Slides matter less than where they start.
+            if self.slots[EXTRA] == NONE {
+                self.slots[EXTRA] = self.slots[0];
+            }
             self.slots[0] = effect;
+        } else if self.slots[EXTRA] == NONE {
+            self.slots[EXTRA] = effect;
         }
     }
 
@@ -1063,6 +1116,8 @@ impl Effects {
             self.slots[1] = command(PANNING, wanted);
         } else if self.slots[0] == NONE {
             self.slots[0] = command(PANNING, wanted);
+        } else if self.slots[EXTRA] == NONE {
+            self.slots[EXTRA] = command(PANNING, wanted);
         }
     }
 

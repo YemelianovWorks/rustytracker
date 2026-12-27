@@ -33,6 +33,21 @@ pub const EFFECT_TONE_PORTAMENTO_VOLSLIDE: u8 = 0x05;
 pub const EFFECT_KEY_OFF: u8 = 0x14;
 pub const EFFECT_ENVELOPE_POSITION: u8 = 0x15;
 pub const EFFECT_MULTI_RETRIG: u8 = 0x1b;
+/// Impulse Tracker's `Yxx`, under the number OpenMPT gives it in an XM.
+pub const EFFECT_PANBRELLO: u8 = 0x22;
+/// Lets the note before go on in the background when a new one starts, as Impulse
+/// Tracker does. Only counts after the columns of an XM, which has no such thing.
+/// The operand is made of the `KEEP` flags.
+pub const EFFECT_KEEP_NOTE: u8 = 0xf0;
+/// The note is released.
+pub const KEEP_RELEASED: u8 = 0x01;
+/// Earlier notes that are like the new one end: those with the same key, sample
+/// or instrument.
+pub const KEEP_UNLESS_SAME_KEY: u8 = 0x10;
+pub const KEEP_UNLESS_SAME_SAMPLE: u8 = 0x20;
+pub const KEEP_UNLESS_SAME_INSTRUMENT: u8 = 0x30;
+/// They are released instead of cut.
+pub const KEEP_RELEASES_SAME: u8 = 0x40;
 /// Impulse Tracker's `Zxx`, under the number OpenMPT gives it in an XM.
 pub const EFFECT_FILTER: u8 = 0x23;
 pub const EFFECT_FINE_PORTAMENTO_UP: u8 = 0x31;
@@ -65,6 +80,7 @@ const FT2_ARPEGGIO_NOTE_LIMIT: i32 = 97;
 /// FT2 keeps the vibrato of both columns with the effect column.
 const FT2_EFFECT_COLUMN: usize = 1;
 pub(crate) const PLAYBACK_EMPTY_PERIOD: u32 = 0;
+const PANBRELLO_HEIGHT: f32 = 64.0;
 const VIBRATO_TABLE_INDEX_MASK: usize = 31;
 const VIBRATO_PHASE_MASK: usize = 63;
 const VIBRATO_NEGATIVE_PHASE_START: usize = 31;
@@ -211,6 +227,7 @@ impl PlaybackChannelState {
                 }
                 EFFECT_PANNING if starts_cell => {
                     self.panning = effect.operand;
+                    self.panning_offset = 0;
                 }
                 EFFECT_FINE_VOLUME_SLIDE_UP if runs_once => {
                     let mut op = effect.operand;
@@ -274,6 +291,7 @@ impl PlaybackChannelState {
                         self.panning = self.panning.saturating_sub(y);
                     }
                 }
+                EFFECT_PANBRELLO => self.move_panning(effect.operand),
                 EFFECT_TREMOR => {
                     let mut op = effect.operand;
                     if op == EFFECT_MEMORY_REUSE_OPERAND {
@@ -516,6 +534,20 @@ impl PlaybackChannelState {
         self.panning_envelope_val = panning_envelope_val;
         self.period_offset = period_offset;
         self.filter_settings = filter_settings;
+    }
+
+    /// This tick of a panbrello, which has a wave of 256 steps. The panning stays
+    /// there until the next note or panning effect.
+    fn move_panning(&mut self, operand: u8) {
+        remember(
+            &mut self.panbrello_speed,
+            operand >> EFFECT_HIGH_NIBBLE_SHIFT,
+        );
+        remember(&mut self.panbrello_depth, operand & EFFECT_LOW_NIBBLE_MASK);
+        let angle = f32::from(self.panbrello_pos) * std::f32::consts::TAU / 256.0;
+        let wave = (angle.sin() * PANBRELLO_HEIGHT) as i16;
+        self.panning_offset = (wave * i16::from(self.panbrello_depth) + 2) / 8;
+        self.panbrello_pos = self.panbrello_pos.wrapping_add(self.panbrello_speed);
     }
 
     fn slide_volume(&mut self, operand: u8) {

@@ -28,7 +28,7 @@ pub(crate) fn envelope_is_active(env: &Envelope) -> bool {
     (env.flags & XM_ENVELOPE_ENABLED_FLAG) != 0 && !active_points(env).is_empty()
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PlaybackEnvelopeState {
     pub a: usize,
     pub b: usize,

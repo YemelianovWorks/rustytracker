@@ -221,7 +221,6 @@ fn bake_tempo(module: &mut Module) -> Option<usize> {
     Some(lost)
 }
 
-/// The song as a MOD file, and what it loses, a line for each.
 /// Whether nothing of `cell` is missing in `saved`. Effects may change places,
 /// and the volume column rounds a panning.
 fn keeps_cell(saved: &PatternCell, cell: &PatternCell) -> bool {
@@ -315,6 +314,7 @@ fn lines(losses: impl IntoIterator<Item = (bool, String)>) -> String {
     losses.join("\n")
 }
 
+/// The song as a MOD file, and what it loses, a line for each.
 fn to_mod(module: &Module) -> Result<(Vec<u8>, String), String> {
     let checked = validate_module_for_export(module, "mod");
     if !checked.is_valid() {

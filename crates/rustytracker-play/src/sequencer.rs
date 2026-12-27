@@ -1,10 +1,13 @@
-use rustytracker_core::{Module, Note, PatternCell};
+use rustytracker_core::{EffectCommand, Module, Note, PatternCell, DEFAULT_EFFECT_SLOTS};
 
-use crate::channel::{note_delay_ticks, PlaybackChannelState};
+use crate::channel::{
+    instrument_index_for_number, mapped_sample, note_delay_ticks, PlaybackChannelState,
+};
 use crate::cursor::{row_cells, PLAYBACK_FIRST_ORDER_INDEX, PLAYBACK_FIRST_ROW};
 use crate::effects::{
-    RowTick, EFFECT_GLOBAL_VOLUME, EFFECT_GLOBAL_VOLUME_SLIDE, EFFECT_MEMORY_REUSE_OPERAND,
-    EFFECT_PATTERN_DELAY, EFFECT_PATTERN_LOOP,
+    RowTick, EFFECT_GLOBAL_VOLUME, EFFECT_GLOBAL_VOLUME_SLIDE, EFFECT_KEEP_NOTE,
+    EFFECT_MEMORY_REUSE_OPERAND, EFFECT_PATTERN_DELAY, EFFECT_PATTERN_LOOP, KEEP_RELEASED,
+    KEEP_RELEASES_SAME, KEEP_UNLESS_SAME_INSTRUMENT, KEEP_UNLESS_SAME_KEY, KEEP_UNLESS_SAME_SAMPLE,
 };
 use crate::error::PlaybackResult;
 use crate::filter::FilterSettings;
@@ -14,6 +17,8 @@ use crate::{
 };
 
 const GLOBAL_VOLUME_SLIDE_SCALE: u8 = 4;
+/// Notes that can go on in the background, in songs that have such notes.
+const BACKGROUND_CHANNELS: usize = 32;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SequencerCommand {
@@ -45,6 +50,11 @@ pub enum SequencerCommand {
     Stop {
         channel: u16,
     },
+    /// The voice of one channel goes on in another.
+    Keep {
+        from: u16,
+        channel: u16,
+    },
 }
 
 impl SequencerCommand {
@@ -54,7 +64,7 @@ impl SequencerCommand {
             channel: channel.channel,
             sample_index: channel.sample_index,
             volume,
-            panning: channel.panning,
+            panning: channel.heard_panning(),
             period: channel.period,
             period_offset: channel.period_offset,
             volume_envelope_val: channel.volume_envelope_val,
@@ -64,6 +74,24 @@ impl SequencerCommand {
             filter: channel.filter_settings,
         }
     }
+}
+
+/// What the cell does with the note before it, if that goes on.
+fn kept(cell: &PatternCell) -> Option<u8> {
+    let own = cell.effects.iter().skip(DEFAULT_EFFECT_SLOTS.into());
+    let mut kept = own.filter(|effect| effect.effect == EFFECT_KEEP_NOTE);
+    kept.next().map(|effect| effect.operand)
+}
+
+fn keeps_notes(module: &Module) -> bool {
+    module.patterns.iter().any(|pattern| {
+        pattern.effect_slots() > DEFAULT_EFFECT_SLOTS
+            && (0..pattern.rows()).any(|row| {
+                (0..pattern.channels()).any(|channel| {
+                    (pattern.cell(channel, row)).is_ok_and(|cell| kept(cell).is_some())
+                })
+            })
+    })
 }
 
 /// Order targets past the end of the song go to the restart position. Files can
@@ -97,7 +125,9 @@ pub enum Repeat {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Sequencer {
     pub clock: PlaybackClock,
+    /// Those of the song, then the ones for notes in the background.
     pub channels: Vec<PlaybackChannelState>,
+    pub(crate) song_channels: usize,
     pub song_ended: bool,
     pub global_volume: u8,
     pub global_volume_slide_memory: u8,
@@ -117,12 +147,19 @@ impl Sequencer {
     }
 
     pub(crate) fn start_from(module: &Module, clock: PlaybackClock) -> PlaybackResult<Self> {
-        let channels = row_cells(module, clock.position(module)?)?
-            .map(|(channel, _)| PlaybackChannelState::empty(channel))
+        let song_channels = row_cells(module, clock.position(module)?)?.count();
+        let background = if keeps_notes(module) {
+            BACKGROUND_CHANNELS
+        } else {
+            0
+        };
+        let channels = (0..song_channels + background)
+            .map(|channel| PlaybackChannelState::empty(channel as u16))
             .collect();
         let mut seq = Self {
             clock,
             channels,
+            song_channels,
             song_ended: false,
             global_volume: module.header.main_volume.min(u16::from(u8::MAX)) as u8,
             global_volume_slide_memory: EFFECT_MEMORY_REUSE_OPERAND,
@@ -146,6 +183,7 @@ impl Sequencer {
             ch.triggered = None;
             ch.retriggered = false;
             ch.stopped = false;
+            ch.is_newly_kept = false;
         }
 
         let advance = if self.row_is_held() {
@@ -178,15 +216,24 @@ impl Sequencer {
     /// Mixer commands of the current tick. Yielding them one by one keeps the
     /// audio callback from allocating a list on every tick.
     pub fn commands(&self) -> impl Iterator<Item = SequencerCommand> + '_ {
-        self.channels
-            .iter()
+        // Voices move before new notes take their places.
+        let kept = (self.channels.iter())
+            .filter(|channel| channel.is_newly_kept)
+            .filter_map(|channel| {
+                Some(SequencerCommand::Keep {
+                    from: channel.kept_from?,
+                    channel: channel.channel,
+                })
+            });
+        let changed = (self.channels.iter())
             .flat_map(|channel| {
                 [
                     self.channel_command(channel),
                     self.retrigger_update(channel),
                 ]
             })
-            .flatten()
+            .flatten();
+        kept.chain(changed)
     }
 
     /// A trigger starts the voice with fresh envelopes. After a retrigger they
@@ -212,7 +259,7 @@ impl Sequencer {
                 note: channel.note,
                 instrument: channel.instrument,
                 volume: self.scaled_channel_volume(channel.volume),
-                panning: channel.panning,
+                panning: channel.heard_panning(),
                 period: channel.period,
                 offset,
             })
@@ -237,7 +284,7 @@ impl Sequencer {
                         note: channel.note,
                         instrument: channel.instrument,
                         volume: self.scaled_channel_volume(channel.volume),
-                        panning: channel.panning,
+                        panning: channel.heard_panning(),
                         period: channel.period,
                         offset: if channel.sample_frame > 0 {
                             Some(channel.sample_frame)
@@ -277,12 +324,13 @@ impl Sequencer {
             |channel: &PlaybackChannelState| channel.note_delay == Some(tick) && tick < speed;
         if self.channels.iter().any(cell_starts) {
             let cells = row_cells(module, self.clock.position(module)?)?;
-            for (channel, (_, cell)) in self.channels.iter_mut().zip(cells) {
-                let starts_cell = cell_starts(channel);
+            for (index, (_, cell)) in cells.enumerate() {
+                let starts_cell = cell_starts(&self.channels[index]);
                 if starts_cell {
-                    channel.apply_cell(module, cell)?;
+                    self.keep_note(module, index, cell);
+                    self.channels[index].apply_cell(module, cell)?;
                 }
-                channel.process_tick_effects(
+                self.channels[index].process_tick_effects(
                     module,
                     RowTick {
                         tick,
@@ -294,7 +342,7 @@ impl Sequencer {
                 );
             }
         } else {
-            for channel in &mut self.channels {
+            for channel in &mut self.channels[..self.song_channels] {
                 channel.process_tick_effects(
                     module,
                     RowTick {
@@ -307,6 +355,7 @@ impl Sequencer {
                 );
             }
         }
+        self.process_background(module, tick, speed, is_last);
         self.process_global_effects(tick);
         Ok(())
     }
@@ -400,8 +449,11 @@ impl Sequencer {
         let is_last = self.is_last_tick();
 
         for (channel, cell) in cells {
-            let ch_state = &mut self.channels[usize::from(channel)];
             let delay = note_delay_ticks(cell);
+            if delay == 0 {
+                self.keep_note(module, usize::from(channel), cell);
+            }
+            let ch_state = &mut self.channels[usize::from(channel)];
             if delay > 0 {
                 ch_state.delay_cell(delay);
             } else {
@@ -418,9 +470,75 @@ impl Sequencer {
                 },
             );
         }
+        self.process_background(module, 0, speed, is_last);
         self.process_global_effects(0);
 
         Ok(())
+    }
+
+    /// Notes in the background follow their envelopes and nothing else.
+    fn process_background(&mut self, module: &Module, tick: u16, speed: u16, is_last: bool) {
+        let notes = self.channels[self.song_channels..].iter_mut();
+        for channel in notes.filter(|channel| channel.active) {
+            channel.process_tick_effects(
+                module,
+                RowTick {
+                    tick,
+                    starts_cell: false,
+                    repeats_row: false,
+                    speed,
+                    is_last,
+                },
+            );
+        }
+    }
+
+    /// Moves the note of a channel to the background if `cell` starts another
+    /// one and says so.
+    fn keep_note(&mut self, module: &Module, index: usize, cell: &PatternCell) {
+        let (channels, background) = self.channels.split_at_mut(self.song_channels);
+        let Note::Key(key) = cell.note else { return };
+        let Some(how) = kept(cell) else { return };
+        let source = &channels[index];
+        let instrument = instrument_index_for_number(cell.instrument).or(source.instrument_index);
+        let is_same = |old: &PlaybackChannelState| match how & KEEP_UNLESS_SAME_INSTRUMENT {
+            KEEP_UNLESS_SAME_KEY => {
+                old.instrument_index == instrument && old.last_played_key == Some(key)
+            }
+            KEEP_UNLESS_SAME_SAMPLE => {
+                let sample = instrument.and_then(|index| mapped_sample(module, index, key));
+                sample.is_some() && old.played_sample_index == sample
+            }
+            KEEP_UNLESS_SAME_INSTRUMENT => old.instrument_index == instrument,
+            _ => false,
+        };
+        let from = Some(source.channel);
+        let notes = background.iter_mut();
+        for old in notes.filter(|old| old.active && old.kept_from == from && is_same(old)) {
+            if how & KEEP_RELEASES_SAME == 0 {
+                old.stop_sample();
+            } else if old.keyon {
+                old.key_off(module);
+            }
+        }
+        if !source.active {
+            return;
+        }
+        // If all are taken, the quietest one ends.
+        let place = (background.iter_mut())
+            .min_by_key(|channel| channel.active.then(|| channel.loudness()));
+        let Some(place) = place else { return };
+        let channel = place.channel;
+        place.go_on_as(source);
+        place.channel = channel;
+        place.kept_from = from;
+        place.is_newly_kept = true;
+        place.stopped = false;
+        place.note_delay = None;
+        place.active_effects.fill(EffectCommand::default());
+        if how & KEEP_RELEASED != 0 && place.keyon {
+            place.key_off(module);
+        }
     }
 
     fn set_pattern_loop_target<'a>(
