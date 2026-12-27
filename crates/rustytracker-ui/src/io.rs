@@ -89,8 +89,13 @@ impl FileOperationStatus {
     }
 }
 
+/// A song in the form of a file, not yet written.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub(crate) struct SaveModuleFileReport {
+pub(crate) struct ModuleFile {
+    pub(crate) bytes: Vec<u8>,
+    /// What the song has and the file does not.
+    pub(crate) losses: Vec<String>,
+    /// Other things worth knowing.
     pub(crate) warnings: Vec<String>,
 }
 
@@ -109,10 +114,8 @@ pub(crate) fn load_module_file(path: &Path) -> Result<Module, String> {
     }
 }
 
-pub(crate) fn save_module_file(
-    module: &Module,
-    path: &Path,
-) -> Result<SaveModuleFileReport, String> {
+/// Makes the file that `path` asks for by its extension.
+pub(crate) fn make_module_file(module: &Module, path: &Path) -> Result<ModuleFile, String> {
     let extension = path
         .extension()
         .and_then(|ext| ext.to_str())
@@ -135,30 +138,27 @@ pub(crate) fn save_module_file(
         ));
     }
 
-    let mut warnings = module_val.warnings;
-    if extension == "mod" {
-        let lost = rustytracker_mod::count_unsupported_mod_cells(module);
-        if lost > 0 {
-            warnings.push(format!(
-                "{lost} pattern cells have notes or effects that MOD cannot store; they were left empty."
-            ));
+    let (bytes, losses) = match extension.as_str() {
+        "xm" => {
+            let bytes = rustytracker_xm::write_xm_module(module).map_err(|e| format!("{e:?}"))?;
+            let losses = rustytracker_xm::describe_xm_losses(module, &bytes)
+                .map_err(|e| format!("The XM file would be damaged: {e:?}"))?;
+            (bytes, losses)
         }
-    }
-    for warning in &warnings {
-        eprintln!("WARNING: {warning}");
-    }
-
-    let bytes = if extension == "xm" {
-        rustytracker_xm::write_xm_module(module).map_err(|e| format!("{e:?}"))
-    } else if extension == "mod" {
-        rustytracker_mod::write_mod_module(module).map_err(|e| format!("{e:?}"))
-    } else {
-        return Err("Unsupported file format. Please use .xm or .mod extension.".to_string());
-    }?;
-
-    std::fs::write(path, bytes)
-        .map(|()| SaveModuleFileReport { warnings })
-        .map_err(|e| format!("{e:?}"))
+        "mod" => {
+            let bytes = rustytracker_mod::write_mod_module(module).map_err(|e| format!("{e:?}"))?;
+            let cells = rustytracker_mod::count_unsupported_mod_cells(module);
+            let losses = (cells > 0)
+                .then(|| format!("Notes or effects in {cells} cells that MOD does not have"));
+            (bytes, losses.into_iter().collect())
+        }
+        _ => return Err("Unsupported file format. Please use .xm or .mod extension.".to_string()),
+    };
+    Ok(ModuleFile {
+        bytes,
+        losses,
+        warnings: module_val.warnings,
+    })
 }
 
 pub(crate) fn export_to_wav_file(

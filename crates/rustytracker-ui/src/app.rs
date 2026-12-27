@@ -271,14 +271,30 @@ impl RustyTrackerApp {
         }
     }
 
-    pub(crate) fn save_module_file(&mut self, path: &Path) {
-        match io::save_module_file(self.editor.module(), path) {
-            Ok(report) => {
+    /// Calls `agrees` with what the file would lack, if anything, and leaves the
+    /// disk alone if the answer is no.
+    pub(crate) fn save_module_file(&mut self, path: &Path, agrees: impl FnOnce(&[String]) -> bool) {
+        let file = io::make_module_file(self.editor.module(), path);
+        if let Ok(file) = &file {
+            if !file.losses.is_empty() && !agrees(&file.losses) {
+                return;
+            }
+        }
+        let saved = file.and_then(|file| {
+            std::fs::write(path, &file.bytes).map_err(|e| format!("{e:?}"))?;
+            let losses = file.losses.into_iter().map(|loss| format!("Lost: {loss}."));
+            Ok(losses.chain(file.warnings).collect::<Vec<_>>())
+        });
+        match saved {
+            Ok(warnings) => {
+                for warning in &warnings {
+                    eprintln!("WARNING: {warning}");
+                }
                 self.last_file_operation = Some(io::FileOperationStatus::success_with_details(
                     io::FileOperation::SaveModule,
                     path,
                     "Saved module",
-                    report.warnings,
+                    warnings,
                 ));
             }
             Err(err) => {
@@ -369,7 +385,7 @@ mod tests {
         let invalid_path = temp_dir.join("non_existent_dir_12345/module.invalid");
 
         // This should return early without creating any file
-        app.save_module_file(&invalid_path);
+        app.save_module_file(&invalid_path, |_| true);
         assert!(!invalid_path.exists());
 
         app.export_to_wav_file(&invalid_path);
@@ -381,7 +397,7 @@ mod tests {
         let ctx = egui::Context::default();
         let mut app = RustyTrackerApp::new(&ctx);
         let path = unique_temp_path("playhead.xm");
-        app.save_module_file(&path);
+        app.save_module_file(&path, |_| true);
         let old_song = PlaybackStatusSnapshot {
             transport: PlaybackTransportState::Playing,
             order_index: 7,
@@ -423,7 +439,7 @@ mod tests {
         let ctx = egui::Context::default();
         let mut app = RustyTrackerApp::new(&ctx);
         let path = unique_temp_path("a-rather-long-song-name.mod");
-        app.save_module_file(&path);
+        app.save_module_file(&path, |_| true);
         std::fs::remove_file(&path).unwrap();
         let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1100.0, 750.0));
         for transport in [
@@ -471,7 +487,7 @@ mod tests {
         let mut app = RustyTrackerApp::new(&ctx);
         let invalid_path = unique_temp_path("module.invalid");
 
-        app.save_module_file(&invalid_path);
+        app.save_module_file(&invalid_path, |_| true);
         let status = app.last_file_operation_status().unwrap();
         assert_eq!(status.operation, io::FileOperation::SaveModule);
         assert!(status.is_failure());
@@ -504,7 +520,7 @@ mod tests {
         let mut app = RustyTrackerApp::new(&ctx);
         let path = unique_temp_path("module.xm");
 
-        app.save_module_file(&path);
+        app.save_module_file(&path, |_| true);
         let status = app.last_file_operation_status().unwrap();
         assert_eq!(status.operation, io::FileOperation::SaveModule);
         assert!(status.is_success());
@@ -527,6 +543,41 @@ mod tests {
     }
 
     #[test]
+    fn saving_asks_before_something_is_lost() {
+        let ctx = egui::Context::default();
+        let mut app = RustyTrackerApp::new(&ctx);
+        // A cell with a third effect, as Impulse Tracker songs have.
+        let mut module = rustytracker_core::Module::empty();
+        let old = &module.patterns[0];
+        let mut pattern = rustytracker_core::Pattern::new(old.rows(), old.channels(), 3);
+        let mut cell = pattern.cell(0, 0).unwrap().clone();
+        for (slot, effect) in cell.effects.iter_mut().zip([0x08, 0x04, 0x0a]) {
+            slot.effect = effect;
+            slot.operand = 0x11;
+        }
+        pattern.set_cell(0, 0, cell).unwrap();
+        module.patterns[0] = pattern;
+        app.editor = ModuleEditor::new(module);
+        let path = unique_temp_path("asks.xm");
+
+        let mut asked = Vec::new();
+        app.save_module_file(&path, |losses| {
+            asked = losses.to_vec();
+            false
+        });
+        assert_eq!(asked, ["Notes or effects in 1 cells that XM does not have"]);
+        assert!(!path.exists());
+        assert!(app.last_file_operation_status().is_none());
+
+        app.save_module_file(&path, |_| true);
+        assert!(path.exists());
+        std::fs::remove_file(path).ok();
+        let status = app.last_file_operation_status().unwrap();
+        assert!(status.is_success());
+        assert!(status.details[0].starts_with("Lost: Notes or effects in 1 cells"));
+    }
+
+    #[test]
     fn saving_as_mod_warns_about_cells_it_cannot_store() {
         let mut module = rustytracker_core::Module::empty();
         module.header.channel_count = 4;
@@ -535,12 +586,11 @@ mod tests {
         module.patterns[0].set_cell(0, 0, cell).unwrap();
         let path = unique_temp_path("losses.mod");
 
-        let report = io::save_module_file(&module, &path).unwrap();
-        std::fs::remove_file(path).ok();
-        assert!(report
-            .warnings
-            .iter()
-            .any(|warning| warning.starts_with("1 pattern cells")));
+        let file = io::make_module_file(&module, &path).unwrap();
+        assert_eq!(
+            file.losses,
+            ["Notes or effects in 1 cells that MOD does not have"]
+        );
     }
 
     #[test]
