@@ -63,7 +63,7 @@ final class SongTests: XCTestCase {
         let song = try SongEditor(data: tinyMod()).song()
         let rows = song.patternRows(atOrder: 1)
         XCTAssertEqual(rows.count, 64)
-        XCTAssertTrue(rows.allSatisfy { $0.count == 4 * PatternPage.cellColumns })
+        XCTAssertTrue(rows.allSatisfy { $0.count == 4 * PatternPage.leastColumns })
         XCTAssertTrue(rows[0].hasPrefix("C-"), rows[0])
         XCTAssertTrue(rows[3].contains("D60"), rows[3])
         XCTAssertEqual(song.patternRows(atOrder: 2), [])
@@ -72,10 +72,10 @@ final class SongTests: XCTestCase {
 
     func testTheDisplayShowsTheText() throws {
         let rows = try SongEditor(data: tinyMod()).song().patternRows(atOrder: 0)
-        let cells = PatternPage(rows: rows).cells(-1..<rows.count, channel: 1)
+        let cells = PatternPage(rows: rows, cellColumns: PatternPage.leastColumns).cells(-1..<rows.count, channel: 1)
         XCTAssertEqual(cells.rows, rows.count + 1)
         let text = stride(from: 0, to: cells.bytes.count, by: 2).map { cells.bytes[$0] == 0 ? " " : String(UnicodeScalar(cells.bytes[$0])) }.joined()
-        let width = PatternPage.cellColumns
+        let width = PatternPage.leastColumns
         XCTAssertEqual(text, String(repeating: " ", count: width) + rows.map { $0.dropFirst(width).prefix(width) }.joined())
     }
 
@@ -153,6 +153,41 @@ final class PlayerTests: XCTestCase {
         let engine = AVAudioEngine()
         Sound.apply(to: engine)
         XCTAssertEqual(engine.mainMixerNode.outputVolume, 0)
+    }
+
+    func testEditsAThirdEffect() async throws {
+        let player = Player()
+        await player.open(try write(tinyIt(), "third.it"))
+        player.stop()
+        XCTAssertEqual(player.pattern.fields.last, .third)
+        XCTAssertEqual(player.pattern.cellColumns, 20)
+        player.moveCursor(row: 1)
+        func third() -> String { String(player.pattern.rows[1].dropFirst(15).prefix(3)) }
+        XCTAssertNotEqual(third(), "...", player.pattern.rows[1])
+        XCTAssertFalse(player.pattern.rows[1].contains("?"), player.pattern.rows[1])
+
+        for _ in 0..<4 { player.moveField(by: 1) }
+        XCTAssertEqual(player.field, .third)
+        XCTAssertEqual(player.cursor.channel, 0)
+        let second = player.pattern.rows[1].dropFirst(11).prefix(3)
+        player.set(effect: .init(number: 0x23, operand: 0x40))
+        XCTAssertEqual(third(), "Z40")
+        XCTAssertEqual(player.effect, .init(number: 0x23, operand: 0x40))
+        XCTAssertEqual(player.pattern.rows[1].dropFirst(11).prefix(3), second, "the second effect is left alone")
+        player.undo()
+        XCTAssertNotEqual(third(), "Z40")
+        player.erase()
+        XCTAssertEqual(third(), "...")
+
+        XCTAssertEqual(player.pattern.field(at: 15), .third)
+        player.moveField(by: 1)
+        XCTAssertEqual(player.field, .third, "the song has one channel")
+        player.moveField(by: -1)
+        XCTAssertEqual(player.field, .effect)
+        await player.open(try write(tinyMod(), "tiny.mod"))
+        player.stop()
+        XCTAssertFalse(player.pattern.hasThirdEffect)
+        XCTAssertEqual(player.pattern.field(at: 15), .effect)
     }
 
     func testEditsVolumesAndEffects() async throws {
@@ -398,7 +433,7 @@ final class PlayerTests: XCTestCase {
         player.letGo()
         player.enter(note: 52)
         player.stop()
-        let cells = player.pattern.rows.map { $0.dropFirst(PatternPage.cellColumns).prefix(3) }
+        let cells = player.pattern.rows.map { $0.dropFirst(PatternPage.leastColumns).prefix(3) }
         XCTAssertEqual(cells.filter { $0 == "D#4" }.count, 1)
         XCTAssertEqual(cells.filter { $0 == "===" }.count, 1)
         let on = try XCTUnwrap(cells.firstIndex(of: "D#4")), off = try XCTUnwrap(cells.firstIndex(of: "==="))
@@ -445,7 +480,7 @@ final class PlayerTests: XCTestCase {
         player.enter(note: 49)
         XCTAssertTrue(player.isPlaying, "the song goes on")
         let row = player.pattern.rows[player.cursor.row]
-        XCTAssertTrue(row.dropFirst(3 * PatternPage.cellColumns).hasPrefix("C-4 01"), row)
+        XCTAssertTrue(row.dropFirst(3 * PatternPage.leastColumns).hasPrefix("C-4 01"), row)
         player.toggleMute(0)
         XCTAssertTrue(player.isMuted(0))
         player.undo()
@@ -617,7 +652,7 @@ final class PlayerTests: XCTestCase {
     }
 
     private func cell(_ player: Player, _ row: Int, _ channel: Int) -> Substring {
-        player.pattern.rows[row].dropFirst(channel * PatternPage.cellColumns).prefix(PatternPage.cellColumns)
+        player.pattern.rows[row].dropFirst(channel * PatternPage.leastColumns).prefix(PatternPage.leastColumns)
     }
 
     func testABadFileKeepsTheCurrentSong() async throws {
@@ -647,6 +682,28 @@ final class PlayerTests: XCTestCase {
 
 /// A 4-channel MOD with one square-wave note and two orders of the same pattern.
 /// The short one plays rows 0-3, then rows 60-63, where the song ends by itself.
+/// A song of Impulse Tracker whose second row has a volume, a slide to its note and a vibrato.
+private func tinyIt() -> Data {
+    let (offsets, instrument, sample, pattern) = (0xc0, 0x200, 0x500, 0x600)
+    var bytes = [UInt8](repeating: 0, count: pattern)
+    func put(_ offset: Int, _ part: [UInt8]) { bytes.replaceSubrange(offset..<offset + part.count, with: part) }
+    func long(_ number: Int) -> [UInt8] { (0..<4).map { UInt8(truncatingIfNeeded: number >> ($0 * 8)) } }
+    put(0, Array("IMPMTest".utf8))
+    put(0x20, [1, 0, 1, 0, 1, 0, 1, 0, 0x14, 2, 0x14, 2, 0x0d, 0, 0, 0, 128, 48, 6, 125])
+    put(0x40, Array(repeating: 32, count: 128)) // panning in the middle, channels half as loud
+    put(offsets, [0] + long(instrument) + long(sample) + long(pattern))
+    put(instrument, Array("IMPI".utf8))
+    put(instrument + 0x11, [0, 0, 0, 64, 0, 0, 60, 128, 128])
+    for note in 0..<120 { put(instrument + 0x40 + note * 2, [UInt8(note), 1]) }
+    let rows: [UInt8] = [0x81, 3, 60, 1, 0, 0x81, 15, 62, 1, 195, 8, 0x42, 0] + Array(repeating: 0, count: 62)
+    put(sample, Array("IMPS".utf8))
+    put(sample + 0x11, [64, 0x11, 48])
+    put(sample + 0x2e, [1, 0])
+    put(sample + 0x30, [32, 0, 32, 8363, 0, 0, pattern + 8 + rows.count].flatMap(long))
+    bytes += [UInt8(rows.count), 0, 64, 0, 0, 0, 0, 0] + rows + (0..<32).map { UInt8($0) }
+    return Data(bytes)
+}
+
 private func tinyMod(short: Bool = true) -> Data {
     var bytes = [UInt8](repeating: 0, count: 1084 + 1024)
     bytes.replaceSubrange(0..<4, with: Array("Tiny".utf8))

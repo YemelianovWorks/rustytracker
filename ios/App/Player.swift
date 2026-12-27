@@ -10,7 +10,7 @@ final class Player {
     private(set) var isPreviewing = false
     @ObservationIgnored private var previewEnd: Task<Void, Never>?
     /// The pattern on screen: the one being played, or the one at the cursor.
-    private(set) var pattern = PatternPage(rows: [])
+    private(set) var pattern = PatternPage(rows: [], cellColumns: PatternPage.leastColumns)
     /// The selected cell. It follows the song while it plays.
     private(set) var cursor = SongEditor.Cell()
     private(set) var canUndo = false
@@ -230,7 +230,7 @@ final class Player {
     /// Moves through the parts of a cell and on to the next channel.
     func moveField(by offset: Int) {
         guard let song else { return }
-        let count = CellField.allCases.count
+        let count = pattern.fields.count
         let place = min(max(cursor.channel * count + field.rawValue + offset, 0), song.channels * count - 1)
         field = CellField(rawValue: place % count) ?? .note
         moveCursor(channel: place / count)
@@ -379,7 +379,7 @@ final class Player {
     func enter(instrument number: Int) {
         instrument = number
         guard let song, let row = song.patternRows(atOrder: cursor.order).dropFirst(cursor.row).first else { return }
-        let cell = row.dropFirst(cursor.channel * PatternPage.cellColumns)
+        let cell = row.dropFirst(cursor.channel * song.cellColumns)
         guard !cell.hasPrefix("..."), !cell.hasPrefix("===") else { return }
         edit { $0.set(instrument: number, at: cursor) }
     }
@@ -389,7 +389,7 @@ final class Player {
         switch field {
         case .note, .instrument: edit { $0.clear(cursor) }
         case .volume: set(volume: nil)
-        case .effect: set(effect: nil)
+        case .effect, .third: set(effect: nil)
         }
         moveCursor(row: cursor.row + step)
     }
@@ -523,10 +523,11 @@ final class Player {
 
     /// The selected cell's volume and effect.
     var volume: Int? { selected?.volume(at: cursor) }
-    var effect: SongEditor.Effect? { selected?.effect(at: cursor) }
+    /// The third effect if the cursor is on it.
+    var effect: SongEditor.Effect? { selected?.effect(at: cursor, third: field == .third) }
 
     func set(volume: Int?) { edit { $0.set(volume: volume, at: cursor) } }
-    func set(effect: SongEditor.Effect?) { edit { $0.set(effect: effect, at: cursor) } }
+    func set(effect: SongEditor.Effect?) { edit { $0.set(effect: effect, at: cursor, third: field == .third) } }
 
     /// The editor is not observed, but every edit makes a new pattern page.
     private var selected: SongEditor? {
@@ -665,7 +666,7 @@ final class Player {
     }
 
     private func showPattern() {
-        pattern = PatternPage(rows: song?.patternRows(atOrder: cursor.order) ?? [])
+        pattern = PatternPage(rows: song?.patternRows(atOrder: cursor.order) ?? [], cellColumns: song?.cellColumns ?? PatternPage.leastColumns)
     }
 
     private func use(_ song: Song) {

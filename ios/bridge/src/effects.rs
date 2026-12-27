@@ -1,4 +1,5 @@
-//! Effects by the numbers XM gives them, 0 to X. The engine stores E, X,
+//! Effects by the numbers XM gives them, 0 to X, and Y and Z of Impulse Tracker
+//! songs. The engine stores E, X,
 //! arpeggio and volumes in forms of its own.
 
 use rustytracker_core::{
@@ -7,13 +8,15 @@ use rustytracker_core::{
     INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN, INTERNAL_EFFECT_NONZERO_ARPEGGIO, XM_EFFECT_EXTENDED,
 };
 
+use rustytracker_play::EFFECT_FILTER;
+
 pub const VOLUME: u8 = 0x0c;
 const GLOBAL_VOLUME: u8 = 0x10;
 const EXTRA_FINE_PORTA: u8 = 0x21;
-const LAST: u8 = EXTRA_FINE_PORTA;
+const LAST: u8 = EFFECT_FILTER;
 /// XM has no effect W, and the engine uses its number for arpeggio.
 const UNUSED: u8 = INTERNAL_EFFECT_NONZERO_ARPEGGIO;
-/// Stands for something XM has no number for.
+/// Stands for something without a number.
 pub const UNKNOWN: u8 = 0xff;
 const NIBBLE_BITS: u32 = 4;
 const XM_VOLUME_MAX: u16 = 64;
@@ -52,7 +55,7 @@ impl From<EffectCommand> for RtEffect {
 }
 
 impl RtEffect {
-    /// How the engine stores this effect, or `None` if XM does not have it.
+    /// How the engine stores this effect, or `None` if there is no such effect.
     /// Volumes above 40 hex become 40.
     pub fn to_engine(self) -> Option<EffectCommand> {
         let Self { number, operand } = self;
@@ -87,7 +90,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_xm_effect_survives_the_engine() {
+    fn every_effect_survives_the_engine() {
         for number in (0..EXTRA_FINE_PORTA).filter(|number| *number != UNUSED) {
             for operand in 0..=255 {
                 let shown = RtEffect::from(RtEffect { number, operand }.to_engine().unwrap());
@@ -103,10 +106,17 @@ mod tests {
             operand: 0x15,
         };
         assert_eq!(RtEffect::from(porta.to_engine().unwrap()), porta);
+        for number in [0x22, EFFECT_FILTER] {
+            let effect = RtEffect {
+                number,
+                operand: 0x82,
+            };
+            assert_eq!(RtEffect::from(effect.to_engine().unwrap()), effect);
+        }
     }
 
     #[test]
-    fn effects_xm_lacks_are_refused() {
+    fn effects_without_a_number_are_refused() {
         for (number, operand) in [
             (UNUSED, 1),
             (EXTRA_FINE_PORTA, 0x35),

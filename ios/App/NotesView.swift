@@ -22,6 +22,7 @@ struct NotesView: View {
             let reach = count / 2
             let current = player.cursor.row
             let rows = player.pattern.rows
+            let columns = player.pattern.cellColumns
             let shown = (current - reach..<current + reach + 1).map { rows.indices.contains($0) ? Array(rows[$0].utf8) : [] }
             ZStack {
                 Theme.playing.opacity(0.7).frame(height: rowHeight)
@@ -29,7 +30,7 @@ struct NotesView: View {
                     DotMatrix(cells: numbers(rows.count, current, reach), pitch: pitch, rowHeight: rowHeight, left: pitch.width * 3, number: 96)
                         .equatable().frame(width: numbersWidth)
                     ForEach(channels, id: \.self) { channel in
-                        let (cells, colors) = notes(shown, channel, reach)
+                        let (cells, colors) = notes(shown, channel * columns, reach)
                         DotMatrix(cells: cells, pitch: pitch, rowHeight: rowHeight, left: (width - pitch.width * 17) / 2, colors: colors, number: channel)
                             .equatable().frame(width: width)
                     }
@@ -52,14 +53,14 @@ struct NotesView: View {
         return cells
     }
 
-    /// The notes of a channel, each in the colour of its instrument.
-    private func notes(_ rows: [[UInt8]], _ channel: Int, _ reach: Int) -> (DotCells, [Color]) {
+    /// The notes of the channel whose cells begin at `start`, each in the colour of its instrument.
+    private func notes(_ rows: [[UInt8]], _ start: Int, _ reach: Int) -> (DotCells, [Color]) {
         var cells = DotCells(columns: 3)
         var colors = [Theme.light, .white]
         var instruments: [Int: UInt8] = [:]
         for (index, row) in rows.enumerated() {
             let strength = Self.strength(abs(index - reach), reach)
-            guard let note = SimpleNote(row, channel) else {
+            guard let note = SimpleNote(row, start) else {
                 cells.add(row.isEmpty ? "   " : " . ", .faint, strength: strength * 0.6)
                 continue
             }
@@ -70,7 +71,7 @@ struct NotesView: View {
                 if instruments[note.instrument] == nil, colors.count < 8 { colors.append(Theme.sample(note.instrument)) }
                 instruments[note.instrument] = color
             }
-            for character in row[channel * PatternPage.cellColumns..<channel * PatternPage.cellColumns + 3] { cells.add(character, color, strength: strength) }
+            for character in row[start..<start + 3] { cells.add(character, color, strength: strength) }
         }
         return (cells, colors)
     }
@@ -81,9 +82,8 @@ struct SimpleNote: Equatable {
     let name: String
     let instrument: Int
 
-    /// Nil if the cell of a row of pattern text starts no note.
-    init?(_ row: [UInt8], _ channel: Int) {
-        let start = channel * PatternPage.cellColumns
+    /// Nil if the cell that begins at `start` in a row of pattern text starts no note.
+    init?(_ row: [UInt8], _ start: Int) {
         guard row.count >= start + 6, (UInt8(ascii: "A")...UInt8(ascii: "G")).contains(row[start]) else { return nil }
         let letter = String(UnicodeScalar(row[start]))
         let sharp = row[start + 1] == UInt8(ascii: "#") ? "♯" : ""
@@ -98,7 +98,7 @@ struct SimpleNote: Equatable {
         for order in 0..<song.orders {
             for row in song.patternRows(atOrder: order) {
                 let cells = Array(row.utf8)
-                for channel in 0..<song.channels where SimpleNote(cells, channel) != nil { counts[channel] += 1 }
+                for channel in 0..<song.channels where SimpleNote(cells, channel * song.cellColumns) != nil { counts[channel] += 1 }
             }
         }
         return counts.indices.filter { counts[$0] > 0 }.sorted { (counts[$0], -$0) > (counts[$1], -$1) }

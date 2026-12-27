@@ -47,7 +47,7 @@ impl RustyTrackerApp {
                         .add_filter("ProTracker Module (*.mod)", &["mod"])
                         .save_file()
                     {
-                        self.save_module_file(&path);
+                        self.save_module_file(&path, agrees_to_losses);
                     }
                     ui.close_menu();
                 }
@@ -1217,6 +1217,19 @@ fn file_operation_status_text_and_color(
         );
         (text, theme.pattern_instrument)
     }
+}
+
+fn agrees_to_losses(losses: &[String]) -> bool {
+    let answer = rfd::MessageDialog::new()
+        .set_level(rfd::MessageLevel::Warning)
+        .set_title("Save without these?")
+        .set_description(format!(
+            "The file cannot store everything in this song. It would lack:\n\n{}",
+            losses.join("\n")
+        ))
+        .set_buttons(rfd::MessageButtons::OkCancel)
+        .show();
+    answer == rfd::MessageDialogResult::Ok
 }
 
 fn file_operation_details(status: &io::FileOperationStatus) -> String {

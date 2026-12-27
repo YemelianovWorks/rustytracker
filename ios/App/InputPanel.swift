@@ -13,7 +13,7 @@ struct InputPanel: View {
             case .note: Piano(octave: octave, octaves: octaves, enter: player.enter, press: player.press, letGo: player.letGo)
             case .instrument: InstrumentGrid(player: player)
             case .volume: VolumeEditor(player: player).padding(10).frame(maxWidth: 640)
-            case .effect: EffectEditor(player: player).padding(8).frame(maxWidth: 640)
+            case .effect, .third: EffectEditor(player: player).padding(8).frame(maxWidth: 640)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

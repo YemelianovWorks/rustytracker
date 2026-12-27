@@ -4,6 +4,7 @@
 //! through fixture-backed tests.
 
 mod error;
+mod losses;
 mod model;
 mod parser;
 mod writer;
@@ -12,6 +13,7 @@ mod xi;
 use rustytracker_core::INTERNAL_EFFECT_EXTENDED_BASE;
 
 pub use error::{XmParseError, XmResult, XmSampleField, XmWriteError, XmWriteResult};
+pub use losses::describe_xm_losses;
 pub use model::{
     XmEnvelope, XmEnvelopePoint, XmInstrument, XmInstrumentSection, XmModuleHeader,
     XmPatternHeader, XmSampleData, XmSampleHeader,
