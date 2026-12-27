@@ -33,6 +33,8 @@ pub struct PlaybackEnvelopeState {
     pub a: usize,
     pub b: usize,
     pub step: u16,
+    /// Turned off or on by an effect, for as long as the note lasts.
+    pub(crate) switched: Option<bool>,
 }
 
 impl PlaybackEnvelopeState {
@@ -41,6 +43,14 @@ impl PlaybackEnvelopeState {
             a: 0,
             b: 1,
             step: 0,
+            switched: None,
+        }
+    }
+
+    pub(crate) fn is_active(&self, env: &Envelope) -> bool {
+        match self.switched {
+            Some(is_on) => is_on && !active_points(env).is_empty(),
+            None => envelope_is_active(env),
         }
     }
 
@@ -51,7 +61,7 @@ impl PlaybackEnvelopeState {
     }
 
     pub fn advance(&mut self, env: &Envelope, keyon: bool) {
-        if !envelope_is_active(env) {
+        if !self.is_active(env) {
             return;
         }
 
@@ -96,7 +106,7 @@ impl PlaybackEnvelopeState {
     /// Moves to `tick` like the XM `L` effect: past the last point the envelope
     /// stays at its end, and a loop end point wraps to the loop start.
     pub(crate) fn set_to_tick(&mut self, env: &Envelope, tick: u16) {
-        if !envelope_is_active(env) {
+        if !self.is_active(env) {
             return;
         }
 
@@ -136,7 +146,7 @@ impl PlaybackEnvelopeState {
     /// The value in 65536ths, for a pitch that moves without steps.
     pub(crate) fn get_fine_value(&self, env: &Envelope, default_val: u16) -> i32 {
         let whole = |value: u16| i32::from(value) << PLAYBACK_ENVELOPE_INTERPOLATION_SHIFT;
-        if !envelope_is_active(env) {
+        if !self.is_active(env) {
             return whole(default_val);
         }
 

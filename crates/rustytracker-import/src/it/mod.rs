@@ -59,6 +59,8 @@ pub(crate) struct Song {
     tempo: u8,
     /// Channels that are off have no place.
     places: [Option<u8>; FILE_CHANNELS],
+    /// Channels that start with surround sound.
+    surround: [bool; FILE_CHANNELS],
     volumes: [u8; FILE_CHANNELS],
     instruments: Vec<Instrument>,
     samples: Vec<Sample>,
@@ -182,6 +184,7 @@ fn read_song(bytes: &[u8]) -> Result<Song, ImportError> {
             SURROUND => Some(PAN_CENTER),
             _ => Some(place_to_pan(place)),
         }),
+        surround: places.map(|place| place == SURROUND && flags & IS_STEREO != 0),
         volumes: volumes.map(|volume| volume.min(MAX_PLACE)),
         // What cannot be read stays silent, so that the rest can be heard.
         instruments: instruments
@@ -278,10 +281,11 @@ fn read_new_instrument(bytes: &[u8], offset: usize) -> Result<Instrument, Import
         volume: volume.min(128),
         pan: (place < 128).then(|| place_to_pan(place)),
         keys: read_keys(&mut data)?,
-        volume_envelope: read_envelope(&mut data, 0)?.0,
+        volume_envelope: if_on(read_envelope(&mut data, 0)?.0),
         pan_envelope: read_envelope(&mut data, 32)?.0,
         pitch_envelope: {
             let (mut envelope, flags) = read_envelope(&mut data, 32)?;
+            envelope = if_on(envelope);
             envelope.flags |= flags & ENVELOPE_CARRY_FLAG;
             filter.has_envelope = flags & MOVES_FILTER != 0;
             envelope
@@ -314,12 +318,12 @@ fn read_old_instrument(bytes: &[u8], offset: usize) -> Result<Instrument, Import
         volume: 128,
         pan: None,
         keys: read_keys(&mut Reader::at(bytes, offset + KEYS_OFFSET))?,
-        volume_envelope: envelope(
+        volume_envelope: if_on(envelope(
             flags,
             [loop_start, loop_end],
             [sustain_start, sustain_end],
             points,
-        ),
+        )),
         pan_envelope: Envelope::default(),
         pitch_envelope: Envelope::default(),
         filter: Filter::default(),
@@ -345,12 +349,20 @@ fn read_envelope(data: &mut Reader, center: i8) -> Result<(Envelope, u8), Import
     Ok((envelope, flags))
 }
 
+/// Only a panning envelope that is off is worth keeping, for songs that turn it on.
+fn if_on(envelope: Envelope) -> Envelope {
+    if envelope.flags & instruments::ENVELOPE_ON == 0 {
+        return Envelope::default();
+    }
+    envelope
+}
+
 fn envelope(flags: u8, looped: [u8; 2], sustained: [u8; 2], points: Vec<(u16, u8)>) -> Envelope {
     const IS_ON: u8 = 1;
     const LOOPS: u8 = 2;
     const SUSTAINS: u8 = 4;
     const VALUE_SCALE: u16 = 4;
-    if flags & IS_ON == 0 || points.is_empty() {
+    if points.is_empty() {
         return Envelope::default();
     }
     let last = points.len() as u8 - 1;
@@ -363,7 +375,11 @@ fn envelope(flags: u8, looped: [u8; 2], sustained: [u8; 2], points: Vec<(u16, u8
                 value: u16::from(value.min(MAX_PLACE)) * VALUE_SCALE,
             })
             .collect(),
-        flags: instruments::ENVELOPE_ON,
+        flags: if flags & IS_ON == 0 {
+            0
+        } else {
+            instruments::ENVELOPE_ON
+        },
         ..Envelope::default()
     };
     let is_valid = |[start, end]: [u8; 2]| start <= end && end <= last;

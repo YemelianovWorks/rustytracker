@@ -51,12 +51,13 @@ pub const INTERNAL_EFFECT_NONZERO_ARPEGGIO: u8 = 0x20;
 pub const INTERNAL_EFFECT_EXTENDED_BASE: u8 = 0x30;
 pub const INTERNAL_EFFECT_EXTENDED_MAX: u8 = INTERNAL_EFFECT_EXTENDED_BASE + EFFECT_NIBBLE_MASK;
 pub const INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE: u8 = 0x40;
-pub const XM_EXTRA_FINE_PORTA_UP_COMMAND: u8 = 0x01;
-pub const XM_EXTRA_FINE_PORTA_DOWN_COMMAND: u8 = 0x02;
-pub const INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN: u8 =
-    INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE + XM_EXTRA_FINE_PORTA_UP_COMMAND;
-pub const INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX: u8 =
-    INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE + XM_EXTRA_FINE_PORTA_DOWN_COMMAND;
+/// `X0x` to `XFx`. FastTracker 2 has the slides `X1x` and `X2x`, other trackers more.
+pub const INTERNAL_EFFECT_X_MIN: u8 = INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE;
+pub const INTERNAL_EFFECT_X_MAX: u8 = INTERNAL_EFFECT_X_MIN + EFFECT_NIBBLE_MASK;
+/// `X7x`, our own: turns envelopes of the note off and on like Impulse Tracker's `S7x`.
+pub const INTERNAL_EFFECT_ENVELOPES: u8 = 0x47;
+/// `X9x` as in OpenMPT: `X91` turns surround sound on, `X90` off.
+pub const INTERNAL_EFFECT_SOUND_CONTROL: u8 = 0x49;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CoreError {

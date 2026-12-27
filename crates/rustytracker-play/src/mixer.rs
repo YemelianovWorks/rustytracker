@@ -45,6 +45,7 @@ pub struct MixerVoice {
     pub sample_frame_fraction: u32,
     pub volume: u8,
     pub panning: u8,
+    pub is_surround: bool,
     pub period: u32,
     /// Added to `period`, in 256ths.
     pub period_offset: i32,
@@ -65,6 +66,7 @@ impl MixerVoice {
             sample_frame_fraction: 0,
             volume: PLAYBACK_EMPTY_VOLUME,
             panning: SAMPLE_DEFAULT_PANNING,
+            is_surround: false,
             period: 0,
             period_offset: 0,
             volume_envelope_val: 256,
@@ -289,6 +291,9 @@ pub struct Mixer {
     /// The channel a voice came from, whose controls it follows.
     origins: Vec<Option<u16>>,
     warmth: MasterWarmth,
+    /// Without it surround sound comes from the middle, which one speaker needs: there
+    /// the sides would cancel out.
+    pub plays_surround: bool,
 }
 
 impl Mixer {
@@ -302,6 +307,7 @@ impl Mixer {
             track_controls: vec![MixerTrackControl::default(); channel_count],
             origins: vec![None; channel_count],
             warmth: MasterWarmth::new(),
+            plays_surround: true,
         }
     }
 
@@ -386,6 +392,7 @@ impl Mixer {
                     instrument: _,
                     volume,
                     panning,
+                    is_surround,
                     period,
                     offset,
                 } => {
@@ -403,6 +410,7 @@ impl Mixer {
                     voice.sample_index = Some(sample_index);
                     voice.volume = volume;
                     voice.panning = panning;
+                    voice.is_surround = is_surround;
                     voice.period = period;
                     voice.period_offset = 0;
                     voice.volume_envelope_val = 256;
@@ -423,6 +431,7 @@ impl Mixer {
                     sample_index,
                     volume,
                     panning,
+                    is_surround,
                     period,
                     period_offset,
                     volume_envelope_val,
@@ -443,6 +452,7 @@ impl Mixer {
                     voice.sample_index = sample_index;
                     voice.volume = volume;
                     voice.panning = panning;
+                    voice.is_surround = is_surround;
                     voice.period = period;
                     voice.period_offset = period_offset;
                     voice.volume_envelope_val = volume_envelope_val;
@@ -500,6 +510,11 @@ impl Mixer {
                 }
 
                 let control = Self::track_control_or_default(track_controls, voice.channel);
+                let pan = if voice.is_surround {
+                    SAMPLE_DEFAULT_PANNING
+                } else {
+                    pan
+                };
                 let effective_pan = (i32::from(pan) + i32::from(control.pan)
                     - i32::from(SAMPLE_DEFAULT_PANNING))
                 .clamp(0, i32::from(u8::MAX));
@@ -507,7 +522,11 @@ impl Mixer {
                 let left_gain = 1.0 - right_gain;
                 let volume = Self::apply_sample_gain(control, channel_mono_pcm);
                 mixed_l += volume * left_gain;
-                mixed_r += volume * right_gain;
+                mixed_r += if voice.is_surround && self.plays_surround {
+                    -volume * right_gain
+                } else {
+                    volume * right_gain
+                };
             }
         }
 

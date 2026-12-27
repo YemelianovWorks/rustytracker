@@ -42,8 +42,8 @@ def INTERNAL_EFFECT_NONZERO_ARPEGGIO : UInt8 := 0x20
 def INTERNAL_EFFECT_EXTENDED_BASE : UInt8 := 0x30
 def INTERNAL_EFFECT_EXTENDED_MAX : UInt8 := 0x3F
 def INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE : UInt8 := 0x40
-def INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN : UInt8 := 0x41
-def INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX : UInt8 := 0x42
+def INTERNAL_EFFECT_X_MIN : UInt8 := 0x40
+def INTERNAL_EFFECT_X_MAX : UInt8 := 0x4f
 def INTERNAL_EFFECT_TONE_PORTAMENTO : UInt8 := 0x03
 def INTERNAL_EFFECT_VIBRATO_COMPAT : UInt8 := 0x04
 def INTERNAL_EFFECT_PANNING : UInt8 := 0x08
@@ -100,7 +100,7 @@ def coreEffectToXm (cmd : EffectCmd) : EffectCmd :=
     let sub := cmd.effect.toNat - INTERNAL_EFFECT_EXTENDED_BASE.toNat
     let low := cmd.operand.toNat &&& 0x0F
     ⟨XM_EFFECT_EXTENDED, UInt8.ofNat ((sub <<< 4) ||| low)⟩
-  else if cmd.effect >= INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN && cmd.effect <= INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX then
+  else if cmd.effect >= INTERNAL_EFFECT_X_MIN && cmd.effect <= INTERNAL_EFFECT_X_MAX then
     let sub := cmd.effect.toNat - INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE.toNat
     let low := Nat.min cmd.operand.toNat 0x0F
     ⟨XM_EFFECT_EXTRA_FINE_PORTA, UInt8.ofNat ((sub <<< 4) ||| low)⟩

@@ -708,3 +708,60 @@ fn panbrello_moves_the_panning_until_the_next_note() {
     assert!(offsets[6..12].iter().all(|offset| *offset == offsets[5]));
     assert_eq!(offsets[12], 0);
 }
+
+#[test]
+fn surround_sound_puts_the_sides_out_of_phase() {
+    let frames = |module: &Module, plays_surround: bool| {
+        let mut playback = PlaybackState::start(module).unwrap();
+        playback.set_surround(plays_surround);
+        (0..2000)
+            .map(|_| playback.render_raw_stereo_frame(module, 8000).unwrap())
+            .collect::<Vec<_>>()
+    };
+    let on = song(false, &[(0, note_fx(KEY, 1, 0x49, 1))]);
+    let heard = frames(&on, true);
+    assert!(heard.iter().any(|(left, _)| left.abs() > 1000));
+    // The middle is not a whole number, so the sides differ a little.
+    assert!(heard.iter().all(|(l, r)| (l + r).abs() <= l.abs() / 50 + 1));
+
+    // One speaker would cancel it out, so without it the sound is in the middle.
+    let middle = song(false, &[(0, note_fx(KEY, 1, 0x08, 128))]);
+    assert_eq!(frames(&on, false), frames(&middle, true));
+
+    // A panning ends it, and so does the next note.
+    let moved = [(0, note_fx(KEY, 1, 0x49, 1)), (1, fx(0x08, 128))];
+    let again = [(0, note_fx(KEY, 1, 0x49, 1)), (1, note_fx(KEY, 1, 0, 0))];
+    for cells in [moved, again] {
+        let module = song(false, &cells);
+        let mut playback = PlaybackState::start(&module).unwrap();
+        assert!(playback.channels()[0].is_surround);
+        while playback.clock().position(&module).unwrap().row == 0 {
+            playback.render_raw_stereo_frame(&module, 8000).unwrap();
+        }
+        assert!(!playback.channels()[0].is_surround);
+    }
+}
+
+#[test]
+fn an_effect_turns_envelopes_off_and_on_for_one_note() {
+    let panning = |flags: u8, effect: PatternCell| {
+        let mut module = song(false, &[(0, effect), (1, note_fx(KEY, 1, 0, 0))]);
+        module.instruments[0].panning_envelope = Envelope {
+            points: vec![EnvelopePoint {
+                frame: 0,
+                value: 200,
+            }],
+            point_count: 1,
+            flags,
+            ..Envelope::default()
+        };
+        let mut playback = PlaybackState::start(&module).unwrap();
+        let first = playback.channels()[0].panning_envelope_val;
+        while playback.clock().position(&module).unwrap().row == 0 {
+            playback.render_raw_stereo_frame(&module, 8000).unwrap();
+        }
+        (first, playback.channels()[0].panning_envelope_val)
+    };
+    assert_eq!(panning(1, note_fx(KEY, 1, 0x47, 0x9)), (128, 200));
+    assert_eq!(panning(0, note_fx(KEY, 1, 0x47, 0xa)), (200, 128));
+}

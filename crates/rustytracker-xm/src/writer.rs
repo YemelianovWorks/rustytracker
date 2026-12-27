@@ -3,9 +3,9 @@ use rustytracker_core::{
     Instrument, Module, Note, Pattern, PatternCell, Sample, SampleData as CoreSampleData,
     SampleLoopKind, Vibrato as CoreVibrato, EDITOR_PATTERN_CHANNELS, INTERNAL_EFFECT_EXTENDED_BASE,
     INTERNAL_EFFECT_EXTENDED_MAX, INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE,
-    INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX, INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN,
-    INTERNAL_EFFECT_NONZERO_ARPEGGIO, MAX_ACTIVE_ORDERS, MAX_INSTRUMENTS, MAX_PATTERNS,
-    MIN_CHANNEL_COUNT, SAMPLES_PER_INSTRUMENT, SAMPLE_DEFAULT_VOLUME_FADEOUT, XM_EFFECT_EXTENDED,
+    INTERNAL_EFFECT_NONZERO_ARPEGGIO, INTERNAL_EFFECT_X_MAX, INTERNAL_EFFECT_X_MIN,
+    MAX_ACTIVE_ORDERS, MAX_INSTRUMENTS, MAX_PATTERNS, MIN_CHANNEL_COUNT, SAMPLES_PER_INSTRUMENT,
+    SAMPLE_DEFAULT_VOLUME_FADEOUT, XM_EFFECT_EXTENDED,
 };
 
 use crate::*;
@@ -698,14 +698,11 @@ fn core_effect_to_xm(effect: EffectCommand) -> EffectCommand {
             operand: ((effect.effect - INTERNAL_EFFECT_EXTENDED_BASE) << XM_NIBBLE_SHIFT)
                 | (effect.operand & XM_NIBBLE_MASK),
         },
-        INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN..=INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX => {
-            EffectCommand {
-                effect: XM_EFFECT_EXTRA_FINE_PORTA,
-                operand: ((effect.effect - INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE)
-                    << XM_NIBBLE_SHIFT)
-                    | effect.operand.min(XM_NIBBLE_MASK),
-            }
-        }
+        INTERNAL_EFFECT_X_MIN..=INTERNAL_EFFECT_X_MAX => EffectCommand {
+            effect: XM_EFFECT_EXTRA_FINE_PORTA,
+            operand: ((effect.effect - INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE) << XM_NIBBLE_SHIFT)
+                | effect.operand.min(XM_NIBBLE_MASK),
+        },
         XM_EFFECT_PROTRACKER_MIN..=XM_EFFECT_PROTRACKER_MAX => {
             let operand =
                 if effect.effect == XM_EFFECT_VOLUME || effect.effect == XM_EFFECT_GLOBAL_VOLUME {

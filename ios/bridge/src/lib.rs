@@ -28,7 +28,7 @@ use scope::Scopes;
 use std::cell::UnsafeCell;
 use std::ffi::{c_char, CString};
 use std::ptr::null_mut;
-use std::sync::atomic::{AtomicPtr, AtomicU32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicU32, AtomicU64, Ordering};
 use std::sync::Arc;
 
 const PCM16_MIN: i32 = -32_768;
@@ -90,6 +90,7 @@ pub struct RtSong {
     mixed_muted: UnsafeCell<u32>,
     /// An `RtRepeat`.
     repeat: AtomicU32,
+    surround: AtomicBool,
     title: CString,
     playback: UnsafeCell<PlaybackState>,
     position: AtomicU64,
@@ -115,7 +116,7 @@ impl Drop for RtSong {
 }
 
 impl RtSong {
-    /// Picks up an edited song, muted channels and what to repeat. Audio thread only.
+    /// Picks up an edited song, muted channels, surround sound and what to repeat. Audio thread only.
     ///
     /// # Safety
     /// No other thread may be rendering.
@@ -134,6 +135,7 @@ impl RtSong {
             2 => Repeat::Pattern,
             _ => Repeat::Off,
         });
+        playback.set_surround(self.surround.load(Ordering::Relaxed));
         let muted = self.muted.load(Ordering::Relaxed);
         if muted != *self.mixed_muted.get() {
             *self.mixed_muted.get() = muted;
@@ -213,6 +215,7 @@ fn song(module: Module, playback: PlaybackState) -> RtSong {
         muted: AtomicU32::new(0),
         mixed_muted: UnsafeCell::new(0),
         repeat: AtomicU32::new(0),
+        surround: AtomicBool::new(true),
         title: CString::new(title).unwrap_or_default(),
         playback: UnsafeCell::new(playback),
         position,
@@ -396,6 +399,13 @@ pub unsafe extern "C" fn rt_song_set_muted(song: *const RtSong, channels: u32) {
 #[no_mangle]
 pub unsafe extern "C" fn rt_song_set_repeat(song: *const RtSong, repeat: u32) {
     (*song).repeat.store(repeat, Ordering::Relaxed);
+}
+
+/// # Safety
+/// `song` must be a live song from `rt_song_open`.
+#[no_mangle]
+pub unsafe extern "C" fn rt_song_set_surround(song: *const RtSong, is_on: bool) {
+    (*song).surround.store(is_on, Ordering::Relaxed);
 }
 
 /// # Safety

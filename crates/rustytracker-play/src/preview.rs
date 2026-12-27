@@ -85,6 +85,7 @@ impl PreviewVoice {
                     instrument: self.channels[0].instrument,
                     volume: self.channels[0].volume,
                     panning: self.channels[0].panning,
+                    is_surround: false,
                     period: self.channels[0].period,
                     offset: None,
                 }]);

@@ -91,6 +91,10 @@ typedef enum : uint32_t {
 /// Sets what follows the last row, from about the next row on.
 void rt_song_set_repeat(const RtSong *_Nonnull song, RtRepeat repeat);
 
+/// Off, surround sound comes from the middle. One speaker needs that, since the
+/// sides are out of phase and would cancel out there. On at first.
+void rt_song_set_surround(const RtSong *_Nonnull song, bool isOn);
+
 /// Number of the pattern played at `order`.
 uint8_t rt_song_order_pattern(const RtSong *_Nonnull song, uint16_t order);
 

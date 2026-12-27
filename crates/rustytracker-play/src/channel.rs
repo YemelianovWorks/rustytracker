@@ -256,6 +256,8 @@ pub struct PlaybackChannelState {
     pub panbrello_speed: u8,
     pub panbrello_depth: u8,
     pub panbrello_pos: u8,
+    /// Heard from all around: the sides are out of phase, whatever the panning.
+    pub is_surround: bool,
     /// What a panbrello adds to the panning.
     pub panning_offset: i16,
     /// The channel this note began in, if it goes on in the background.
@@ -349,6 +351,7 @@ impl PlaybackChannelState {
             panbrello_speed: 0,
             panbrello_depth: 0,
             panbrello_pos: 0,
+            is_surround: false,
             panning_offset: 0,
             kept_from: None,
             is_newly_kept: false,
@@ -593,6 +596,7 @@ impl PlaybackChannelState {
         self.volume = sample.volume;
         self.panning =
             panning_for_triggered_sample(module.header.frequency_table, self.channel, sample);
+        self.is_surround = false;
         self.multi_retrig_counter = 0;
         self.restart_waves();
         if plays_note {
@@ -630,6 +634,13 @@ impl PlaybackChannelState {
         self.last_played_key = Some(note);
         self.held_vibrato_period = None;
         self.panning_offset = 0;
+        for envelope in [
+            &mut self.volume_envelope_state,
+            &mut self.panning_envelope_state,
+            &mut self.pitch_envelope_state,
+        ] {
+            envelope.switched = None;
+        }
         self.sample_backward = false;
 
         let sample_index = self
