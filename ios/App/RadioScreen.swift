@@ -26,7 +26,7 @@ struct RadioScreen: View {
                 VStack(spacing: 0) {
                     if !isCovered { header.frame(height: 46) }
                     VisualizerView(player: player, analyzer: analyzer, song: radio.pick?.picture, seek: { radio.seek(to: $0.seconds) },
-                                   insets: isCovered ? area.safeAreaInsets : EdgeInsets()) {
+                                   insets: isCovered ? area.safeAreaInsets : EdgeInsets(), isWide: isWide) {
                         withAnimation(.easeInOut(duration: 0.2)) { if isWide { showsControls.toggle() } else { isFull.toggle() } }
                     }
                     // Two meters side by side, or a whole disc; the notes get the rest.

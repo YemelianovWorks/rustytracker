@@ -15,6 +15,8 @@ struct VisualizerView: View {
     let seek: (Song.Mark) -> Void
     /// What the edges of the screen cover, where only backgrounds go.
     let insets: EdgeInsets
+    /// Whether the device lies on its side.
+    let isWide: Bool
     let tapped: () -> Void
     @AppStorage(Self.chosenKey) private var chosen = Visualizer.meters
     @AppStorage(Self.sensitivityKey) private var sensitivity = 0.0
@@ -57,7 +59,7 @@ struct VisualizerView: View {
                     drag = value.translation.height * (isOutside ? 0.2 : 1)
                 }
                 .onChanged { value in
-                    if grip == nil, drag == 0, isSideways(value) { grip = DiscGrip(turn: turn, at: value.location, in: area.size) }
+                    if grip == nil, drag == 0, isSideways(value) { grip = DiscGrip(turn: turn, at: value.location, in: area.size, showsTop: isWide) }
                     grip?.move(to: value.location, in: area.size)
                 }
                 .onEnded { value in
@@ -133,7 +135,7 @@ struct VisualizerView: View {
         case .meters: VUMeters(needles: analyzer.needles.map(\.place), peaks: analyzer.peaks, lights: analyzer.lights, insets: insets)
         case .disc:
             let moving = motion.turn(song, order: player.cursor.order, row: player.cursor.row, isPlaying: player.isPlaying, at: date)
-            SongDisc(picture: song, turn: grip?.turn ?? moving)
+            SongDisc(picture: song, turn: grip?.turn ?? moving, showsTop: isWide)
         case .spectrum: LEDSpectrum(levels: analyzer.levels, caps: analyzer.caps, insets: insets)
         case .wave: SoundWaveView(left: analyzer.left, right: analyzer.right, gain: Float(pow(10, sensitivity / 20)), date: date)
         }
