@@ -742,6 +742,12 @@ final class OpenSongTests: XCTestCase {
                 // Back, as a short song could end the other way.
                 XCTAssertLessThan(Self.seconds(wheel.value), before - 2, "the disc does not wind the song")
                 attach("radio-disc-turned")
+                app.buttons["Next song"].tap()
+                sleep(4)
+                tuner.coordinate(withNormalizedOffset: CGVector(dx: 0.17, dy: 0.5)).tap()
+                attach("radio-disc-tuned")
+                XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 60))
+                sleep(2)
             }
         }
         picture.tap()

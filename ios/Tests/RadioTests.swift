@@ -246,6 +246,25 @@ final class RadioTests: XCTestCase {
         XCTAssertEqual(player.loudness, 1)
     }
 
+    @MainActor
+    func testKeepsThePictureUntilTheNextSong() async throws {
+        let picture = SongPicture(channels: 1, marks: [.init(seconds: 0, order: 0, row: 0)], cells: [1, 200, 100, 50, 50, 1, 0, 0])
+        let radio = Radio(player: Player()) { _, _ in
+            var pick = try Self.pick("song")
+            pick.picture = picture
+            return pick
+        }
+        radio.start(.station(.everything))
+        XCTAssertNil(radio.picture)
+        try await wait { radio.pick != nil }
+        radio.start(.station(.calm))
+        XCTAssertNil(radio.pick)
+        XCTAssertNotNil(radio.picture, "the disc is gone while another song is looked for")
+        try await wait { radio.pick != nil }
+        radio.turnOff()
+        XCTAssertNil(radio.picture)
+    }
+
     func testTunerFindsEveryStation() {
         for station in Station.allCases {
             XCTAssertEqual(Tuner.station(at: Tuner.place(of: station)), station)

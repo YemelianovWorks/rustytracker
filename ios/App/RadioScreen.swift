@@ -25,7 +25,7 @@ struct RadioScreen: View {
             ZStack {
                 VStack(spacing: 0) {
                     if !isCovered { header.frame(height: 46) }
-                    VisualizerView(player: player, analyzer: analyzer, song: radio.pick?.picture, seek: { radio.seek(to: $0.seconds) },
+                    VisualizerView(player: player, analyzer: analyzer, song: radio.picture, seek: { radio.seek(to: $0.seconds) },
                                    insets: isCovered ? area.safeAreaInsets : EdgeInsets(), isWide: isWide) {
                         withAnimation(.easeInOut(duration: 0.2)) { if isWide { showsControls.toggle() } else { isFull.toggle() } }
                     }

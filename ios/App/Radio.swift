@@ -24,6 +24,8 @@ final class Radio {
 
     private(set) var source: RadioSource?
     private(set) var pick: Pick?
+    /// What the last song looks like, also while the first one of another station is looked for.
+    private(set) var picture: SongPicture?
     /// Between songs, or before the first one.
     private(set) var isChanging = false
     /// When the radio falls silent, if a sleep timer is set.
@@ -101,6 +103,7 @@ final class Radio {
     func turnOff() {
         guard source != nil else { return }
         stop()
+        picture = nil
         nowPlaying?.clear()
     }
 
@@ -231,6 +234,7 @@ final class Radio {
 
     private func play(_ pick: Pick) {
         self.pick = pick
+        picture = pick.picture
         played = 0
         player.play(pick.editor, pick.song, named: pick.name)
         opened = player.opened

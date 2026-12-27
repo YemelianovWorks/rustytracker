@@ -217,6 +217,8 @@ struct FlowLines: View {
 struct SongDisc: View {
     let picture: SongPicture?
     let turn: Double
+    private static let blank = CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                         bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)?.makeImage().map { Image(decorative: $0, scale: 1) }
     /// Only the upper part, as wide as there is room.
     var showsTop = false
 
@@ -237,9 +239,10 @@ struct SongDisc: View {
     var body: some View {
         GeometryReader { area in
             let (middle, radius) = Self.place(in: area.size, showsTop: showsTop)
-            if let picture, let disc = picture.disc {
+            // Before the first song it has no slots.
+            if let disc = picture?.disc ?? Self.blank {
                 Rectangle().colorEffect(ShaderLibrary.default.songDisc(
-                    .float2(area.size), .float2(middle), .float(radius), .float(turn), .float(CGFloat(picture.channels)),
+                    .float2(area.size), .float2(middle), .float(radius), .float(turn), .float(CGFloat(picture?.channels ?? 1)),
                     .image(disc)))
             }
         }
