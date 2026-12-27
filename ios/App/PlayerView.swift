@@ -9,6 +9,7 @@ struct PlayerView: View {
     @State private var page: LibraryView.Page?
     @State private var choice: LibraryView.Choice?
     @State private var changingSettings = false
+    @State private var changingAppSettings = false
     @State private var editingInstrument = false
     @State private var fileToSave: SongFile?
     /// A MOD file waiting for the user to accept what it loses.
@@ -21,13 +22,13 @@ struct PlayerView: View {
     var body: some View {
         Group {
             if radio.source != nil {
-                RadioScreen(radio: radio, player: player, openSongs: { page = .songs })
+                RadioScreen(radio: radio, player: player, openSongs: { page = .songs }, openSettings: { changingAppSettings = true })
             } else if let song = player.song {
                 TrackerView(player: player, song: song, openSongs: { page = .songs },
                             openSettings: { player.pause(); changingSettings = true },
                             openInstrument: { editingInstrument = true }, save: save)
             } else {
-                StartView(show: { page = $0 }, startNewSong: { open(.new) })
+                StartView(show: { page = $0 }, startNewSong: { open(.new) }, openSettings: { changingAppSettings = true })
             }
         }
         .preferredColorScheme(.dark)
@@ -46,6 +47,7 @@ struct PlayerView: View {
         .sheet(isPresented: $changingSettings) {
             SongSettings(player: player, title: player.song?.title ?? "", tempo: player.tempo, restart: player.restart, isLinear: player.isLinear)
         }
+        .sheet(isPresented: $changingAppSettings) { PanelPages { SettingsView(player: player) } }
         .sheet(item: $songToExport) { song in
             ExportView(song: song, name: player.fileName, leavesOutChannels: player.muted != 0)
         }
@@ -146,6 +148,7 @@ struct PlayerView: View {
 private struct StartView: View {
     let show: (LibraryView.Page) -> Void
     let startNewSong: () -> Void
+    let openSettings: () -> Void
 
     var body: some View {
         VStack(spacing: 20) {
@@ -159,11 +162,18 @@ private struct StartView: View {
                     key("New song", "plus") { startNewSong() }
                     key("Songs", "music.note.list") { show(.songs) }
                 }
+                Button(action: openSettings) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "gearshape").accessibilityHidden(true)
+                        Text("Settings").font(.panel(16))
+                    }
+                }
+                .frame(height: 46)
             }
             .buttonStyle(KeyStyle(fills: true))
             .foregroundStyle(Theme.note)
             .frame(maxWidth: 400)
-            .frame(height: 184)
+            .frame(height: 230)
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity)

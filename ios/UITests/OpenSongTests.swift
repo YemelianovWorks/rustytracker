@@ -437,9 +437,11 @@ final class OpenSongTests: XCTestCase {
         attach("segments-edited")
         for look in ["Glass", "Segments"] {
             app.buttons["Song settings"].tap()
-            app.swipeUp()
+            app.buttons["App settings"].tap()
+            XCTAssertTrue(app.buttons[look].wait(for: \.isHittable, toEqual: true, timeout: 5))
             app.buttons[look].tap()
             attach("look-\(look)")
+            app.buttons["Back"].tap()
             app.buttons["Done"].tap()
             sleep(1)
             attach("notes-\(look)")
@@ -619,6 +621,11 @@ final class OpenSongTests: XCTestCase {
         XCTAssertTrue(app.searchFields["Artist or song"].waitForExistence(timeout: 5))
         attach("start-online")
         app.buttons["Back"].tap()
+        XCTAssertTrue(app.buttons["Settings"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.switches["Surround sound"].waitForExistence(timeout: 5))
+        attach("start-settings")
+        app.buttons["Back"].tap()
         XCTAssertTrue(app.buttons["Songs"].wait(for: \.isHittable, toEqual: true, timeout: 5))
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(1)
@@ -712,7 +719,7 @@ final class OpenSongTests: XCTestCase {
         for _ in 0..<6 where !meter.exists { picture.swipeDown(); sleep(1) }
         XCTAssertTrue(meter.exists, "no meters")
         assertMoves(picture, "meters")
-        for name in ["disc", "spectrum", "wave", "plasma", "tunnel", "stars"] {
+        for name in ["disc", "spectrum", "wave"] {
             picture.swipeUp()
             sleep(2)
             XCTAssertTrue(meter.waitForNonExistence(timeout: 3), "a swipe up does not lead to \(name)")
@@ -771,6 +778,12 @@ final class OpenSongTests: XCTestCase {
         XCTAssertTrue(sleeping.waitForExistence(timeout: 3))
         attach("radio-sleep")
         sleeping.tap()
+        app.buttons["More for the radio"].tap()
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.switches["Play only downloaded songs"].waitForExistence(timeout: 5))
+        attach("radio-settings")
+        app.buttons["Back"].tap()
+        XCTAssertTrue(app.buttons["Songs"].firstMatch.wait(for: \.isHittable, toEqual: true, timeout: 5))
         app.buttons["Songs"].firstMatch.tap()
         app.collectionViews.buttons["Radio"].tap()
         app.buttons["1 favorite song"].tap()

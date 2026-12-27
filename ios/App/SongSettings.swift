@@ -2,9 +2,7 @@ import SwiftUI
 
 /// The title and starting tempo of the song, and where it repeats from.
 struct SongSettings: View {
-    @Bindable var player: Player
-    @AppStorage(NoteLook.key) private var look = NoteLook.segments
-    @AppStorage("showsScopes") private var showsScopes = true
+    let player: Player
     @State var title: String
     @State var tempo: SongEditor.Tempo
     @State var restart: Int
@@ -24,15 +22,7 @@ struct SongSettings: View {
                     KeyRow(choices: [true, false], chosen: $isLinear) { $0 ? "Linear" : "Amiga" }.frame(width: 160)
                 }
                 NavigationLink("Clean up") { CleanUpView(player: player) }
-                Section("In every song") {
-                    Toggle("Surround sound", isOn: $player.playsSurround)
-                    Toggle("Show scopes", isOn: $showsScopes)
-                    HStack {
-                        Text("Drawn notes").frame(maxWidth: .infinity, alignment: .leading)
-                        KeyRow(choices: NoteLook.allCases, chosen: $look, name: \.rawValue).frame(width: 180)
-                    }
-                    Toggle("Record note offs while playing", isOn: $player.recordsNoteOffs)
-                }
+                NavigationLink("App settings") { SettingsView(player: player) }
             }
             .panelBar("Song settings", leading: { BarKey(title: "Cancel") { dismiss() } }, trailing: {
                 BarKey(title: "Done") {

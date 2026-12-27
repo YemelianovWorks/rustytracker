@@ -102,10 +102,6 @@ final class AudioAnalyzer {
     /// Seconds of music, so that pictures stand still while it does.
     private(set) var time = 0.0
 
-    var bass: Float { average(0..<5) }
-    var middle: Float { average(5..<14) }
-    var treble: Float { average(14..<Self.bands) }
-
     private static let peakHold = 0.6
     private static let capHold: Float = 0.35
     private static let capFall: Float = 0.7
@@ -168,8 +164,6 @@ final class AudioAnalyzer {
             }
         }
     }
-
-    private func average(_ bands: Range<Int>) -> Float { vDSP.mean(levels[bands]) }
 }
 
 /// How strong the notes of each band are.
