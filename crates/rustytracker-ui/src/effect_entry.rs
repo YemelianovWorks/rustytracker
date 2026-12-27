@@ -14,6 +14,7 @@ const EMPTY_EFFECT_OPERAND: u8 = 0x00;
 const NIBBLE_MASK: u8 = 0x0f;
 const EFFECT_VOLUME: u8 = 0x0c;
 const EFFECT_GLOBAL_VOLUME: u8 = 0x10;
+const EFFECT_EXTRA_FINE_PORTAMENTO: u8 = 0x21;
 /// Volumes are typed and shown as 0-64 (hex 40) but stored as 0-255.
 const SHOWN_VOLUME_MAX: u16 = 64;
 const STORED_VOLUME_MAX: u16 = 255;
@@ -63,7 +64,55 @@ fn stored_volume(shown: u8) -> u8 {
     (shown * STORED_VOLUME_MAX).div_ceil(SHOWN_VOLUME_MAX) as u8
 }
 
+/// Starts the effect of a letter past F, with operand 0. `None` for letters
+/// without an effect, and for Y and Z unless the song has a third effect.
+pub(crate) fn effect_of_letter(letter: char, has_third_effect: bool) -> Option<EffectCommand> {
+    let letters = if has_third_effect {
+        "GHKLPRTXYZ"
+    } else {
+        "GHKLPRTX"
+    };
+    let effect = letters.contains(letter).then(|| letter.to_digit(36))??;
+    Some(EffectCommand {
+        effect: effect as u8,
+        operand: 0,
+    })
+}
+
+/// Adds a digit to an effect started by `effect_of_letter`. An X becomes X1 or X2
+/// first and does not take other digits there.
+fn append_operand_digit(effect: EffectCommand, digit: u8) -> EffectCommand {
+    let push = |operand: u8| operand << EFFECT_NIBBLE_BITS | digit;
+    match effect.effect {
+        EFFECT_EXTRA_FINE_PORTAMENTO => {
+            let started = INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE + digit;
+            let known = INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN..=INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX;
+            EffectCommand {
+                effect: if known.contains(&started) {
+                    started
+                } else {
+                    effect.effect
+                },
+                operand: 0,
+            }
+        }
+        EFFECT_GLOBAL_VOLUME => EffectCommand {
+            operand: stored_volume(push(shown_volume(effect.operand))),
+            ..effect
+        },
+        _ => EffectCommand {
+            operand: push(effect.operand),
+            ..effect
+        },
+    }
+}
+
 pub(crate) fn append_effect_digit(effect: EffectCommand, digit: u8) -> EffectCommand {
+    if (EFFECT_GLOBAL_VOLUME..=EFFECT_LAST_LETTER).contains(&effect.effect)
+        && effect.effect != INTERNAL_EFFECT_NONZERO_ARPEGGIO
+    {
+        return append_operand_digit(effect, digit & NIBBLE_MASK);
+    }
     let entry_value = effect_to_entry_value(effect);
     let shifted_value = (entry_value << EFFECT_NIBBLE_BITS) | u16::from(digit & NIBBLE_MASK);
     let value = if preserves_effect_command_during_append(effect) {
@@ -171,6 +220,35 @@ mod tests {
             assert_eq!(stored_volume(shown), read, "{shown}");
             assert_eq!(shown_volume(read), shown);
         }
+    }
+
+    #[test]
+    fn letters_start_effects_and_digits_follow() {
+        let typed = |letter, digits: [u8; 2]| {
+            let started = effect_of_letter(letter, true).unwrap();
+            effect_text(digits.into_iter().fold(started, append_effect_digit))
+        };
+        for (letter, digits, text) in [
+            ('G', [4, 0], "G40"),
+            ('G', [2, 0], "G20"),
+            ('G', [0xf, 0xf], "G40"),
+            ('H', [0, 1], "H01"),
+            ('K', [0, 5], "K05"),
+            ('L', [1, 0], "L10"),
+            ('P', [2, 0], "P20"),
+            ('R', [8, 2], "R82"),
+            ('T', [1, 1], "T11"),
+            ('X', [1, 5], "X15"),
+            ('X', [2, 0xf], "X2F"),
+            ('Y', [4, 8], "Y48"),
+            ('Z', [7, 0xf], "Z7F"),
+        ] {
+            assert_eq!(typed(letter, digits), text);
+        }
+        for letter in ['F', 'I', 'S', 'W'] {
+            assert_eq!(effect_of_letter(letter, true), None, "{letter}");
+        }
+        assert_eq!(effect_of_letter('Z', false), None, "XM has no Z");
     }
 
     #[test]

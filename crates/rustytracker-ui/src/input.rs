@@ -239,6 +239,17 @@ impl RustyTrackerApp {
                         self.commit_edit_to_audio();
                     }
                 }
+
+                // Effects past F, by their letters
+                let effect = LETTER_KEYS
+                    .iter()
+                    .filter(|(key, _)| input.key_pressed(*key))
+                    .find_map(|(key, _)| self.effect_of_key(*key));
+                if let Some(effect) = effect {
+                    if self.start_effect(effect, &mut field_entry_state) {
+                        self.commit_edit_to_audio();
+                    }
+                }
             }
         });
 
@@ -486,7 +497,38 @@ impl RustyTrackerApp {
     fn should_preview_note_key(&self, key: Key) -> bool {
         !(self.edits_pattern()
             && self.active_field != ActiveField::Note
-            && key_to_hex_digit(key).is_some())
+            && (key_to_hex_digit(key).is_some() || self.effect_of_key(key).is_some()))
+    }
+
+    /// The effect a key past F starts, if the cursor is on one.
+    fn effect_of_key(&self, key: Key) -> Option<EffectCommand> {
+        if matches!(
+            self.active_field,
+            ActiveField::Note | ActiveField::Instrument
+        ) {
+            return None;
+        }
+        let (_, letter) = LETTER_KEYS.iter().find(|(known, _)| *known == key)?;
+        let has_third = self.fields().contains(&ActiveField::Effect2);
+        crate::effect_entry::effect_of_letter(*letter, has_third)
+    }
+
+    /// Begins an effect with its letter. The next two digits fill it in.
+    fn start_effect(&mut self, effect: EffectCommand, entry: &mut FieldEntryState) -> bool {
+        entry.reset();
+        entry.begin_digit(self.field_entry_location());
+        let is_set = self
+            .editor
+            .set_effect(
+                self.get_active_pattern_index(),
+                self.active_channel,
+                self.active_row,
+                self.active_effect_slot(),
+                effect,
+            )
+            .is_ok();
+        entry.digits_entered = u8::from(is_set);
+        is_set
     }
 
     fn adjust_selected_instrument(&mut self, delta: i16) {
@@ -623,6 +665,20 @@ const OCTAVE_KEYS: [(Key, u8); 9] = [
     (Key::F7, 6),
     (Key::F8, 7),
     (Key::F9, 8),
+];
+
+/// Effects past F have these letters.
+const LETTER_KEYS: [(Key, char); 10] = [
+    (Key::G, 'G'),
+    (Key::H, 'H'),
+    (Key::K, 'K'),
+    (Key::L, 'L'),
+    (Key::P, 'P'),
+    (Key::R, 'R'),
+    (Key::T, 'T'),
+    (Key::X, 'X'),
+    (Key::Y, 'Y'),
+    (Key::Z, 'Z'),
 ];
 
 const HEX_KEYS: [(Key, u8); 16] = [
@@ -806,6 +862,35 @@ mod tests {
     }
 
     #[test]
+    fn effects_past_f_are_typed_with_their_letters() {
+        let ctx = egui::Context::default();
+        let mut app = RustyTrackerApp::new(&ctx);
+        app.edit_mode = true;
+        app.active_field = ActiveField::Effect1;
+        assert!(!app.should_preview_note_key(Key::R), "no note is heard");
+        for key in [Key::R, Key::Num8, Key::Num2] {
+            press(&mut app, &ctx, key, egui::Modifiers::NONE);
+        }
+        assert_eq!(
+            (app.active_field, app.active_channel),
+            (ActiveField::Note, 1)
+        );
+        app.navigate_field(false);
+        let effect = EffectCommand {
+            effect: 0x1b,
+            operand: 0x82,
+        };
+        assert_eq!(active_cell(&app).effects[1], effect);
+
+        // Z needs a song of Impulse Tracker, and Ctrl+Z is still undo.
+        press(&mut app, &ctx, Key::Z, egui::Modifiers::NONE);
+        assert_eq!(active_cell(&app).effects[1], effect);
+        app.active_field = ActiveField::Instrument;
+        press(&mut app, &ctx, Key::R, egui::Modifiers::NONE);
+        assert_eq!(active_cell(&app).effects[1], effect);
+    }
+
+    #[test]
     fn a_third_effect_is_reached_changed_and_cleared() {
         let mut app = app();
         app.active_field = ActiveField::Effect1;
@@ -869,7 +954,11 @@ mod tests {
         app.active_field = ActiveField::Effect0;
 
         assert!(!app.should_preview_note_key(Key::C));
-        assert!(app.should_preview_note_key(Key::G));
+        assert!(!app.should_preview_note_key(Key::G), "an effect");
+        assert!(
+            app.should_preview_note_key(Key::S),
+            "no effect has this letter"
+        );
 
         app.active_field = ActiveField::Note;
         assert!(app.should_preview_note_key(Key::C));
