@@ -344,12 +344,8 @@ impl Stored for SampleData {
             0 => Some(Self::Empty),
             1 => from.sound(|bytes| Self::pcm8(bytes.iter().map(|value| *value as i8).collect())),
             2 => from.sound(|bytes| {
-                let pairs = bytes.chunks_exact(2);
-                Self::pcm16(
-                    pairs
-                        .map(|pair| i16::from_le_bytes([pair[0], pair[1]]))
-                        .collect(),
-                )
+                let (pairs, _) = bytes.as_chunks();
+                Self::pcm16(pairs.iter().map(|pair| i16::from_le_bytes(*pair)).collect())
             }),
             _ => None,
         }
