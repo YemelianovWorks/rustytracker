@@ -31,6 +31,8 @@ pub(crate) struct Converter {
     pub(crate) instruments: Vec<Instrument>,
     pub(crate) samples: Vec<Sample>,
     pub(crate) next_instrument: usize,
+    /// Mono songs have no surround sound.
+    pub(crate) is_stereo: bool,
     /// Instruments added to be heard at another panning or some octaves up.
     pub(crate) copies: HashMap<(u8, u8, u8), u8>,
 }
@@ -40,6 +42,9 @@ pub(crate) struct Converter {
 struct ChannelMemory {
     operand: u8,
     pan: u8,
+    is_surround: bool,
+    /// Whether the XM has surround sound there.
+    heard_surround: bool,
     has_played: bool,
     /// A tone portamento has given it somewhere to slide to.
     has_target: bool,
@@ -56,6 +61,8 @@ impl Converter {
         let start = |&pan: &u8| ChannelMemory {
             operand: 0,
             pan,
+            is_surround: false,
+            heard_surround: false,
             has_played: false,
             has_target: false,
         };
@@ -175,10 +182,22 @@ impl Converter {
         }
         memory.has_played |= note != Note::Empty && instrument != 0;
 
+        // An instrument turns surround sound off.
+        memory.heard_surround &= self.sample(instrument).is_none();
         let sets_pan = effects.iter().find(|effect| effect.effect == PANNING);
         let mut pan = None;
-        if let Some(effect) = sets_pan {
+        if effects[1] == command(SOUND_CONTROL, 1) {
+            memory.pan = PAN_CENTER;
+            memory.is_surround = true;
+            memory.heard_surround = true;
+        } else if let Some(effect) = sets_pan {
             memory.pan = effect.operand;
+            memory.is_surround = false;
+            memory.heard_surround = false;
+        } else if memory.is_surround && !memory.heard_surround && effects[1] == NONE {
+            // Until there is room for it the note comes from the middle.
+            effects[1] = command(SOUND_CONTROL, 1);
+            memory.heard_surround = true;
         } else if let Some(sample) = self.sample(instrument) {
             // An instrument brings its panning along, which this channel may not have.
             if sample.panning != memory.pan {
@@ -306,6 +325,7 @@ impl Converter {
                 0x3 => command(VIBRATO_WAVE, low),
                 0x4 => command(TREMOLO_WAVE, low),
                 0x8 => command(PANNING, pan(low)),
+                0x9 if low == 1 => self.surround(),
                 0xb => command(PATTERN_LOOP, low),
                 0xc if low != 0 => command(CUT_NOTE, low),
                 0xd => command(DELAY_NOTE, low),
@@ -321,9 +341,16 @@ impl Converter {
             23 => command(GLOBAL_VOLUME_SLIDE, operand),
             // X: panning, up to 80
             24 if operand <= 0x80 => command(PANNING, off_center(operand.saturating_mul(2))),
-            // Surround sound is heard on both sides.
-            24 if operand == SURROUND => command(PANNING, PAN_CENTER),
+            24 if operand == SURROUND => self.surround(),
             _ => NONE,
+        }
+    }
+
+    fn surround(&self) -> EffectCommand {
+        if self.is_stereo {
+            command(SOUND_CONTROL, 1)
+        } else {
+            command(PANNING, PAN_CENTER)
         }
     }
 }

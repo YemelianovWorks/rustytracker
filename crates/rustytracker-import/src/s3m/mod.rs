@@ -104,6 +104,7 @@ pub(crate) fn parse(bytes: &[u8]) -> Result<Module, ImportError> {
         next_instrument: instrument_count,
         instruments,
         samples,
+        is_stereo: master & STEREO_FLAG != 0,
         copies: Default::default(),
     };
     let patterns = converter.patterns(&cells, &orders);
