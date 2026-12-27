@@ -571,9 +571,8 @@ final class Player {
     func undo() { edit(changesInstruments: true) { $0.undo() } }
     func redo() { edit(changesInstruments: true) { $0.redo() } }
 
-    /// The song as an XM file.
-    func xm() throws -> Data { try editor?.xm() ?? Data() }
-
+    /// The song as a file, and what that cannot hold.
+    func xm() throws -> (data: Data, losses: String) { try editor?.xm() ?? (Data(), "") }
     func mod() throws -> (data: Data, losses: String) { try editor?.mod() ?? (Data(), "") }
 
     /// A copy of the song to play into a file, without the muted channels.
@@ -594,7 +593,7 @@ final class Player {
         draftTask = nil
         guard let draft, let editor, hasUnsavedChanges else { return }
         do {
-            try draft.write(editor.xm(), name: fileName)
+            try draft.write(editor.draft(), name: fileName)
         } catch {
             errorMessage = "Your changes could not be kept: \(error.localizedDescription)"
         }
@@ -620,9 +619,11 @@ final class Player {
     private func restoreDraft() {
         guard let url = draft?.file else { return }
         do {
-            let editor = try SongEditor(data: Data(contentsOf: url))
+            let editor = try SongEditor(draft: Data(contentsOf: url))
             show(editor, try editor.song(), named: url.deletingPathExtension().lastPathComponent)
             hasUnsavedChanges = true
+            canUndo = editor.canUndo
+            canRedo = editor.canRedo
         } catch {
             errorMessage = "Your last changes could not be read: \(error.localizedDescription)"
         }

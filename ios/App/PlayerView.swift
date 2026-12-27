@@ -13,7 +13,7 @@ struct PlayerView: View {
     @State private var fileToSave: SongFile?
     /// A MOD file waiting for the user to accept what it loses.
     @State private var lossyFile: SongFile?
-    @State private var lostSomething = false
+    @State private var keepsChanges = false
     @State private var songToExport: Song?
     /// A song waiting for the user to give up unsaved changes.
     @State private var nextSong: NextSong?
@@ -56,11 +56,11 @@ struct PlayerView: View {
         .sheet(item: $songToExport) { song in
             ExportView(song: song, name: player.fileName, leavesOutChannels: player.muted != 0)
         }
-        .alert("MOD holds less than XM", isPresented: isAskingToLose, presenting: lossyFile) { file in
+        .alert("The file will hold less than the song", isPresented: isAskingToLose, presenting: lossyFile) { file in
             Button("Save anyway") { save(file) }
             Button("Cancel", role: .cancel) {}
         } message: { file in
-            Text("This will be lost:\n\(file.losses)\n\nSave as XM too, to keep everything.")
+            Text("This will be lost:\n\(file.losses)\n\n\(file.type == .modSong ? "An XM holds more." : "Keep the file you opened, it still has everything.")")
         }
         .fullScreenCover(isPresented: $editingInstrument) { InstrumentView(player: player) }
         // XM, MOD, S3M and IT have no system file type, so any file can be picked and
@@ -80,7 +80,7 @@ struct PlayerView: View {
         .fileExporter(isPresented: isSaving, document: fileToSave, contentType: fileToSave?.type ?? .xmSong, defaultFilename: player.fileName) { result in
             switch result {
             // A MOD that lost something does not replace the song.
-            case .success: if !lostSomething { player.saved() }
+            case .success: if !keepsChanges { player.saved() }
             case .failure(let error): player.errorMessage = error.localizedDescription
             }
         }
@@ -117,11 +117,8 @@ struct PlayerView: View {
     private func save(_ format: SaveFormat) {
         do {
             switch format {
-            case .xm: save(SongFile(data: try player.xm()))
-            case .mod:
-                let (data, losses) = try player.mod()
-                let file = SongFile(data: data, type: .modSong, losses: losses)
-                if losses.isEmpty { save(file) } else { lossyFile = file }
+            case .xm: offer(try player.xm(), as: .xmSong)
+            case .mod: offer(try player.mod(), as: .modSong)
             case .wav:
                 player.pause()
                 songToExport = try player.songToExport()
@@ -131,8 +128,15 @@ struct PlayerView: View {
         }
     }
 
+    /// Asks first if the file would hold less than the song.
+    private func offer(_ made: (data: Data, losses: String), as type: UTType) {
+        let file = SongFile(data: made.data, type: type, losses: made.losses)
+        if file.losses.isEmpty { save(file) } else { lossyFile = file }
+    }
+
     private func save(_ file: SongFile) {
-        lostSomething = !file.losses.isEmpty
+        // An XM is the most that can be saved, so nothing is left to do after it.
+        keepsChanges = file.type == .modSong && !file.losses.isEmpty
         fileToSave = file
     }
 

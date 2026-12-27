@@ -5,7 +5,6 @@ use crate::effects::{RtEffect, UNKNOWN, VOLUME};
 use crate::new_song::new_song;
 use crate::sample_tools::Clip;
 use crate::{play_up_to, read_module, song, start, write_text, RtSong};
-use rustytracker_core::validation::validate_module_for_export;
 use rustytracker_core::{
     EffectCommand, FrequencyTable, Module, ModuleTitle, Note, Pattern, PatternCell,
     FIRST_XM_NOTE_VALUE, MAX_ACTIVE_ORDERS, MAX_PATTERNS, MAX_XM_NOTES, NOTE_OFF_VALUE,
@@ -75,6 +74,10 @@ pub struct RtCell {
 }
 
 impl RtEditor {
+    pub(crate) fn new(editor: ModuleEditor) -> Self {
+        Self(editor, Vec::new(), Clip::default())
+    }
+
     pub(crate) fn module(&self) -> &Module {
         self.0.module()
     }
@@ -257,15 +260,6 @@ impl RtEditor {
         self.0.replace_module_with_undo(module);
         changed
     }
-
-    fn xm(&self) -> Result<Vec<u8>, String> {
-        let checked = validate_module_for_export(self.0.module(), "xm");
-        if !checked.is_valid() {
-            return Err(checked.errors.join("; "));
-        }
-        rustytracker_xm::write_xm_module(self.0.module())
-            .map_err(|error| format!("This song cannot be stored as XM ({error:?})"))
-    }
 }
 
 /// # Safety
@@ -283,11 +277,7 @@ pub unsafe extern "C" fn rt_editor_open(
         std::slice::from_raw_parts(bytes, length)
     };
     match read_module(bytes) {
-        Ok(module) => Box::into_raw(Box::new(RtEditor(
-            ModuleEditor::new(module),
-            Vec::new(),
-            Clip::default(),
-        ))),
+        Ok(module) => Box::into_raw(Box::new(RtEditor::new(ModuleEditor::new(module)))),
         Err(message) => {
             write_text(&message, error, error_capacity);
             std::ptr::null_mut()
@@ -298,11 +288,7 @@ pub unsafe extern "C" fn rt_editor_open(
 /// A new song with a few instruments and one empty pattern.
 #[no_mangle]
 pub extern "C" fn rt_editor_new() -> *mut RtEditor {
-    Box::into_raw(Box::new(RtEditor(
-        ModuleEditor::new(new_song()),
-        Vec::new(),
-        Clip::default(),
-    )))
+    Box::into_raw(Box::new(RtEditor::new(ModuleEditor::new(new_song()))))
 }
 
 /// # Safety
@@ -630,29 +616,6 @@ pub unsafe extern "C" fn rt_editor_instrument_name(
 }
 
 /// # Safety
-/// `editor` must be a live editor, `length` must be writable, and `error` must
-/// be null or point to `error_capacity` writable bytes.
-#[no_mangle]
-pub unsafe extern "C" fn rt_editor_write_xm(
-    editor: *const RtEditor,
-    length: *mut usize,
-    error: *mut c_char,
-    error_capacity: usize,
-) -> *mut u8 {
-    match (*editor).xm() {
-        Ok(bytes) => {
-            *length = bytes.len();
-            Box::into_raw(bytes.into_boxed_slice()).cast()
-        }
-        Err(message) => {
-            *length = 0;
-            write_text(&message, error, error_capacity);
-            std::ptr::null_mut()
-        }
-    }
-}
-
-/// # Safety
 /// `bytes` must be null, or come from `rt_editor_write_xm` with this `length`
 /// and not have been freed.
 #[no_mangle]
@@ -667,6 +630,7 @@ pub unsafe extern "C" fn rt_bytes_free(bytes: *mut u8, length: usize) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::export::rt_editor_write_xm;
     use crate::tests::tiny_mod;
     use crate::{rt_song_free, rt_song_position, rt_song_row_text};
     use std::ffi::CStr;
@@ -702,7 +666,7 @@ mod tests {
         fn xm(&self) -> Vec<u8> {
             let mut length = 0;
             unsafe {
-                let bytes = rt_editor_write_xm(self.0, &mut length, null_mut(), 0);
+                let bytes = rt_editor_write_xm(self.0, &mut length, null_mut(), 0, null_mut(), 0);
                 assert!(!bytes.is_null());
                 let copy = std::slice::from_raw_parts(bytes, length).to_vec();
                 rt_bytes_free(bytes, length);

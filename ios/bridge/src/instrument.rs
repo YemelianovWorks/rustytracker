@@ -878,8 +878,9 @@ mod tests {
     use super::*;
     use crate::editor::{
         rt_bytes_free, rt_editor_free, rt_editor_instrument_count, rt_editor_new, rt_editor_open,
-        rt_editor_set_note, rt_editor_song, rt_editor_undo, rt_editor_write_xm, RtCell,
+        rt_editor_set_note, rt_editor_song, rt_editor_undo, RtCell,
     };
+    use crate::export::rt_editor_write_xm;
     use crate::{rt_song_free, rt_song_update};
     use std::ptr::null_mut;
 
@@ -914,7 +915,7 @@ mod tests {
         fn saved(&self) -> Self {
             let mut length = 0;
             unsafe {
-                let bytes = rt_editor_write_xm(self.0, &mut length, null_mut(), 0);
+                let bytes = rt_editor_write_xm(self.0, &mut length, null_mut(), 0, null_mut(), 0);
                 assert!(!bytes.is_null());
                 let editor = rt_editor_open(bytes, length, null_mut(), 0);
                 rt_bytes_free(bytes, length);

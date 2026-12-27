@@ -1,14 +1,14 @@
 //! Songs in the forms other programs take: MOD files, and sound of a known
 //! length.
 
-use crate::{start, write_text, RtEditor, RtSong};
+use crate::{read_module, start, write_text, RtEditor, RtSong};
 use rustytracker_core::validation::validate_module_for_export;
 use rustytracker_core::{
-    EffectCommand, FrequencyTable, Module, Note, SampleData, SampleLoopKind, Vibrato, MAX_XM_NOTES,
-    SAMPLE_DEFAULT_PANNING,
+    EffectCommand, Envelope, FrequencyTable, Instrument, Module, Note, PatternCell, SampleData,
+    SampleLoopKind, Vibrato, MAX_XM_NOTES, SAMPLE_DEFAULT_PANNING,
 };
 use rustytracker_play::{
-    TickAdvance, EFFECT_PATTERN_BREAK, EFFECT_PATTERN_DELAY, EFFECT_PATTERN_LOOP,
+    TickAdvance, EFFECT_PANNING, EFFECT_PATTERN_BREAK, EFFECT_PATTERN_DELAY, EFFECT_PATTERN_LOOP,
     EFFECT_PORTAMENTO_DOWN, EFFECT_PORTAMENTO_UP, EFFECT_POSITION_JUMP, EFFECT_SET_SPEED_BPM,
     EFFECT_TONE_PORTAMENTO, EFFECT_TONE_PORTAMENTO_VOLSLIDE, SPEED_BPM_THRESHOLD,
     WAV_MAX_RENDER_SECONDS,
@@ -222,6 +222,99 @@ fn bake_tempo(module: &mut Module) -> Option<usize> {
 }
 
 /// The song as a MOD file, and what it loses, a line for each.
+/// Whether nothing of `cell` is missing in `saved`. Effects may change places,
+/// and the volume column rounds a panning.
+fn keeps_cell(saved: &PatternCell, cell: &PatternCell) -> bool {
+    let rounded = |effect: &EffectCommand| match effect.effect {
+        EFFECT_PANNING => (effect.effect, effect.operand >> 4),
+        _ => (effect.effect, effect.operand),
+    };
+    let kept = |effect: &EffectCommand| {
+        *effect == EffectCommand::default()
+            || (saved.effects.iter()).any(|other| rounded(other) == rounded(effect))
+    };
+    saved.note == cell.note && saved.instrument == cell.instrument && cell.effects.iter().all(kept)
+}
+
+fn count_changed_cells(module: &Module, saved: &Module) -> usize {
+    let channels = module.header.channel_count;
+    (module.patterns.iter().zip(&saved.patterns))
+        .flat_map(|(old, new)| {
+            (0..old.rows())
+                .flat_map(move |row| (0..channels).map(move |channel| (channel, row)))
+                .filter(|(channel, row)| {
+                    match (old.cell(*channel, *row), new.cell(*channel, *row)) {
+                        (Ok(old), Ok(new)) => !keeps_cell(new, old),
+                        (old, _) => old.is_ok(),
+                    }
+                })
+        })
+        .count()
+}
+
+fn keeps_envelope(saved: &Envelope, envelope: &Envelope) -> bool {
+    let count = usize::from(envelope.point_count);
+    let used = |envelope: &Envelope| {
+        let points: Vec<_> = envelope.points.iter().take(count).copied().collect();
+        let marks = (
+            envelope.sustain_point,
+            envelope.loop_start_point,
+            envelope.loop_end_point,
+        );
+        (points, envelope.point_count, envelope.flags, marks)
+    };
+    count == 0 || used(saved) == used(envelope)
+}
+
+/// A cutoff that is all the way open lets everything through.
+fn filters(instrument: &Instrument) -> bool {
+    instrument.filter.is_some_and(|filter| {
+        filter.has_envelope
+            || filter.cutoff.is_some_and(|cutoff| cutoff < 127)
+            || filter.resonance.is_some_and(|resonance| resonance > 0)
+    })
+}
+
+/// The song as an XM file, and what is missing when that is read again, a line
+/// for each.
+fn to_xm(module: &Module) -> Result<(Vec<u8>, String), String> {
+    let checked = validate_module_for_export(module, "xm");
+    if !checked.is_valid() {
+        return Err(checked.errors.join("; "));
+    }
+    let bytes = rustytracker_xm::write_xm_module(module)
+        .map_err(|error| format!("This song cannot be stored as XM ({error:?})"))?;
+    let saved = read_module(&bytes)?;
+
+    let cells = count_changed_cells(module, &saved);
+    let instruments = || module.instruments.iter().zip(&saved.instruments);
+    let losses = [
+        (
+            cells > 0,
+            format!("Notes or effects in {cells} cells that XM does not have"),
+        ),
+        (
+            instruments().any(|(old, _)| old.pitch_envelope.point_count > 0 || filters(old)),
+            "Filters and pitch envelopes of instruments".to_owned(),
+        ),
+        (
+            instruments().any(|(old, new)| {
+                !keeps_envelope(&new.volume_envelope, &old.volume_envelope)
+                    || !keeps_envelope(&new.panning_envelope, &old.panning_envelope)
+            }),
+            "Parts of volume or panning envelopes".to_owned(),
+        ),
+    ];
+    Ok((bytes, lines(losses)))
+}
+
+fn lines(losses: impl IntoIterator<Item = (bool, String)>) -> String {
+    let losses: Vec<_> = (losses.into_iter())
+        .filter_map(|(is_lost, text)| is_lost.then_some(text))
+        .collect();
+    losses.join("\n")
+}
+
 fn to_mod(module: &Module) -> Result<(Vec<u8>, String), String> {
     let checked = validate_module_for_export(module, "mod");
     if !checked.is_valid() {
@@ -304,26 +397,17 @@ fn to_mod(module: &Module) -> Result<(Vec<u8>, String), String> {
             "The exact speed of pitch slides".to_owned(),
         ),
     ];
-    let losses: Vec<_> = (losses.into_iter())
-        .filter_map(|(is_lost, text)| is_lost.then_some(text))
-        .collect();
-    Ok((bytes, losses.join("\n")))
+    Ok((bytes, lines(losses)))
 }
 
-/// # Safety
-/// `editor` must be a live editor, `length` must be writable, `losses` must
-/// point to `losses_capacity` writable bytes, and `error` must be null or point
-/// to `error_capacity` writable bytes.
-#[no_mangle]
-pub unsafe extern "C" fn rt_editor_write_mod(
-    editor: *const RtEditor,
+/// Hands a file and what it lost, or the reason there is none, to C.
+unsafe fn give(
+    file: Result<(Vec<u8>, String), String>,
     length: *mut usize,
-    losses: *mut c_char,
-    losses_capacity: usize,
-    error: *mut c_char,
-    error_capacity: usize,
+    (losses, losses_capacity): (*mut c_char, usize),
+    (error, error_capacity): (*mut c_char, usize),
 ) -> *mut u8 {
-    match to_mod((*editor).module()) {
+    match file {
         Ok((bytes, lost)) => {
             *length = bytes.len();
             write_text(&lost, losses, losses_capacity);
@@ -335,6 +419,47 @@ pub unsafe extern "C" fn rt_editor_write_mod(
             std::ptr::null_mut()
         }
     }
+}
+
+/// # Safety
+/// `editor` must be a live editor and `length` must be writable. `losses` and
+/// `error` must each be null or point to as many writable bytes as given.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_write_xm(
+    editor: *const RtEditor,
+    length: *mut usize,
+    losses: *mut c_char,
+    losses_capacity: usize,
+    error: *mut c_char,
+    error_capacity: usize,
+) -> *mut u8 {
+    let file = to_xm((*editor).module());
+    give(
+        file,
+        length,
+        (losses, losses_capacity),
+        (error, error_capacity),
+    )
+}
+
+/// # Safety
+/// As for `rt_editor_write_xm`.
+#[no_mangle]
+pub unsafe extern "C" fn rt_editor_write_mod(
+    editor: *const RtEditor,
+    length: *mut usize,
+    losses: *mut c_char,
+    losses_capacity: usize,
+    error: *mut c_char,
+    error_capacity: usize,
+) -> *mut u8 {
+    let file = to_mod((*editor).module());
+    give(
+        file,
+        length,
+        (losses, losses_capacity),
+        (error, error_capacity),
+    )
 }
 
 /// # Safety
@@ -373,9 +498,8 @@ pub unsafe extern "C" fn rt_song_timeline(
 mod tests {
     use super::*;
     use crate::new_song::new_song;
-    use crate::read_module;
     use crate::tests::tiny_mod;
-    use rustytracker_core::{Pattern, PatternCell};
+    use rustytracker_core::{Filter, Pattern};
 
     #[test]
     fn the_timeline_has_every_row_once() {
@@ -516,6 +640,31 @@ mod tests {
         );
         let (_, (_, losses)) = fill(EFFECT_PATTERN_DELAY, 1);
         assert!(losses.contains("The starting tempo"), "{losses}");
+    }
+
+    #[test]
+    fn losses_of_xm_files_are_told() {
+        let mut module = read_module(&tiny_mod()).unwrap();
+        assert_eq!(to_xm(&module).unwrap().1, "", "effects only change columns");
+        assert_eq!(to_xm(&new_song()).unwrap().1, "");
+
+        let open = Filter {
+            cutoff: Some(127),
+            ..Filter::default()
+        };
+        module.instruments[0].filter = Some(open);
+        assert_eq!(to_xm(&module).unwrap().1, "", "an open filter is not heard");
+        module.instruments[0].filter = Some(Filter {
+            cutoff: Some(60),
+            ..open
+        });
+        // The filter effect of Impulse Tracker.
+        put(&mut module, 0, Note::Key(49), 1, 0x23, 40);
+        let losses = to_xm(&module).unwrap().1;
+        for text in ["in 1 cells", "Filters"] {
+            assert!(losses.contains(text), "{text}: {losses}");
+        }
+        assert!(!losses.contains("envelopes\n"), "{losses}");
     }
 
     #[test]

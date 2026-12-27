@@ -193,6 +193,14 @@ final class SongEditor: @unchecked Sendable {
         self.init(handle: handle)
     }
 
+    /// Goes on from what `draft` gave.
+    convenience init(draft: Data) throws {
+        let handle = try draft.withUnsafeBytes { bytes in
+            try withReason { rt_editor_open_draft(bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, $0, $1) }
+        }
+        self.init(handle: handle)
+    }
+
     private init(handle: OpaquePointer) { self.handle = handle }
 
     /// Reads a name from the engine.
@@ -336,20 +344,33 @@ final class SongEditor: @unchecked Sendable {
     func undo() -> Bool { rt_editor_undo(handle) }
     func redo() -> Bool { rt_editor_redo(handle) }
 
-    /// The song as a MOD file, and what that cannot hold, a line for each.
-    func mod() throws -> (data: Data, losses: String) {
+    /// Everything there is, with what can be undone. No song format holds that.
+    func draft() -> Data {
         var length = 0
-        var losses = [CChar](repeating: 0, count: 1024)
-        let bytes = try withReason { rt_editor_write_mod(handle, &length, &losses, losses.count, $0, $1) }
-        defer { rt_bytes_free(bytes, length) }
-        return (Data(bytes: bytes, count: length), losses.withUnsafeBufferPointer { String(cString: $0.baseAddress!) })
-    }
-
-    func xm() throws -> Data {
-        var length = 0
-        let bytes = try withReason { rt_editor_write_xm(handle, &length, $0, $1) }
+        let bytes = rt_editor_write_draft(handle, &length)
         defer { rt_bytes_free(bytes, length) }
         return Data(bytes: bytes, count: length)
+    }
+
+    /// The song as a MOD file, and what that cannot hold, a line for each.
+    func mod() throws -> (data: Data, losses: String) {
+        try file(rt_editor_write_mod)
+    }
+
+    /// The same as an XM file.
+    func xm() throws -> (data: Data, losses: String) {
+        try file(rt_editor_write_xm)
+    }
+
+    private typealias Writer = (OpaquePointer, UnsafeMutablePointer<Int>, UnsafeMutablePointer<CChar>, Int,
+                                UnsafeMutablePointer<CChar>?, Int) -> UnsafeMutablePointer<UInt8>?
+
+    private func file(_ write: Writer) throws -> (data: Data, losses: String) {
+        var length = 0
+        var losses = [CChar](repeating: 0, count: 1024)
+        let bytes = try withReason { write(handle, &length, &losses, losses.count, $0, $1) }
+        defer { rt_bytes_free(bytes, length) }
+        return (Data(bytes: bytes, count: length), losses.withUnsafeBufferPointer { String(cString: $0.baseAddress!) })
     }
 }
 

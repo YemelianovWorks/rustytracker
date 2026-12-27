@@ -239,9 +239,9 @@ final class RadioTests: XCTestCase {
         try Data(paths.map { "100\t\($0)" }.joined(separator: "\n").utf8).writeCreating(modland.folder.appending(path: "songs-it.txt"))
         try Data("broken".utf8).writeCreating(modland.folder.appending(path: paths[0]))
         let editor = SongEditor()
-        try editor.xm().writeCreating(modland.folder.appending(path: paths[1]))
+        try editor.xm().data.writeCreating(modland.folder.appending(path: paths[1]))
         for order in 0..<3 { XCTAssertTrue(editor.repeatPattern(at: order)) }
-        try editor.xm().writeCreating(modland.folder.appending(path: paths[2]))
+        try editor.xm().data.writeCreating(modland.folder.appending(path: paths[2]))
         let songs = try await modland.songs()
         XCTAssertEqual(modland.saved(of: songs).count, 3)
         for heard in [[], Set(songs)] {
@@ -262,9 +262,9 @@ final class RadioTests: XCTestCase {
         let root = URL.temporaryDirectory.appending(path: "offline-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         let editor = SongEditor()
-        let jingle = try editor.xm()
+        let jingle = try editor.xm().data
         for order in 0..<3 { XCTAssertTrue(editor.repeatPattern(at: order)) }
-        let long = try editor.xm()
+        let long = try editor.xm().data
         let connection = Connection()
         let modland = Modland(folder: root.appending(path: "cache"), keptFolder: root.appending(path: "kept")) { url in
             try await connection.use()
