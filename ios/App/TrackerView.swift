@@ -302,19 +302,15 @@ private struct OrderList: View {
             .modifier(Display())
             menu
         }
-        .alert("Pattern length", isPresented: $askingForLength) {
-            TextField("Rows", text: $length).keyboardType(.numberPad)
-            Button("Cancel", role: .cancel) {}
-            Button("Change") {
-                if let rows = Int(length), SongEditor.patternLengths.contains(rows) {
-                    player.set(rows: rows)
-                } else {
-                    player.errorMessage = "A pattern has 1 to 256 rows."
-                }
-            }
-        } message: {
-            Text("From 1 to 256 rows. Rows past the end are deleted.")
-        }
+        .asks("Pattern length", "From 1 to 256 rows. Rows past the end are deleted.", when: $askingForLength,
+              field: .init(name: "Rows", text: $length, keyboard: .numberPad),
+              answers: [.cancel, .init(title: "Change") {
+                  if let rows = Int(length), SongEditor.patternLengths.contains(rows) {
+                      player.set(rows: rows)
+                  } else {
+                      player.errorMessage = "A pattern has 1 to 256 rows."
+                  }
+              }])
     }
 
     private func cells(_ order: Int, _ pattern: Int, _ isCurrent: Bool) -> DotCells {

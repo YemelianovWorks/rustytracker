@@ -16,7 +16,7 @@ struct ExportView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        PanelPages {
             VStack(spacing: 20) {
                 switch result {
                 case nil:
@@ -40,14 +40,8 @@ struct ExportView: View {
             .padding()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background { Chassis() }
-            .navigationTitle("Export as WAV")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(result == nil ? "Cancel" : "Close") { dismiss() } }
-            }
+            .panelBar("Export as WAV", leading: { BarKey(title: result == nil ? "Cancel" : "Close") { dismiss() } })
         }
-        .preferredColorScheme(.dark)
-        .tint(Theme.effect)
         .presentationDetents([.medium])
         .task { await export() }
         .onDisappear {

@@ -70,7 +70,7 @@ impl PlaybackState {
         clock: PlaybackClock,
     ) -> PlaybackResult<Self> {
         let sequencer = Sequencer::start_from(module, clock)?;
-        let mixer = Mixer::new(module.header.channel_count as usize);
+        let mixer = Mixer::new(sequencer.channels.len());
 
         let mut state = Self {
             sequencer,
@@ -97,7 +97,12 @@ impl PlaybackState {
     }
 
     pub fn channels(&self) -> &[PlaybackChannelState] {
-        &self.sequencer.channels
+        &self.sequencer.channels[..self.sequencer.song_channels]
+    }
+
+    /// Notes that go on after their channel has started another one.
+    pub fn background(&self) -> &[PlaybackChannelState] {
+        &self.sequencer.channels[self.sequencer.song_channels..]
     }
 
     pub fn set_track_controls(&mut self, controls: &[MixerTrackControl]) {
@@ -112,7 +117,7 @@ impl PlaybackState {
     pub fn track_activity_mask(&self) -> u32 {
         let mut mask = 0u32;
 
-        for channel in &self.sequencer.channels {
+        for channel in self.channels() {
             if channel.active {
                 let shift = usize::from(channel.channel);
                 if shift < u32::BITS as usize {

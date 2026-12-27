@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The one menu that is open in a window or a sheet.
+/// The one menu that is open in a window or a sheet, and what is asked there.
 @MainActor @Observable
 final class OpenMenu {
     struct Shown {
@@ -13,6 +13,23 @@ final class OpenMenu {
 
     fileprivate func open(at anchor: CGRect, _ content: @escaping () -> AnyView) { shown = Shown(anchor: anchor, content: content) }
     fileprivate func close() { shown = nil }
+
+    fileprivate struct Asked: Identifiable {
+        let id: UUID
+        let question: Question
+        let end: () -> Void
+    }
+
+    /// The first one is shown, the others wait.
+    fileprivate var asked: [Asked] = []
+
+    func ask(_ question: Question, id: UUID, end: @escaping () -> Void) {
+        withdraw(id)
+        close()
+        asked.append(Asked(id: id, question: question, end: end))
+    }
+
+    func withdraw(_ id: UUID) { asked.removeAll { $0.id == id } }
 }
 
 /// A key that opens a menu of the app's own make.
@@ -64,11 +81,27 @@ private struct FrameReader: ViewModifier {
     }
 }
 
-/// Draws the open menu over everything in a window or a sheet.
+/// Draws the open menu and questions over everything in a window or a sheet.
 struct MenuHost: ViewModifier {
+    /// Whether the view makes room for the keyboard, for text fields of its own.
+    var avoidsKeyboard = false
     @State private var menu = OpenMenu()
 
     func body(content: Content) -> some View {
+        ZStack {
+            withMenu(content).ignoresSafeArea(.keyboard, edges: avoidsKeyboard ? [] : .bottom)
+            if let asked = menu.asked.first {
+                QuestionPanel(question: asked.question) { answer in
+                    menu.withdraw(asked.id)
+                    asked.end()
+                    answer.act()
+                }
+                .id(asked.id)
+            }
+        }
+    }
+
+    private func withMenu(_ content: Content) -> some View {
         content
             .environment(menu)
             .overlay {

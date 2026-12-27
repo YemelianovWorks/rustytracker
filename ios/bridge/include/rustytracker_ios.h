@@ -423,11 +423,19 @@ uint8_t *_Nullable rt_editor_write_instrument(const RtEditor *_Nonnull editor, s
                                               size_t *_Nonnull length,
                                               char *_Nullable error, size_t error_capacity);
 
+/// The song and what can be undone, to be freed with rt_bytes_free. Only this app
+/// can read it.
+uint8_t *_Nonnull rt_editor_write_draft(const RtEditor *_Nonnull editor, size_t *_Nonnull length);
+/// The editor as it was when the draft was written, or NULL and a reason.
+RtEditor *_Nullable rt_editor_open_draft(const uint8_t *_Nullable bytes, size_t length,
+                                         char *_Nullable error, size_t error_capacity);
+
 /// The song as an XM file, to be freed with rt_bytes_free, or NULL and a reason.
+/// `losses` gets a line for each thing XM cannot hold, and is empty if there is none.
 uint8_t *_Nullable rt_editor_write_xm(const RtEditor *_Nonnull editor, size_t *_Nonnull length,
+                                      char *_Nonnull losses, size_t losses_capacity,
                                       char *_Nullable error, size_t error_capacity);
-/// The same for a MOD file. `losses` gets a line for each thing MOD cannot hold,
-/// and is empty if there is none.
+/// The same for a MOD file.
 uint8_t *_Nullable rt_editor_write_mod(const RtEditor *_Nonnull editor, size_t *_Nonnull length,
                                        char *_Nonnull losses, size_t losses_capacity,
                                        char *_Nullable error, size_t error_capacity);

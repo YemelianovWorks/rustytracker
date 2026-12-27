@@ -64,7 +64,7 @@ struct ToolSheet<Controls: View>: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        PanelPages {
             ScrollView {
                 VStack(spacing: 12) {
                     controls
@@ -73,16 +73,8 @@ struct ToolSheet<Controls: View>: View {
                 .padding()
             }
             .background { Chassis() }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(action) { if act() { dismiss() } } }
-            }
+            .panelBar(title, leading: { BarKey(title: "Cancel") { dismiss() } }, trailing: { BarKey(title: action) { if act() { dismiss() } } })
         }
-        .modifier(MenuHost())
-        .preferredColorScheme(.dark)
-        .tint(Theme.effect)
         .presentationDetents([.medium])
     }
 }

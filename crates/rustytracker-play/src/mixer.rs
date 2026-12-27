@@ -286,6 +286,8 @@ pub struct Mixer {
     pub voices: Vec<MixerVoice>,
     filters: Vec<VoiceFilter>,
     track_controls: Vec<MixerTrackControl>,
+    /// The channel a voice came from, whose controls it follows.
+    origins: Vec<Option<u16>>,
     warmth: MasterWarmth,
 }
 
@@ -298,6 +300,7 @@ impl Mixer {
             voices,
             filters: vec![VoiceFilter::default(); channel_count],
             track_controls: vec![MixerTrackControl::default(); channel_count],
+            origins: vec![None; channel_count],
             warmth: MasterWarmth::new(),
         }
     }
@@ -311,6 +314,11 @@ impl Mixer {
             .zip(controls.chain(std::iter::repeat(MixerTrackControl::default())))
         {
             *current = control;
+        }
+        for (index, origin) in self.origins.iter().enumerate() {
+            if let Some(origin) = *origin {
+                self.track_controls[index] = self.track_controls[usize::from(origin)];
+            }
         }
 
         for (idx, control) in self.track_controls.iter().enumerate() {
@@ -442,6 +450,14 @@ impl Mixer {
                     voice.fadeout_volume = fadeout_volume;
                     voice.keyon = keyon;
                     self.filters[channel as usize].set(filter);
+                }
+                SequencerCommand::Keep { from, channel } => {
+                    let (from, to) = (usize::from(from), usize::from(channel));
+                    self.voices[to] = self.voices[from].clone();
+                    self.voices[to].channel = channel;
+                    self.filters[to] = self.filters[from];
+                    self.track_controls[to] = self.track_controls[from];
+                    self.origins[to] = Some(from as u16);
                 }
                 SequencerCommand::Stop { channel } => {
                     let voice = &mut self.voices[channel as usize];

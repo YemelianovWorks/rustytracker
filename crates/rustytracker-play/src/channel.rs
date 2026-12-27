@@ -253,6 +253,25 @@ pub struct PlaybackChannelState {
     /// An effect played the sample again, so its envelopes may be anywhere.
     pub retriggered: bool,
     pub stopped: bool,
+    pub panbrello_speed: u8,
+    pub panbrello_depth: u8,
+    pub panbrello_pos: u8,
+    /// What a panbrello adds to the panning.
+    pub panning_offset: i16,
+    /// The channel this note began in, if it goes on in the background.
+    pub kept_from: Option<u16>,
+    /// It does so from this tick on.
+    pub is_newly_kept: bool,
+}
+
+/// The most effects a cell has: those of an XM, one more and `EFFECT_KEEP_NOTE`.
+const MOST_EFFECT_SLOTS: usize = 4;
+
+/// With room for every cell, so that playing does not allocate.
+fn effect_slots<T: Clone + Default>() -> Vec<T> {
+    let mut slots = Vec::with_capacity(MOST_EFFECT_SLOTS);
+    slots.resize(DEFAULT_EFFECT_SLOTS.into(), T::default());
+    slots
 }
 
 impl PlaybackChannelState {
@@ -269,7 +288,7 @@ impl PlaybackChannelState {
             volume: PLAYBACK_EMPTY_VOLUME,
             base_volume: PLAYBACK_EMPTY_VOLUME,
             panning: SAMPLE_DEFAULT_PANNING,
-            active_effects: vec![EffectCommand::default(); DEFAULT_EFFECT_SLOTS as usize],
+            active_effects: effect_slots(),
             volume_slide_memory: EFFECT_MEMORY_REUSE_OPERAND,
             fine_volume_slide_memory: EFFECT_MEMORY_REUSE_OPERAND,
             period: PLAYBACK_EMPTY_PERIOD,
@@ -279,14 +298,14 @@ impl PlaybackChannelState {
             portamento_down_speed: EFFECT_MEMORY_REUSE_OPERAND,
             tone_portamento_speed: EFFECT_MEMORY_REUSE_OPERAND,
             arpeggio_memory: EFFECT_MEMORY_REUSE_OPERAND,
-            vibrato_speed: vec![EFFECT_MEMORY_REUSE_OPERAND; DEFAULT_EFFECT_SLOTS as usize],
-            vibrato_depth: vec![EFFECT_MEMORY_REUSE_OPERAND; DEFAULT_EFFECT_SLOTS as usize],
-            vibrato_pos: vec![EFFECT_MEMORY_REUSE_OPERAND; DEFAULT_EFFECT_SLOTS as usize],
-            vibrato_waveform: vec![0; DEFAULT_EFFECT_SLOTS as usize],
-            tremolo_waveform: vec![0; DEFAULT_EFFECT_SLOTS as usize],
-            tremolo_speed: vec![EFFECT_MEMORY_REUSE_OPERAND; DEFAULT_EFFECT_SLOTS as usize],
-            tremolo_depth: vec![EFFECT_MEMORY_REUSE_OPERAND; DEFAULT_EFFECT_SLOTS as usize],
-            tremolo_pos: vec![EFFECT_MEMORY_REUSE_OPERAND; DEFAULT_EFFECT_SLOTS as usize],
+            vibrato_speed: effect_slots(),
+            vibrato_depth: effect_slots(),
+            vibrato_pos: effect_slots(),
+            vibrato_waveform: effect_slots(),
+            tremolo_waveform: effect_slots(),
+            tremolo_speed: effect_slots(),
+            tremolo_depth: effect_slots(),
+            tremolo_pos: effect_slots(),
             glissando: false,
             held_vibrato_period: None,
             panning_slide_memory: EFFECT_MEMORY_REUSE_OPERAND,
@@ -327,7 +346,46 @@ impl PlaybackChannelState {
             triggered: None,
             retriggered: false,
             stopped: false,
+            panbrello_speed: 0,
+            panbrello_depth: 0,
+            panbrello_pos: 0,
+            panning_offset: 0,
+            kept_from: None,
+            is_newly_kept: false,
         }
+    }
+
+    /// Goes on as `other`, without allocating, for the audio thread.
+    pub(crate) fn go_on_as(&mut self, other: &Self) {
+        fn copied<T: Clone>(own: &mut Vec<T>, other: &Vec<T>) -> Vec<T> {
+            own.clone_from(other);
+            std::mem::take(own)
+        }
+        *self = Self {
+            active_effects: copied(&mut self.active_effects, &other.active_effects),
+            vibrato_speed: copied(&mut self.vibrato_speed, &other.vibrato_speed),
+            vibrato_depth: copied(&mut self.vibrato_depth, &other.vibrato_depth),
+            vibrato_pos: copied(&mut self.vibrato_pos, &other.vibrato_pos),
+            vibrato_waveform: copied(&mut self.vibrato_waveform, &other.vibrato_waveform),
+            tremolo_waveform: copied(&mut self.tremolo_waveform, &other.tremolo_waveform),
+            tremolo_speed: copied(&mut self.tremolo_speed, &other.tremolo_speed),
+            tremolo_depth: copied(&mut self.tremolo_depth, &other.tremolo_depth),
+            tremolo_pos: copied(&mut self.tremolo_pos, &other.tremolo_pos),
+            ..*other
+        };
+    }
+
+    /// How loud it can be, to compare.
+    pub(crate) fn loudness(&self) -> u64 {
+        u64::from(self.volume)
+            * u64::from(self.volume_envelope_val)
+            * u64::from(self.fadeout_volume)
+    }
+
+    /// The panning on this tick.
+    pub(crate) fn heard_panning(&self) -> u8 {
+        let panning = i16::from(self.panning) + self.panning_offset;
+        panning.clamp(0, i16::from(u8::MAX)) as u8
     }
 
     /// Leaves the cell for a later tick; until then the channel plays on.
@@ -557,6 +615,7 @@ impl PlaybackChannelState {
             }
         }
         self.tremor_tick = 0;
+        self.panbrello_pos = 0;
     }
 
     fn trigger_key(
@@ -570,6 +629,7 @@ impl PlaybackChannelState {
         self.key = Some(note);
         self.last_played_key = Some(note);
         self.held_vibrato_period = None;
+        self.panning_offset = 0;
         self.sample_backward = false;
 
         let sample_index = self
@@ -639,13 +699,13 @@ impl PlaybackChannelState {
     }
 }
 
-fn instrument_index_for_number(instrument: u8) -> Option<usize> {
+pub(crate) fn instrument_index_for_number(instrument: u8) -> Option<usize> {
     instrument
         .checked_sub(PLAYBACK_INSTRUMENT_NUMBER_BASE)
         .map(usize::from)
 }
 
-fn mapped_sample(module: &Module, instrument_index: usize, key: u8) -> Option<usize> {
+pub(crate) fn mapped_sample(module: &Module, instrument_index: usize, key: u8) -> Option<usize> {
     *module
         .instruments
         .get(instrument_index)?

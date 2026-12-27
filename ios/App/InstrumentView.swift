@@ -12,7 +12,8 @@ struct InstrumentView: View {
     @State private var slot = 0
     @State private var octave = 4
     @State private var recorder = SampleRecorder()
-    @State private var newName: String?
+    @State private var newName = ""
+    @State private var isRenaming = false
     @State private var isDeleting = false
     @State private var choosingFile = false
     @State private var fileToSave: InstrumentFile?
@@ -55,7 +56,6 @@ struct InstrumentView: View {
             }
         }
         .background { Chassis() }
-        .modifier(MenuHost())
         .foregroundStyle(Theme.note)
         .buttonStyle(KeyStyle())
         .preferredColorScheme(.dark)
@@ -63,16 +63,10 @@ struct InstrumentView: View {
         .defersSystemGestures(on: .bottom)
         .onDisappear { recorder.cancel() }
         .onChange(of: player.instrument) { slot = player.sampleSlots.first ?? 0 }
-        .alert("Rename instrument", isPresented: Binding(get: { newName != nil }, set: { if !$0 { newName = nil } })) {
-            TextField("Name", text: Binding(get: { newName ?? "" }, set: { newName = $0 }))
-            Button("Rename") { [newName] in player.editInstrument { $0.renameInstrument($1, to: newName ?? "") } }
-            Button("Cancel", role: .cancel) {}
-        }
-        .confirmationDialog("Delete this instrument?", isPresented: $isDeleting, titleVisibility: .visible) {
-            Button("Delete", role: .destructive) { player.editInstrument { $0.deleteInstrument($1) } }
-        } message: {
-            Text("Its notes stay in the patterns without an instrument.")
-        }
+        .asks("Rename instrument", when: $isRenaming, field: .init(name: "Name", text: $newName),
+              answers: [.cancel, .init(title: "Rename") { player.editInstrument { $0.renameInstrument($1, to: newName) } }])
+        .asks("Delete this instrument?", "Its notes stay in the patterns without an instrument.", when: $isDeleting,
+              answers: [.cancel, .init(title: "Delete", role: .destructive) { player.editInstrument { $0.deleteInstrument($1) } }])
         // The engine says whether a file is an instrument, as with songs.
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.data]) { result in
             do { try player.loadInstrument(result.get()) } catch { problem = error.localizedDescription }
@@ -81,11 +75,8 @@ struct InstrumentView: View {
                       document: fileToSave, contentType: .xiInstrument, defaultFilename: fileName) { result in
             if case .failure(let error) = result { problem = error.localizedDescription }
         }
-        .alert("Something went wrong", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
-            Button("OK") {}
-        } message: {
-            Text(problem ?? "")
-        }
+        .asks("Something went wrong", problem ?? "", when: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } }))
+        .modifier(MenuHost())
     }
 
     private var name: String {
@@ -144,7 +135,7 @@ struct InstrumentView: View {
                         Button(player.instrumentLabel(index + 1)) { player.swapInstrument(with: index + 1) }
                     }
                 }
-                Button("Rename", systemImage: "pencil") { newName = name }
+                Button("Rename", systemImage: "pencil") { newName = name; isRenaming = true }
                 MenuLine()
                 Group {
                     Button("Replace with XI file", systemImage: "folder") { choosingFile = true }

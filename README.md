@@ -229,13 +229,14 @@ computed waves, draw volume and panning envelopes, and
 set a vibrato. Instruments can be loaded from and saved as `.xi` files. Several
 samples can share an instrument, each with keys of its own.
 
-Unsaved changes are kept if iOS closes the app. Songs come from Files, from the few
+Unsaved changes are kept if iOS closes the app, with the steps to undo. Songs come from Files, from the few
 in the app ([sources](ios/SONGS.md)), from the [Modland](https://ftp.modland.com/)
 archive, or start empty with a small set of computed instruments.
 S3M and IT songs open as XM: AdLib instruments stay silent, and speeds stop at
-31. IT songs play without panbrello, and with at most 32 notes at a time. Their
-resonant filters and pitch envelopes are lost when a song is saved, since an XM
-has none.
+31. Notes of IT songs that go on after the next one starts get channels of their own,
+or play in the background when all 32 are taken. An XM has no such notes, no
+resonant filters, pitch envelopes or panbrello, and no third effect in a cell. They
+are lost when a song is saved; the app says so first.
 A radio plays random songs from Modland: all of them, one style, one artist, a search or
 your favorites. It shows itself on the Lock Screen and in the Dynamic Island, goes back to
 earlier songs, and can stop after a while. Stations can be downloaded for offline.
@@ -308,3 +309,8 @@ regressions use synthetic fixtures and always run. Physical output and callback
 timing experiments are opt-in UI tests; run their ignored tests explicitly with
 `--nocapture`. See the [remediation evidence](docs/superpowers/plans/2026-10-10-review-remediation.md)
 for fixture counts, PCM results, and smoke-test coverage.
+
+## License
+
+RustyTracker is free software under the [GNU General Public License](LICENSE),
+version 3 or later.

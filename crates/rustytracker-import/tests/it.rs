@@ -312,3 +312,52 @@ fn damaged_files_do_not_panic() {
     large[0x23] = 2;
     assert_eq!(import(&large), Some(Err(ImportError::TooLarge)));
 }
+
+#[test]
+fn a_third_effect_has_a_place_of_its_own() {
+    // The volume of the channel, a slide to the note and a vibrato.
+    const SLIDE_TO_NOTE: u8 = 195;
+    let module = Song {
+        channel_volume: 32,
+        cells: vec![
+            (Some(MIDDLE_C), None, NONE),
+            (Some(MIDDLE_C + 2), Some(SLIDE_TO_NOTE), effect('H', 0x42)),
+        ],
+        ..Song::default()
+    }
+    .read();
+    let cell = module.patterns[0].cell(0, 1).unwrap();
+    let mut ids: Vec<_> = cell.effects.iter().map(|effect| effect.effect).collect();
+    ids.sort_unstable();
+    assert_eq!(ids, [0x03, 0x04, VOLUME]);
+}
+
+#[test]
+fn panbrello_keeps_the_half_that_is_not_given() {
+    const PANBRELLO: u8 = 0x22;
+    let module = read(&[
+        (Some(MIDDLE_C), None, effect('Y', 0x48)),
+        (None, None, effect('Y', 0x02)),
+    ]);
+    assert!(effects(&module, 0).contains(&command(PANBRELLO, 0x48)));
+    assert!(effects(&module, 1).contains(&command(PANBRELLO, 0x42)));
+}
+
+#[test]
+fn a_note_without_a_free_channel_goes_on_in_the_background() {
+    const KEEP: u8 = 0xf0;
+    let cells = vec![(Some(MIDDLE_C), None, NONE); 40];
+    let module = Song {
+        new_note: CONTINUE,
+        cells,
+        ..Song::default()
+    }
+    .read();
+    let kept = (0..40).filter(|&row| {
+        (0..module.header.channel_count).any(|channel| {
+            let cell = module.patterns[0].cell(channel, row).unwrap();
+            cell.effects.iter().any(|effect| effect.effect == KEEP)
+        })
+    });
+    assert_eq!(kept.count(), 40 - usize::from(module.header.channel_count));
+}

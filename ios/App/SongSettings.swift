@@ -11,7 +11,7 @@ struct SongSettings: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        PanelPages {
             PanelForm {
                 TextField("Title", text: $title)
                 KeyStepper(title: "Tempo", unit: "BPM", value: $tempo.bpm, range: SongEditor.bpms)
@@ -28,17 +28,12 @@ struct SongSettings: View {
                     Toggle("Record note offs while playing", isOn: $player.recordsNoteOffs)
                 }
             }
-            .navigationTitle("Song settings")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        player.set(title: title, tempo: tempo, restart: restart, isLinear: isLinear)
-                        dismiss()
-                    }
+            .panelBar("Song settings", leading: { BarKey(title: "Cancel") { dismiss() } }, trailing: {
+                BarKey(title: "Done") {
+                    player.set(title: title, tempo: tempo, restart: restart, isLinear: isLinear)
+                    dismiss()
                 }
-            }
+            })
         }
         .presentationDetents([.medium, .large])
     }

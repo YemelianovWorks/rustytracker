@@ -6,6 +6,7 @@
 //! thread through a one-place mailbox, and the old one comes back through
 //! another, so the audio thread neither locks nor frees.
 
+mod draft;
 mod editor;
 mod effects;
 mod export;

@@ -56,7 +56,7 @@ final class InstrumentTests: XCTestCase {
         XCTAssertTrue(editor.set(envelope, .volume, of: new))
         XCTAssertTrue(editor.set(fadeout: 300, of: new))
 
-        let saved = try SongEditor(data: editor.xm())
+        let saved = try SongEditor(data: editor.xm().data)
         XCTAssertEqual(saved.sample(0, of: new), sample)
         XCTAssertEqual(saved.sampleName(0, of: new), "Tick")
         XCTAssertEqual(saved.envelope(.volume, of: new), envelope)
@@ -76,8 +76,8 @@ final class InstrumentTests: XCTestCase {
         XCTAssertEqual(other.vibrato(of: 0), vibrato)
         XCTAssertEqual(other.instruments[0], editor.instruments[2])
         XCTAssertEqual(other.sample(0, of: 0), editor.sample(0, of: 2))
-        XCTAssertEqual(try SongEditor(data: other.xm()).vibrato(of: 0), vibrato)
-        XCTAssertThrowsError(try other.load(xi: editor.xm(), into: 0)) { XCTAssertEqual($0.localizedDescription, "This is not an XI instrument.") }
+        XCTAssertEqual(try SongEditor(data: other.xm().data).vibrato(of: 0), vibrato)
+        XCTAssertThrowsError(try other.load(xi: editor.xm().data, into: 0)) { XCTAssertEqual($0.localizedDescription, "This is not an XI instrument.") }
         XCTAssertThrowsError(try other.load(xi: Data(), into: 0))
         XCTAssertThrowsError(try editor.xi(of: 99))
     }
@@ -134,7 +134,7 @@ final class InstrumentTests: XCTestCase {
         XCTAssertTrue(editor.load(SampleFile(name: "High", frames: [1, 2], sampleRate: 8_363), into: 1, of: 0))
         XCTAssertTrue(editor.map(keys: 49...95, to: 1, of: 0))
         XCTAssertFalse(editor.map(keys: 49...95, to: 5, of: 0))
-        let saved = try SongEditor(data: editor.xm())
+        let saved = try SongEditor(data: editor.xm().data)
         XCTAssertEqual(SongEditor.describe(keys: saved.keyMap(of: 0)), "Sample 1 from C-0 to C-4, sample 2 from C#4 to B-7")
         XCTAssertTrue(saved.removeSample(0, of: 0))
         XCTAssertEqual(saved.keyMap(of: 0), Array(repeating: 1, count: 96))

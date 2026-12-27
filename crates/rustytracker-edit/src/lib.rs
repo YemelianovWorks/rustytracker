@@ -655,6 +655,16 @@ impl UndoHistory {
         }
     }
 
+    /// What `undo` takes back, the next step last.
+    pub fn undo_steps(&self) -> &VecDeque<EditCommand> {
+        &self.undo_stack
+    }
+
+    /// What `redo` repeats, the next step last.
+    pub fn redo_steps(&self) -> &VecDeque<EditCommand> {
+        &self.redo_stack
+    }
+
     pub fn clear(&mut self) {
         self.undo_stack.clear();
         self.redo_stack.clear();
@@ -691,6 +701,19 @@ impl ModuleEditor {
             module,
             history: UndoHistory::new(0),
         }
+    }
+
+    /// An editor that goes on from where another one was. The steps are in the
+    /// order of `UndoHistory::undo_steps` and `UndoHistory::redo_steps`.
+    pub fn with_history(module: Module, undo: Vec<EditCommand>, redo: Vec<EditCommand>) -> Self {
+        let mut editor = Self::new(module);
+        editor.history.undo_stack = undo.into();
+        editor.history.redo_stack = redo.into();
+        editor
+    }
+
+    pub fn history(&self) -> &UndoHistory {
+        &self.history
     }
 
     /// The module as undo must restore it, unless there is no history to keep it.

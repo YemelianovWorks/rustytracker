@@ -56,6 +56,7 @@ final class SongTests: XCTestCase {
         XCTAssertEqual(losses, "")
         XCTAssertEqual(try SongEditor(data: data).song().format, "MOD")
         XCTAssertFalse(try SongEditor().mod().losses.isEmpty)
+        XCTAssertEqual(try SongEditor().xm().losses, "")
     }
 
     func testGivesThePatternOfEachOrder() throws {
@@ -169,7 +170,7 @@ final class PlayerTests: XCTestCase {
         XCTAssertEqual(cell(player, 10, 2).prefix(14), "... .. C20 A04")
         XCTAssertEqual(player.cursor.row, 10, "an effect takes several taps")
 
-        let saved = try SongEditor(data: player.xm())
+        let saved = try SongEditor(data: player.xm().data)
         XCTAssertEqual(saved.volume(at: player.cursor), 0x20)
         XCTAssertEqual(saved.effect(at: player.cursor), player.effect)
 
@@ -224,7 +225,7 @@ final class PlayerTests: XCTestCase {
         XCTAssertEqual(cell(player, 10, 2).prefix(6), "C-4 01")
         XCTAssertTrue(player.hasUnsavedChanges)
 
-        let saved = try SongEditor(data: player.xm()).song()
+        let saved = try SongEditor(data: player.xm().data).song()
         XCTAssertEqual(saved.format, "XM")
         XCTAssertEqual(saved.patternRows(atOrder: 0)[10].dropFirst(32).prefix(6), "C-4 01")
 
@@ -268,7 +269,7 @@ final class PlayerTests: XCTestCase {
         XCTAssertEqual(player.cursor.order, 1, "stays in the song")
 
         player.set(title: "My tune", tempo: .init(bpm: 140, speed: 5), restart: 1)
-        let saved = try SongEditor(data: player.xm())
+        let saved = try SongEditor(data: player.xm().data)
         XCTAssertEqual(try saved.song().title, "My tune")
         XCTAssertEqual(saved.tempo, .init(bpm: 140, speed: 5))
         XCTAssertEqual(saved.restart, 1)
@@ -319,7 +320,7 @@ final class PlayerTests: XCTestCase {
         player.undo()
         XCTAssertEqual(cell(player, 63, 7).prefix(6), "C-4 01")
         player.set(rows: 256)
-        XCTAssertEqual(try SongEditor(data: player.xm()).song().patternRows(atOrder: 0).count, 256)
+        XCTAssertEqual(try SongEditor(data: player.xm().data).song().patternRows(atOrder: 0).count, 256)
     }
 
     @MainActor
@@ -422,7 +423,7 @@ final class PlayerTests: XCTestCase {
         XCTAssertTrue(player.isLinear)
         player.set(title: "Amiga", tempo: player.tempo, restart: 0, isLinear: false)
         XCTAssertFalse(player.isLinear)
-        XCTAssertFalse(try SongEditor(data: player.xm()).isLinear)
+        XCTAssertFalse(try SongEditor(data: player.xm().data).isLinear)
     }
 
     func testScopesShowWhatChannelsPlay() throws {
@@ -560,7 +561,7 @@ final class PlayerTests: XCTestCase {
         first.stop()
         first.keepDraft()
         XCTAssertNil(draft.file, "nothing was changed yet")
-        first.enter(note: 49)
+        first.enter(note: 51)
         for _ in 0..<60 where draft.file == nil { try await Task.sleep(for: .milliseconds(50)) }
 
         let second = Player(draft: draft)
@@ -568,7 +569,16 @@ final class PlayerTests: XCTestCase {
         XCTAssertEqual(second.fileName, "my song")
         XCTAssertTrue(second.hasUnsavedChanges)
         XCTAssertFalse(second.isPlaying)
-        XCTAssertEqual(cell(second, 0, 0).prefix(6), "C-4 01")
+        XCTAssertEqual(cell(second, 0, 0).prefix(6), "D-4 01")
+        XCTAssertTrue(second.canUndo)
+        XCTAssertFalse(second.canRedo)
+        second.undo()
+        XCTAssertNotEqual(cell(second, 0, 0).prefix(6), "D-4 01", "the note can still be taken back")
+        second.keepDraft()
+        let third = Player(draft: draft)
+        XCTAssertTrue(third.canRedo)
+        third.redo()
+        XCTAssertEqual(cell(third, 0, 0).prefix(6), "D-4 01")
 
         await second.open(try write(Data("not a song".utf8), "bad.xm"))
         XCTAssertNotNil(draft.file, "a file that cannot be opened costs nothing")
@@ -581,6 +591,20 @@ final class PlayerTests: XCTestCase {
         XCTAssertNotNil(draft.file)
         await second.open(try write(tinyMod(short: false), "long.mod"))
         XCTAssertNil(draft.file, "opening another song gives the changes up")
+    }
+
+    func testADraftOfAnOlderVersionIsRead() throws {
+        let draft = Draft(folder: .temporaryDirectory.appending(path: "draft-\(UUID().uuidString)"))
+        defer { draft.remove() }
+        let old = draft.folder.appending(path: "old song.xm")
+        try FileManager.default.createDirectory(at: draft.folder, withIntermediateDirectories: true)
+        try SongEditor(data: tinyMod(short: false)).xm().data.write(to: old)
+        let player = Player(draft: draft)
+        XCTAssertEqual(player.fileName, "old song")
+        player.keepDraft()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: old.path), "there is one draft at a time")
+        XCTAssertEqual(draft.file?.lastPathComponent, "old song.draft")
+        XCTAssertNil(Player(draft: draft).errorMessage)
     }
 
     func testADamagedDraftIsReported() throws {

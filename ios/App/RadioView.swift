@@ -36,7 +36,7 @@ struct RadioView: View {
             }
             Section { Toggle("Play only downloaded songs", isOn: $playsOnlyKept) }
         }
-        .navigationTitle("Radio")
+        .panelBarWithBack("Radio")
         .navigationDestination(item: $downloading) { StationDownloadView(station: $0) }
     }
 }
@@ -52,7 +52,7 @@ private struct FavoritesView: View {
             if let problem { Section { Text(problem) } }
             OnlineSongRows(songs: favorites.songs, downloading: $downloading, open: open)
         }
-        .navigationTitle("Favorites")
+        .panelBarWithBack("Favorites")
         .modifier(OnlineSongOpener(downloading: $downloading, problem: $problem, open: open))
     }
 }
@@ -104,16 +104,13 @@ private struct StationDownloadView: View {
                 HStack(spacing: 12) { ProgressView(); Text("Getting the list of songs…") }
             }
         }
-        .navigationTitle(station.rawValue)
+        .panelBarWithBack(station.rawValue)
         .task(id: downloads.progress == nil) { await count() }
-        .confirmationDialog("Remove the downloaded songs?", isPresented: $isRemoving, titleVisibility: .visible) {
-            Button("Remove", role: .destructive) {
-                downloads.remove(station)
-                Task { await count() }
-            }
-        } message: {
-            Text("Other stations may play some of them too.")
-        }
+        .asks("Remove the downloaded songs?", "Other stations may play some of them too.", when: $isRemoving,
+              answers: [.cancel, .init(title: "Remove", role: .destructive) {
+                  downloads.remove(station)
+                  Task { await count() }
+              }])
     }
 
     private func count() async {

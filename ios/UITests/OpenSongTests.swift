@@ -88,7 +88,7 @@ final class OpenSongTests: XCTestCase {
         let saved = expectation(for: NSPredicate(format: "NOT label CONTAINS 'Edited'"), evaluatedWith: details)
         wait(for: [saved], timeout: 20)
         attach("saved")
-        XCTAssertFalse(app.alerts.firstMatch.exists)
+        XCTAssertFalse(question(app).exists)
     }
 
     /// Also opens a song that comes with the app, and gives up changes.
@@ -123,7 +123,7 @@ final class OpenSongTests: XCTestCase {
         XCTAssertEqual(app.buttons["Channel 1"].value as? String, "Muted")
         app.buttons["Stop"].tap()
         attach("included")
-        XCTAssertFalse(app.alerts.firstMatch.exists)
+        XCTAssertFalse(question(app).exists)
     }
 
     /// Changes the pattern's length and the number of channels, and repeats the pattern.
@@ -142,11 +142,11 @@ final class OpenSongTests: XCTestCase {
         positions.tap()
         app.buttons["Pattern length: 16"].tap()
         app.buttons["Other…"].tap()
-        let field = app.alerts.textFields.firstMatch
+        let field = question(app).textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2) + "4")
         attach("length-other")
-        app.alerts.buttons["Change"].tap()
+        question(app).buttons["Change"].tap()
 
         app.buttons["Block"].tap()
         app.buttons["Channels"].tap()
@@ -166,7 +166,7 @@ final class OpenSongTests: XCTestCase {
         XCTAssertTrue(app.buttons["Pause"].exists, "the pattern did not repeat")
         attach("repeating")
         app.buttons["Stop"].tap()
-        XCTAssertFalse(app.alerts.firstMatch.exists)
+        XCTAssertFalse(question(app).exists)
     }
 
     /// Saves a MOD after a warning, and makes a WAV.
@@ -189,7 +189,7 @@ final class OpenSongTests: XCTestCase {
 
         app.buttons["Save or export"].tap()
         app.buttons["Save as MOD"].tap()
-        let warning = app.alerts.firstMatch
+        let warning = question(app)
         XCTAssertTrue(warning.waitForExistence(timeout: 10), "no warning")
         attach("mod-losses")
         warning.buttons["Save anyway"].tap()
@@ -201,7 +201,7 @@ final class OpenSongTests: XCTestCase {
         answerReplace(app)
         XCTAssertTrue(save.waitForNonExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts["details"].label.contains("Edited"), "a lossy MOD is not the song")
-        XCTAssertFalse(app.alerts.firstMatch.exists)
+        XCTAssertFalse(question(app).exists)
     }
 
     /// Changes notes over a pattern and the song, and cleans the song up.
@@ -258,7 +258,7 @@ final class OpenSongTests: XCTestCase {
         app.collectionViews.buttons["Clean up"].firstMatch.tap()
         XCTAssertTrue(clean.exists)
         attach("song-cleaned")
-        XCTAssertFalse(app.alerts.firstMatch.exists)
+        XCTAssertFalse(question(app).exists)
     }
 
     /// Copies, resamples and filters a sample, and makes one from a wave.
@@ -308,7 +308,7 @@ final class OpenSongTests: XCTestCase {
         app.buttons["Make"].tap()
         expect(64)
         attach("tools-made")
-        XCTAssertFalse(app.alerts.firstMatch.exists)
+        XCTAssertFalse(question(app).exists)
     }
 
     /// Loads a second sample from Files and splits the keys between the two.
@@ -358,7 +358,7 @@ final class OpenSongTests: XCTestCase {
         app.buttons["Keys"].tap()
         XCTAssertEqual(keys.value as? String, "Sample 1 from C-0 to B-7")
         XCTAssertFalse(app.buttons["Sample 2"].exists)
-        XCTAssertFalse(app.alerts.firstMatch.exists)
+        XCTAssertFalse(question(app).exists)
     }
 
     /// Turns the phone and works with blocks, channels and a playing song.
@@ -404,7 +404,7 @@ final class OpenSongTests: XCTestCase {
         attach("landscape")
         app.buttons["Hide keyboard"].tap()
         attach("landscape-pattern")
-        XCTAssertFalse(app.alerts.firstMatch.exists)
+        XCTAssertFalse(question(app).exists)
     }
 
     /// Changes a sample, draws an envelope and adds an instrument. Loading and
@@ -479,7 +479,7 @@ final class OpenSongTests: XCTestCase {
         // Another run may have left a file of this name.
         answerReplace(app)
         XCTAssertTrue(app.buttons["Vibrato"].wait(for: \.isHittable, toEqual: true, timeout: 10))
-        XCTAssertFalse(app.alerts.firstMatch.exists)
+        XCTAssertFalse(question(app).exists)
         app.buttons["Sample"].tap()
 
         app.buttons["Change instruments"].tap()
@@ -489,7 +489,7 @@ final class OpenSongTests: XCTestCase {
         app.buttons["Done"].tap()
         XCTAssertTrue(app.staticTexts["details"].waitForExistence(timeout: 5))
         XCTAssertTrue((app.buttons["Instrument"].value as? String ?? "").hasPrefix("0A"))
-        XCTAssertFalse(app.alerts.firstMatch.exists)
+        XCTAssertFalse(question(app).exists)
     }
 
     /// Starts a new song, also when another test left one with changes.
@@ -533,6 +533,41 @@ final class OpenSongTests: XCTestCase {
         answer(hosts.map { $0.buttons["Replace"].firstMatch })
     }
 
+    /// What the app asks or tells.
+    @MainActor
+    private func question(_ app: XCUIApplication) -> XCUIElement { app.descendants(matching: .any)["question"].firstMatch }
+
+    /// Goes through the pages of the sheets, with the key and with a swipe.
+    @MainActor
+    func testPagesGoBack() throws {
+        let app = XCUIApplication()
+        app.launchEnvironment["RUSTYTRACKER_MUTED"] = "1"
+        app.launch()
+        startNewSong(app)
+        XCTAssertTrue(app.staticTexts["title"].waitForExistence(timeout: 10))
+        app.buttons["C-4"].tap()
+        app.buttons["Songs"].firstMatch.tap()
+        app.buttons["Radio"].tap()
+        let back = app.buttons["Back"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        attach("page-radio")
+        back.tap()
+        XCTAssertTrue(app.buttons["New song"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+        attach("page-songs")
+        app.buttons["Online library"].tap()
+        XCTAssertTrue(app.searchFields["Artist or song"].waitForExistence(timeout: 5))
+        attach("page-online")
+        let start = back.coordinate(withNormalizedOffset: .zero).withOffset(.init(dx: 2, dy: 300))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(.init(dx: 300, dy: 0)))
+        XCTAssertTrue(back.waitForNonExistence(timeout: 5), "the swipe did not go back")
+        app.buttons["New song"].tap()
+        XCTAssertTrue(question(app).waitForExistence(timeout: 5), "the changes would be lost")
+        attach("question")
+        question(app).buttons["Cancel"].tap()
+        XCTAssertTrue(question(app).waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["details"].label.contains("Edited"))
+    }
+
     /// Reads "1:05".
     private static func seconds(_ clock: Any?) -> Int {
         ((clock as? String) ?? "").split(separator: ":").reduce(0) { $0 * 60 + (Int($1) ?? 0) }
@@ -563,7 +598,7 @@ final class OpenSongTests: XCTestCase {
         app.buttons["Remove downloads"].tap()
         app.buttons["Remove"].tap()
         XCTAssertTrue(app.buttons["Remove downloads"].waitForNonExistence(timeout: 10))
-        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Back"].tap()
         app.buttons["Chiptune"].tap()
         answer([app.buttons["Discard and open"]], patience: 3)
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 60), "no song was found")
@@ -642,7 +677,7 @@ final class OpenSongTests: XCTestCase {
         app.buttons["1 favorite song"].tap()
         sleep(1)
         attach("favorites")
-        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Back"].tap()
         app.buttons["Favorites"].tap()
         XCTAssertTrue(app.buttons["Remove from favorites"].waitForExistence(timeout: 20))
         attach("radio-favorites")

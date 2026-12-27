@@ -56,11 +56,7 @@ struct SampleEditor: View {
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.audio]) { result in
             do { load(try result.get()) } catch { problem = error.localizedDescription }
         }
-        .alert("The sound was not loaded", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
-            Button("OK") {}
-        } message: {
-            Text(problem ?? "")
-        }
+        .asks("The sound was not loaded", problem ?? "", when: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } }))
     }
 
     private func caption(_ sample: SongEditor.Sample) -> String {
