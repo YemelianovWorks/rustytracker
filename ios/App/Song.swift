@@ -23,6 +23,8 @@ final class Song: Identifiable, @unchecked Sendable {
     let format: String
     let channels: Int
     let orders: Int
+    /// Characters a channel takes in the text of a row.
+    let cellColumns: Int
     /// The number of the pattern played at each position.
     let orderPatterns: [Int]
 
@@ -36,6 +38,7 @@ final class Song: Identifiable, @unchecked Sendable {
         format = info.is_mod != 0 ? "MOD" : "XM"
         channels = Int(info.channels)
         orders = Int(info.orders)
+        cellColumns = rt_song_cell_columns(handle)
         orderPatterns = (0..<info.orders).map { Int(rt_song_order_pattern(handle, $0)) }
     }
 
@@ -54,7 +57,7 @@ final class Song: Identifiable, @unchecked Sendable {
     /// The pattern played at `order` as text, one string per row.
     func patternRows(atOrder order: Int) -> [String] {
         guard let order = UInt16(exactly: order) else { return [] }
-        var text = [CChar](repeating: 0, count: channels * Int(RT_CELL_COLUMNS) + 1)
+        var text = [CChar](repeating: 0, count: channels * cellColumns + 1)
         return (0..<rt_song_order_rows(handle, order)).map { row in
             _ = rt_song_row_text(handle, order, row, &text, text.count)
             return text.withUnsafeBufferPointer { String(cString: $0.baseAddress!) }
@@ -228,7 +231,9 @@ final class SongEditor: @unchecked Sendable {
     func clear(_ cell: Cell) -> Bool { rt_editor_clear_cell(handle, cell.engineCell) }
 
     func volume(at cell: Cell) -> Int? { effect(at: cell, UInt8(RT_VOLUME_COLUMN), of: UInt8(RT_EFFECT_VOLUME)).map { Int($0.operand) } }
-    func effect(at cell: Cell) -> Effect? { effect(at: cell, UInt8(RT_EFFECT_COLUMN)) }
+    /// `third` is for the effect that only cells of Impulse Tracker songs have.
+    func effect(at cell: Cell, third: Bool = false) -> Effect? { effect(at: cell, Self.column(third)) }
+    private static func column(_ third: Bool) -> UInt8 { UInt8(third ? RT_THIRD_EFFECT_COLUMN : RT_EFFECT_COLUMN) }
 
     /// `nil` clears the volume.
     func set(volume: Int?, at cell: Cell) -> Bool {
@@ -236,7 +241,7 @@ final class SongEditor: @unchecked Sendable {
         return set(effect, at: cell, UInt8(RT_VOLUME_COLUMN))
     }
 
-    func set(effect: Effect?, at cell: Cell) -> Bool { set(effect, at: cell, UInt8(RT_EFFECT_COLUMN)) }
+    func set(effect: Effect?, at cell: Cell, third: Bool = false) -> Bool { set(effect, at: cell, Self.column(third)) }
 
     private func effect(at cell: Cell, _ column: UInt8, of number: UInt8? = nil) -> Effect? {
         let effect = rt_editor_effect(handle, cell.engineCell, column)

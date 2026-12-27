@@ -94,13 +94,14 @@ void rt_song_set_repeat(const RtSong *_Nonnull song, RtRepeat repeat);
 /// Number of the pattern played at `order`.
 uint8_t rt_song_order_pattern(const RtSong *_Nonnull song, uint16_t order);
 
-/// Columns one channel takes in a row's text: "C-4 01 C40 A0F" and a gap.
-#define RT_CELL_COLUMNS 16
+/// Columns one channel takes in a row's text: 16 for "C-4 01 C40 A0F" and a gap,
+/// or 20 for "C-4 01 C40 A0F Z40" if the song's cells have a third effect.
+size_t rt_song_cell_columns(const RtSong *_Nonnull song);
 
 /// Rows in the pattern played at `order`, or 0 if there is no such pattern.
 uint16_t rt_song_order_rows(const RtSong *_Nonnull song, uint16_t order);
 
-/// Writes one pattern row as ASCII, RT_CELL_COLUMNS per channel, and a NUL.
+/// Writes one pattern row as ASCII, rt_song_cell_columns per channel, and a NUL.
 /// Returns the length without the NUL, or 0 if the row does not exist or
 /// `capacity` is too small. Safe to call while another thread renders.
 size_t rt_song_row_text(const RtSong *_Nonnull song, uint16_t order, uint16_t row,
@@ -234,7 +235,8 @@ bool rt_editor_set_header(RtEditor *_Nonnull editor, const char *_Nonnull title,
 /// Whether slides are even in pitch, as in most XM files, or follow the Amiga.
 bool rt_editor_is_linear(const RtEditor *_Nonnull editor);
 
-/// An effect by its XM number: 0-9, then A = 10 up to X = 33. Number 0 with
+/// An effect by its XM number: 0-9, then A = 10 up to X = 33, and Y and Z, which
+/// only songs of Impulse Tracker have. Number 0 with
 /// operand 0 is no effect. Volumes go up to 0x40.
 typedef struct {
     uint8_t number;
@@ -243,8 +245,10 @@ typedef struct {
 
 #define RT_VOLUME_COLUMN 0
 #define RT_EFFECT_COLUMN 1
+/// Only there if rt_song_cell_columns says so.
+#define RT_THIRD_EFFECT_COLUMN 2
 #define RT_EFFECT_VOLUME 12
-/// Stands for no such cell, or an effect XM does not have.
+/// Stands for no such cell, or an effect without a number.
 #define RT_EFFECT_UNKNOWN 255
 
 RtEffect rt_editor_effect(const RtEditor *_Nonnull editor, RtCell cell, uint8_t column);

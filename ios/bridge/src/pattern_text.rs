@@ -1,34 +1,52 @@
 //! Pattern rows as fixed-width tracker text.
 
 use crate::effects::{RtEffect, UNKNOWN};
-use rustytracker_core::{EffectCommand, Note, Pattern, PatternCell, NOTES_PER_OCTAVE};
+use rustytracker_core::{EffectCommand, Module, Note, Pattern, PatternCell, NOTES_PER_OCTAVE};
 
-/// Matches `RT_CELL_COLUMNS` in the C header.
 const CELL_COLUMNS: usize = 16;
+/// With a third effect.
+const WIDE_CELL_COLUMNS: usize = 20;
+/// Effects a cell of an XM has.
+const XM_EFFECTS: u8 = 2;
 const NOTE_NAMES: [&str; NOTES_PER_OCTAVE as usize] = [
     "C-", "C#", "D-", "D#", "E-", "F-", "F#", "G-", "G#", "A-", "A#", "B-",
 ];
 const LETTER_RADIX: u32 = 36;
 
-pub fn row(pattern: &Pattern, row: u16) -> Option<String> {
+/// Columns a channel takes in the rows of this song.
+pub fn columns(module: &Module) -> usize {
+    let has_third = |pattern: &Pattern| pattern.effect_slots() > XM_EFFECTS;
+    if module.patterns.iter().any(has_third) {
+        WIDE_CELL_COLUMNS
+    } else {
+        CELL_COLUMNS
+    }
+}
+
+pub fn row(pattern: &Pattern, row: u16, columns: usize) -> Option<String> {
     if row >= pattern.rows() {
         return None;
     }
-    let mut line = String::with_capacity(usize::from(pattern.channels()) * CELL_COLUMNS);
+    let mut line = String::with_capacity(usize::from(pattern.channels()) * columns);
     for channel in 0..pattern.channels() {
-        let cell = cell(pattern.cell(channel, row).ok()?);
-        line.push_str(&format!("{cell:<CELL_COLUMNS$}"));
+        let cell = cell(pattern.cell(channel, row).ok()?, columns);
+        line.push_str(&format!("{cell:<columns$}"));
     }
     Some(line)
 }
 
-fn cell(cell: &PatternCell) -> String {
+fn cell(cell: &PatternCell, columns: usize) -> String {
     let instrument = match cell.instrument {
         0 => "..".to_owned(),
         number => format!("{number:02X}"),
     };
     let slot = |index: usize| effect(cell.effects.get(index).copied().unwrap_or_default());
-    format!("{} {} {} {}", note(cell.note), instrument, slot(0), slot(1))
+    let mut text = format!("{} {} {} {}", note(cell.note), instrument, slot(0), slot(1));
+    if columns == WIDE_CELL_COLUMNS {
+        text.push(' ');
+        text.push_str(&slot(2));
+    }
+    text
 }
 
 fn note(note: Note) -> String {
@@ -84,6 +102,8 @@ mod tests {
         assert_eq!(text(0x1b, 0x82), "R82");
         assert_eq!(text(0x3d, 0x02), "ED2");
         assert_eq!(text(0x41, 0x05), "X15");
+        assert_eq!(text(0x22, 0x48), "Y48");
+        assert_eq!(text(0x23, 0x7f), "Z7F");
         assert_eq!(text(0x7f, 0), "???");
     }
 
@@ -93,8 +113,33 @@ mod tests {
         assert_eq!(note(Note::Key(96)), "B-7");
         assert_eq!(note(Note::Off), "===");
         let pattern = Pattern::new(2, 3, 2);
-        let line = row(&pattern, 1).unwrap();
+        let line = row(&pattern, 1, CELL_COLUMNS).unwrap();
         assert_eq!(line, "... .. ... ...  ".repeat(3));
-        assert_eq!(row(&pattern, 2), None);
+        assert_eq!(row(&pattern, 2, CELL_COLUMNS), None);
+    }
+
+    #[test]
+    fn a_third_effect_widens_the_cells() {
+        let mut module = Module::empty_with_channels(2).unwrap();
+        assert_eq!(columns(&module), 16);
+        let mut pattern = Pattern::new(1, 2, 4);
+        let mut cell = pattern.cell(1, 0).unwrap().clone();
+        cell.effects[2] = EffectCommand {
+            effect: 0x23,
+            operand: 0x40,
+        };
+        // What the engine keeps behind the third effect is not shown.
+        cell.effects[3].effect = 0xf0;
+        pattern.set_cell(1, 0, cell).unwrap();
+        module.patterns.push(pattern);
+        assert_eq!(columns(&module), 20);
+        assert_eq!(
+            row(&module.patterns[1], 0, 20).unwrap(),
+            "... .. ... ... ...  ... .. ... ... Z40  "
+        );
+        assert_eq!(
+            row(&Pattern::new(1, 2, 2), 0, 20).unwrap(),
+            "... .. ... ... ...  ".repeat(2)
+        );
     }
 }

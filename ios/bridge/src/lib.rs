@@ -420,6 +420,13 @@ pub unsafe extern "C" fn rt_song_order_rows(song: *const RtSong, order: u16) -> 
 }
 
 /// # Safety
+/// `song` must be a live song from `rt_song_open`.
+#[no_mangle]
+pub unsafe extern "C" fn rt_song_cell_columns(song: *const RtSong) -> usize {
+    pattern_text::columns(&*(*song).module.get())
+}
+
+/// # Safety
 /// `song` must be a live song from `rt_song_open`, and `text` must point to
 /// `capacity` writable bytes.
 #[no_mangle]
@@ -430,8 +437,10 @@ pub unsafe extern "C" fn rt_song_row_text(
     text: *mut c_char,
     capacity: usize,
 ) -> usize {
-    let line = pattern_at(&*(*song).module.get(), order)
-        .and_then(|pattern| pattern_text::row(pattern, row))
+    let module = &*(*song).module.get();
+    let columns = pattern_text::columns(module);
+    let line = pattern_at(module, order)
+        .and_then(|pattern| pattern_text::row(pattern, row, columns))
         .filter(|line| line.len() < capacity)
         .unwrap_or_default();
     write_text(&line, text, capacity);

@@ -237,6 +237,7 @@ S3M and IT songs open as XM: AdLib instruments stay silent, and speeds stop at
 or play in the background when all 32 are taken. An XM has no such notes, no
 resonant filters, pitch envelopes or panbrello, and no third effect in a cell. They
 are lost when a song is saved; the app says so first.
+Cells of songs with a third effect are wider, and it can be edited like the others.
 A radio plays random songs from Modland: all of them, one style, one artist, a search or
 your favorites. It shows itself on the Lock Screen and in the Dynamic Island, goes back to
 earlier songs, and can stop after a while. Stations can be downloaded for offline.

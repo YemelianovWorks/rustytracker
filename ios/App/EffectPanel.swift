@@ -39,7 +39,7 @@ struct EffectEditor: View {
 
     /// The effects the engine plays, by XM number. X is left out: its first digit
     /// must be 1 or 2, which the keypad cannot enter digit by digit.
-    private static let names: [(number: UInt8, name: String)] = [
+    private static let xmNames: [(number: UInt8, name: String)] = [
         (0x00, "Arpeggio"), (0x01, "Slide up"), (0x02, "Slide down"), (0x03, "Slide to note"),
         (0x04, "Vibrato"), (0x05, "Slide to note and volume slide"), (0x06, "Vibrato and volume slide"), (0x07, "Tremolo"), (0x08, "Panning"),
         (0x09, "Sample offset"), (0x0a, "Volume slide"), (0x0b, "Jump to position"), (0x0c, "Volume"),
@@ -47,12 +47,15 @@ struct EffectEditor: View {
         (0x11, "Global volume slide"), (0x14, "Key off"), (0x15, "Envelope position"),
         (0x19, "Panning slide"), (0x1b, "Retrigger with volume"), (0x1d, "Tremor"),
     ]
+    private static let names = xmNames + [(0x22, "Panbrello"), (0x23, "Filter")]
+    /// An XM cannot store the last two, so only songs that came with more offer them.
+    private var offered: [UInt8] { (player.pattern.hasThirdEffect ? Self.names : Self.xmNames).map(\.number) }
 
     var body: some View {
         VStack(spacing: 8) {
             HStack {
                 PanelMenu {
-                    MenuChoice(choices: Self.names.map(\.number), chosen: Binding(get: { number }, set: choose), name: Self.label)
+                    MenuChoice(choices: offered, chosen: Binding(get: { number }, set: choose), name: Self.label)
                 } label: {
                     HStack {
                         Text(Self.label(number)).lineLimit(1)

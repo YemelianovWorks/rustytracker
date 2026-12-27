@@ -1,17 +1,18 @@
-import RustyTrackerBridge
 import SwiftUI
 
 /// The parts of a cell the cursor can stand on.
 enum CellField: Int, CaseIterable {
-    case note, instrument, volume, effect
+    case note, instrument, volume, effect, third
 
-    /// Where the part is in the text of a cell: "C-4 01 C40 A0F".
+    /// Where the part is in the text of a cell: "C-4 01 C40 A0F", and
+    /// a third effect if it came from Impulse Tracker.
     var columns: Range<Int> {
         switch self {
         case .note: 0..<3
         case .instrument: 4..<6
         case .volume: 7..<10
         case .effect: 11..<14
+        case .third: 15..<18
         }
     }
 
@@ -20,36 +21,42 @@ enum CellField: Int, CaseIterable {
         case .note: .note
         case .instrument: .instrument
         case .volume: .volume
-        case .effect: .effect
+        case .effect, .third: .effect
         }
-    }
-
-    /// The part closest to a column of text.
-    init(column: Int) {
-        self = Self.allCases.last { column >= $0.columns.lowerBound } ?? .note
     }
 }
 
 /// One pattern as text.
 struct PatternPage {
-    static let cellColumns = Int(RT_CELL_COLUMNS)
+    /// Characters a cell takes, unless it has a third effect.
+    static let leastColumns = 16
 
     let rows: [String]
+    let cellColumns: Int
+    /// The parts of these cells.
+    let fields: [CellField]
     private let characters: [[UInt8]]
 
-    init(rows: [String]) {
+    var hasThirdEffect: Bool { fields.contains(.third) }
+
+    init(rows: [String], cellColumns: Int) {
         self.rows = rows
+        self.cellColumns = cellColumns
+        fields = CellField.allCases.filter { $0.columns.upperBound <= cellColumns }
         characters = rows.map { Array($0.utf8) }
     }
 
+    /// The part closest to a column of a cell's text.
+    func field(at column: Int) -> CellField { fields.last { column >= $0.columns.lowerBound } ?? .note }
+
     /// What the display of a channel shows for these rows; places for rows outside the pattern are dark.
     func cells(_ shown: Range<Int>, channel: Int) -> DotCells {
-        var cells = DotCells(columns: Self.cellColumns)
+        var cells = DotCells(columns: cellColumns)
         for row in shown {
-            let start = channel * Self.cellColumns
-            let text = characters.indices.contains(row) && characters[row].count >= start + Self.cellColumns ? characters[row][start..<start + Self.cellColumns] : nil
+            let start = channel * cellColumns
+            let text = characters.indices.contains(row) && characters[row].count >= start + cellColumns ? characters[row][start..<start + cellColumns] : nil
             var column = 0
-            for field in CellField.allCases {
+            for field in fields {
                 cells.addGap(field.columns.lowerBound - column)
                 let part = text.map { $0[start + field.columns.lowerBound..<start + field.columns.upperBound] }
                 let isEmpty = part?.allSatisfy { $0 == UInt8(ascii: ".") } ?? true
@@ -58,7 +65,7 @@ struct PatternPage {
                 }
                 column = field.columns.upperBound
             }
-            cells.addGap(Self.cellColumns - column)
+            cells.addGap(cellColumns - column)
         }
         return cells
     }
@@ -78,7 +85,7 @@ struct PatternView: View {
     @Environment(\.displayScale) private var scale
     private var pitch: CGSize { DotMatrix.pitch(columnWidth: fontSize * 0.62, scale: scale) }
     private var columnWidth: CGFloat { pitch.width * 6 }
-    private var cellWidth: CGFloat { columnWidth * CGFloat(PatternPage.cellColumns) }
+    private var cellWidth: CGFloat { columnWidth * CGFloat(page.cellColumns) }
     /// How high the rows would like to be. They grow until an odd number fills the
     /// display, so that none is cut and the current one is in the middle.
     private var leastRowHeight: CGFloat { max((fontSize * 1.5).rounded(), (pitch.height * 10).rounded()) }
@@ -198,8 +205,8 @@ struct PatternView: View {
                 let row = cursor.row + Int(((tap.location.y - area.size.height / 2) / rowHeight).rounded())
                 // Text starts one column into the cell.
                 let column = Int(tap.location.x / columnWidth)
-                player.field = CellField(column: column % PatternPage.cellColumns - 1)
-                player.moveCursor(row: row, channel: column / PatternPage.cellColumns)
+                player.field = page.field(at: column % page.cellColumns - 1)
+                player.moveCursor(row: row, channel: column / page.cellColumns)
             })
         }
         // Not over the keys above.

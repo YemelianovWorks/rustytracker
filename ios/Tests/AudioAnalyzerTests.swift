@@ -92,12 +92,12 @@ final class AudioAnalyzerTests: XCTestCase {
 
     func testNotesLoseTheirDetails() {
         let row = Array("C#5 01 C40 A0F  === .. ... ...  ... 02 ... ...  A-4 0B ... ...  ".utf8)
-        XCTAssertEqual(SimpleNote(row, 0)?.name, "C♯5")
-        XCTAssertEqual(SimpleNote(row, 0)?.instrument, 1)
-        XCTAssertNil(SimpleNote(row, 1))
-        XCTAssertNil(SimpleNote(row, 2))
-        XCTAssertEqual(SimpleNote(row, 3)?.name, "A4")
-        XCTAssertEqual(SimpleNote(row, 3)?.instrument, 11)
-        XCTAssertNil(SimpleNote(row, 4))
+        XCTAssertEqual(SimpleNote(row, 0 * 16)?.name, "C♯5")
+        XCTAssertEqual(SimpleNote(row, 0 * 16)?.instrument, 1)
+        XCTAssertNil(SimpleNote(row, 1 * 16))
+        XCTAssertNil(SimpleNote(row, 2 * 16))
+        XCTAssertEqual(SimpleNote(row, 3 * 16)?.name, "A4")
+        XCTAssertEqual(SimpleNote(row, 3 * 16)?.instrument, 11)
+        XCTAssertNil(SimpleNote(row, 4 * 16))
     }
 }
