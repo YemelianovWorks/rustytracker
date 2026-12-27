@@ -17,8 +17,8 @@ const EFFECT_GLOBAL_VOLUME: u8 = 0x10;
 /// Volumes are typed and shown as 0-64 (hex 40) but stored as 0-255.
 const SHOWN_VOLUME_MAX: u16 = 64;
 const STORED_VOLUME_MAX: u16 = 255;
-/// X, the last effect XM can name, is digit 33 of base 36.
-const EFFECT_LAST_LETTER: u8 = 0x21;
+/// Z, a filter of Impulse Tracker, is digit 35 of base 36. XM ends at X.
+const EFFECT_LAST_LETTER: u8 = 0x23;
 const EFFECT_LETTER_RADIX: u32 = 36;
 
 /// The effect as XM writes it, for example `C40`, `ED2` or `X15`.
@@ -188,6 +188,8 @@ mod tests {
         assert_eq!(text(0x1d, 0x11), "T11");
         assert_eq!(text(0x3d, 0x02), "ED2");
         assert_eq!(text(INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN, 0x05), "X15");
+        assert_eq!(text(0x22, 0x48), "Y48");
+        assert_eq!(text(0x23, 0x7f), "Z7F");
         assert_eq!(text(0x7f, 0), "???");
     }
 

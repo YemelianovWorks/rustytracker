@@ -16,6 +16,8 @@ pub(crate) enum ActiveField {
     Instrument,
     Effect0,
     Effect1,
+    /// Only cells of Impulse Tracker songs have it.
+    Effect2,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -322,6 +324,7 @@ impl eframe::App for RustyTrackerApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         // 1. Sync visual cursor with playhead position
         self.sync_playhead_position();
+        self.keep_field_in_cell();
 
         // 2. Render GUI
         egui::TopBottomPanel::top("top_menu").show(ctx, |ui| {

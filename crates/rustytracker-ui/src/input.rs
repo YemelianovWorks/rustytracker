@@ -1,7 +1,8 @@
 use crate::app::{ActiveField, RustyTrackerApp, ViewMode};
+use crate::tracker_ui;
 use eframe::egui;
 use egui::Key;
-use rustytracker_core::{EffectCommand, Note, NoteName, PatternCell, MAX_INSTRUMENTS};
+use rustytracker_core::{EffectCommand, Note, NoteName, Pattern, PatternCell, MAX_INSTRUMENTS};
 
 const FIELD_ENTRY_STATE_ID: &str = "rustytracker.pattern_input.field_entry_state";
 const MAX_OCTAVE: u8 = 8;
@@ -91,18 +92,18 @@ impl RustyTrackerApp {
                 field_entry_state.reset();
             }
             if input.key_pressed(Key::ArrowRight) {
-                self.navigate_field_right();
+                self.navigate_field(true);
                 field_entry_state.reset();
             }
             if input.key_pressed(Key::ArrowLeft) {
-                self.navigate_field_left();
+                self.navigate_field(false);
                 field_entry_state.reset();
             }
             if input.key_pressed(Key::Tab) {
                 if input.modifiers.shift {
-                    self.navigate_field_left();
+                    self.navigate_field(false);
                 } else {
-                    self.navigate_field_right();
+                    self.navigate_field(true);
                 }
                 field_entry_state.reset();
             }
@@ -279,43 +280,46 @@ impl RustyTrackerApp {
         }
     }
 
-    fn navigate_field_right(&mut self) {
-        let pattern_idx = self.get_active_pattern_index();
-        let channels = match self.editor.module().patterns.get(pattern_idx) {
-            Some(p) => p.channels(),
-            None => 4,
-        };
+    /// The fields of the cells in the active pattern, from left to right.
+    fn fields(&self) -> &'static [ActiveField] {
+        const FIELDS: [ActiveField; 5] = [
+            ActiveField::Note,
+            ActiveField::Instrument,
+            ActiveField::Effect0,
+            ActiveField::Effect1,
+            ActiveField::Effect2,
+        ];
+        let patterns = &self.editor.module().patterns;
+        let has_third = patterns
+            .get(self.get_active_pattern_index())
+            .is_some_and(tracker_ui::has_third_effect);
+        &FIELDS[..if has_third { 5 } else { 4 }]
+    }
 
-        match self.active_field {
-            ActiveField::Note => self.active_field = ActiveField::Instrument,
-            ActiveField::Instrument => self.active_field = ActiveField::Effect0,
-            ActiveField::Effect0 => self.active_field = ActiveField::Effect1,
-            ActiveField::Effect1 => {
-                self.active_field = ActiveField::Note;
-                self.active_channel = (self.active_channel + 1) % channels;
-            }
+    /// Another pattern may lack the field the cursor was on.
+    pub(crate) fn keep_field_in_cell(&mut self) {
+        if !self.fields().contains(&self.active_field) {
+            self.active_field = ActiveField::Effect1;
         }
     }
 
-    fn navigate_field_left(&mut self) {
+    fn navigate_field(&mut self, right: bool) {
         let pattern_idx = self.get_active_pattern_index();
-        let channels = match self.editor.module().patterns.get(pattern_idx) {
-            Some(p) => p.channels(),
-            None => 4,
-        };
-
-        match self.active_field {
-            ActiveField::Note => {
-                self.active_field = ActiveField::Effect1;
-                if self.active_channel == 0 {
-                    self.active_channel = channels - 1;
-                } else {
-                    self.active_channel -= 1;
-                }
+        let patterns = &self.editor.module().patterns;
+        let channels = patterns.get(pattern_idx).map_or(4, Pattern::channels);
+        let fields = self.fields();
+        let field = fields.iter().position(|field| *field == self.active_field);
+        let field = field.unwrap_or(fields.len() - 1);
+        if right {
+            self.active_field = fields[(field + 1) % fields.len()];
+            if field + 1 == fields.len() {
+                self.active_channel = (self.active_channel + 1) % channels;
             }
-            ActiveField::Instrument => self.active_field = ActiveField::Note,
-            ActiveField::Effect0 => self.active_field = ActiveField::Instrument,
-            ActiveField::Effect1 => self.active_field = ActiveField::Effect0,
+        } else {
+            self.active_field = fields[(field + fields.len() - 1) % fields.len()];
+            if field == 0 {
+                self.active_channel = (self.active_channel + channels - 1) % channels;
+            }
         }
     }
 
@@ -356,23 +360,13 @@ impl RustyTrackerApp {
                 .editor
                 .set_instrument(active_pattern_idx, self.active_channel, self.active_row, 0)
                 .is_ok(),
-            ActiveField::Effect0 => self
+            ActiveField::Effect0 | ActiveField::Effect1 | ActiveField::Effect2 => self
                 .editor
                 .set_effect(
                     active_pattern_idx,
                     self.active_channel,
                     self.active_row,
-                    0,
-                    EffectCommand::default(),
-                )
-                .is_ok(),
-            ActiveField::Effect1 => self
-                .editor
-                .set_effect(
-                    active_pattern_idx,
-                    self.active_channel,
-                    self.active_row,
-                    1,
+                    self.active_effect_slot(),
                     EffectCommand::default(),
                 )
                 .is_ok(),
@@ -409,7 +403,7 @@ impl RustyTrackerApp {
                     )
                     .is_ok()
             }
-            ActiveField::Effect0 | ActiveField::Effect1 => {
+            ActiveField::Effect0 | ActiveField::Effect1 | ActiveField::Effect2 => {
                 let slot = self.active_effect_slot();
                 let base_effect = if digits_entered == 0 {
                     EffectCommand::default()
@@ -436,7 +430,9 @@ impl RustyTrackerApp {
         if edit_succeeded {
             let digits_needed = match self.active_field {
                 ActiveField::Instrument => INSTRUMENT_FIELD_DIGITS,
-                ActiveField::Effect0 | ActiveField::Effect1 => EFFECT_FIELD_DIGITS,
+                ActiveField::Effect0 | ActiveField::Effect1 | ActiveField::Effect2 => {
+                    EFFECT_FIELD_DIGITS
+                }
                 ActiveField::Note => return true,
             };
             self.finish_field_digit(field_entry_state, digits_needed);
@@ -450,7 +446,7 @@ impl RustyTrackerApp {
     fn finish_field_digit(&mut self, field_entry_state: &mut FieldEntryState, digits_needed: u8) {
         field_entry_state.digits_entered += 1;
         if field_entry_state.digits_entered >= digits_needed {
-            self.navigate_field_right();
+            self.navigate_field(true);
             field_entry_state.reset();
         }
     }
@@ -468,6 +464,7 @@ impl RustyTrackerApp {
     fn active_effect_slot(&self) -> u8 {
         match self.active_field {
             ActiveField::Effect1 => 1,
+            ActiveField::Effect2 => 2,
             _ => 0,
         }
     }
@@ -806,6 +803,49 @@ mod tests {
         );
         assert_eq!(app.active_field, ActiveField::Effect1);
         assert_eq!(entry, FieldEntryState::default());
+    }
+
+    #[test]
+    fn a_third_effect_is_reached_changed_and_cleared() {
+        let mut app = app();
+        app.active_field = ActiveField::Effect1;
+        app.navigate_field(true);
+        assert_eq!(
+            (app.active_field, app.active_channel),
+            (ActiveField::Note, 1)
+        );
+
+        let mut module = app.editor.module().clone();
+        let old = &module.patterns[0];
+        module.patterns[0] = Pattern::new(old.rows(), old.channels(), 4);
+        app.editor = rustytracker_edit::ModuleEditor::new(module);
+        app.navigate_field(false);
+        assert_eq!(
+            (app.active_field, app.active_channel),
+            (ActiveField::Effect2, 0)
+        );
+        let mut entry = FieldEntryState::default();
+        for digit in [0x0a, 0x00, 0x04] {
+            assert!(app.apply_active_hex_digit(digit, &mut entry));
+        }
+        assert_eq!(
+            (app.active_field, app.active_channel),
+            (ActiveField::Note, 1)
+        );
+        app.navigate_field(false);
+        assert_eq!(
+            active_cell(&app).effects[2],
+            EffectCommand {
+                effect: 0x0a,
+                operand: 0x04
+            }
+        );
+        assert!(app.clear_active_field());
+        assert_eq!(active_cell(&app).effects, vec![EffectCommand::default(); 4]);
+
+        app.editor = rustytracker_edit::ModuleEditor::new(rustytracker_core::Module::empty());
+        app.keep_field_in_cell();
+        assert_eq!(app.active_field, ActiveField::Effect1);
     }
 
     #[test]
