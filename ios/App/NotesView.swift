@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// The notes around the one that plays as glass tubes, and the whole pattern beside them.
+/// The notes around the one that plays as pictures, and the whole pattern beside them.
 struct NotesView: View {
     let player: Player
     let song: Song
     let picture: SongPicture?
+    @AppStorage(NoteLook.key) private var look = NoteLook.segments
 
     @Environment(\.displayScale) private var scale
 
@@ -33,7 +34,7 @@ struct NotesView: View {
                         .equatable().frame(width: numbersWidth)
                     ZStack {
                         if let picture {
-                            NoteTubes(cells: picture.rows(current - reach..<current + reach + 1, at: player.cursor.order, in: channels),
+                            NoteLanes(look: look, cells: picture.rows(current - reach..<current + reach + 1, at: player.cursor.order, in: channels),
                                       ranges: picture.ranges(of: channels), rows: count, rowHeight: rowHeight, now: reach)
                                 .equatable()
                         }

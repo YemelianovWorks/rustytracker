@@ -425,7 +425,7 @@ final class OpenSongTests: XCTestCase {
         XCTAssertEqual(key.value as? String, "On")
         XCTAssertLessThan(app.buttons["Channel 2"].frame.width, width / 2)
         sleep(2)
-        attach("tubes-playing")
+        attach("segments-playing")
         app.buttons["Pause"].tap()
         let second = app.buttons["Channel 2"].frame
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: second.midX, dy: app.otherElements["pattern"].frame.midY)).tap()
@@ -434,7 +434,16 @@ final class OpenSongTests: XCTestCase {
         app.buttons["C-4"].tap()
         XCTAssertTrue(app.staticTexts["details"].label.contains("Edited"))
         sleep(1)
-        attach("tubes-edited")
+        attach("segments-edited")
+        for look in ["Glass", "Segments"] {
+            app.buttons["Song settings"].tap()
+            app.swipeUp()
+            app.buttons[look].tap()
+            attach("look-\(look)")
+            app.buttons["Done"].tap()
+            sleep(1)
+            attach("notes-\(look)")
+        }
         key.tap()
         XCTAssertEqual(key.value as? String, "Off")
 
@@ -681,10 +690,11 @@ final class OpenSongTests: XCTestCase {
             attach("radio-\(name)")
             if name == "disc" {
                 let before = Self.seconds(wheel.value)
-                picture.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.25))
-                    .press(forDuration: 0.05, thenDragTo: picture.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.25)))
+                picture.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25))
+                    .press(forDuration: 0.05, thenDragTo: picture.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.25)))
                 sleep(1)
-                XCTAssertGreaterThan(Self.seconds(wheel.value), before + 4, "the disc does not wind the song")
+                // Back, as a short song could end the other way.
+                XCTAssertLessThan(Self.seconds(wheel.value), before - 2, "the disc does not wind the song")
                 attach("radio-disc-turned")
             }
         }

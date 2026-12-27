@@ -102,6 +102,7 @@ struct PatternView: View {
 
     @AppStorage("patternFontSize") private var fontSize = 12.0
     @AppStorage(Self.picturesKey) private var showsPicture = false
+    @AppStorage(NoteLook.key) private var look = NoteLook.segments
     @State private var picture: SongPicture?
     @State private var fontSizeBeforePinch: Double?
     @State private var rowBeforeDrag: Int?
@@ -112,7 +113,7 @@ struct PatternView: View {
     private var pitch: CGSize { DotMatrix.pitch(columnWidth: fontSize * 0.62, scale: scale) }
     private var columnWidth: CGFloat { pitch.width * 6 }
     private var cellWidth: CGFloat { columnWidth * CGFloat(page.cellColumns) }
-    /// Among tubes only the channel with the cursor has its figures.
+    /// Among pictures only the channel with the cursor has its figures.
     nonisolated static let narrowColumns = 5
     static let picturesKey = "showsNotePictures"
     private var narrowWidth: CGFloat { columnWidth * CGFloat(Self.narrowColumns) }
@@ -267,7 +268,7 @@ struct PatternView: View {
                     ForEach(0..<channels, id: \.self) { channel in
                         DotMatrix(cells: page.cells(shown, channel: channel, onlyNotes: isNarrow(channel)), pitch: pitch, rowHeight: rowHeight, left: columnWidth, number: channel)
                             .equatable()
-                            .background(alignment: .leading) { tubes(shown, channel) }
+                            .background(alignment: .leading) { lanes(shown, channel) }
                             .frame(width: width(channel))
                     }
                 }
@@ -293,10 +294,10 @@ struct PatternView: View {
 
     // MARK: Drawing
 
-    /// The notes of a channel as glass, under their names.
-    @ViewBuilder private func tubes(_ shown: Range<Int>, _ channel: Int) -> some View {
+    /// The notes of a channel, under their names.
+    @ViewBuilder private func lanes(_ shown: Range<Int>, _ channel: Int) -> some View {
         if showsPicture, let picture, channel < picture.channels {
-            NoteTubes(cells: picture.rows(shown, at: cursor.order, in: [channel]), ranges: picture.ranges(of: [channel]), rows: shown.count,
+            NoteLanes(look: look, cells: picture.rows(shown, at: cursor.order, in: [channel]), ranges: picture.ranges(of: [channel]), rows: shown.count,
                       rowHeight: rowHeight, now: player.isPlaying ? shown.count / 2 : nil)
                 .equatable()
                 .frame(width: narrowWidth)
