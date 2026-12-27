@@ -597,6 +597,36 @@ final class OpenSongTests: XCTestCase {
     @MainActor
     private func question(_ app: XCUIApplication) -> XCUIElement { app.descendants(matching: .any)["question"].firstMatch }
 
+    /// Goes from the start screen straight to the radio and the online library.
+    @MainActor
+    func testStartsWithRadioOrLibrary() throws {
+        let app = XCUIApplication()
+        app.launchEnvironment["RUSTYTRACKER_MUTED"] = "1"
+        app.launch()
+        // A song without changes is not kept, so the next launch has none open.
+        startNewSong(app)
+        XCTAssertTrue(app.staticTexts["title"].waitForExistence(timeout: 10))
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["RustyTracker"].waitForExistence(timeout: 10), "a song is still open")
+        attach("start")
+        app.buttons["Radio"].tap()
+        XCTAssertTrue(app.buttons["Chiptune"].waitForExistence(timeout: 5))
+        attach("start-radio")
+        app.buttons["Back"].tap()
+        XCTAssertTrue(app.buttons["Online library"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+        app.buttons["Online library"].tap()
+        XCTAssertTrue(app.searchFields["Artist or song"].waitForExistence(timeout: 5))
+        attach("start-online")
+        app.buttons["Back"].tap()
+        XCTAssertTrue(app.buttons["Songs"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(1)
+        attach("start-landscape")
+        app.buttons["New song"].tap()
+        XCTAssertTrue(app.staticTexts["title"].waitForExistence(timeout: 10))
+    }
+
     /// Goes through the pages of the sheets, with the key and with a swipe.
     @MainActor
     func testPagesGoBack() throws {
@@ -607,14 +637,14 @@ final class OpenSongTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["title"].waitForExistence(timeout: 10))
         app.buttons["C-4"].tap()
         app.buttons["Songs"].firstMatch.tap()
-        app.buttons["Radio"].tap()
+        app.collectionViews.buttons["Radio"].tap()
         let back = app.buttons["Back"]
         XCTAssertTrue(back.waitForExistence(timeout: 5))
         attach("page-radio")
         back.tap()
         XCTAssertTrue(app.buttons["New song"].wait(for: \.isHittable, toEqual: true, timeout: 5))
         attach("page-songs")
-        app.buttons["Online library"].tap()
+        app.collectionViews.buttons["Online library"].tap()
         XCTAssertTrue(app.searchFields["Artist or song"].waitForExistence(timeout: 5))
         attach("page-online")
         let start = back.coordinate(withNormalizedOffset: .zero).withOffset(.init(dx: 2, dy: 300))
@@ -642,7 +672,7 @@ final class OpenSongTests: XCTestCase {
         app.launchEnvironment["RUSTYTRACKER_MUTED"] = "1"
         app.launch()
         app.buttons["Songs"].firstMatch.tap()
-        app.buttons["Radio"].tap()
+        app.collectionViews.buttons["Radio"].tap()
         sleep(1)
         attach("radio-stations")
         // Chiptunes are small, so this is about a megabyte.
@@ -742,7 +772,7 @@ final class OpenSongTests: XCTestCase {
         attach("radio-sleep")
         sleeping.tap()
         app.buttons["Songs"].firstMatch.tap()
-        app.buttons["Radio"].tap()
+        app.collectionViews.buttons["Radio"].tap()
         app.buttons["1 favorite song"].tap()
         sleep(1)
         attach("favorites")

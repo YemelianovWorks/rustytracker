@@ -6,7 +6,7 @@ struct PlayerView: View {
     let radio: Radio
     @Environment(\.scenePhase) private var scenePhase
     @State private var choosingFile = false
-    @State private var choosingSong = false
+    @State private var page: LibraryView.Page?
     @State private var choice: LibraryView.Choice?
     @State private var changingSettings = false
     @State private var editingInstrument = false
@@ -21,42 +21,27 @@ struct PlayerView: View {
     var body: some View {
         Group {
             if radio.source != nil {
-                RadioScreen(radio: radio, player: player, openSongs: { choosingSong = true })
+                RadioScreen(radio: radio, player: player, openSongs: { page = .songs })
             } else if let song = player.song {
-                TrackerView(player: player, song: song, openSongs: { choosingSong = true },
+                TrackerView(player: player, song: song, openSongs: { page = .songs },
                             openSettings: { player.pause(); changingSettings = true },
                             openInstrument: { editingInstrument = true }, save: save)
             } else {
-                VStack(spacing: 16) {
-                    Text("No song open").font(.panel(24, relativeTo: .title2))
-                    Text("Start a new one, or play one from the app, Files or the online library.").font(.panel(16)).multilineTextAlignment(.center)
-                    HStack(spacing: 0) {
-                        BarKey(title: "New song") { open(.new) }
-                        BarKey(title: "Songs") { choosingSong = true }
-                    }
-                    .buttonStyle(KeyStyle(fills: true))
-                    .foregroundStyle(Theme.note)
-                    .frame(maxWidth: 300)
-                    .frame(height: 48)
-                }
-                .engraved()
-                .padding()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background { Chassis() }
+                StartView(show: { page = $0 }, startNewSong: { open(.new) })
             }
         }
         .preferredColorScheme(.dark)
         .tint(Theme.instrument)
         // Another dialog may only follow once the sheet is gone.
-        .sheet(isPresented: $choosingSong, onDismiss: {
+        .sheet(item: $page, onDismiss: {
             switch choice {
             case .song(let song): open(song)
             case .files: choosingFile = true
             case nil: break
             }
             choice = nil
-        }) {
-            LibraryView(choice: $choice)
+        }) { page in
+            LibraryView(choice: $choice, page: page)
         }
         .sheet(isPresented: $changingSettings) {
             SongSettings(player: player, title: player.song?.title ?? "", tempo: player.tempo, restart: player.restart, isLinear: player.isLinear)
@@ -154,6 +139,44 @@ struct PlayerView: View {
 
     private var showingError: Binding<Bool> {
         Binding(get: { player.errorMessage != nil }, set: { if !$0 { player.errorMessage = nil } })
+    }
+}
+
+/// What to do while no song is open.
+private struct StartView: View {
+    let show: (LibraryView.Page) -> Void
+    let startNewSong: () -> Void
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Text("RustyTracker").font(.panel(28, relativeTo: .title)).engraved().accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    key("Radio", "radio") { show(.radio) }
+                    key("Online library", "globe") { show(.online) }
+                }
+                HStack(spacing: 0) {
+                    key("New song", "plus") { startNewSong() }
+                    key("Songs", "music.note.list") { show(.songs) }
+                }
+            }
+            .buttonStyle(KeyStyle(fills: true))
+            .foregroundStyle(Theme.note)
+            .frame(maxWidth: 400)
+            .frame(height: 184)
+        }
+        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background { Chassis() }
+    }
+
+    private func key(_ title: String, _ symbol: String, act: @escaping () -> Void) -> some View {
+        Button(action: act) {
+            VStack(spacing: 8) {
+                Image(systemName: symbol).font(.system(size: 26)).frame(height: 30).accessibilityHidden(true)
+                Text(title).font(.panel(16)).minimumScaleFactor(0.7)
+            }
+        }
     }
 }
 
