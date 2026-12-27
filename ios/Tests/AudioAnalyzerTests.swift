@@ -90,14 +90,28 @@ final class AudioAnalyzerTests: XCTestCase {
         XCTAssertEqual(analyzer.time, 10, accuracy: 0.1, "pictures stand still")
     }
 
-    func testNotesLoseTheirDetails() {
-        let row = Array("C#5 01 C40 A0F  === .. ... ...  ... 02 ... ...  A-4 0B ... ...  ".utf8)
-        XCTAssertEqual(SimpleNote(row, 0 * 16)?.name, "C♯5")
-        XCTAssertEqual(SimpleNote(row, 0 * 16)?.instrument, 1)
-        XCTAssertNil(SimpleNote(row, 1 * 16))
-        XCTAssertNil(SimpleNote(row, 2 * 16))
-        XCTAssertEqual(SimpleNote(row, 3 * 16)?.name, "A4")
-        XCTAssertEqual(SimpleNote(row, 3 * 16)?.instrument, 11)
-        XCTAssertNil(SimpleNote(row, 4 * 16))
+    @MainActor
+    func testFindsNotesAndTheWayOfASong() {
+        let row = "C#5 01 C40 A0F  === .. ... ...  ... 02 ... ...  A-4 0B ... ...  "
+        XCTAssertEqual((0..<5).map { NotesView.startsNote(Array(row.utf8), $0 * 16) }, [true, false, false, true, false])
+        let page = PatternPage(rows: [row, "... .. ... F06  ... .. ... ...  ", "... .. ... F06  ... .. ... D00  ", "... .. ... ...  ... .. ... E62  "], cellColumns: 16)
+        XCTAssertEqual(page.flow, [1: .tempo, 2: .leaves, 3: .leaves])
+    }
+
+    func testPicturesWhatIsHeard() throws {
+        let editor = SongEditor()
+        XCTAssertTrue(editor.setNote(49, instrument: 1, at: .init(row: 4, channel: 1)))
+        let song = try editor.song()
+        let (seconds, picture) = song.picture()
+        XCTAssertEqual(seconds, song.seconds)
+        XCTAssertEqual(picture.marks, song.timeline().marks)
+        XCTAssertEqual(picture.playing, [1])
+        let rows = picture.rows(3..<5, at: 0, in: [1])
+        XCTAssertEqual(rows.count, 16)
+        XCTAssertEqual(rows[0], 0, "a note before its row")
+        XCTAssertEqual(rows[8], 1)
+        XCTAssertEqual(picture.rows(-2..<0, at: 9, in: [0, 1]), Data(count: 32), "outside the song")
+        XCTAssertNotNil(picture.disc)
+        XCTAssertEqual(picture.turn(order: 0, row: 0), 0.5 / Double(picture.marks.count), accuracy: 1e-9)
     }
 }

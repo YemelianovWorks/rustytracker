@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The pictures to watch while the radio plays.
 enum Visualizer: String, CaseIterable, Identifiable {
-    case meters = "VU meters", spectrum = "Spectrum", wave = "Wave", plasma = "Plasma", tunnel = "Tunnel", stars = "Stars"
+    case meters = "VU meters", disc = "Song disc", spectrum = "Spectrum", wave = "Wave", plasma = "Plasma", tunnel = "Tunnel", stars = "Stars"
     var id: Self { self }
 }
 
@@ -10,6 +10,7 @@ enum Visualizer: String, CaseIterable, Identifiable {
 struct VisualizerView: View {
     let player: Player
     let analyzer: AudioAnalyzer
+    let song: SongPicture?
     /// What the edges of the screen cover, where only backgrounds go.
     let insets: EdgeInsets
     let tapped: () -> Void
@@ -103,6 +104,9 @@ struct VisualizerView: View {
     private func picture(_ visualizer: Visualizer, at date: Date) -> some View {
         switch visualizer {
         case .meters: VUMeters(needles: analyzer.needles.map(\.place), peaks: analyzer.peaks, lights: analyzer.lights, insets: insets)
+        case .disc:
+            SongDisc(picture: song, turn: song?.turn(order: player.cursor.order, row: player.cursor.row) ?? 0,
+                     beat: (analyzer.bass, analyzer.middle, analyzer.treble))
         case .spectrum: LEDSpectrum(levels: analyzer.levels, caps: analyzer.caps, insets: insets)
         case .wave: SoundWaveView(left: analyzer.left, right: analyzer.right, gain: Float(pow(10, sensitivity / 20)), date: date)
         case .plasma: shader(ShaderLibrary.plasma)

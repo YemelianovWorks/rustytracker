@@ -86,7 +86,20 @@ final class Song: Identifiable, @unchecked Sendable {
         let marks = [RtMark](unsafeUninitializedCapacity: 1 << 16) { buffer, count in
             count = rt_song_timeline(handle, buffer.baseAddress!, buffer.count, &seconds)
         }
-        return (seconds, marks.map { Mark(seconds: Double($0.seconds), order: Int($0.order), row: Int($0.row)) })
+        return (seconds, marks.map(Mark.init))
+    }
+
+    /// What is heard in every row, and how long the song is. This takes a while,
+    /// and the song must not be updated meanwhile.
+    func picture() -> (seconds: Double, picture: SongPicture) {
+        let most = 1 << 16
+        let marks = UnsafeMutableBufferPointer<RtMark>.allocate(capacity: most)
+        let heard = UnsafeMutableBufferPointer<RtHeard>.allocate(capacity: most * channels)
+        defer { marks.deallocate(); heard.deallocate() }
+        var seconds = 0.0
+        let count = rt_song_picture(handle, marks.baseAddress!, most, heard.baseAddress!, &seconds)
+        let cells = Array(UnsafeRawBufferPointer(rebasing: UnsafeRawBufferPointer(heard)[..<(count * channels * SongPicture.cellBytes)]))
+        return (seconds, SongPicture(channels: channels, marks: marks[..<count].map(Mark.init), cells: cells))
     }
 
     /// Where a sample of the song being edited is played now.
@@ -420,4 +433,8 @@ private extension SongEditor.Block {
         RtBlock(order: UInt16(clamping: order), first_row: UInt16(clamping: rows.lowerBound), last_row: UInt16(clamping: rows.upperBound),
                 first_channel: UInt16(clamping: channels.lowerBound), last_channel: UInt16(clamping: channels.upperBound))
     }
+}
+
+extension Song.Mark {
+    init(_ mark: RtMark) { self.init(seconds: Double(mark.seconds), order: Int(mark.order), row: Int(mark.row)) }
 }

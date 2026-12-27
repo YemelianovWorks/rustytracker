@@ -12,6 +12,7 @@ final class Radio {
         let song: Song
         let seconds: Double
         var marks: [Song.Mark] = []
+        var picture: SongPicture?
 
         var name: String { (info.title as NSString).deletingPathExtension }
     }
@@ -315,7 +316,7 @@ final class Radio {
     nonisolated static func measure(_ info: OnlineSong, _ file: URL) throws -> Pick? {
         let editor = try SongEditor(data: Data(contentsOf: file))
         let song = try editor.song()
-        let (seconds, marks) = song.timeline()
-        return seconds < shortest ? nil : Pick(info: info, editor: editor, song: song, seconds: seconds, marks: marks)
+        let (seconds, picture) = song.picture()
+        return seconds < shortest ? nil : Pick(info: info, editor: editor, song: song, seconds: seconds, marks: picture.marks, picture: picture)
     }
 }

@@ -8,7 +8,7 @@ use rustytracker_core::{
     SAMPLE_DEFAULT_PANNING,
 };
 use rustytracker_play::{
-    TickAdvance, EFFECT_PATTERN_BREAK, EFFECT_PATTERN_DELAY, EFFECT_PATTERN_LOOP,
+    PlaybackState, TickAdvance, EFFECT_PATTERN_BREAK, EFFECT_PATTERN_DELAY, EFFECT_PATTERN_LOOP,
     EFFECT_PORTAMENTO_DOWN, EFFECT_PORTAMENTO_UP, EFFECT_POSITION_JUMP, EFFECT_SET_SPEED_BPM,
     EFFECT_TONE_PORTAMENTO, EFFECT_TONE_PORTAMENTO_VOLSLIDE, SPEED_BPM_THRESHOLD,
     WAV_MAX_RENDER_SECONDS,
@@ -36,7 +36,7 @@ const STEERING: [u8; 5] = [
 /// Seconds until the song ends or gets back to a row it has played, but an
 /// hour at most.
 fn seconds(module: &Module) -> Result<f64, String> {
-    walk(module, |_| {})
+    walk(module, |_, _, _| {})
 }
 
 /// When a row is played for the first time.
@@ -48,8 +48,12 @@ pub struct RtMark {
     pub row: u16,
 }
 
-/// As `seconds`, and calls `reached` as each row is played for the first time.
-fn walk(module: &Module, mut reached: impl FnMut(RtMark)) -> Result<f64, String> {
+/// As `seconds`, and calls `each` for every tick with its length, and with the row
+/// if that is played for the first time.
+pub(crate) fn walk(
+    module: &Module,
+    mut each: impl FnMut(&PlaybackState, f64, Option<RtMark>),
+) -> Result<f64, String> {
     let mut marked = HashSet::new();
     let mut playback = start(module)?;
     let mut played = HashSet::new();
@@ -72,15 +76,15 @@ fn walk(module: &Module, mut reached: impl FnMut(RtMark)) -> Result<f64, String>
                 break;
             }
             last = Some(place);
-            if marked.insert(place) {
-                reached(RtMark {
-                    seconds: seconds as f32,
-                    order: place.0 as u16,
-                    row: place.1,
-                });
-            }
         }
-        seconds += TICK_SECONDS_AT_ONE_BPM / f64::from(clock.timing().bpm());
+        let reached = (starts_row && marked.insert(place)).then_some(RtMark {
+            seconds: seconds as f32,
+            order: place.0 as u16,
+            row: place.1,
+        });
+        let length = TICK_SECONDS_AT_ONE_BPM / f64::from(clock.timing().bpm());
+        each(&playback, length, reached);
+        seconds += length;
         let advance = playback
             .advance_tick(module)
             .map_err(|error| format!("This song cannot be played ({error:?})"))?;
@@ -412,8 +416,8 @@ pub unsafe extern "C" fn rt_song_timeline(
 ) -> usize {
     let marks = std::slice::from_raw_parts_mut(marks, capacity);
     let mut count = 0;
-    let seconds = walk(&*(*song).module.get(), |mark| {
-        if let Some(place) = marks.get_mut(count) {
+    let seconds = walk(&*(*song).module.get(), |_, _, mark| {
+        if let (Some(mark), Some(place)) = (mark, marks.get_mut(count)) {
             *place = mark;
             count += 1;
         }
@@ -434,7 +438,7 @@ mod tests {
     fn the_timeline_has_every_row_once() {
         let module = read_module(&tiny_mod()).unwrap();
         let mut marks = Vec::new();
-        let length = walk(&module, |mark| marks.push(mark)).unwrap();
+        let length = walk(&module, |_, _, mark| marks.extend(mark)).unwrap();
         assert_eq!(length, seconds(&module).unwrap());
         assert_eq!(
             (marks[0].seconds, marks[0].order, marks[0].row),
