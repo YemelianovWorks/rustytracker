@@ -3,9 +3,15 @@ import SwiftUI
 /// Where a song comes from: new, in the app, in Files or online.
 struct LibraryView: View {
     enum Choice { case song(NextSong), files }
+    /// Where to begin. Going back from another page than the songs closes the view.
+    enum Page: Identifiable {
+        case songs, online, radio
+        var id: Self { self }
+    }
 
     /// What was picked, for when this view has closed.
     @Binding var choice: Choice?
+    var page = Page.songs
     @Environment(\.dismiss) private var dismiss
 
     /// See ios/SONGS.md for where they come from.
@@ -14,25 +20,33 @@ struct LibraryView: View {
 
     var body: some View {
         PanelPages {
-            PanelList {
-                Section {
-                    Button("New song", systemImage: "plus") { choose(.new) }
-                    Button("Open from Files", systemImage: "folder") { choice = .files; dismiss() }
-                    NavigationLink { OnlineView(open: choose) } label: { Label("Online library", systemImage: "globe") }
-                    NavigationLink { RadioView(open: choose) } label: { Label("Radio", systemImage: "radio") }
-                }
-                Section {
-                    ForEach(Self.included, id: \.self) { url in
-                        Button(url.deletingPathExtension().lastPathComponent) { choose(.file(url)) }
-                    }
-                } header: {
-                    Text("In the app")
-                } footer: {
-                    Text("By Drozerix, in the public domain.")
-                }
+            switch page {
+            case .songs: songs
+            case .online: OnlineView(open: choose)
+            case .radio: RadioView(open: choose)
             }
-            .panelBar("Songs", trailing: { BarKey(title: "Done") { dismiss() } })
         }
+    }
+
+    private var songs: some View {
+        PanelList {
+            Section {
+                Button("New song", systemImage: "plus") { choose(.new) }
+                Button("Open from Files", systemImage: "folder") { choice = .files; dismiss() }
+                NavigationLink { OnlineView(open: choose) } label: { Label("Online library", systemImage: "globe") }
+                NavigationLink { RadioView(open: choose) } label: { Label("Radio", systemImage: "radio") }
+            }
+            Section {
+                ForEach(Self.included, id: \.self) { url in
+                    Button(url.deletingPathExtension().lastPathComponent) { choose(.file(url)) }
+                }
+            } header: {
+                Text("In the app")
+            } footer: {
+                Text("By Drozerix, in the public domain.")
+            }
+        }
+        .panelBar("Songs", trailing: { BarKey(title: "Done") { dismiss() } })
     }
 
     private func choose(_ song: NextSong) {

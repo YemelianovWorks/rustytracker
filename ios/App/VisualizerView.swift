@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The pictures to watch while the radio plays.
 enum Visualizer: String, CaseIterable, Identifiable {
-    case meters = "VU meters", disc = "Song disc", spectrum = "Spectrum", wave = "Wave", plasma = "Plasma", tunnel = "Tunnel", stars = "Stars"
+    case meters = "VU meters", disc = "Song disc", spectrum = "Spectrum", wave = "Wave"
     var id: Self { self }
 }
 
@@ -135,16 +135,6 @@ struct VisualizerView: View {
             SongDisc(picture: song, turn: grip?.turn ?? moving)
         case .spectrum: LEDSpectrum(levels: analyzer.levels, caps: analyzer.caps, insets: insets)
         case .wave: SoundWaveView(left: analyzer.left, right: analyzer.right, gain: Float(pow(10, sensitivity / 20)), date: date)
-        case .plasma: shader(ShaderLibrary.plasma)
-        case .tunnel: shader(ShaderLibrary.tunnel)
-        case .stars: shader(ShaderLibrary.stars)
-        }
-    }
-
-    private func shader(_ function: ShaderFunction) -> some View {
-        let moment: [Shader.Argument] = [.float(analyzer.time), .float3(analyzer.bass, analyzer.middle, analyzer.treble)]
-        return GeometryReader { area in
-            Rectangle().colorEffect(Shader(function: function, arguments: [.float2(area.size)] + moment))
         }
     }
 }

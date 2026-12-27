@@ -6,13 +6,13 @@ struct RadioScreen: View {
     let radio: Radio
     let player: Player
     let openSongs: () -> Void
+    let openSettings: () -> Void
     @Environment(Favorites.self) private var favorites
     /// Only the picture, until the next tap.
     @State private var isFull = false
     /// On a wide screen the picture is always full, and a tap shows the controls over it.
     @State private var showsControls = false
     @State private var analyzer = AudioAnalyzer()
-    @AppStorage(NoteLook.key) private var look = NoteLook.segments
     @AppStorage(VisualizerView.chosenKey) private var visualizer = Visualizer.meters
 
     /// Where the wheel is being turned to.
@@ -145,12 +145,12 @@ struct RadioScreen: View {
             if let time = radio.sleepsAt {
                 Button("Do not stop at \(time.formatted(date: .omitted, time: .shortened))", systemImage: "moon.zzz") { radio.sleep(after: nil) }
             }
-            Button(look == .segments ? "Notes as glass tubes" : "Notes as segments", systemImage: "capsule.portrait") { look = look == .segments ? .tubes : .segments }
             MenuFold(title: "Stop after", image: "moon.zzz") {
                 ForEach(Radio.sleepMinutes, id: \.self) { minutes in
                     Button("\(minutes) minutes") { radio.sleep(after: minutes) }
                 }
             }
+            Button("Settings", systemImage: "gearshape", action: openSettings)
         } label: {
             Image(systemName: radio.sleepsAt == nil ? "ellipsis" : "moon.zzz.fill")
                 .foregroundStyle(radio.sleepsAt == nil ? Theme.note : Theme.volume)
