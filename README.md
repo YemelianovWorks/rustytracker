@@ -309,3 +309,8 @@ regressions use synthetic fixtures and always run. Physical output and callback
 timing experiments are opt-in UI tests; run their ignored tests explicitly with
 `--nocapture`. See the [remediation evidence](docs/superpowers/plans/2026-10-10-review-remediation.md)
 for fixture counts, PCM results, and smoke-test coverage.
+
+## License
+
+RustyTracker is free software under the [GNU General Public License](LICENSE),
+version 3 or later.
