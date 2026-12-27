@@ -85,25 +85,38 @@ struct SongPicture: Equatable, Sendable {
 
     // MARK: The disc
 
-    private static let steps = 2048
+    /// Enough for a disc as wide as a phone on its side.
+    private static let steps = 4096
 
     private static func disc(_ channels: Int, _ rows: Int, _ cells: [UInt8]) -> CGImage? {
         guard rows > 0, channels > 0 else { return nil }
         var pixels = [UInt8](repeating: 255, count: steps * channels * 4)
         for channel in 0..<channels {
-            for step in 0..<steps {
-                // As loud as the loudest row that is there.
-                let first = step * rows / steps, last = max((step + 1) * rows / steps, first + 1)
-                var level = 0.0, instrument: UInt8 = 0
-                for row in first..<min(last, rows) {
-                    let cell = (row * channels + channel) * cellBytes
-                    // Long songs have more rows than steps, short ones the other way around.
-                    let part = rows < steps ? min(max((Double(step) + 0.5) * Double(rows) / Double(steps) - Double(row), 0), 1) : 0
-                    let here = (Double(cells[cell + 1]) * (1 - part) + Double(cells[cell + 2]) * part) / 255
-                    if here > level { (level, instrument) = (here, cells[cell]) }
+            // A note has one light from its start until it is no longer heard, which
+            // is brighter for louder ones.
+            var lights = [Double](repeating: 0, count: rows)
+            var starts = [Bool](repeating: false, count: rows)
+            var first = 0
+            for row in 0...rows {
+                let cell = (row * channels + channel) * cellBytes
+                if row < rows {
+                    starts[row] = cells[cell + 5] & 1 != 0 || row > 0 && cells[cell] != cells[cell - channels * cellBytes]
+                    lights[row] = Double(max(cells[cell + 1], cells[cell + 2])) / 255
                 }
-                let color = tint(Int(instrument))
-                let light = level > 0 ? 0.15 + 0.85 * level.squareRoot() : 0
+                guard row == rows || starts[row] else { continue }
+                let loudest = lights[first..<row].max() ?? 0
+                for part in first..<row { lights[part] = lights[part] > max(loudest * 0.06, 0.01) ? 0.55 + 0.45 * loudest.squareRoot() : 0 }
+                first = row
+            }
+            for step in 0..<steps {
+                // Long songs have more rows than steps, short ones the other way around.
+                let from = step * rows / steps, to = min(max((step + 1) * rows / steps, from + 1), rows)
+                guard let row = (from..<to).max(by: { lights[$0] < lights[$1] }) else { continue }
+                // Some metal is left between two notes.
+                let part = (Double(step) + 0.5) * Double(rows) / Double(steps) - Double(row)
+                let isGap = rows * 3 < steps && starts[row] && part < 0.2
+                let color = tint(Int(cells[(row * channels + channel) * cellBytes]))
+                let light = isGap ? 0 : lights[row]
                 let pixel = (channel * steps + step) * 4
                 pixels[pixel] = UInt8(color.red * light * 255)
                 pixels[pixel + 1] = UInt8(color.green * light * 255)
@@ -204,23 +217,32 @@ struct FlowLines: View {
 struct SongDisc: View {
     let picture: SongPicture?
     let turn: Double
+    private static let blank = CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                         bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)?.makeImage().map { Image(decorative: $0, scale: 1) }
+    /// Only the upper part, as wide as there is room.
+    var showsTop = false
 
-    nonisolated static func place(in size: CGSize) -> (middle: CGPoint, radius: CGFloat) {
-        (CGPoint(x: size.width / 2, y: size.height / 2), min(size.width, size.height) * 0.47)
+    nonisolated static func place(in size: CGSize, showsTop: Bool = false) -> (middle: CGPoint, radius: CGFloat) {
+        if showsTop {
+            let radius = size.width * 0.47
+            return (CGPoint(x: size.width / 2, y: size.height * 0.05 + radius), radius)
+        }
+        return (CGPoint(x: size.width / 2, y: size.height / 2), min(size.width, size.height) * 0.47)
     }
 
     /// How far around the disc a point is, clockwise from the top, from -0.5 to 0.5.
-    nonisolated static func angle(of point: CGPoint, in size: CGSize) -> Double {
-        let middle = place(in: size).middle
+    nonisolated static func angle(of point: CGPoint, in size: CGSize, showsTop: Bool = false) -> Double {
+        let middle = place(in: size, showsTop: showsTop).middle
         return atan2(point.x - middle.x, middle.y - point.y) / (2 * .pi)
     }
 
     var body: some View {
         GeometryReader { area in
-            let (middle, radius) = Self.place(in: area.size)
-            if let picture, let disc = picture.disc {
+            let (middle, radius) = Self.place(in: area.size, showsTop: showsTop)
+            // Before the first song it has no slots.
+            if let disc = picture?.disc ?? Self.blank {
                 Rectangle().colorEffect(ShaderLibrary.default.songDisc(
-                    .float2(area.size), .float2(middle), .float(radius), .float(turn), .float(CGFloat(picture.channels)),
+                    .float2(area.size), .float2(middle), .float(radius), .float(turn), .float(CGFloat(picture?.channels ?? 1)),
                     .image(disc)))
             }
         }
@@ -270,14 +292,16 @@ final class DiscMotion {
 struct DiscGrip {
     private(set) var turn: Double
     private var angle: Double
+    private let showsTop: Bool
 
-    init(turn: Double, at point: CGPoint, in size: CGSize) {
+    init(turn: Double, at point: CGPoint, in size: CGSize, showsTop: Bool = false) {
         self.turn = turn
-        angle = SongDisc.angle(of: point, in: size)
+        self.showsTop = showsTop
+        angle = SongDisc.angle(of: point, in: size, showsTop: showsTop)
     }
 
     mutating func move(to point: CGPoint, in size: CGSize) {
-        let new = SongDisc.angle(of: point, in: size)
+        let new = SongDisc.angle(of: point, in: size, showsTop: showsTop)
         var moved = new - angle
         moved -= moved.rounded()
         // The ends of the song do not meet.

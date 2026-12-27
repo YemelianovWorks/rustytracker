@@ -19,7 +19,7 @@ struct DiscView: View {
             GeometryReader { area in
                 TimelineView(.animation(minimumInterval: 1 / 60, paused: !player.isPlaying && !isMoving)) { timeline in
                     let moving = motion.turn(picture, order: player.cursor.order, row: player.cursor.row, isPlaying: player.isPlaying, at: timeline.date)
-                    SongDisc(picture: picture, turn: grip?.turn ?? moving)
+                    SongDisc(picture: picture, turn: grip?.turn ?? moving, showsTop: Self.showsTop(area.size))
                 }
                     .contentShape(.rect)
                     .gesture(touch(in: area.size))
@@ -66,6 +66,9 @@ struct DiscView: View {
         .accessibilityHidden(true)
     }
 
+    /// On a phone on its side the whole disc would be tiny.
+    private static func showsTop(_ size: CGSize) -> Bool { size.width > size.height * 1.6 }
+
     private func go(to turn: Double) {
         if let mark = picture?.mark(at: turn) { player.jump(to: mark) }
     }
@@ -74,18 +77,18 @@ struct DiscView: View {
         DragGesture(minimumDistance: 0)
             .onChanged { drag in
                 if grip == nil, hypot(drag.translation.width, drag.translation.height) > 8 {
-                    grip = DiscGrip(turn: turn, at: drag.location, in: size)
+                    grip = DiscGrip(turn: turn, at: drag.location, in: size, showsTop: Self.showsTop(size))
                 }
                 grip?.move(to: drag.location, in: size)
             }
             .onEnded { drag in
-                let (middle, radius) = SongDisc.place(in: size)
+                let (middle, radius) = SongDisc.place(in: size, showsTop: Self.showsTop(size))
                 let isOnDisc = hypot(drag.location.x - middle.x, drag.location.y - middle.y) <= radius
                 if let grip {
                     motion.leave(at: grip.turn, of: picture)
                     go(to: grip.turn)
                 } else if isOnDisc {
-                    go(to: turn + SongDisc.angle(of: drag.location, in: size))
+                    go(to: turn + SongDisc.angle(of: drag.location, in: size, showsTop: Self.showsTop(size)))
                 }
                 grip = nil
             }

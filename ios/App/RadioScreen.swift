@@ -25,8 +25,8 @@ struct RadioScreen: View {
             ZStack {
                 VStack(spacing: 0) {
                     if !isCovered { header.frame(height: 46) }
-                    VisualizerView(player: player, analyzer: analyzer, song: radio.pick?.picture, seek: { radio.seek(to: $0.seconds) },
-                                   insets: isCovered ? area.safeAreaInsets : EdgeInsets()) {
+                    VisualizerView(player: player, analyzer: analyzer, song: radio.picture, seek: { radio.seek(to: $0.seconds) },
+                                   insets: isCovered ? area.safeAreaInsets : EdgeInsets(), isWide: isWide) {
                         withAnimation(.easeInOut(duration: 0.2)) { if isWide { showsControls.toggle() } else { isFull.toggle() } }
                     }
                     // Two meters side by side, or a whole disc; the notes get the rest.
@@ -36,6 +36,7 @@ struct RadioScreen: View {
                     if !isCovered {
                         VStack(spacing: 0) {
                             SensitivitySlider().frame(height: 40)
+                            Tuner(radio: radio).frame(height: Tuner.height)
                             notes
                             deck(isWide: false)
                         }
@@ -48,6 +49,7 @@ struct RadioScreen: View {
                         header.frame(height: 46).background { Surface(kind: .aluminium).equatable() }
                         Spacer()
                         VStack(spacing: 0) {
+                            Tuner(radio: radio).frame(height: Tuner.height)
                             deck(isWide: true)
                         }
                         .background { Surface(kind: .aluminium).equatable() }

@@ -231,7 +231,10 @@ final class RadioTests: XCTestCase {
         XCTAssertGreaterThan(player.loudness, 0.2)
 
         radio.sleep(after: 15)
-        XCTAssertNotNil(radio.sleepsAt)
+        let time = try XCTUnwrap(radio.sleepsAt)
+        radio.start(.station(.calm))
+        XCTAssertEqual(radio.sleepsAt, time, "another station keeps the user awake")
+        try await wait { radio.pick != nil }
         radio.sleep(after: nil)
         XCTAssertNil(radio.sleepsAt)
         XCTAssertTrue(player.isPlaying)
@@ -241,6 +244,34 @@ final class RadioTests: XCTestCase {
         XCTAssertNotNil(radio.source)
         radio.turnOff()
         XCTAssertEqual(player.loudness, 1)
+    }
+
+    @MainActor
+    func testKeepsThePictureUntilTheNextSong() async throws {
+        let picture = SongPicture(channels: 1, marks: [.init(seconds: 0, order: 0, row: 0)], cells: [1, 200, 100, 50, 50, 1, 0, 0])
+        let radio = Radio(player: Player()) { _, _ in
+            var pick = try Self.pick("song")
+            pick.picture = picture
+            return pick
+        }
+        radio.start(.station(.everything))
+        XCTAssertNil(radio.picture)
+        try await wait { radio.pick != nil }
+        radio.start(.station(.calm))
+        XCTAssertNil(radio.pick)
+        XCTAssertNotNil(radio.picture, "the disc is gone while another song is looked for")
+        try await wait { radio.pick != nil }
+        radio.turnOff()
+        XCTAssertNil(radio.picture)
+    }
+
+    func testTunerFindsEveryStation() {
+        for station in Station.allCases {
+            XCTAssertEqual(Tuner.station(at: Tuner.place(of: station)), station)
+            XCTAssertLessThanOrEqual(station.label.count, 9, "too long for the dial")
+        }
+        XCTAssertEqual(Tuner.station(at: -1), Station.allCases.first)
+        XCTAssertEqual(Tuner.station(at: 2), Station.allCases.last)
     }
 
     func testFindsDownloadedSongsAndSkipsBadOnes() async throws {

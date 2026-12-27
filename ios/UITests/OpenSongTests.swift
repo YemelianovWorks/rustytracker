@@ -712,6 +712,15 @@ final class OpenSongTests: XCTestCase {
         }
         XCTAssertGreaterThanOrEqual(Self.seconds(wheel.value), Self.seconds(turned) + 7, "the wheel does not wind the song")
         attach("radio-wound")
+        let tuner = app.descendants(matching: .any)["Tuner"].firstMatch
+        XCTAssertEqual(tuner.value as? String, "Chiptune")
+        tuner.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.5)).press(forDuration: 0.1, thenDragTo: tuner.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)))
+        XCTAssertEqual(tuner.value as? String, "Impulse Tracker IT")
+        attach("radio-tuned")
+        // Back to small songs.
+        tuner.coordinate(withNormalizedOffset: CGVector(dx: 0.11, dy: 0.5)).tap()
+        XCTAssertEqual(tuner.value as? String, "Chiptune")
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 60), "the other station does not play")
         let picture = app.descendants(matching: .any)["visualizer"].firstMatch
         let opening = app.staticTexts["title"].label
         let meter = app.descendants(matching: .any)["VU meter, left"].firstMatch
@@ -733,6 +742,12 @@ final class OpenSongTests: XCTestCase {
                 // Back, as a short song could end the other way.
                 XCTAssertLessThan(Self.seconds(wheel.value), before - 2, "the disc does not wind the song")
                 attach("radio-disc-turned")
+                app.buttons["Next song"].tap()
+                sleep(4)
+                tuner.coordinate(withNormalizedOffset: CGVector(dx: 0.17, dy: 0.5)).tap()
+                attach("radio-disc-tuned")
+                XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 60))
+                sleep(2)
             }
         }
         picture.tap()
@@ -748,6 +763,14 @@ final class OpenSongTests: XCTestCase {
         XCTAssertTrue(meter.exists, "six swipes down do not lead back to the meters")
         assertMoves(picture, "wide meters")
         attach("radio-landscape")
+        picture.swipeUp()
+        XCTAssertTrue(meter.waitForNonExistence(timeout: 3))
+        sleep(1)
+        attach("radio-landscape-disc")
+        let isCovered = app.staticTexts["title"].exists
+        XCTAssertFalse(isCovered, "the controls cover the disc")
+        picture.swipeDown()
+        XCTAssertTrue(meter.waitForExistence(timeout: 3))
         picture.tap()
         XCTAssertTrue(app.buttons["Next song"].waitForExistence(timeout: 3))
         slide(app.sliders.firstMatch, to: 0.9)
@@ -782,6 +805,11 @@ final class OpenSongTests: XCTestCase {
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.switches["Play only downloaded songs"].waitForExistence(timeout: 5))
         attach("radio-settings")
+        let flicker = app.switches["Flickering meter lamps"]
+        let before = flicker.value as? String
+        flicker.tap()
+        XCTAssertNotEqual(flicker.value as? String, before)
+        flicker.tap()
         app.buttons["Back"].tap()
         XCTAssertTrue(app.buttons["Songs"].firstMatch.wait(for: \.isHittable, toEqual: true, timeout: 5))
         app.buttons["Songs"].firstMatch.tap()

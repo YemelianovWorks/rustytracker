@@ -246,7 +246,8 @@ your favorites. It shows itself on the Lock Screen and in the Dynamic Island, go
 earlier songs, and can stop after a while. Stations can be downloaded for offline.
 Its screen has no editor, only the notes and pictures to swipe through: worn analogue VU meters,
 the song as a disc, an LED spectrum and the wave. Their sensitivity can be set, and a tap or a
-turned phone makes them fill the screen. A cue wheel winds through the song.
+turned phone makes them fill the screen. A cue wheel winds through the song,
+and the needle of an old tuner dial changes the station.
 
 The app looks like a machine: brushed aluminium with cut letters, walnut, moulded keys with
 lamps behind them, and displays under scratched glass. Shaders compute all of it from the
@@ -263,7 +264,7 @@ All of it comes from a silent run of the song, so it shows what is heard rather 
 Samples, envelopes and vibrato are drawn on the green phosphor of an oscilloscope. While a sample
 sounds, a beam shows where in it each note is.
 Meters and displays lie behind the panel: the gyroscope shows them from the side as the phone
-is turned, unless Reduce Motion is on.
+is turned, unless Reduce Motion is on. The settings can turn this and the flicker of old lamps on or off.
 It needs Xcode, `xcodegen` and the `aarch64-apple-ios-sim` Rust target, and tests
 run muted in a simulator.
 

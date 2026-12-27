@@ -24,6 +24,8 @@ final class Radio {
 
     private(set) var source: RadioSource?
     private(set) var pick: Pick?
+    /// What the last song looks like, also while the first one of another station is looked for.
+    private(set) var picture: SongPicture?
     /// Between songs, or before the first one.
     private(set) var isChanging = false
     /// When the radio falls silent, if a sleep timer is set.
@@ -71,7 +73,14 @@ final class Radio {
 
     /// Turns the radio on. The first song replaces the one that is open.
     func start(_ source: RadioSource) {
-        turnOff()
+        // Another station does not keep the user awake for longer.
+        let (sleepsAt, wasOn) = (sleepsAt, self.source != nil)
+        stop()
+        self.sleepsAt = sleepsAt
+        // The system lets no app in the background start a widget, so that one stays.
+        if wasOn {
+            nowPlaying?.show(.init(station: source.name, title: "Finding a song…", artist: "", isPlaying: false, played: 0, seconds: 0, canGoBack: false))
+        }
         player.pause()
         self.source = source
         repeats = player.repeats
@@ -93,6 +102,13 @@ final class Radio {
     /// Leaves the song open.
     func turnOff() {
         guard source != nil else { return }
+        stop()
+        picture = nil
+        nowPlaying?.clear()
+    }
+
+    private func stop() {
+        guard source != nil else { return }
         for task in [changing, watching] { task?.cancel() }
         for task in queue { task.cancel() }
         (changing, watching, queue) = (nil, nil, [])
@@ -104,7 +120,6 @@ final class Radio {
         player.onEnd = nil
         player.repeats = repeats
         player.loudness = 1
-        nowPlaying?.clear()
     }
 
     /// Goes to another song, or on through those gone back from. This one plays
@@ -185,6 +200,8 @@ final class Radio {
             nowPlaying?.clear()
             return
         }
+        // Until the first song of a station is there, the player has another one.
+        guard pick != nil else { return }
         switch action {
         case .playOrPause: if player.isPlaying { player.pause() } else { player.play() }
         case .play: if !player.isPlaying { player.play() }
@@ -217,6 +234,7 @@ final class Radio {
 
     private func play(_ pick: Pick) {
         self.pick = pick
+        picture = pick.picture
         played = 0
         player.play(pick.editor, pick.song, named: pick.name)
         opened = player.opened

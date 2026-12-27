@@ -261,17 +261,11 @@ struct Notes {
             for (int i = 0; i < 4; i++) { light += float3(song.sample(along, where + float2((i - 1.5) / 4 * covered, 0)).rgb) / 4; }
             float level = max(light.r, max(light.g, light.b));
             float thick = radius * (outer - inner) / rings;
-            float slot = smoothstep(0.42, 0.42 - min(1.1 / thick, 0.3), abs(part - 0.5) / (0.55 + 0.45 * sqrt(level)));
-            float open = slot * smoothstep(0.02, 0.10, level);
-            float played = place < turn ? 1.0 : 0.62;
-            float hot = 1 + 2.2 * comb;
-            float3 through = light * (0.55 + 0.75 * smoothstep(0.5, 0.0, abs(part - 0.5))) * played * hot;
-            // The lower edge of a slot catches the light.
-            float lip = slot * (1 - smoothstep(0.42, 0.30, abs(part - 0.5))) * 0.18;
-            metal = mix(metal, through + float3(0.012), open) + light * lip * open;
-            // Light creeps over the metal beside the slots.
-            float3 near = light;
-            metal += near * (1 - open) * 0.10 * hot;
+            // Flat and equally wide everywhere: shaded ones looked like worms.
+            float slot = smoothstep(0.40, 0.40 - min(1.0 / thick, 0.3), abs(part - 0.5));
+            float open = slot * smoothstep(0.05, 0.20, level);
+            float played = place < turn ? 0.95 : 0.60;
+            metal = mix(metal, light * played * (1 + 1.4 * comb), open);
             metal *= 1 - 0.10 * smoothstep(0.06, 0.0, min(part, 1 - part)) * step(4.0, thick);
         } else if (away <= inner) {
             // The plate that holds it, with three screws.
