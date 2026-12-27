@@ -10,14 +10,14 @@ use rustytracker_core::{
 use rustytracker_edit::ModuleEditor;
 use rustytracker_play::{validate_wav_render, PlaybackMixerMode, PlaybackSettings, PlaybackState};
 use rustytracker_xm::parse_xm_module;
-use rustytracker_xm::write_xm_module;
+use rustytracker_xm::{describe_xm_losses, write_xm_module};
 use rustytracker_xm::{XM_HEADER_SIGNATURE, XM_HEADER_SIGNATURE_LENGTH};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::{dump_module_to_json, play_state_module_to_json};
 use rustytracker_mod::parse_mod_module;
-use rustytracker_mod::{write_mod_module, MOD_31_INSTRUMENT_COUNT};
+use rustytracker_mod::{count_unsupported_mod_cells, write_mod_module, MOD_31_INSTRUMENT_COUNT};
 
 const API_PROTOCOL_VERSION: u16 = 1;
 const API_DEFAULT_SAMPLE_RATE: u32 = 44_100;
@@ -437,6 +437,10 @@ fn handle_new_module_request(id: Option<String>, params: &ApiParams) -> ApiRespo
         Ok(value) => value,
         Err(error) => return ApiResponse::err(id, "module.new", &error.0, error.1),
     };
+    let losses = match describe_losses(&module, &bytes, output_format) {
+        Ok(losses) => losses,
+        Err(error) => return ApiResponse::err(id, "module.new", &error.0, error.1),
+    };
 
     ApiResponse::ok(
         id,
@@ -445,6 +449,7 @@ fn handle_new_module_request(id: Option<String>, params: &ApiParams) -> ApiRespo
             "format": output_format.as_str(),
             "module_bytes_b64": STANDARD.encode(&bytes),
             "module": dump,
+            "losses": losses,
             "conversion": conversion,
         }),
     )
@@ -590,6 +595,8 @@ fn dispatch_method(
                 )
             })?;
 
+            let losses = describe_losses(&module, &bytes, output_format)?;
+
             std::fs::write(&output_path, &bytes).map_err(|error| {
                 (
                     "module_write_failed".to_string(),
@@ -627,6 +634,7 @@ fn dispatch_method(
                 "format": output_format.as_str(),
                 "mode": "headed",
                 "ui_binary": launch_command,
+                "losses": losses,
                 "module_path": output_path,
                 "pid": pid,
                 "log_path":format!("{output_path}.ui.log"),
@@ -646,6 +654,7 @@ fn dispatch_method(
             let (bytes, dump, conversion) = serialize_and_reload(&module, output_format)?;
             Ok(json!({
                 "format": output_format.as_str(), "patch_count": params.patch.len(),
+                "losses": describe_losses(&module, &bytes, output_format)?,
                 "module_bytes_b64": STANDARD.encode(bytes), "module": dump,
                 "conversion": conversion,
             }))
@@ -727,9 +736,27 @@ fn write_response(
     let (bytes, _, conversion) = serialize_and_reload(module, format)?;
     Ok(json!({
         "format": format.as_str(),
+        "losses": describe_losses(module, &bytes, format)?,
         "module_bytes_b64": STANDARD.encode(bytes),
         "conversion": conversion,
     }))
+}
+
+/// What the file cannot store, a line for each kind of loss.
+fn describe_losses(
+    module: &Module,
+    bytes: &[u8],
+    format: OutputFormat,
+) -> Result<Vec<String>, (String, String)> {
+    match format {
+        OutputFormat::Xm => describe_xm_losses(module, bytes)
+            .map_err(|error| ("module_reload_failed".into(), format!("{error:?}"))),
+        OutputFormat::Mod => {
+            let cells = count_unsupported_mod_cells(module);
+            let loss = format!("Notes or effects in {cells} cells that MOD does not have");
+            Ok((cells > 0).then_some(loss).into_iter().collect())
+        }
+    }
 }
 
 fn serialize_and_reload(

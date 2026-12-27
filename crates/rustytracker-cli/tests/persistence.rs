@@ -213,9 +213,23 @@ fn write_methods_report_what_the_target_format_loses() {
         ] {
             assert!(changes.contains(&expected), "{method}: {changes:?}");
         }
+        assert_eq!(
+            result["result"]["losses"],
+            json!(["Notes or effects in 3 cells that MOD does not have"])
+        );
     }
     let same = request(json!({"method":"module.write_xm","params":{"module_bytes_b64":bytes}}));
     assert_eq!(same["result"]["conversion"], json!([]));
+    assert_eq!(same["result"]["losses"], json!([]));
+
+    // The filter effect of Impulse Tracker.
+    let filter = request(json!({"method":"module.new","params":{"patch":[
+        {"op":"set_effect","pattern":0,"channel":0,"row":0,"slot":1,"effect":35,"operand":64}
+    ]}}));
+    assert_eq!(
+        filter["result"]["losses"],
+        json!(["Notes or effects in 1 cells that XM does not have"])
+    );
 }
 
 #[test]

@@ -60,7 +60,11 @@ const INSTRUMENT_FIELD_COLUMN: usize = NOTE_FIELD_COLUMNS + FIELD_GAP_COLUMNS;
 const EFFECT0_FIELD_COLUMN: usize =
     INSTRUMENT_FIELD_COLUMN + INSTRUMENT_FIELD_COLUMNS + FIELD_GAP_COLUMNS;
 const EFFECT1_FIELD_COLUMN: usize = EFFECT0_FIELD_COLUMN + EFFECT_FIELD_COLUMNS + FIELD_GAP_COLUMNS;
+const EFFECT2_FIELD_COLUMN: usize = EFFECT1_FIELD_COLUMN + EFFECT_FIELD_COLUMNS + FIELD_GAP_COLUMNS;
 const CELL_TEXT_COLUMNS: usize = EFFECT1_FIELD_COLUMN + EFFECT_FIELD_COLUMNS;
+const WIDE_CELL_TEXT_COLUMNS: usize = EFFECT2_FIELD_COLUMN + EFFECT_FIELD_COLUMNS;
+/// Effects a cell of an XM has. Those of Impulse Tracker songs can have a third.
+const XM_EFFECTS: u8 = 2;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum TrackerPalette {
@@ -196,6 +200,7 @@ pub struct TrackerMetrics {
     pub char_width: f32,
     pub row_height: f32,
     pub header_height: f32,
+    has_third_effect: bool,
 }
 
 impl TrackerMetrics {
@@ -204,6 +209,7 @@ impl TrackerMetrics {
             char_width: 8.0,
             row_height: 14.0,
             header_height: 18.0,
+            has_third_effect: false,
         }
     }
 
@@ -212,11 +218,16 @@ impl TrackerMetrics {
     }
 
     fn channel_width(self) -> f32 {
-        columns_to_width(CELL_TEXT_COLUMNS + CHANNEL_GAP_COLUMNS, self.char_width)
+        self.cell_text_width() + columns_to_width(CHANNEL_GAP_COLUMNS, self.char_width)
     }
 
     fn cell_text_width(self) -> f32 {
-        columns_to_width(CELL_TEXT_COLUMNS, self.char_width)
+        let columns = if self.has_third_effect {
+            WIDE_CELL_TEXT_COLUMNS
+        } else {
+            CELL_TEXT_COLUMNS
+        };
+        columns_to_width(columns, self.char_width)
     }
 
     fn content_size(self, rows: u16, channels: u16) -> Vec2 {
@@ -562,6 +573,10 @@ pub fn show_waveform(ui: &mut Ui, resources: &TrackerUiResources, view: Waveform
     }
 }
 
+pub(crate) fn has_third_effect(pattern: &Pattern) -> bool {
+    pattern.effect_slots() > XM_EFFECTS
+}
+
 pub fn show_pattern_editor(
     ui: &mut Ui,
     resources: &TrackerUiResources,
@@ -569,7 +584,10 @@ pub fn show_pattern_editor(
     view: PatternView,
 ) -> Option<(u16, u16)> {
     let theme = resources.theme();
-    let metrics = resources.metrics();
+    let metrics = TrackerMetrics {
+        has_third_effect: has_third_effect(pattern),
+        ..resources.metrics()
+    };
     let paint = PatternPaint {
         metrics,
         theme,
@@ -778,6 +796,10 @@ fn draw_pattern_cell(
     let effect1 = cell.effects.get(1).copied().unwrap_or_default();
     draw_effect_field(painter, origin, EFFECT0_FIELD_COLUMN, effect0, paint);
     draw_effect_field(painter, origin, EFFECT1_FIELD_COLUMN, effect1, paint);
+    if paint.metrics.has_third_effect {
+        let effect2 = cell.effects.get(2).copied().unwrap_or_default();
+        draw_effect_field(painter, origin, EFFECT2_FIELD_COLUMN, effect2, paint);
+    }
 }
 
 fn draw_effect_field(
@@ -927,6 +949,7 @@ fn active_field_rect(
         ActiveField::Instrument => (INSTRUMENT_FIELD_COLUMN, INSTRUMENT_FIELD_COLUMNS),
         ActiveField::Effect0 => (EFFECT0_FIELD_COLUMN, EFFECT_FIELD_COLUMNS),
         ActiveField::Effect1 => (EFFECT1_FIELD_COLUMN, EFFECT_FIELD_COLUMNS),
+        ActiveField::Effect2 => (EFFECT2_FIELD_COLUMN, EFFECT_FIELD_COLUMNS),
     };
 
     Rect::from_min_size(
@@ -1275,6 +1298,30 @@ mod tests {
         assert_eq!(
             hit_test_cell(rect, metrics, egui::pos2(x, y), 64, 8),
             Some((2, 10))
+        );
+    }
+
+    #[test]
+    fn a_third_effect_makes_channels_wider() {
+        let narrow = TrackerMetrics::milky_system();
+        let wide = TrackerMetrics {
+            has_third_effect: true,
+            ..narrow
+        };
+        assert_eq!(
+            wide.channel_width() - narrow.channel_width(),
+            4.0 * narrow.char_width
+        );
+        let rect = Rect::from_min_size(Pos2::ZERO, wide.content_size(64, 8));
+        let last = active_field_rect(
+            wide.row_header_width() + wide.channel_width(),
+            wide.header_height,
+            wide,
+            ActiveField::Effect2,
+        );
+        assert_eq!(
+            hit_test_cell(rect, wide, last.center(), 64, 8),
+            Some((1, 0))
         );
     }
 
