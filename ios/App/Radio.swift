@@ -157,11 +157,19 @@ final class Radio {
 
     /// Plays on from the row nearest before a time.
     func seek(to seconds: Double) {
-        guard let pick, player.opened == opened, let mark = pick.marks.last(where: { $0.seconds <= seconds }) ?? pick.marks.first else { return }
+        guard let pick, player.opened == opened, let mark = Self.landing(at: seconds, from: played, in: pick.marks) else { return }
         player.jump(to: mark)
         played = mark.seconds
         updateVolume()
         show()
+    }
+
+    /// The row to go on from. While a part of a pattern repeats, no row is new, so
+    /// winding on from there leaves the part behind instead of starting it over.
+    static func landing(at seconds: Double, from played: Double, in marks: [Song.Mark]) -> Song.Mark? {
+        let before = marks.last { $0.seconds <= seconds } ?? marks.first
+        if seconds > played, let before, before.seconds <= played { return marks.first { $0.seconds > seconds } }
+        return before
     }
 
     /// Pauses after a while, or never.

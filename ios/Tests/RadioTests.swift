@@ -204,6 +204,17 @@ final class RadioTests: XCTestCase {
         XCTAssertEqual(Favorites(store: store).songs.map(\.title), ["one.mod"])
     }
 
+    /// The part from second 2 to 3 repeats until second 20.
+    @MainActor
+    func testWindsPastPartsThatRepeat() {
+        let marks = [0, 1, 2, 3, 20, 21].map { Song.Mark(seconds: $0, order: 0, row: Int($0)) }
+        XCTAssertEqual(Radio.landing(at: 2.5, from: 0, in: marks)?.seconds, 2)
+        XCTAssertEqual(Radio.landing(at: 10, from: 5, in: marks)?.seconds, 20)
+        XCTAssertEqual(Radio.landing(at: 10, from: 21, in: marks)?.seconds, 3)
+        XCTAssertEqual(Radio.landing(at: 1.5, from: 5, in: marks)?.seconds, 1)
+        XCTAssertNil(Radio.landing(at: 30, from: 25, in: marks), "nothing new follows")
+    }
+
     @MainActor
     func testFadesOutAndSleeps() async throws {
         XCTAssertEqual(Radio.volume(left: 100, fade: 30), 1)
