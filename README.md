@@ -129,7 +129,10 @@ Request IDs are optional strings. Unknown request, parameter, and patch fields
 return `invalid_request`. `module.new` and `module.apply_patch` return the dump
 of the serialized bytes. They and the `module.write*` methods also return
 `conversion`, which lists meaningful format conversions and omissions, plus a
-separate pool-layout normalization notice. `cells.note`, `cells.instrument` and
+separate pool-layout normalization notice. `losses` sums up what the format cannot
+store, a line for each kind: for XM also filters and pitch envelopes of Impulse
+Tracker songs, which `conversion` does not list. `module.launch_ui` returns it too.
+`cells.note`, `cells.instrument` and
 `cells.effect` entries group equal cell changes with a `count` and the `first`
 position. MOD leaves notes 1-9, note-offs and effects above `0x0F` empty (extended
 effects `0x30`-`0x3F` and arpeggio `0x20` are stored in MOD form). A MOD cell has
