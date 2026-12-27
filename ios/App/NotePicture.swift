@@ -91,19 +91,31 @@ struct SongPicture: Equatable, Sendable {
         guard rows > 0, channels > 0 else { return nil }
         var pixels = [UInt8](repeating: 255, count: steps * channels * 4)
         for channel in 0..<channels {
-            for step in 0..<steps {
-                // As loud as the loudest row that is there.
-                let first = step * rows / steps, last = max((step + 1) * rows / steps, first + 1)
-                var level = 0.0, instrument: UInt8 = 0
-                for row in first..<min(last, rows) {
-                    let cell = (row * channels + channel) * cellBytes
-                    // Long songs have more rows than steps, short ones the other way around.
-                    let part = rows < steps ? min(max((Double(step) + 0.5) * Double(rows) / Double(steps) - Double(row), 0), 1) : 0
-                    let here = (Double(cells[cell + 1]) * (1 - part) + Double(cells[cell + 2]) * part) / 255
-                    if here > level { (level, instrument) = (here, cells[cell]) }
+            // A note has one light from its start until it is no longer heard, which
+            // is brighter for louder ones.
+            var lights = [Double](repeating: 0, count: rows)
+            var starts = [Bool](repeating: false, count: rows)
+            var first = 0
+            for row in 0...rows {
+                let cell = (row * channels + channel) * cellBytes
+                if row < rows {
+                    starts[row] = cells[cell + 5] & 1 != 0 || row > 0 && cells[cell] != cells[cell - channels * cellBytes]
+                    lights[row] = Double(max(cells[cell + 1], cells[cell + 2])) / 255
                 }
-                let color = tint(Int(instrument))
-                let light = level > 0 ? 0.15 + 0.85 * level.squareRoot() : 0
+                guard row == rows || starts[row] else { continue }
+                let loudest = lights[first..<row].max() ?? 0
+                for part in first..<row { lights[part] = lights[part] > max(loudest * 0.06, 0.01) ? 0.55 + 0.45 * loudest.squareRoot() : 0 }
+                first = row
+            }
+            for step in 0..<steps {
+                // Long songs have more rows than steps, short ones the other way around.
+                let from = step * rows / steps, to = min(max((step + 1) * rows / steps, from + 1), rows)
+                guard let row = (from..<to).max(by: { lights[$0] < lights[$1] }) else { continue }
+                // Some metal is left between two notes.
+                let part = (Double(step) + 0.5) * Double(rows) / Double(steps) - Double(row)
+                let isGap = rows * 3 < steps && starts[row] && part < 0.2
+                let color = tint(Int(cells[(row * channels + channel) * cellBytes]))
+                let light = isGap ? 0 : lights[row]
                 let pixel = (channel * steps + step) * 4
                 pixels[pixel] = UInt8(color.red * light * 255)
                 pixels[pixel + 1] = UInt8(color.green * light * 255)
