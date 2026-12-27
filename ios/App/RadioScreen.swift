@@ -36,6 +36,7 @@ struct RadioScreen: View {
                     if !isCovered {
                         VStack(spacing: 0) {
                             SensitivitySlider().frame(height: 40)
+                            Tuner(radio: radio).frame(height: Tuner.height)
                             notes
                             deck(isWide: false)
                         }
@@ -48,6 +49,7 @@ struct RadioScreen: View {
                         header.frame(height: 46).background { Surface(kind: .aluminium).equatable() }
                         Spacer()
                         VStack(spacing: 0) {
+                            Tuner(radio: radio).frame(height: Tuner.height)
                             deck(isWide: true)
                         }
                         .background { Surface(kind: .aluminium).equatable() }

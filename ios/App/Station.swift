@@ -46,6 +46,28 @@ enum Station: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// Its name on the dial of the tuner, where there is little room.
+    var label: String {
+        switch self {
+        case .everything: "All"
+        case .chiptune: "Chiptune"
+        case .keygen: "Keygens"
+        case .techno: "Techno"
+        case .trance: "Trance"
+        case .house: "House"
+        case .jungle: "Jungle"
+        case .jazz: "Jazz"
+        case .rock: "Rock"
+        case .calm: "Calm"
+        case .game: "Games"
+        case .christmas: "Christmas"
+        case .amiga: "MOD"
+        case .fastTracker: "XM"
+        case .screamTracker: "S3M"
+        case .impulseTracker: "IT"
+        }
+    }
+
     /// What the names of its songs have in them, as a regular expression.
     private var words: String? {
         switch self {

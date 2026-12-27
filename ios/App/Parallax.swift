@@ -87,13 +87,19 @@ struct Turn {
     }
 }
 
+/// What moves by itself. Until the user chooses, Reduce Motion decides.
+enum Motion {
+    static let tiltKey = "followsTilt", flickerKey = "lampsFlicker"
+}
+
 /// Follows the gyroscope while the app is used, unless the user wants less motion.
 struct FollowsTilt: ViewModifier {
     @Environment(\.scenePhase) private var phase
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
+    @AppStorage(Motion.tiltKey) private var follows: Bool?
 
     func body(content: Content) -> some View {
-        content.onChange(of: phase == .active && !reducesMotion, initial: true) { _, follows in
+        content.onChange(of: phase == .active && (follows ?? !reducesMotion), initial: true) { _, follows in
             if follows { Tilt.shared.start() } else { Tilt.shared.stop() }
         }
     }

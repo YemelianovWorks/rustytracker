@@ -21,6 +21,7 @@ struct VisualizerView: View {
     /// Runs until the pictures have come to rest.
     @State private var settling: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
+    @AppStorage(Motion.flickerKey) private var flickers: Bool?
     @GestureState(resetTransaction: Transaction(animation: .snappy(duration: 0.3))) private var drag: CGFloat = 0
 
     @State private var motion = DiscMotion()
@@ -105,7 +106,7 @@ struct VisualizerView: View {
         // Needles and bars still have to fall after a pause.
         TimelineView(.animation(minimumInterval: 1 / 60, paused: isPaused)) { timeline in
             let _ = analyzer.sensitivity = sensitivity
-            let _ = analyzer.flickers = !reducesMotion
+            let _ = analyzer.flickers = flickers ?? !reducesMotion
             let _ = analyzer.update(player.song, isPlaying: player.isPlaying, sampleRate: player.sampleRate, at: timeline.date)
             picture(visualizer, at: timeline.date)
         }

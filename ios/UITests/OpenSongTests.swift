@@ -712,6 +712,15 @@ final class OpenSongTests: XCTestCase {
         }
         XCTAssertGreaterThanOrEqual(Self.seconds(wheel.value), Self.seconds(turned) + 7, "the wheel does not wind the song")
         attach("radio-wound")
+        let tuner = app.descendants(matching: .any)["Tuner"].firstMatch
+        XCTAssertEqual(tuner.value as? String, "Chiptune")
+        tuner.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.5)).press(forDuration: 0.1, thenDragTo: tuner.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)))
+        XCTAssertEqual(tuner.value as? String, "Impulse Tracker IT")
+        attach("radio-tuned")
+        // Back to small songs.
+        tuner.coordinate(withNormalizedOffset: CGVector(dx: 0.11, dy: 0.5)).tap()
+        XCTAssertEqual(tuner.value as? String, "Chiptune")
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 60), "the other station does not play")
         let picture = app.descendants(matching: .any)["visualizer"].firstMatch
         let opening = app.staticTexts["title"].label
         let meter = app.descendants(matching: .any)["VU meter, left"].firstMatch
@@ -782,6 +791,11 @@ final class OpenSongTests: XCTestCase {
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.switches["Play only downloaded songs"].waitForExistence(timeout: 5))
         attach("radio-settings")
+        let flicker = app.switches["Flickering meter lamps"]
+        let before = flicker.value as? String
+        flicker.tap()
+        XCTAssertNotEqual(flicker.value as? String, before)
+        flicker.tap()
         app.buttons["Back"].tap()
         XCTAssertTrue(app.buttons["Songs"].firstMatch.wait(for: \.isHittable, toEqual: true, timeout: 5))
         app.buttons["Songs"].firstMatch.tap()
