@@ -437,6 +437,25 @@ final class OpenSongTests: XCTestCase {
         attach("tubes-edited")
         key.tap()
         XCTAssertEqual(key.value as? String, "Off")
+
+        // The disc: a touch below its middle is half the song away.
+        app.buttons["Stop"].tap()
+        app.buttons["Song disc"].tap()
+        let disc = app.descendants(matching: .any)["disc"].firstMatch
+        XCTAssertTrue(disc.waitForExistence(timeout: 5))
+        sleep(2)
+        XCTAssertEqual(disc.value as? String, "Position 1, row 0")
+        attach("disc")
+        disc.coordinate(withNormalizedOffset: CGVector(dx: 0.72, dy: 0.5)).tap()
+        let touched = disc.value as? String
+        XCTAssertNotEqual(touched, "Position 1, row 0", "a touch does not go anywhere")
+        attach("disc-touched")
+        disc.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.25))
+            .press(forDuration: 0.05, thenDragTo: disc.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.25)))
+        XCTAssertNotEqual(disc.value as? String, touched, "the disc does not turn")
+        attach("disc-turned")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(disc.waitForNonExistence(timeout: 5))
     }
 
     /// Changes a sample, draws an envelope and adds an instrument. Loading and

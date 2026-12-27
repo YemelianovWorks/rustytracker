@@ -288,6 +288,7 @@ private struct OrderList: View {
     let player: Player
     let axis: Axis.Set
     @State private var askingForLength = false
+    @State private var showsDisc = false
     @State private var length = ""
 
     var body: some View {
@@ -300,8 +301,12 @@ private struct OrderList: View {
                 .onChange(of: player.cursor.order, initial: true) { scroll.scrollTo(player.cursor.order, anchor: .center) }
             }
             .modifier(Display())
+            Button("Song disc", systemImage: "opticaldisc") { showsDisc = true }
+                .buttonStyle(KeyStyle(minWidth: 38, fills: axis == .vertical))
+                .frame(height: axis == .vertical ? 34 : nil)
             menu
         }
+        .sheet(isPresented: $showsDisc) { DiscView(player: player) }
         .asks("Pattern length", "From 1 to 256 rows. Rows past the end are deleted.", when: $askingForLength,
               field: .init(name: "Rows", text: $length, keyboard: .numberPad),
               answers: [.cancel, .init(title: "Change") {

@@ -113,5 +113,12 @@ final class AudioAnalyzerTests: XCTestCase {
         XCTAssertEqual(picture.rows(-2..<0, at: 9, in: [0, 1]), Data(count: 32), "outside the song")
         XCTAssertNotNil(picture.disc)
         XCTAssertEqual(picture.turn(order: 0, row: 0), 0.5 / Double(picture.marks.count), accuracy: 1e-9)
+        for mark in [picture.marks[0], picture.marks[7], picture.marks.last!] {
+            XCTAssertEqual(picture.mark(at: picture.turn(order: mark.order, row: mark.row)), mark)
+        }
+        XCTAssertEqual(picture.mark(at: -0.0001), picture.marks.last, "once around")
+        let size = CGSize(width: 300, height: 300)
+        XCTAssertEqual(DiscView.angle(of: CGPoint(x: 150, y: 20), in: size), 0, accuracy: 1e-9)
+        XCTAssertEqual(DiscView.angle(of: CGPoint(x: 280, y: 150), in: size), 0.25, accuracy: 1e-9)
     }
 }

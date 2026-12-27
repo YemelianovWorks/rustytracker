@@ -69,6 +69,11 @@ struct SongPicture: Equatable, Sendable {
         return (Double(index) + 0.5) / Double(marks.count)
     }
 
+    /// The row at a place on the disc.
+    func mark(at turn: Double) -> Song.Mark? {
+        marks.isEmpty ? nil : marks[min(max(Int((turn - turn.rounded(.down)) * Double(marks.count)), 0), marks.count - 1)]
+    }
+
     // MARK: The disc
 
     private static let steps = 2048
@@ -184,12 +189,16 @@ struct SongDisc: View {
     /// How strong the bass, the middle and the treble are.
     var beat: (Float, Float, Float) = (0, 0, 0)
 
+    /// Where the disc lies. A flat place shows the upper part of a large one.
+    static func place(in size: CGSize) -> (middle: CGPoint, radius: CGFloat) {
+        guard size.width > size.height * 1.25 else { return (CGPoint(x: size.width / 2, y: size.height / 2), min(size.width, size.height) * 0.47) }
+        let radius = min(size.width * 0.56, size.height * 1.5)
+        return (CGPoint(x: size.width / 2, y: size.height * 0.06 + radius), radius)
+    }
+
     var body: some View {
         GeometryReader { area in
-            // A flat place shows the upper part of a large disc.
-            let isFlat = area.size.width > area.size.height * 1.25
-            let radius = isFlat ? min(area.size.width * 0.56, area.size.height * 1.5) : min(area.size.width, area.size.height) * 0.47
-            let middle = CGPoint(x: area.size.width / 2, y: isFlat ? area.size.height * 0.06 + radius : area.size.height / 2)
+            let (middle, radius) = Self.place(in: area.size)
             if let picture, let disc = picture.disc {
                 Rectangle().colorEffect(ShaderLibrary.default.songDisc(
                     .float2(area.size), .float2(middle), .float(radius), .float(turn), .float(CGFloat(picture.channels)),
