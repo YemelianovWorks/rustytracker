@@ -18,7 +18,7 @@ final class Player {
     private(set) var hasUnsavedChanges = false
     private(set) var instruments: [String] = []
     /// Counts the edits, so that views read the editor again after each.
-    private var edits = 0
+    private(set) var edits = 0
     private(set) var fileName = ""
     /// Frames a second of the sound being played.
     @ObservationIgnored private(set) var sampleRate = 48_000.0
@@ -671,6 +671,13 @@ final class Player {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    /// What is heard of the song as it is now.
+    func drawn() async -> SongPicture? {
+        // A copy, which no edit changes meanwhile.
+        guard let song = try? editor?.song() else { return nil }
+        return await Task.detached(priority: .userInitiated) { song.picture().picture }.value
     }
 
     private func showPattern() {

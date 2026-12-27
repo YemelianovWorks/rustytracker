@@ -407,6 +407,38 @@ final class OpenSongTests: XCTestCase {
         XCTAssertFalse(question(app).exists)
     }
 
+    /// Draws the notes as tubes instead of figures, and edits among them.
+    @MainActor
+    func testDrawsTheNotes() throws {
+        let app = XCUIApplication()
+        app.launchEnvironment["RUSTYTRACKER_MUTED"] = "1"
+        app.launch()
+        app.buttons["Songs"].firstMatch.tap()
+        app.buttons["Open from Files"].tap()
+        pickFile("ui-test-song", in: app)
+        answer([app.buttons["Discard and open"]], patience: 3)
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 20), "the song did not start")
+        let key = app.buttons["Draw the notes"]
+        if key.value as? String == "On" { key.tap() }
+        let width = app.buttons["Channel 2"].frame.width
+        key.tap()
+        XCTAssertEqual(key.value as? String, "On")
+        XCTAssertLessThan(app.buttons["Channel 2"].frame.width, width / 2)
+        sleep(2)
+        attach("tubes-playing")
+        app.buttons["Pause"].tap()
+        let second = app.buttons["Channel 2"].frame
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: second.midX, dy: app.otherElements["pattern"].frame.midY)).tap()
+        sleep(1)
+        XCTAssertGreaterThan(app.buttons["Channel 2"].frame.width, app.buttons["Channel 1"].frame.width, "the cursor is not in the channel touched")
+        app.buttons["C-4"].tap()
+        XCTAssertTrue(app.staticTexts["details"].label.contains("Edited"))
+        sleep(1)
+        attach("tubes-edited")
+        key.tap()
+        XCTAssertEqual(key.value as? String, "Off")
+    }
+
     /// Changes a sample, draws an envelope and adds an instrument. Loading and
     /// recording need the system's file picker and microphone and are left out.
     @MainActor
@@ -619,10 +651,10 @@ final class OpenSongTests: XCTestCase {
         let opening = app.staticTexts["title"].label
         let meter = app.descendants(matching: .any)["VU meter, left"].firstMatch
         // The app remembers the picture from last time.
-        for _ in 0..<5 where !meter.exists { picture.swipeDown(); sleep(1) }
+        for _ in 0..<6 where !meter.exists { picture.swipeDown(); sleep(1) }
         XCTAssertTrue(meter.exists, "no meters")
         assertMoves(picture, "meters")
-        for name in ["spectrum", "wave", "plasma", "tunnel", "stars"] {
+        for name in ["disc", "spectrum", "wave", "plasma", "tunnel", "stars"] {
             picture.swipeUp()
             sleep(2)
             XCTAssertTrue(meter.waitForNonExistence(timeout: 3), "a swipe up does not lead to \(name)")
@@ -638,8 +670,8 @@ final class OpenSongTests: XCTestCase {
         sleep(1)
         XCTAssertEqual(picture.frame.size, app.frame.size)
         attach("radio-full")
-        for _ in 0..<5 { picture.swipeDown(); sleep(1) }
-        XCTAssertTrue(meter.exists, "five swipes down do not lead back to the meters")
+        for _ in 0..<6 { picture.swipeDown(); sleep(1) }
+        XCTAssertTrue(meter.exists, "six swipes down do not lead back to the meters")
         assertMoves(picture, "wide meters")
         attach("radio-landscape")
         picture.tap()
@@ -692,7 +724,8 @@ final class OpenSongTests: XCTestCase {
         attach("radio-outside")
         XCTAssertTrue(isShown, "the radio is not shown outside the app: \(system.debugDescription)")
         pause.tap()
-        sleep(2)
+        // A busy Mac took half a minute to hand the tap to the app.
+        XCTAssertTrue(system.buttons["Play"].firstMatch.waitForExistence(timeout: 60), "the widget does not show that the radio paused")
         attach("radio-paused")
         app.activate()
         XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 10), "the widget did not pause the radio")

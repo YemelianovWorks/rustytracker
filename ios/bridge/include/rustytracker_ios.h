@@ -65,6 +65,37 @@ typedef struct {
 size_t rt_song_timeline(const RtSong *_Nonnull song, RtMark *_Nonnull marks,
                         size_t capacity, double *_Nonnull length);
 
+enum {
+    RtHeardStarts = 1,
+    RtHeardVibrato = 2,
+    RtHeardArpeggio = 4,
+    RtHeardRetrigger = 8,
+    /// The note starts inside its sample.
+    RtHeardOffset = 16,
+    RtHeardReleased = 32,
+    RtHeardSurround = 64,
+};
+
+/// What is heard of a channel in a row: nothing if `instrument` is 0.
+typedef struct {
+    uint8_t instrument;
+    /// How loud it is when the row, or a note in it, starts and when the row ends.
+    uint8_t start;
+    uint8_t end;
+    /// The key at both moments, in half semitones.
+    uint8_t pitch;
+    uint8_t pitch_end;
+    uint8_t flags;
+    /// When the note starts in sixteenths of the row, times 16, plus the depth of a vibrato.
+    uint8_t detail;
+    uint8_t pan;
+} RtHeard;
+
+/// As rt_song_timeline for at most `rows` rows, and writes what is heard in them
+/// to `heard`, which has room for every channel in each. This takes a while.
+size_t rt_song_picture(const RtSong *_Nonnull song, RtMark *_Nonnull marks, size_t rows,
+                       RtHeard *_Nonnull heard, double *_Nonnull length);
+
 /// Fills `points`, from -1 to 1, with what a channel plays over the next
 /// `seconds`, for drawing. Returns false if it is silent. Safe to call while
 /// another thread renders.

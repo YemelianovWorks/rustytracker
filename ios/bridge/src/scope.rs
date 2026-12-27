@@ -24,7 +24,7 @@ struct Channel {
 pub struct Scopes([Channel; CHANNELS]);
 
 /// Frames a second, as the mixer counts them.
-fn speed(channel: &PlaybackChannelState, table: FrequencyTable) -> f64 {
+pub(crate) fn speed(channel: &PlaybackChannelState, table: FrequencyTable) -> f64 {
     let period = f64::from(channel.period) + f64::from(channel.period_offset) / 256.0;
     match table {
         _ if period <= 0.0 => 0.0,

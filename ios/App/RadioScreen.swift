@@ -23,7 +23,7 @@ struct RadioScreen: View {
             ZStack {
                 VStack(spacing: 0) {
                     if !isCovered { header.frame(height: 46) }
-                    VisualizerView(player: player, analyzer: analyzer, insets: isCovered ? area.safeAreaInsets : EdgeInsets()) {
+                    VisualizerView(player: player, analyzer: analyzer, song: radio.pick?.picture, insets: isCovered ? area.safeAreaInsets : EdgeInsets()) {
                         withAnimation(.easeInOut(duration: 0.2)) { if isWide { showsControls.toggle() } else { isFull.toggle() } }
                     }
                     // Two meters side by side; the notes get the rest.
@@ -79,7 +79,7 @@ struct RadioScreen: View {
 
     @ViewBuilder private var notes: some View {
         if radio.pick != nil, let song = player.song {
-            NotesView(player: player, song: song).modifier(Display())
+            NotesView(player: player, song: song, picture: radio.pick?.picture).modifier(Display())
         } else {
             Color.clear.modifier(Display())
         }

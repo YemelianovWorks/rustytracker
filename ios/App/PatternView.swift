@@ -36,6 +36,13 @@ struct PatternPage {
     /// The parts of these cells.
     let fields: [CellField]
     private let characters: [[UInt8]]
+    /// Where the song does not simply go on to the next row.
+    let flow: [Int: Flow]
+
+    enum Flow {
+        case leaves, tempo
+        var color: Color { self == .leaves ? .red : Theme.cursor }
+    }
 
     var hasThirdEffect: Bool { fields.contains(.third) }
 
@@ -43,25 +50,42 @@ struct PatternPage {
         self.rows = rows
         self.cellColumns = cellColumns
         fields = CellField.allCases.filter { $0.columns.upperBound <= cellColumns }
-        characters = rows.map { Array($0.utf8) }
+        let characters = rows.map { Array($0.utf8) }
+        self.characters = characters
+        let effects = fields.filter { $0 == .effect || $0 == .third }.map(\.columns.lowerBound)
+        flow = characters.indices.reduce(into: [:]) { flow, row in
+            let text = characters[row]
+            for cell in stride(from: 0, to: text.count - cellColumns + 1, by: cellColumns) {
+                for effect in effects {
+                    switch (text[cell + effect], text[cell + effect + 1]) {
+                    case (UInt8(ascii: "B"), _), (UInt8(ascii: "D"), _), (UInt8(ascii: "E"), UInt8(ascii: "6")): flow[row] = .leaves
+                    case (UInt8(ascii: "F"), _) where flow[row] == nil: flow[row] = .tempo
+                    default: break
+                    }
+                }
+            }
+        }
     }
 
     /// The part closest to a column of a cell's text.
     func field(at column: Int) -> CellField { fields.last { column >= $0.columns.lowerBound } ?? .note }
 
     /// What the display of a channel shows for these rows; places for rows outside the pattern are dark.
-    func cells(_ shown: Range<Int>, channel: Int) -> DotCells {
+    /// With `onlyNotes` that is their names, and nothing where there is none.
+    func cells(_ shown: Range<Int>, channel: Int, onlyNotes: Bool = false) -> DotCells {
+        let cellColumns = onlyNotes ? PatternView.narrowColumns : cellColumns
+        let fields = onlyNotes ? [.note] : fields
         var cells = DotCells(columns: cellColumns)
         for row in shown {
-            let start = channel * cellColumns
-            let text = characters.indices.contains(row) && characters[row].count >= start + cellColumns ? characters[row][start..<start + cellColumns] : nil
+            let start = channel * self.cellColumns
+            let text = characters.indices.contains(row) && characters[row].count >= start + self.cellColumns ? characters[row][start..<start + self.cellColumns] : nil
             var column = 0
             for field in fields {
                 cells.addGap(field.columns.lowerBound - column)
                 let part = text.map { $0[start + field.columns.lowerBound..<start + field.columns.upperBound] }
                 let isEmpty = part?.allSatisfy { $0 == UInt8(ascii: ".") } ?? true
                 for place in field.columns {
-                    cells.add(part?[start + place] ?? UInt8(ascii: " "), (isEmpty ? .faint : field.tint).rawValue, strength: isEmpty ? 0.55 : 1)
+                    cells.add(part?[start + place] ?? UInt8(ascii: " "), (isEmpty ? .faint : field.tint).rawValue, strength: isEmpty ? (onlyNotes ? 0 : 0.55) : 1)
                 }
                 column = field.columns.upperBound
             }
@@ -77,6 +101,8 @@ struct PatternView: View {
     let channels: Int
 
     @AppStorage("patternFontSize") private var fontSize = 12.0
+    @AppStorage(Self.picturesKey) private var showsPicture = false
+    @State private var picture: SongPicture?
     @State private var fontSizeBeforePinch: Double?
     @State private var rowBeforeDrag: Int?
 
@@ -86,6 +112,15 @@ struct PatternView: View {
     private var pitch: CGSize { DotMatrix.pitch(columnWidth: fontSize * 0.62, scale: scale) }
     private var columnWidth: CGFloat { pitch.width * 6 }
     private var cellWidth: CGFloat { columnWidth * CGFloat(page.cellColumns) }
+    /// Among tubes only the channel with the cursor has its figures.
+    static let narrowColumns = 5
+    static let picturesKey = "showsNotePictures"
+    private var narrowWidth: CGFloat { columnWidth * CGFloat(Self.narrowColumns) }
+    private func isNarrow(_ channel: Int) -> Bool { showsPicture && channel != cursor.channel }
+    private func width(_ channel: Int) -> CGFloat { isNarrow(channel) ? narrowWidth : cellWidth }
+    private func left(_ channel: Int) -> CGFloat {
+        showsPicture ? CGFloat(channel) * narrowWidth + (channel > cursor.channel ? cellWidth - narrowWidth : 0) : CGFloat(channel) * cellWidth
+    }
     /// How high the rows would like to be. They grow until an odd number fills the
     /// display, so that none is cut and the current one is in the middle.
     private var leastRowHeight: CGFloat { max((fontSize * 1.5).rounded(), (pitch.height * 10).rounded()) }
@@ -106,14 +141,40 @@ struct PatternView: View {
                         channelHeaders.frame(height: headerHeight)
                         cells
                     }
-                    .frame(width: cellWidth * CGFloat(channels))
+                    .frame(width: left(channels - 1) + width(channels - 1))
                 }
                 .onChange(of: cursor.channel) { withAnimation(.easeOut(duration: 0.15)) { scroll.scrollTo(cursor.channel) } }
             }
+            if showsPicture, let picture { ribbon(picture) }
         }
         .simultaneousGesture(dragRows, isEnabled: !player.isPlaying)
         .simultaneousGesture(pinch)
         .modifier(Display(keys: headerHeight))
+        .onChange(of: player.opened) { picture = nil }
+        .task(id: [showsPicture ? 1 : 0, player.opened, player.edits]) {
+            guard showsPicture else { return }
+            // Notes typed quickly are drawn together.
+            if picture != nil { try? await Task.sleep(for: .milliseconds(300)) }
+            guard !Task.isCancelled else { return }
+            let drawn = await player.drawn()
+            if !Task.isCancelled { picture = drawn }
+        }
+    }
+
+    /// The whole pattern. A touch moves there.
+    private func ribbon(_ picture: SongPicture) -> some View {
+        VStack(spacing: 0) {
+            Color.clear.frame(height: headerHeight).modifier(Key())
+            GeometryReader { area in
+                PatternRibbon(picture: picture, order: cursor.order, row: cursor.row, rows: page.rows.count, isPlaying: player.isPlaying)
+                    .contentShape(.rect)
+                    .gesture(DragGesture(minimumDistance: 0).onChanged { touch in
+                        guard !player.isPlaying else { return }
+                        player.moveCursor(row: Int(touch.location.y / area.size.height * CGFloat(page.rows.count)))
+                    })
+            }
+        }
+        .frame(width: 44)
     }
 
     // MARK: Channels
@@ -140,7 +201,7 @@ struct PatternView: View {
                 })
                 .accessibilityLabel("Channel \(channel + 1)")
                 .accessibilityValue(isMuted ? "Muted" : "")
-                .frame(width: cellWidth)
+                .frame(width: width(channel))
                 .id(channel)
             }
         }
@@ -148,7 +209,17 @@ struct PatternView: View {
 
     private var rowNumbers: some View {
         VStack(spacing: 0) {
-            Color.clear.frame(height: headerHeight).modifier(Key())
+            Button { showsPicture.toggle() } label: {
+                Image(systemName: showsPicture ? "capsule.portrait.fill" : "capsule.portrait")
+                    .font(.footnote)
+                    .foregroundStyle(showsPicture ? Theme.engraving : Theme.note)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .modifier(Key(isOn: showsPicture))
+            }
+            .buttonStyle(.plain)
+            .frame(height: headerHeight)
+            .accessibilityLabel("Draw the notes")
+            .accessibilityValue(showsPicture ? "On" : "Off")
             GeometryReader { area in
                 let shown = shownRows
                 Canvas { context, size in drawRows(context, size) { _, _ in } }
@@ -156,8 +227,8 @@ struct PatternView: View {
                     .sunken()
             }
             .clipped()
+            .accessibilityHidden(true)
         }
-        .accessibilityHidden(true)
     }
 
     // MARK: Touch
@@ -194,19 +265,21 @@ struct PatternView: View {
                 // Only the channels in view are drawn.
                 LazyHStack(spacing: 0) {
                     ForEach(0..<channels, id: \.self) { channel in
-                        DotMatrix(cells: page.cells(shown, channel: channel), pitch: pitch, rowHeight: rowHeight, left: columnWidth, number: channel)
+                        DotMatrix(cells: page.cells(shown, channel: channel, onlyNotes: isNarrow(channel)), pitch: pitch, rowHeight: rowHeight, left: columnWidth, number: channel)
                             .equatable()
-                            .frame(width: cellWidth)
+                            .background(alignment: .leading) { tubes(shown, channel) }
+                            .frame(width: width(channel))
                     }
                 }
+                if showsPicture { FlowLines(page: page, shown: shown, rowHeight: rowHeight) }
             }
             .sunken()
             .gesture(SpatialTapGesture().onEnded { tap in
                 let row = cursor.row + Int(((tap.location.y - area.size.height / 2) / rowHeight).rounded())
+                let channel = (0..<channels).last { left($0) <= tap.location.x } ?? 0
                 // Text starts one column into the cell.
-                let column = Int(tap.location.x / columnWidth)
-                player.field = page.field(at: column % page.cellColumns - 1)
-                player.moveCursor(row: row, channel: column / page.cellColumns)
+                player.field = isNarrow(channel) ? .note : page.field(at: Int((tap.location.x - left(channel)) / columnWidth) - 1)
+                player.moveCursor(row: row, channel: channel)
             })
         }
         // Not over the keys above.
@@ -220,24 +293,34 @@ struct PatternView: View {
 
     // MARK: Drawing
 
+    /// The notes of a channel as glass, under their names.
+    @ViewBuilder private func tubes(_ shown: Range<Int>, _ channel: Int) -> some View {
+        if showsPicture, let picture, channel < picture.channels {
+            NoteTubes(cells: picture.rows(shown, at: cursor.order, in: [channel]), ranges: picture.ranges(of: [channel]), rows: shown.count,
+                      rowHeight: rowHeight, now: player.isPlaying ? shown.count / 2 : nil)
+                .equatable()
+                .frame(width: narrowWidth)
+        }
+    }
+
     private var canvas: some View {
         Canvas { context, size in
             drawRows(context, size) { row, center in
                 if let block = player.block, block.rows.contains(row) {
-                    let marked = CGRect(x: CGFloat(block.channels.lowerBound) * cellWidth, y: center - rowHeight / 2,
-                                        width: CGFloat(block.channels.count) * cellWidth, height: rowHeight)
+                    let marked = CGRect(x: left(block.channels.lowerBound), y: center - rowHeight / 2,
+                                        width: left(block.channels.upperBound) + width(block.channels.upperBound) - left(block.channels.lowerBound), height: rowHeight)
                     context.fill(Path(marked), with: .color(Theme.instrument.opacity(0.35)))
                 }
                 if row == cursor.row {
                     let columns = player.field.columns
-                    let field = CGRect(x: CGFloat(cursor.channel) * cellWidth + CGFloat(columns.lowerBound + 1) * columnWidth - 2,
+                    let field = CGRect(x: left(cursor.channel) + CGFloat(columns.lowerBound + 1) * columnWidth - 2,
                                        y: center - rowHeight / 2, width: CGFloat(columns.count) * columnWidth + 4, height: rowHeight)
                     context.fill(Path(field), with: .color(Theme.cursor.opacity(0.45)))
                     context.stroke(Path(field.insetBy(dx: 0.5, dy: 0.5)), with: .color(Theme.cursor))
                 }
             }
             for channel in 1..<max(channels, 2) {
-                let border = CGRect(x: CGFloat(channel) * cellWidth - 0.5, y: 0, width: 1, height: size.height)
+                let border = CGRect(x: left(channel) - 0.5, y: 0, width: 1, height: size.height)
                 context.fill(Path(border), with: .color(Theme.chrome))
             }
         }

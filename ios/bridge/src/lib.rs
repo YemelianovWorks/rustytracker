@@ -14,6 +14,7 @@ mod heard;
 mod instrument;
 mod new_song;
 mod pattern_text;
+mod picture;
 mod preview;
 mod sample_tools;
 mod scope;
