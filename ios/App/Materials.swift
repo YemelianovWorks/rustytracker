@@ -302,7 +302,7 @@ private struct OnWalnut: ViewModifier {
             .background { Surface(kind: .walnut).equatable().ignoresSafeArea() }
             .tint(Theme.effect)
             .toggleStyle(SlideSwitch())
-            .modifier(MenuHost())
+            .modifier(MenuHost(avoidsKeyboard: true))
             .preferredColorScheme(.dark)
     }
 }

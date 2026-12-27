@@ -97,8 +97,7 @@ struct CleanUpView: View {
             Button("Clean up") { player.clean(parts) }
                 .disabled(player.unused(parts).isEmpty)
         }
-        .navigationTitle("Clean up")
-        .navigationBarTitleDisplayMode(.inline)
+        .panelBarWithBack("Clean up")
     }
 
     private func row(_ name: String, _ part: SongEditor.Unused, _ count: KeyPath<SongEditor.UnusedCount, Int>) -> some View {

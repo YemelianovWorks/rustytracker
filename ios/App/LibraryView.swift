@@ -13,7 +13,7 @@ struct LibraryView: View {
         .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
     var body: some View {
-        NavigationStack {
+        PanelPages {
             PanelList {
                 Section {
                     Button("New song", systemImage: "plus") { choose(.new) }
@@ -31,9 +31,7 @@ struct LibraryView: View {
                     Text("By Drozerix, in the public domain.")
                 }
             }
-            .navigationTitle("Songs")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("Done") { dismiss() } }
+            .panelBar("Songs", trailing: { BarKey(title: "Done") { dismiss() } })
         }
     }
 
@@ -76,10 +74,9 @@ private struct OnlineView: View {
                 OnlineSongRows(songs: found, downloading: $downloading, open: open)
             }
         }
-        .navigationTitle("Online library")
-        .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Artist or song")
-        .autocorrectionDisabled()
-        .textInputAutocapitalization(.never)
+        .scrollDismissesKeyboard(.immediately)
+        .safeAreaInset(edge: .top, spacing: 0) { SearchField(prompt: "Artist or song", text: $text) }
+        .panelBarWithBack("Online library")
         .task(id: attempt) {
             do {
                 problem = nil

@@ -27,14 +27,22 @@ struct PlayerView: View {
                             openSettings: { player.pause(); changingSettings = true },
                             openInstrument: { editingInstrument = true }, save: save)
             } else {
-                ContentUnavailableView {
-                    Label("No song open", systemImage: "music.note")
-                } description: {
-                    Text("Start a new one, or play one from the app, Files or the online library.")
-                } actions: {
-                    Button("New song") { open(.new) }.buttonStyle(.borderedProminent)
-                    Button("Songs") { choosingSong = true }
+                VStack(spacing: 16) {
+                    Text("No song open").font(.panel(24, relativeTo: .title2))
+                    Text("Start a new one, or play one from the app, Files or the online library.").font(.panel(16)).multilineTextAlignment(.center)
+                    HStack(spacing: 0) {
+                        BarKey(title: "New song") { open(.new) }
+                        BarKey(title: "Songs") { choosingSong = true }
+                    }
+                    .buttonStyle(KeyStyle(fills: true))
+                    .foregroundStyle(Theme.note)
+                    .frame(maxWidth: 300)
+                    .frame(height: 48)
                 }
+                .engraved()
+                .padding()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background { Chassis() }
             }
         }
         .preferredColorScheme(.dark)
@@ -56,12 +64,10 @@ struct PlayerView: View {
         .sheet(item: $songToExport) { song in
             ExportView(song: song, name: player.fileName, leavesOutChannels: player.muted != 0)
         }
-        .alert("The file will hold less than the song", isPresented: isAskingToLose, presenting: lossyFile) { file in
-            Button("Save anyway") { save(file) }
-            Button("Cancel", role: .cancel) {}
-        } message: { file in
-            Text("This will be lost:\n\(file.losses)\n\n\(file.type == .modSong ? "An XM holds more." : "Keep the file you opened, it still has everything.")")
-        }
+        .asks("The file will hold less than the song",
+              "This will be lost:\n\(lossyFile?.losses ?? "")\n\n\(lossyFile?.type == .modSong ? "An XM holds more." : "Keep the file you opened, it still has everything.")",
+              when: isAskingToLose,
+              answers: [.cancel, .init(title: "Save anyway") { [lossyFile] in if let lossyFile { save(lossyFile) } }])
         .fullScreenCover(isPresented: $editingInstrument) { InstrumentView(player: player) }
         // XM, MOD, S3M and IT have no system file type, so any file can be picked and
         // the engine says whether it is a song.
@@ -84,16 +90,10 @@ struct PlayerView: View {
             case .failure(let error): player.errorMessage = error.localizedDescription
             }
         }
-        .confirmationDialog("Discard your changes?", isPresented: isAskingToDiscard, titleVisibility: .visible, presenting: nextSong) { song in
-            Button("Discard and open", role: .destructive) { show(song) }
-        } message: { _ in
-            Text("This song has changes that are not saved.")
-        }
-        .alert("Something went wrong", isPresented: showingError) {
-            Button("OK") {}
-        } message: {
-            Text(player.errorMessage ?? "")
-        }
+        .asks("Discard your changes?", "This song has changes that are not saved.", when: isAskingToDiscard,
+              answers: [.cancel, .init(title: "Discard and open", role: .destructive) { [nextSong] in if let nextSong { show(nextSong) } }])
+        .asks("Something went wrong", player.errorMessage ?? "", when: showingError)
+        .modifier(MenuHost())
         .task(id: player.isPlaying) {
             while player.isPlaying, !Task.isCancelled {
                 player.refresh()
