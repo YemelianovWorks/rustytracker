@@ -118,7 +118,31 @@ final class AudioAnalyzerTests: XCTestCase {
         }
         XCTAssertEqual(picture.mark(at: -0.0001), picture.marks.last, "once around")
         let size = CGSize(width: 300, height: 300)
-        XCTAssertEqual(DiscView.angle(of: CGPoint(x: 150, y: 20), in: size), 0, accuracy: 1e-9)
-        XCTAssertEqual(DiscView.angle(of: CGPoint(x: 280, y: 150), in: size), 0.25, accuracy: 1e-9)
+        XCTAssertEqual(SongDisc.angle(of: CGPoint(x: 150, y: 20), in: size), 0, accuracy: 1e-9)
+        XCTAssertEqual(SongDisc.angle(of: CGPoint(x: 280, y: 150), in: size), 0.25, accuracy: 1e-9)
+        var grip = DiscGrip(turn: 0.5, at: CGPoint(x: 150, y: 20), in: size)
+        grip.move(to: CGPoint(x: 280, y: 150), in: size)
+        XCTAssertEqual(grip.turn, 0.25, accuracy: 1e-9)
+    }
+
+    @MainActor
+    func testTheDiscTurnsEvenly() throws {
+        let picture = try SongEditor().song().picture().picture
+        let motion = DiscMotion(), length = picture.length(of: 0)
+        let start = Date(timeIntervalSinceReferenceDate: 0)
+        var turns: [Double] = []
+        for frame in 0..<240 {
+            // Rows are noticed 30 times a second, so not when they start.
+            let time = Double(frame) / 60, seen = Double(frame / 2) / 30
+            let mark = picture.marks[Int(seen / length)]
+            turns.append(motion.turn(picture, order: mark.order, row: mark.row, isPlaying: true, at: start + time))
+        }
+        let even = 1 / 60 / length / Double(picture.marks.count)
+        for (one, next) in zip(turns, turns.dropFirst()).dropFirst(30) { XCTAssertEqual(next - one, even, accuracy: even * 0.4) }
+        XCTAssertEqual(turns.last!, 4 / length / Double(picture.marks.count), accuracy: even * 6, "it falls behind")
+        let mark = picture.marks[40]
+        var end = 0.0
+        for frame in 240..<420 { end = motion.turn(picture, order: mark.order, row: mark.row, isPlaying: false, at: start + Double(frame) / 60) }
+        XCTAssertEqual(end * Double(picture.marks.count), 40.5, accuracy: 0.6, "it does not come to rest at the row")
     }
 }

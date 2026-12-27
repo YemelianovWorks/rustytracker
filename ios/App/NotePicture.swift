@@ -17,9 +17,9 @@ struct SongPicture: Equatable, Sendable {
     /// The same from left to right.
     let playing: [Int]
     /// The whole song, a ring of the disc below the other and once around from left to right.
-    let disc: CGImage?
+    let disc: Image?
 
-    static func == (one: SongPicture, other: SongPicture) -> Bool { one.disc === other.disc && one.marks.count == other.marks.count }
+    static func == (one: SongPicture, other: SongPicture) -> Bool { one.marks == other.marks && one.cells == other.cells }
 
     init(channels: Int, marks: [Song.Mark], cells: [UInt8]) {
         self.channels = channels
@@ -41,7 +41,8 @@ struct SongPicture: Equatable, Sendable {
         let heard = (0..<channels).map { channel in marks.indices.count { cells[($0 * channels + channel) * Self.cellBytes + 1] > 0 } }
         busiest = heard.indices.filter { heard[$0] > 0 }.sorted { (heard[$0], -$0) > (heard[$1], -$1) }
         playing = busiest.sorted()
-        disc = Self.disc(channels, marks.count, cells)
+        // Made once: a new one for every frame would flicker.
+        disc = Self.disc(channels, marks.count, cells).map { Image(decorative: $0, scale: 1) }
     }
 
     /// The rows of a position for `noteTubes`. Rows that are not played are empty.
@@ -65,8 +66,16 @@ struct SongPicture: Equatable, Sendable {
 
     /// How far through the disc a row is, from 0 to 1.
     func turn(order: Int, row: Int) -> Double {
-        guard let index = places[order]?[row], !marks.isEmpty else { return 0 }
+        guard let index = index(order: order, row: row) else { return 0 }
         return (Double(index) + 0.5) / Double(marks.count)
+    }
+
+    func index(order: Int, row: Int) -> Int? { places[order]?[row] }
+
+    /// How long a row plays, in seconds.
+    func length(of index: Int) -> Double {
+        let next = min(index + 1, marks.count - 1)
+        return next > 0 ? max(marks[next].seconds - marks[next - 1].seconds, 0.01) : 0.1
     }
 
     /// The row at a place on the disc.
@@ -186,14 +195,15 @@ struct FlowLines: View {
 struct SongDisc: View {
     let picture: SongPicture?
     let turn: Double
-    /// How strong the bass, the middle and the treble are.
-    var beat: (Float, Float, Float) = (0, 0, 0)
 
-    /// Where the disc lies. A flat place shows the upper part of a large one.
-    static func place(in size: CGSize) -> (middle: CGPoint, radius: CGFloat) {
-        guard size.width > size.height * 1.25 else { return (CGPoint(x: size.width / 2, y: size.height / 2), min(size.width, size.height) * 0.47) }
-        let radius = min(size.width * 0.56, size.height * 1.5)
-        return (CGPoint(x: size.width / 2, y: size.height * 0.06 + radius), radius)
+    nonisolated static func place(in size: CGSize) -> (middle: CGPoint, radius: CGFloat) {
+        (CGPoint(x: size.width / 2, y: size.height / 2), min(size.width, size.height) * 0.47)
+    }
+
+    /// How far around the disc a point is, clockwise from the top, from -0.5 to 0.5.
+    nonisolated static func angle(of point: CGPoint, in size: CGSize) -> Double {
+        let middle = place(in: size).middle
+        return atan2(point.x - middle.x, middle.y - point.y) / (2 * .pi)
     }
 
     var body: some View {
@@ -202,8 +212,67 @@ struct SongDisc: View {
             if let picture, let disc = picture.disc {
                 Rectangle().colorEffect(ShaderLibrary.default.songDisc(
                     .float2(area.size), .float2(middle), .float(radius), .float(turn), .float(CGFloat(picture.channels)),
-                    .float3(beat.0, beat.1, beat.2), .image(Image(decorative: disc, scale: 1))))
+                    .image(disc)))
             }
         }
+    }
+}
+
+/// Turns the disc evenly while the song goes from row to row.
+@MainActor
+final class DiscMotion {
+    /// In rows since the start of the song.
+    private var shown: Double?
+    private var index = 0
+    /// How long the row has been playing.
+    private var elapsed = 0.0
+    private var last: Date?
+
+    /// How far the disc has turned, from 0 to 1.
+    func turn(_ picture: SongPicture?, order: Int, row: Int, isPlaying: Bool, at date: Date) -> Double {
+        guard let picture, !picture.marks.isEmpty else { shown = nil; return 0 }
+        let passed = min(max(date.timeIntervalSince(last ?? date), 0), 0.1)
+        last = date
+        elapsed += isPlaying ? passed : 0
+        // Rows that the song only repeats are not on the disc.
+        if let new = picture.index(order: order, row: row), new != index { (index, elapsed) = (new, 0) }
+        index = min(index, picture.marks.count - 1)
+        let count = Double(picture.marks.count), length = picture.length(of: index)
+        let target = Double(index) + (isPlaying || elapsed > 0 ? min(elapsed / length, 1) : 0.5)
+        guard var shown else { self.shown = target; return target / count }
+        if isPlaying, elapsed < length * 1.5 { shown += passed / length }
+        // Rows are noticed a little early or late, so it only leans towards them.
+        // From the end to the start is not far.
+        var away = (target - shown) / count
+        away -= away.rounded()
+        shown += away * count * (1 - exp(-passed * 5))
+        shown -= (shown / count).rounded(.down) * count
+        self.shown = shown
+        return shown / count
+    }
+
+    /// Goes on from where a finger left the disc.
+    func leave(at turn: Double, of picture: SongPicture?) {
+        if let picture { shown = turn * Double(picture.marks.count) }
+    }
+}
+
+/// A disc held by a finger.
+struct DiscGrip {
+    private(set) var turn: Double
+    private var angle: Double
+
+    init(turn: Double, at point: CGPoint, in size: CGSize) {
+        self.turn = turn
+        angle = SongDisc.angle(of: point, in: size)
+    }
+
+    mutating func move(to point: CGPoint, in size: CGSize) {
+        let new = SongDisc.angle(of: point, in: size)
+        var moved = new - angle
+        moved -= moved.rounded()
+        // The ends of the song do not meet.
+        turn = min(max(turn - moved, 0), 0.9999)
+        angle = new
     }
 }

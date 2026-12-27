@@ -257,7 +257,8 @@ The radio shows notes as glass tubes, and a key above the row numbers does so in
 is the instrument, the width how loud the note is from row to row, and the filament inside its pitch, bent by
 slides, vibrato and arpeggios. Lines cross the channels where the song jumps, loops or changes its tempo. A
 ribbon beside them has the whole pattern, and the radio can show the whole song as the disc of a musical box. The editor
-has the disc too: a touch goes to that place in the song, and it can be turned by hand.
+has the disc too: a touch goes to that place in the song. Either can be turned by hand, in the radio by a
+finger that starts sideways.
 All of it comes from a silent run of the song, so it shows what is heard rather than what is written.
 Samples, envelopes and vibrato are drawn on the green phosphor of an oscilloscope. While a sample
 sounds, a beam shows where in it each note is.
