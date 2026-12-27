@@ -144,6 +144,31 @@ fn arpeggios_play_their_notes_in_order_at_any_speed() {
 }
 
 #[test]
+fn surround_sound_lasts_until_a_panning() {
+    let on = command(rustytracker_core::INTERNAL_EFFECT_SOUND_CONTROL, 1);
+    let module = read(&[
+        (Some(MIDDLE_C), None, effect('X', 0xa4)),
+        (None, None, NONE),
+        (Some(MIDDLE_C), None, effect('F', 0x05)),
+        (None, None, NONE),
+        (Some(MIDDLE_C), None, NONE),
+        (None, None, effect('X', 0x40)),
+        (Some(MIDDLE_C), None, NONE),
+    ]);
+    assert_eq!(effects(&module, 0)[1], on);
+    assert_eq!(effects(&module, 1)[1], command(0, 0));
+    assert_eq!(
+        effects(&module, 2)[1],
+        command(0x01, 0x05),
+        "there is no room"
+    );
+    assert_eq!(effects(&module, 3)[1], on, "it follows when there is");
+    assert_eq!(effects(&module, 4)[1], on, "every note says it again");
+    assert_eq!(effects(&module, 5)[1].effect, 0x08);
+    assert_ne!(effects(&module, 6)[1], on);
+}
+
+#[test]
 fn songs_stay_the_same_when_saved_as_xm() {
     let module = read(&[
         (Some(MIDDLE_C), Some(40), effect('H', 0x46)),
