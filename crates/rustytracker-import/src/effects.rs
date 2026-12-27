@@ -51,6 +51,8 @@ pub(crate) const DELAY_NOTE: u8 = 0x3d;
 pub(crate) const PATTERN_DELAY: u8 = 0x3e;
 pub(crate) const EXTRA_FINE_PORTAMENTO_UP: u8 = 0x41;
 pub(crate) const EXTRA_FINE_PORTAMENTO_DOWN: u8 = 0x42;
+pub(crate) const ENVELOPES: u8 = rustytracker_core::INTERNAL_EFFECT_ENVELOPES;
+pub(crate) const SOUND_CONTROL: u8 = rustytracker_core::INTERNAL_EFFECT_SOUND_CONTROL;
 
 /// The engine's own: the note before goes on in the background. The high half of
 /// the operand says which older notes end, the low half what becomes of this one.

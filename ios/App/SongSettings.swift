@@ -24,6 +24,7 @@ struct SongSettings: View {
                 }
                 NavigationLink("Clean up") { CleanUpView(player: player) }
                 Section("In every song") {
+                    Toggle("Surround sound", isOn: $player.playsSurround)
                     Toggle("Show scopes", isOn: $showsScopes)
                     Toggle("Record note offs while playing", isOn: $player.recordsNoteOffs)
                 }

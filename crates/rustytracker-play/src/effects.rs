@@ -1,10 +1,13 @@
 use crate::auto_vibrato::PERIOD_OFFSET_SCALE;
 use crate::channel::{period_for_note, sample_period_for_note, PlaybackChannelState};
 use crate::envelope::{
-    envelope_has_sustain, envelope_is_active, PLAYBACK_ENVELOPE_DEFAULT_PANNING,
-    PLAYBACK_ENVELOPE_DEFAULT_PITCH, PLAYBACK_ENVELOPE_DEFAULT_VOLUME,
+    envelope_has_sustain, PLAYBACK_ENVELOPE_DEFAULT_PANNING, PLAYBACK_ENVELOPE_DEFAULT_PITCH,
+    PLAYBACK_ENVELOPE_DEFAULT_VOLUME,
 };
-use rustytracker_core::{FrequencyTable, Module, NOTES_PER_OCTAVE};
+use rustytracker_core::{
+    FrequencyTable, Module, INTERNAL_EFFECT_ENVELOPES, INTERNAL_EFFECT_SOUND_CONTROL,
+    NOTES_PER_OCTAVE,
+};
 
 pub const EFFECT_VIBRATO: u8 = 0x04;
 pub const EFFECT_VIBRATO_VOLSLIDE: u8 = 0x06;
@@ -228,7 +231,12 @@ impl PlaybackChannelState {
                 EFFECT_PANNING if starts_cell => {
                     self.panning = effect.operand;
                     self.panning_offset = 0;
+                    self.is_surround = false;
                 }
+                INTERNAL_EFFECT_SOUND_CONTROL if starts_cell && effect.operand <= 1 => {
+                    self.is_surround = effect.operand == 1;
+                }
+                INTERNAL_EFFECT_ENVELOPES if starts_cell => self.switch_envelope(effect.operand),
                 EFFECT_FINE_VOLUME_SLIDE_UP if runs_once => {
                     let mut op = effect.operand;
                     if op == EFFECT_MEMORY_REUSE_OPERAND {
@@ -509,7 +517,7 @@ impl PlaybackChannelState {
                     period_offset = self.auto_vibrato_state.advance(&ins.vibrato);
 
                     let mut filter_envelope = None;
-                    if envelope_is_active(&ins.pitch_envelope) {
+                    if self.pitch_envelope_state.is_active(&ins.pitch_envelope) {
                         let value = self
                             .pitch_envelope_state
                             .get_fine_value(&ins.pitch_envelope, PLAYBACK_ENVELOPE_DEFAULT_PITCH);
@@ -534,6 +542,18 @@ impl PlaybackChannelState {
         self.panning_envelope_val = panning_envelope_val;
         self.period_offset = period_offset;
         self.filter_settings = filter_settings;
+    }
+
+    /// Turns an envelope off and on: 7 and 8 for the volume, 9 and A for the panning,
+    /// B and C for the pitch or filter.
+    fn switch_envelope(&mut self, operand: u8) {
+        let envelope = match operand {
+            0x7 | 0x8 => &mut self.volume_envelope_state,
+            0x9 | 0xa => &mut self.panning_envelope_state,
+            0xb | 0xc => &mut self.pitch_envelope_state,
+            _ => return,
+        };
+        envelope.switched = Some(operand % 2 == 0);
     }
 
     /// This tick of a panbrello, which has a wave of 256 steps. The panning stays

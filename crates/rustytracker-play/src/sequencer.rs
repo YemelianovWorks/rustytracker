@@ -30,6 +30,7 @@ pub enum SequencerCommand {
         instrument: u8,
         volume: u8,
         panning: u8,
+        is_surround: bool,
         period: u32,
         offset: Option<usize>,
     },
@@ -38,6 +39,7 @@ pub enum SequencerCommand {
         sample_index: Option<usize>,
         volume: u8,
         panning: u8,
+        is_surround: bool,
         period: u32,
         /// Added to `period`, in 256ths.
         period_offset: i32,
@@ -65,6 +67,7 @@ impl SequencerCommand {
             sample_index: channel.sample_index,
             volume,
             panning: channel.heard_panning(),
+            is_surround: channel.is_surround,
             period: channel.period,
             period_offset: channel.period_offset,
             volume_envelope_val: channel.volume_envelope_val,
@@ -260,6 +263,7 @@ impl Sequencer {
                 instrument: channel.instrument,
                 volume: self.scaled_channel_volume(channel.volume),
                 panning: channel.heard_panning(),
+                is_surround: channel.is_surround,
                 period: channel.period,
                 offset,
             })
@@ -285,6 +289,7 @@ impl Sequencer {
                         instrument: channel.instrument,
                         volume: self.scaled_channel_volume(channel.volume),
                         panning: channel.heard_panning(),
+                        is_surround: channel.is_surround,
                         period: channel.period,
                         offset: if channel.sample_frame > 0 {
                             Some(channel.sample_frame)

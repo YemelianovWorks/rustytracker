@@ -119,6 +119,9 @@ final class Song: Identifiable, @unchecked Sendable {
         rt_song_set_repeat(handle, mode)
     }
 
+    /// Whether surround sound is out of phase between the sides or in the middle.
+    func set(surround: Bool) { rt_song_set_surround(handle, surround) }
+
     func render(sampleRate: UInt32, left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>, frames: Int) {
         rt_song_render(handle, sampleRate, left, right, frames)
     }

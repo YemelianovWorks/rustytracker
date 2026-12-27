@@ -1,7 +1,7 @@
 use rustytracker_core::{
     EffectCommand, INTERNAL_EFFECT_EXTENDED_BASE, INTERNAL_EFFECT_EXTENDED_MAX,
-    INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE, INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX,
-    INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN, INTERNAL_EFFECT_NONZERO_ARPEGGIO, XM_EFFECT_EXTENDED,
+    INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE, INTERNAL_EFFECT_NONZERO_ARPEGGIO, INTERNAL_EFFECT_X_MAX,
+    INTERNAL_EFFECT_X_MIN, XM_EFFECT_EXTENDED,
 };
 
 const EFFECT_ENTRY_MASK: u16 = 0x0fff;
@@ -36,7 +36,7 @@ pub(crate) fn effect_text(command: EffectCommand) -> String {
             effect - INTERNAL_EFFECT_EXTENDED_BASE,
             operand & NIBBLE_MASK
         ),
-        INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN..=INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX => format!(
+        INTERNAL_EFFECT_X_MIN..=INTERNAL_EFFECT_X_MAX => format!(
             "X{:X}{:X}",
             effect - INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE,
             operand & NIBBLE_MASK
@@ -79,16 +79,15 @@ pub(crate) fn effect_of_letter(letter: char, has_third_effect: bool) -> Option<E
     })
 }
 
-/// Adds a digit to an effect started by `effect_of_letter`. An X becomes X1 or X2
-/// first and does not take other digits there.
+/// Adds a digit to an effect started by `effect_of_letter`. An X becomes X1, X2, X7
+/// or X9 first and does not take other digits there.
 fn append_operand_digit(effect: EffectCommand, digit: u8) -> EffectCommand {
     let push = |operand: u8| operand << EFFECT_NIBBLE_BITS | digit;
     match effect.effect {
         EFFECT_EXTRA_FINE_PORTAMENTO => {
             let started = INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE + digit;
-            let known = INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN..=INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX;
             EffectCommand {
-                effect: if known.contains(&started) {
+                effect: if matches!(digit, 1 | 2 | 7 | 9) {
                     started
                 } else {
                     effect.effect
@@ -134,9 +133,7 @@ fn effect_to_entry_value(effect: EffectCommand) -> u16 {
         )
     } else if effect.effect == INTERNAL_EFFECT_NONZERO_ARPEGGIO {
         (EMPTY_EFFECT_COMMAND, effect.operand)
-    } else if (INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN..=INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX)
-        .contains(&effect.effect)
-    {
+    } else if (INTERNAL_EFFECT_X_MIN..=INTERNAL_EFFECT_X_MAX).contains(&effect.effect) {
         (effect.effect, effect.operand)
     } else if effect.effect == EFFECT_VOLUME {
         (EFFECT_VOLUME, shown_volume(effect.operand))
@@ -148,8 +145,7 @@ fn effect_to_entry_value(effect: EffectCommand) -> u16 {
 }
 
 fn preserves_effect_command_during_append(effect: EffectCommand) -> bool {
-    (INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN..=INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX)
-        .contains(&effect.effect)
+    (INTERNAL_EFFECT_X_MIN..=INTERNAL_EFFECT_X_MAX).contains(&effect.effect)
 }
 
 fn effect_from_entry_value(value: u16) -> EffectCommand {
@@ -174,9 +170,7 @@ fn effect_from_entry_value(value: u16) -> EffectCommand {
             effect: INTERNAL_EFFECT_EXTENDED_BASE + (operand >> EFFECT_NIBBLE_BITS),
             operand: operand & NIBBLE_MASK,
         }
-    } else if (INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN..=INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX)
-        .contains(&raw_command)
-    {
+    } else if (INTERNAL_EFFECT_X_MIN..=INTERNAL_EFFECT_X_MAX).contains(&raw_command) {
         EffectCommand {
             effect: raw_command,
             operand,
@@ -240,6 +234,7 @@ mod tests {
             ('T', [1, 1], "T11"),
             ('X', [1, 5], "X15"),
             ('X', [2, 0xf], "X2F"),
+            ('X', [9, 1], "X91"),
             ('Y', [4, 8], "Y48"),
             ('Z', [7, 0xf], "Z7F"),
         ] {
@@ -265,7 +260,7 @@ mod tests {
         assert_eq!(text(0x1b, 0x82), "R82");
         assert_eq!(text(0x1d, 0x11), "T11");
         assert_eq!(text(0x3d, 0x02), "ED2");
-        assert_eq!(text(INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN, 0x05), "X15");
+        assert_eq!(text(INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE + 1, 0x05), "X15");
         assert_eq!(text(0x22, 0x48), "Y48");
         assert_eq!(text(0x23, 0x7f), "Z7F");
         assert_eq!(text(0x7f, 0), "???");
@@ -323,7 +318,7 @@ mod tests {
     #[test]
     fn effect_entry_preserves_extra_fine_portamento_internal_effects() {
         let effect = EffectCommand {
-            effect: INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN,
+            effect: INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE + 1,
             operand: 0x05,
         };
         let value = effect_to_entry_value(effect);
@@ -335,7 +330,7 @@ mod tests {
     #[test]
     fn effect_entry_append_preserves_extra_fine_portamento_internal_effect() {
         let mut effect = EffectCommand {
-            effect: INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN,
+            effect: INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE + 1,
             operand: 0x05,
         };
         effect = append_effect_digit(effect, 0x0a);
@@ -343,7 +338,7 @@ mod tests {
         assert_eq!(
             effect,
             EffectCommand {
-                effect: INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN,
+                effect: INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE + 1,
                 operand: 0x5a,
             }
         );

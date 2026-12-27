@@ -40,6 +40,14 @@ final class Player {
     /// Silenced channels, one bit each.
     private(set) var muted: UInt32 = 0 { didSet { song?.set(muted: muted) } }
     /// What follows the last row. It stays set when another song is opened.
+    /// One speaker plays surround sound only when it is off.
+    static let surroundKey = "playsSurround"
+    var playsSurround = UserDefaults.standard.object(forKey: Player.surroundKey) as? Bool ?? true {
+        didSet {
+            UserDefaults.standard.set(playsSurround, forKey: Player.surroundKey)
+            song?.set(surround: playsSurround)
+        }
+    }
     var repeats = Song.Repeat.off { didSet { song?.set(repeats: repeats) } }
     private var mark: Mark?
     /// While the song plays, keys write notes as they go down and note offs as
@@ -678,6 +686,7 @@ final class Player {
         self.song = song
         song.set(muted: muted)
         song.set(repeats: repeats)
+        song.set(surround: playsSurround)
         songIsStale = false
     }
 

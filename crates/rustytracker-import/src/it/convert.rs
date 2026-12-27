@@ -61,6 +61,9 @@ struct Track {
     pan: u8,
     /// The panning the XM has there.
     heard_pan: u8,
+    is_surround: bool,
+    /// Whether the XM has surround sound there.
+    heard_surround: bool,
     memory: Memory,
     filter: ChannelFilter,
     /// Which message `Z00` to `Z7F` send.
@@ -156,6 +159,8 @@ pub(crate) fn convert(song: &Song) -> Module {
         channel_volume: song.volumes[channel],
         pan: song.places[channel].unwrap_or(PAN_CENTER),
         heard_pan: PAN_CENTER,
+        is_surround: song.surround[channel],
+        heard_surround: false,
         memory: Memory::default(),
         filter: ChannelFilter::default(),
         macro_choice: 0,
@@ -427,6 +432,7 @@ impl Converter<'_> {
                     && heard.is_some_and(|heard| !(heard.is_released && self.song.linked_slides));
                 if let Some(pan) = self.banks.own_pan(voice).filter(|_| raw.instrument != 0) {
                     self.state.tracks[index].pan = pan;
+                    self.state.tracks[index].is_surround = false;
                 }
                 if slides {
                     // The key that is as far from the one that plays.
@@ -443,12 +449,14 @@ impl Converter<'_> {
                     let track = &mut self.state.tracks[index];
                     place = Some(sounding.channel);
                     brings_volume = is_default && track.channel_volume == MAX_VOLUME;
-                    let needs_pan =
-                        effects.pan.is_none() && !effects.has_room(track.pan, !brings_volume);
+                    let needs_pan = !track.is_surround
+                        && effects.pan.is_none()
+                        && !effects.has_room(track.pan, !brings_volume);
                     let played = self.banks.play(voice, track.pan, needs_pan);
                     cell.note = Note::Key(played.key);
                     cell.instrument = played.instrument;
                     track.heard_pan = played.pan;
+                    track.heard_surround = false;
                     if volume.is_none() {
                         // Without a number the note keeps its volume.
                         volume = Some(track.volume);
@@ -486,13 +494,20 @@ impl Converter<'_> {
         }
         if let Some(pan) = effects.pan {
             track.pan = pan;
+            track.is_surround = false;
         }
+        track.is_surround |= effects.is_surround;
         if cell.effects[0] == NONE && !brings_volume && (volume.is_some() || effects.channel_volume)
         {
             let heard = u16::from(track.volume) * u16::from(track.channel_volume) / 64;
             effects.put(command(VOLUME, volume_255(heard as u8)));
         }
-        if track.pan != track.heard_pan && place.is_some() {
+        if track.is_surround {
+            if !track.heard_surround && place.is_some() {
+                track.heard_surround = effects.put_apart(command(SOUND_CONTROL, 1));
+            }
+        } else if (track.pan != track.heard_pan || track.heard_surround) && place.is_some() {
+            track.heard_surround = false;
             effects.put_pan(track.pan);
             track.heard_pan = track.pan;
         }
@@ -995,10 +1010,11 @@ impl Converter<'_> {
                         sounding.new_note = super::new_note(low - 3);
                     }
                 }
+                0x7..=0xc => effects.put(command(ENVELOPES, low)),
                 _ => {}
             },
             0x8 => effects.pan = Some(pan(low)),
-            0x9 if low == 1 => effects.pan = Some(PAN_CENTER),
+            0x9 if low == 1 && self.song.is_stereo => effects.is_surround = true,
             0xc => effects.put(command(CUT_NOTE, low.max(1))),
             0xd => effects.put(command(DELAY_NOTE, low.max(1))),
             0xe => shared.push(command(PATTERN_DELAY, low)),
@@ -1027,6 +1043,7 @@ fn slid(volume: u8, operand: u8, speed: u8, most: u8) -> u8 {
 struct Effects {
     slots: [EffectCommand; EXTRA + 1],
     pan: Option<u8>,
+    is_surround: bool,
     /// Where a slide leads.
     pan_after: Option<u8>,
     slides_to_note: bool,
@@ -1109,6 +1126,17 @@ impl Effects {
             effects.put(command(VOLUME, 0));
         }
         effects.slots[1] == NONE || (effects.slots[0] == NONE && nibble(wanted).is_some())
+    }
+
+    /// Puts an effect that a volume column cannot hold where there is room.
+    fn put_apart(&mut self, effect: EffectCommand) -> bool {
+        let free = [1, EXTRA]
+            .into_iter()
+            .find(|&slot| self.slots[slot] == NONE);
+        if let Some(slot) = free {
+            self.slots[slot] = effect;
+        }
+        free.is_some()
     }
 
     fn put_pan(&mut self, wanted: u8) {

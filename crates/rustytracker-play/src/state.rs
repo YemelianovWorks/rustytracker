@@ -109,6 +109,11 @@ impl PlaybackState {
         self.mixer.set_track_controls(controls);
     }
 
+    /// Whether surround sound is heard as such or from the middle.
+    pub fn set_surround(&mut self, is_on: bool) {
+        self.mixer.plays_surround = is_on;
+    }
+
     /// Sets what follows the last row, from the next row on.
     pub fn set_repeat(&mut self, repeat: Repeat) {
         self.sequencer.repeat = repeat;

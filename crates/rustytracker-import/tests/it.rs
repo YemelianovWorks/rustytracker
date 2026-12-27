@@ -266,6 +266,30 @@ fn filter_effects_take_no_others_place() {
 }
 
 #[test]
+fn surround_sound_lasts_until_a_panning() {
+    let on = command(rustytracker_core::INTERNAL_EFFECT_SOUND_CONTROL, 1);
+    let module = read(&[
+        (Some(MIDDLE_C), None, effect('S', 0x91)),
+        (None, None, NONE),
+        (Some(MIDDLE_C), None, NONE),
+        (None, None, effect('X', 0x80)),
+        (Some(MIDDLE_C), None, NONE),
+    ]);
+    assert_eq!(effects(&module, 0)[1], on);
+    assert_eq!(effects(&module, 1)[1], command(0, 0));
+    assert_eq!(effects(&module, 2)[1], on, "every note says it again");
+    assert_eq!(effects(&module, 3)[1].effect, 0x08, "even to the middle");
+    assert_ne!(effects(&module, 4)[1], on);
+}
+
+#[test]
+fn envelopes_are_turned_off_and_on() {
+    let module = read(&[(Some(MIDDLE_C), None, effect('S', 0x7a))]);
+    let turns_on = command(rustytracker_core::INTERNAL_EFFECT_ENVELOPES, 0xa);
+    assert_eq!(effects(&module, 0)[1], turns_on);
+}
+
+#[test]
 fn songs_stay_the_same_when_saved_as_xm() {
     let module = Song {
         new_note: CONTINUE,
@@ -274,6 +298,9 @@ fn songs_stay_the_same_when_saved_as_xm() {
             (Some(MIDDLE_C), Some(40), effect('H', 0x46)),
             (Some(MIDDLE_C + 12), None, effect('X', 0x40)),
             (Some(MIDDLE_C), Some(64), effect('S', 0x84)),
+            (Some(MIDDLE_C), None, effect('S', 0x91)),
+            (None, None, effect('S', 0x7a)),
+            (None, None, effect('X', 0x80)),
         ],
         ..Song::default()
     }

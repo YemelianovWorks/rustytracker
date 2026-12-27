@@ -4,8 +4,8 @@
 
 use rustytracker_core::{
     EffectCommand, EFFECT_NIBBLE_MASK, INTERNAL_EFFECT_EXTENDED_BASE, INTERNAL_EFFECT_EXTENDED_MAX,
-    INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE, INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX,
-    INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN, INTERNAL_EFFECT_NONZERO_ARPEGGIO, XM_EFFECT_EXTENDED,
+    INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE, INTERNAL_EFFECT_NONZERO_ARPEGGIO, INTERNAL_EFFECT_X_MAX,
+    INTERNAL_EFFECT_X_MIN, XM_EFFECT_EXTENDED,
 };
 
 use rustytracker_play::EFFECT_FILTER;
@@ -43,7 +43,7 @@ impl From<EffectCommand> for RtEffect {
                 XM_EFFECT_EXTENDED,
                 nibbles(effect - INTERNAL_EFFECT_EXTENDED_BASE),
             ),
-            INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN..=INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX => (
+            INTERNAL_EFFECT_X_MIN..=INTERNAL_EFFECT_X_MAX => (
                 EXTRA_FINE_PORTA,
                 nibbles(effect - INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE),
             ),
@@ -70,9 +70,7 @@ impl RtEffect {
             XM_EFFECT_EXTENDED => (INTERNAL_EFFECT_EXTENDED_BASE + high, low),
             EXTRA_FINE_PORTA => {
                 let effect = INTERNAL_EFFECT_EXTRA_FINE_PORTA_BASE + high;
-                if !(INTERNAL_EFFECT_EXTRA_FINE_PORTA_MIN..=INTERNAL_EFFECT_EXTRA_FINE_PORTA_MAX)
-                    .contains(&effect)
-                {
+                if !matches!(high, 1 | 2 | 7 | 9) {
                     return None;
                 }
                 (effect, low)
